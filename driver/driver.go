@@ -1,5 +1,6 @@
 // Package driver runs the compiler's stages in order: front end, then the
-// level 1 builder. It is the one place that knows the whole pipeline; the
+// level 1 builder, then a fact table with the standard keys registered. It
+// is the one place that knows the whole pipeline; the
 // command line, and later the language server and the viewer, call it
 // rather than the stages.
 package driver
@@ -8,7 +9,9 @@ import (
 	"context"
 	"errors"
 
+	"github.com/the-protobuf-project/kiln/aip"
 	"github.com/the-protobuf-project/kiln/diag"
+	"github.com/the-protobuf-project/kiln/fact"
 	"github.com/the-protobuf-project/kiln/frontend/proto"
 	"github.com/the-protobuf-project/kiln/ir"
 	"github.com/the-protobuf-project/kiln/ir/build"
@@ -33,6 +36,10 @@ type Result struct {
 	// Module is the level 1 IR, or nil when the build failed. It holds the
 	// inputs and every file they import.
 	Module *ir.Module
+	// Facts answers facts about Module, or is nil when the build failed.
+	// The standard AIP keys are registered. Its diagnostics go to the sink
+	// given to Load.
+	Facts *fact.Table
 	// Roots lists the files of Module that were asked for, as opposed to
 	// the ones that are only imported, sorted by path.
 	Roots []ir.FileID
@@ -65,6 +72,8 @@ func Load(ctx context.Context, opts Options, out diag.Sink) (*Result, error) {
 		return res, ErrFailed
 	}
 	res.Module = m
+	res.Facts = fact.NewTable(m, out, 0)
+	aip.Register(res.Facts)
 	for _, f := range compiled.Files {
 		if r, ok := m.FileByPath(f.Path()); ok {
 			res.Roots = append(res.Roots, ir.FileID(r.Index))
