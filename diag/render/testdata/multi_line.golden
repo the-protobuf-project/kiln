@@ -1,0 +1,10 @@
+error[core::0123::resource-annotation]: message "Book" has a name field but no google.api.resource annotation
+ --> library/v1/book.proto:6:1
+  |
+6 | message Book {
+  | ^^^^^^^^^^^^^^ and 9 more lines
+7 |   // name is the resource name.
+8 |   string name = 1;
+  |          ---- the name field
+
+1 error

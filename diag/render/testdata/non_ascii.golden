@@ -1,0 +1,9 @@
+note[kiln::field-number-gap]: field number 2 follows "größe"
+ --> library/v1/shelf.proto:5:17
+  |
+5 |         int32 größe = 2; // 本棚 size = 3
+  |                     ^^^
+  |               ----- this field
+  |                                  ---- after two wide characters
+
+1 note

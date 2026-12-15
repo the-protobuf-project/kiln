@@ -1,0 +1,11 @@
+warning[core::0140::lower-snake]: field "shelfName" should be lower_snake_case
+ --> library/v1/shelf.proto:4:9
+  |
+4 |     string shelfName = 1; // naïve café
+  |            ^^^^^^^^^
+help: rename it
+  |
+4 |     string shelf_name = 1; // naïve café
+  |            ~~~~~~~~~~
+
+1 warning

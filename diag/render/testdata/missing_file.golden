@@ -1,0 +1,6 @@
+warning[kiln::unused-import]: import "google/api/resource.proto" is not used
+ --> library/v1/gone.proto:3:8
+  = library/v1/gone.proto:9:3: last use was removed here
+  = note: the file was not read, so there is no line to show
+
+1 warning
