@@ -1,0 +1,9 @@
+syntax = "proto3";
+
+package unresolved;
+
+import "missing/nowhere.proto";
+
+message A {
+  string name = 1;
+}

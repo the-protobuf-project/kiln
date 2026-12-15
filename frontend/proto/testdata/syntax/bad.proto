@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package bad;
+
+message Broken {
+	string name = ; // é
+	int32 size = 2
+}
+
+message Fine {
+  string ok = 1;
+}

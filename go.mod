@@ -1,3 +1,24 @@
 module github.com/the-protobuf-project/kiln
 
-go 1.26
+go 1.26.0
+
+require (
+	cloud.google.com/go/longrunning v1.5.0
+	github.com/bufbuild/protocompile v0.14.1
+	github.com/spf13/cobra v1.10.2
+	google.golang.org/genproto v0.0.0-20261214173527-5f09e1c32006
+	google.golang.org/genproto/googleapis/api v0.0.0-20261214173527-5f09e1c32006
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20261214173527-5f09e1c32006
+	google.golang.org/protobuf v1.36.12
+)
+
+require (
+	github.com/inconshreveable/mousetrap v1.1.0 // indirect
+	github.com/spf13/pflag v1.0.9 // indirect
+	github.com/stretchr/testify v1.12.1 // indirect
+	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/text v0.44.0 // indirect
+	google.golang.org/grpc v1.85.0 // indirect
+)

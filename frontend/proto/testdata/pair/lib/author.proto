@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package lib;
+
+// Author writes books.
+message Author {
+  string name = 1;
+  Genre favourite = 2;
+}
+
+enum Genre {
+  GENRE_UNSPECIFIED = 0;
+  GENRE_FICTION = 1;
+}

@@ -1,0 +1,8 @@
+syntax = "proto3";
+
+package link;
+
+message A {
+  Missing one = 1;
+  Absent two = 2;
+}
