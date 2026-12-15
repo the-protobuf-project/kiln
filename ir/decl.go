@@ -1,0 +1,100 @@
+package ir
+
+// File is one source file. Its Node.Name is the import path and its
+// Node.File is its own ID.
+type File struct {
+	Node
+	// Package is the proto package.
+	Package string
+	// Syntax is "proto2", "proto3" or "editions".
+	Syntax string
+	// Imports lists the files this one imports, in the order written.
+	Imports []FileID
+	// Messages, Enums and Services index the top-level declarations, in
+	// the order written.
+	Messages []uint32
+	Enums    []uint32
+	Services []uint32
+	// Resources indexes the resources this file declares, on a message or
+	// with a file-level resource_definition.
+	Resources []uint32
+}
+
+// Message is a message. Map entry messages are not stored; see Field.
+type Message struct {
+	Node
+	// Parent is the enclosing message, or the zero Ref at the top level.
+	Parent Ref
+	// Fields is the message's fields in the order written.
+	Fields Range
+	// Oneofs lists the message's oneofs, real and synthetic.
+	Oneofs []Oneof
+	// Nested and Enums index the declarations nested in this message.
+	Nested []uint32
+	Enums  []uint32
+	// Resource is the resource this message is annotated as, or the zero Ref.
+	Resource Ref
+}
+
+// Oneof is one oneof of a message.
+type Oneof struct {
+	Name string
+	// Synthetic is true for the oneof the compiler makes for a proto3
+	// optional field. Nobody wrote it.
+	Synthetic bool
+}
+
+// Field is one field of a message.
+type Field struct {
+	Node
+	// Parent is the index of the message the field belongs to.
+	Parent uint32
+	// Number is the field number.
+	Number int32
+	// Type is the type of the value. For a map it is the type of the map's
+	// values.
+	Type Type
+	// Card says whether the field is singular, optional, repeated or a map.
+	Card Cardinality
+	// MapKey is the key type when Card is Map.
+	MapKey Scalar
+	// Oneof is 1 plus the index into the parent's Oneofs, or 0 when the
+	// field is in no oneof.
+	Oneof uint32
+	// JSONName is the field's name in the JSON mapping.
+	JSONName string
+	// Behavior is the field's google.api.field_behavior.
+	Behavior Behavior
+	// Reference is the field's google.api.resource_reference, if it has one.
+	Reference Reference
+}
+
+// Reference is a google.api.resource_reference: the field holds the name
+// of a resource. At most one of Type and ChildType is set.
+type Reference struct {
+	// Type is the referenced resource type, or "*" for any.
+	Type string
+	// ChildType means the field names a parent of resources of this type.
+	ChildType string
+}
+
+// IsZero reports whether r is no reference.
+func (r Reference) IsZero() bool { return r.Type == "" && r.ChildType == "" }
+
+// Enum is an enum.
+type Enum struct {
+	Node
+	// Parent is the enclosing message, or the zero Ref at the top level.
+	Parent Ref
+	// Values is the enum's values in the order written.
+	Values Range
+}
+
+// EnumValue is one value of an enum.
+type EnumValue struct {
+	Node
+	// Parent is the index of the enum the value belongs to.
+	Parent uint32
+	// Number is the value's number.
+	Number int32
+}
