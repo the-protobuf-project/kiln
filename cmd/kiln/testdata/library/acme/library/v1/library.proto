@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package acme.library.v1;
+
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+
+// Lends books.
+service LibraryService {
+  // Retrieves one book.
+  rpc GetBook(GetBookRequest) returns (Book) {
+    option (google.api.http) = {get: "/v1/{name=shelves/*/books/*}"};
+  }
+}
+
+// A book on a shelf.
+message Book {
+  option (google.api.resource) = {
+    type: "library.acme.com/Book"
+    pattern: "shelves/{shelf}/books/{book}"
+  };
+
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  string title = 2 [(google.api.field_behavior) = REQUIRED];
+}
+
+message GetBookRequest {
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "library.acme.com/Book"}
+  ];
+}
