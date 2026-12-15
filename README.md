@@ -9,10 +9,10 @@
   Many sources in, one intermediate representation, many targets out.
 </p>
 
-> **Status: design stage.** The architecture is agreed in outline and the first
-> packages (`source`, `diag`) are written. Nothing on this page can be installed
-> yet. The commands and output below show what kiln is being built to do; the
-> [roadmap](#roadmap) says in which order.
+> **Status: milestone 1 of 7.** The front end, the level 1 IR and its text form
+> are written, and `kiln ir dump` prints the IR of a proto tree. Facts, lint,
+> plugins and everything else on this page are designed but not built, and
+> there is no release to install yet. To try it: `go run ./cmd/kiln ir dump <dir>`.
 
 kiln is part of [The Protobuf Project](https://github.com/the-protobuf-project).
 The project's mark is one pill fanning out into three: one `.proto` becomes many
