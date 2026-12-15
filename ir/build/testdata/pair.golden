@@ -1,0 +1,55 @@
+file acme/shared/options.proto
+  package acme.shared
+  syntax proto2
+  import google/protobuf/descriptor.proto
+  message acme.shared.Display
+    doc "How a field is shown."
+    field label 1 string card=optional json=label
+    field width 2 int32 card=optional json=width
+    field stops 3 fixed32 card=repeated json=stops
+      option packed 2 01
+    field unit 4 .acme.shared.Unit card=optional json=unit
+  message acme.shared.KGroup
+    field note 1 string card=optional json=note
+  enum acme.shared.Unit
+    value UNIT_UNKNOWN 0
+    value UNIT_EACH 1
+file acme/shop/shop.proto
+  package acme.shop
+  syntax proto3
+  import acme/shared/options.proto
+  message acme.shop.Item
+    doc "One thing for sale."
+    field title 1 string json=title
+      option acme.shared.display 60001 0a055469746c651028
+      option acme.shared.marks 60002 01000000
+      option acme.shared.marks 60002 02000000
+    field display 3 .acme.shared.Display card=optional json=display
+  message acme.shop.Empty
+    option acme.shared.k_sint32 60101 05
+    option acme.shared.k_sint64 60102 ffc7afa025
+    option acme.shared.k_int64 60103 f9ffffffffffffffff01
+    option acme.shared.k_uint64 60104 ffffffffffffffffff01
+    option acme.shared.k_sfixed32 60105 f7ffffff
+    option acme.shared.k_sfixed64 60106 f5ffffffffffffff
+    option acme.shared.k_fixed64 60107 0d00000000000000
+    option acme.shared.k_float 60108 0000c03f
+    option acme.shared.k_double 60109 00000000000002c0
+    option acme.shared.k_bytes 60110 00ff
+    option acme.shared.k_enum 60111 01
+    option acme.shared.k_strings 60112 6f6e65
+    option acme.shared.k_strings 60112 -
+    option acme.shared.k_packed 60113 01
+    option acme.shared.k_packed 60113 d804
+    option acme.shared.k_doubles 60114 000000000000e03f
+    option acme.shared.k_doubles 60114 0000000000001040
+    option acme.shared.kgroup 60115 0a0767726f75706564
+    option acme.shared.k_int32 60116 ffffffffffffffffff01
+    option acme.shared.k_uint32 60117 ffffffff0f
+    option acme.shared.k_bool 60118 00
+  service acme.shop.Shop
+    option deprecated 33 01
+    option acme.shared.team 60003 72657461696c
+    method Get
+      input .acme.shop.Empty
+      output .acme.shop.Item

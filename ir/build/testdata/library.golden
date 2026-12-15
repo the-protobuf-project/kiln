@@ -1,0 +1,103 @@
+file acme/library/v1/library.proto
+  package acme.library.v1
+  syntax proto3
+  import google/api/annotations.proto
+  import google/api/client.proto
+  import google/api/field_behavior.proto
+  import google/api/resource.proto
+  import google/longrunning/operations.proto
+  import google/protobuf/descriptor.proto
+  option java_package 1 636f6d2e61636d652e6c6962726172792e7631
+  resource library.acme.com/Shelf
+    pattern shelves/{shelf}
+  resource library.acme.com/Author
+    pattern authors/{author}
+    pattern shelves/{shelf}/authors/{author}
+    singular author
+  message acme.library.v1.Audit
+    doc "Who answers for a message."
+    field owner 1 string json=owner
+    field strict 2 bool json=strict
+  message acme.library.v1.Book
+    doc "A book.\nIt has \"pages\"."
+    option deprecated 3 01
+    option acme.library.v1.audit 50003 0a0a6c696272617269616e731001
+    resource library.acme.com/Book
+      pattern shelves/{shelf}/books/{book}
+      singular book
+      plural books
+    oneof kind
+    oneof _subtitle synthetic
+    field name 1 string json=name behavior=identifier
+    field title 2 string json=title behavior=required
+      doc "The title."
+    field genre 3 .acme.library.v1.Genre json=genre
+    field tags 4 map<string,string> json=tags
+    field covers 5 map<int32,.acme.library.v1.Book.Cover> json=covers
+    field cover 6 .acme.library.v1.Book.Cover card=optional oneof=kind json=cover
+    field isbn 7 string card=optional oneof=kind json=isbn
+    field subtitle 8 string card=optional oneof=_subtitle json=subtitle
+    field authors 9 string card=repeated json=authors behavior=output_only,unordered_list
+      option deprecated 3 01
+      option acme.library.v1.hint 50001 736f72746564
+      option acme.library.v1.weights 50002 03
+      option acme.library.v1.weights 50002 f403
+    field format 10 .acme.library.v1.Book.Format json=format
+    field sequel 11 .acme.library.v1.Book card=optional json=sequel
+    field shelves 12 map<string,.acme.library.v1.Genre> json=shelfGenres
+    message acme.library.v1.Book.Cover
+      doc "The picture on the front."
+      field url 1 string json=url
+      field size 2 .acme.library.v1.Book.Cover.Size card=optional json=size
+      message acme.library.v1.Book.Cover.Size
+        doc "Nested two deep."
+        field width 1 int32 json=width
+        field height 2 int32 json=height
+    enum acme.library.v1.Book.Format
+      doc "How a book is bound."
+      value FORMAT_UNSPECIFIED 0
+      value HARDBACK 1
+        option deprecated 1 01
+  message acme.library.v1.GetBookRequest
+    field name 1 string json=name behavior=required ref=library.acme.com/Book
+  message acme.library.v1.ListBooksRequest
+    oneof _page_size synthetic
+    field parent 1 string json=parent child_ref=library.acme.com/Book
+    field page_size 2 int32 card=optional oneof=_page_size json=pageSize
+  message acme.library.v1.ImportBooksRequest
+    field parent 1 string json=parent
+    field books 2 .acme.library.v1.Book card=repeated json=books
+  message acme.library.v1.ImportBooksMetadata
+  enum acme.library.v1.Genre
+    option allow_alias 2 01
+    value GENRE_UNSPECIFIED 0
+    value FICTION 1
+      doc "Made up."
+    value NOVEL 1
+  service acme.library.v1.LibraryService
+    host library.acme.com
+    scope https://example.com/auth/library
+    scope https://example.com/auth/library.readonly
+    method GetBook
+      doc "Retrieves one book."
+      option idempotency_level 34 01
+      input .acme.library.v1.GetBookRequest
+      output .acme.library.v1.Book
+      http GET /v1/{name=shelves/*/books/*}
+      http POST /v1/books:get body=* response_body=title
+      http HEAD /v1/{name=shelves/*/books/*}
+      signature name
+      signature ""
+    method ListBooks
+      input .acme.library.v1.ListBooksRequest
+      output stream .acme.library.v1.Book
+      http GET /v1/{parent=shelves/*}/books
+      signature parent,page_size
+    method WatchBooks
+      input stream .acme.library.v1.ListBooksRequest
+      output stream .acme.library.v1.Book
+    method ImportBooks
+      input .acme.library.v1.ImportBooksRequest
+      output .google.longrunning.Operation
+      http POST /v1/{parent=shelves/*}/books:import body=books
+      lro response=Book metadata=ImportBooksMetadata

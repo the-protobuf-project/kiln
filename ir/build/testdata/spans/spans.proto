@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package spans;
+
+// Ünïcödé in a comment does not move anything.
+message /* héllo → wörld */ Plain {
+	string tabbed = 1;
+	/* ñ */	string both = 2 [json_name = "bœth", deprecated = true];
+  /* 日本語 */ Kind kind = 3;
+	message	Inner	{
+		/* é */ int32	deep = 1;
+	}
+}
+
+enum /* ± */ Kind {
+	KIND_UNSPECIFIED = 0;
+  /* “quoted” */ KIND_FREE = 1 [deprecated = true];
+}
+
+service /* ∑ */ Echo {
+	/* ü */	rpc Say(Plain) returns (Plain) { option deprecated = true; }
+}

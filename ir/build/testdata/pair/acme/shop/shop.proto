@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package acme.shop;
+
+import "acme/shared/options.proto";
+
+// One thing for sale.
+message Item {
+  string title = 1 [
+    (acme.shared.display) = {label: "Title" width: 40},
+    (acme.shared.marks) = 1,
+    (acme.shared.marks) = 2
+  ];
+  acme.shared.Display display = 3;
+}
+
+message Empty {
+  option (acme.shared.k_sint32) = -3;
+  option (acme.shared.k_sint64) = -5000000000;
+  option (acme.shared.k_int64) = -7;
+  option (acme.shared.k_uint64) = 18446744073709551615;
+  option (acme.shared.k_sfixed32) = -9;
+  option (acme.shared.k_sfixed64) = -11;
+  option (acme.shared.k_fixed64) = 13;
+  option (acme.shared.k_float) = 1.5;
+  option (acme.shared.k_double) = -2.25;
+  option (acme.shared.k_bytes) = "\x00\xff";
+  option (acme.shared.k_enum) = UNIT_EACH;
+  option (acme.shared.k_strings) = "one";
+  option (acme.shared.k_strings) = "";
+  option (acme.shared.k_packed) = -1;
+  option (acme.shared.k_packed) = 300;
+  option (acme.shared.k_doubles) = 0.5;
+  option (acme.shared.k_doubles) = 4;
+  option (acme.shared.kgroup) = {note: "grouped"};
+  option (acme.shared.k_int32) = -1;
+  option (acme.shared.k_uint32) = 4294967295;
+  option (acme.shared.k_bool) = false;
+}
+
+service Shop {
+  option (acme.shared.team) = "retail";
+  option deprecated = true;
+
+  rpc Get(Empty) returns (Item);
+}
