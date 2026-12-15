@@ -1,0 +1,6 @@
+syntax = "proto3";
+
+message Shelf {
+	string shelfName = 1; // naïve café
+		int32 größe = 2; // 本棚 size = 3
+}

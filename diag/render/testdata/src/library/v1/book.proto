@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package library.v1;
+
+// Book is a book in the library.
+message Book {
+  // name is the resource name.
+  string name = 1;
+
+  // displayName is the title.
+  // It is shown to readers.
+  string displayName = 2;
+
+  string name_alias = 1;
+}

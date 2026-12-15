@@ -1,0 +1,11 @@
+error[kiln::duplicate-field-number]: field number 1 is used twice in message "Book"
+  --> library/v1/book.proto:14:23
+   |
+ 8 |   string name = 1;
+   |                 - first used here
+...
+14 |   string name_alias = 1;
+   |                       ^
+   = note: every field of a message needs its own number
+
+1 error

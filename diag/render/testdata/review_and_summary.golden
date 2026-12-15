@@ -1,0 +1,26 @@
+warning[core::0140::lower-snake]: field "displayName" should be lower_snake_case
+  --> library/v1/book.proto:12:10
+   |
+12 |   string displayName = 2;
+   |          ^^^^^^^^^^^
+   = note: field names are lower_snake_case so every language can map them
+   = help: see https://google.aip.dev/140
+help: rename it
+   |
+12 |   string display_name = 2;
+   |          ~~~~~~~~~~~~
+
+warning[core::0192::has-comments]: field "name_alias" has no comment
+  --> library/v1/book.proto:14:10
+   |
+14 |   string name_alias = 1;
+   |          ^^^^^^^^^^
+help: add a comment (has-placeholders)
+   |
+14 |   // TODO: describe name_alias.
+   | ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+15 |   string name_alias = 1;
+
+error[kiln::parse]: no input files
+
+2 warnings, 1 error
