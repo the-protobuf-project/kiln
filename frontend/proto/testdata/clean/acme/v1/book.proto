@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package acme.v1;
+
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+import "google/longrunning/operations.proto";
+import "google/protobuf/timestamp.proto";
+import "google/type/money.proto";
+
+// Library keeps books.
+service Library {
+  // GetBook returns one book.
+  rpc GetBook(GetBookRequest) returns (Book) {
+    option (google.api.http) = {get: "/v1/{name=books/*}"};
+  }
+  // ImportBooks starts an import.
+  rpc ImportBooks(GetBookRequest) returns (google.longrunning.Operation);
+}
+
+// Book is one book.
+message Book {
+  // The resource name.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  google.protobuf.Timestamp create_time = 2;
+  google.type.Money price = 3;
+}
+
+// GetBookRequest asks for one book.
+message GetBookRequest {
+  string name = 1 [(google.api.field_behavior) = REQUIRED];
+}

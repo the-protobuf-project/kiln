@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package lib;
+
+import "lib/author.proto";
+
+message Book {
+  Author author = 1;
+  Genre genre = 2;
+}
