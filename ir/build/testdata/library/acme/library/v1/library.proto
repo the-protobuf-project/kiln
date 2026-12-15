@@ -1,0 +1,165 @@
+syntax = "proto3";
+
+package acme.library.v1;
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/longrunning/operations.proto";
+import "google/protobuf/descriptor.proto";
+
+option java_package = "com.acme.library.v1";
+option (google.api.resource_definition) = {
+  type: "library.acme.com/Shelf"
+  pattern: "shelves/{shelf}"
+};
+option (google.api.resource_definition) = {
+  type: "library.acme.com/Author"
+  pattern: "authors/{author}"
+  pattern: "shelves/{shelf}/authors/{author}"
+  singular: "author"
+};
+
+extend google.protobuf.FieldOptions {
+  // A hint for tools.
+  string hint = 50001;
+  repeated int32 weights = 50002;
+}
+
+extend google.protobuf.MessageOptions {
+  Audit audit = 50003;
+}
+
+// Who answers for a message.
+message Audit {
+  string owner = 1;
+  bool strict = 2;
+}
+
+// A book.
+// It has "pages".
+message Book {
+  option (google.api.resource) = {
+    type: "library.acme.com/Book"
+    pattern: "shelves/{shelf}/books/{book}"
+    singular: "book"
+    plural: "books"
+  };
+  option (audit).owner = "librarians";
+  option (audit).strict = true;
+  option deprecated = true;
+
+  // How a book is bound.
+  enum Format {
+    FORMAT_UNSPECIFIED = 0;
+    HARDBACK = 1 [deprecated = true];
+  }
+
+  // The picture on the front.
+  message Cover {
+    string url = 1;
+    // Nested two deep.
+    message Size {
+      int32 width = 1;
+      int32 height = 2;
+    }
+    Size size = 2;
+  }
+
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // The title.
+  string title = 2 [(google.api.field_behavior) = REQUIRED];
+  Genre genre = 3;
+  map<string, string> tags = 4;
+  map<int32, Cover> covers = 5;
+  oneof kind {
+    Cover cover = 6;
+    string isbn = 7;
+  }
+  optional string subtitle = 8;
+  repeated string authors = 9 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (google.api.field_behavior) = UNORDERED_LIST,
+    (weights) = 3,
+    (weights) = 500,
+    (hint) = "sorted",
+    deprecated = true
+  ];
+  Format format = 10;
+  Book sequel = 11;
+  map<string, Genre> shelves = 12 [json_name = "shelfGenres"];
+}
+
+enum Genre {
+  option allow_alias = true;
+  GENRE_UNSPECIFIED = 0;
+  // Made up.
+  FICTION = 1;
+  NOVEL = 1;
+}
+
+message GetBookRequest {
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {type: "library.acme.com/Book"}
+  ];
+}
+
+message ListBooksRequest {
+  string parent = 1 [(google.api.resource_reference).child_type = "library.acme.com/Book"];
+  optional int32 page_size = 2;
+}
+
+message ImportBooksRequest {
+  string parent = 1;
+  repeated Book books = 2;
+}
+
+message ImportBooksMetadata {}
+
+service LibraryService {
+  option (google.api.default_host) = "library.acme.com";
+  option (google.api.oauth_scopes) =
+      "https://example.com/auth/library,"
+      "https://example.com/auth/library.readonly";
+
+  // Retrieves one book.
+  rpc GetBook(GetBookRequest) returns (Book) {
+    option (google.api.http) = {
+      get: "/v1/{name=shelves/*/books/*}"
+      additional_bindings {
+        post: "/v1/books:get"
+        body: "*"
+        response_body: "title"
+      }
+      additional_bindings {
+        custom {
+          kind: "HEAD"
+          path: "/v1/{name=shelves/*/books/*}"
+        }
+      }
+    };
+    option (google.api.method_signature) = "name";
+    option (google.api.method_signature) = "";
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
+  rpc ListBooks(ListBooksRequest) returns (stream Book) {
+    option (google.api.http).get = "/v1/{parent=shelves/*}/books";
+    option (google.api.method_signature) = "parent, page_size";
+  }
+
+  rpc WatchBooks(stream ListBooksRequest) returns (stream Book);
+
+  rpc ImportBooks(ImportBooksRequest) returns (google.longrunning.Operation) {
+    option (google.api.http) = {
+      post: "/v1/{parent=shelves/*}/books:import"
+      body: "books"
+    };
+    option (google.longrunning.operation_info) = {
+      response_type: "Book"
+      metadata_type: "ImportBooksMetadata"
+    };
+  }
+}

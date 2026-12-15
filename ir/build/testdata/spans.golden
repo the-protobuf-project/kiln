@@ -1,0 +1,25 @@
+file spans.proto
+  package spans
+  syntax proto3
+  message spans.Plain
+    doc "Ünïcödé in a comment does not move anything."
+    field tabbed 1 string json=tabbed
+    field both 2 string json=bœth
+      doc "ñ "
+      option deprecated 3 01
+    field kind 3 .spans.Kind json=kind
+      doc "日本語 "
+    message spans.Plain.Inner
+      field deep 1 int32 json=deep
+        doc "é "
+  enum spans.Kind
+    value KIND_UNSPECIFIED 0
+    value KIND_FREE 1
+      doc "“quoted” "
+      option deprecated 1 01
+  service spans.Echo
+    method Say
+      doc "ü "
+      option deprecated 33 01
+      input .spans.Plain
+      output .spans.Plain

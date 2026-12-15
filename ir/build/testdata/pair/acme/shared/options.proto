@@ -1,0 +1,51 @@
+syntax = "proto2";
+
+package acme.shared;
+
+import "google/protobuf/descriptor.proto";
+
+// How a field is shown.
+message Display {
+  required string label = 1;
+  optional int32 width = 2 [default = 80];
+  repeated fixed32 stops = 3 [packed = true];
+  optional Unit unit = 4;
+}
+
+extend google.protobuf.FieldOptions {
+  optional Display display = 60001;
+  repeated fixed32 marks = 60002 [packed = true];
+}
+
+// One option of every scalar type, so each encoding is exercised.
+extend google.protobuf.MessageOptions {
+  optional sint32 k_sint32 = 60101;
+  optional sint64 k_sint64 = 60102;
+  optional int64 k_int64 = 60103;
+  optional uint64 k_uint64 = 60104;
+  optional sfixed32 k_sfixed32 = 60105;
+  optional sfixed64 k_sfixed64 = 60106;
+  optional fixed64 k_fixed64 = 60107;
+  optional float k_float = 60108;
+  optional double k_double = 60109;
+  optional bytes k_bytes = 60110;
+  optional Unit k_enum = 60111;
+  repeated string k_strings = 60112;
+  repeated sint32 k_packed = 60113 [packed = true];
+  repeated double k_doubles = 60114 [packed = true];
+  optional group KGroup = 60115 {
+    optional string note = 1;
+  }
+  optional int32 k_int32 = 60116;
+  optional uint32 k_uint32 = 60117;
+  optional bool k_bool = 60118;
+}
+
+extend google.protobuf.ServiceOptions {
+  optional string team = 60003;
+}
+
+enum Unit {
+  UNIT_UNKNOWN = 0;
+  UNIT_EACH = 1;
+}
