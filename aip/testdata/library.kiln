@@ -1,0 +1,159 @@
+# The fixture of the aip tests. The resources are declared in one file and
+# the methods that operate on them in another.
+file google/protobuf/wkt.proto
+  package google.protobuf
+  message google.protobuf.Empty
+  message google.protobuf.FieldMask
+    field paths 1 string card=repeated
+  message google.protobuf.Timestamp
+    field seconds 1 int64
+file lib/resources.proto
+  package lib
+  resource lib.example.com/User
+    pattern users/{user}
+  message lib.Shelf
+    doc "A shelf"
+    resource lib.example.com/Shelf
+      pattern shelves/{shelf_id}
+    field name 1 string
+    field label 2 string behavior=required
+    field create_time 3 .google.protobuf.Timestamp card=optional behavior=output_only
+  message lib.Book
+    doc "A book. It sits on a shelf."
+    resource lib.example.com/Book
+      pattern shelves/{shelf}/books/{book}
+      pattern publishers/{publisher}/books/{book}
+    field name 1 string
+    field id 2 string behavior=identifier
+    field isbn 3 string behavior=required,immutable
+    field shelf 4 string ref=lib.example.com/Shelf
+    field create_time 5 .google.protobuf.Timestamp card=optional behavior=output_only
+    field update_time 6 .google.protobuf.Timestamp card=optional behavior=output_only
+    field delete_time 7 .google.protobuf.Timestamp card=optional behavior=output_only
+    field expire_time 8 string
+  message lib.Publisher
+    resource lib.example.com/Publisher
+      pattern publishers/{publisher}
+    field title 1 string
+  message lib.Page
+    resource lib.example.com/Page
+      pattern shelves/{shelf}/books/{book}/pages/{page}
+    field name 1 string
+    field delete_time 2 .google.protobuf.Timestamp card=repeated
+  message lib.Settings
+    resource lib.example.com/Settings
+      pattern users/{user}/settings
+    field name 1 string
+  message lib.Box
+    resource lib.example.com/Box
+      pattern not a pattern
+      pattern archives/{archive}/boxes/{box}
+    field name 1 int32
+file lib/service.proto
+  package lib
+  import lib/resources.proto
+  message lib.GetBookRequest
+    field name 1 string behavior=required ref=lib.example.com/Book
+  message lib.GetShelfRequest
+    field name 1 string ref=lib.example.com/Shelf
+  message lib.ListBooksRequest
+    field parent 1 string behavior=required child_ref=lib.example.com/Book
+    field page_size 2 int32
+    field page_token 3 string
+  message lib.ListBooksResponse
+    field books 1 .lib.Book card=repeated
+    field next_page_token 2 string
+  message lib.CreateBookRequest
+    field parent 1 string child_ref=lib.example.com/Book
+    field book 2 .lib.Book behavior=required
+  message lib.UpdateBookRequest
+    field book 1 .lib.Book
+    field update_mask 2 .google.protobuf.FieldMask
+  message lib.UpdateShelfRequest
+    field shelf 1 .lib.Shelf
+  message lib.DeleteBookRequest
+    field name 1 string ref=lib.example.com/Book
+  message lib.DeleteShelfRequest
+    field name 1 string ref=lib.example.com/Shelf
+  message lib.UndeleteBookRequest
+    field name 1 string ref=lib.example.com/Book
+  message lib.BatchGetBooksRequest
+    field names 1 string card=repeated ref=lib.example.com/Book
+  message lib.BatchGetBooksResponse
+    field books 1 .lib.Book card=repeated
+  message lib.BatchDeleteBooksRequest
+    field names 1 string card=repeated ref=lib.example.com/Book
+  message lib.ArchiveBookRequest
+    field name 1 string ref=lib.example.com/Book
+  message lib.ExpungeBookRequest
+    field name 1 string ref=lib.example.com/Book
+  message lib.SearchBooksRequest
+    field query 1 string
+    field anything 2 string ref=*
+    field missing 3 string ref=lib.example.com/Missing
+    field orphan 4 string child_ref=lib.example.com/Shelf
+  message lib.CountBooksRequest
+    field parent 1 string
+  message lib.CountBooksResponse
+    field count 1 int32
+  service lib.Library
+    host library.example.com
+    method GetBook
+      doc "Retrieves one book.\nIt fails, e.g. with NOT_FOUND, when\nthere is none. Second sentence.\n\nSecond paragraph."
+      input .lib.GetBookRequest
+      output .lib.Book
+      http GET /v1/{name=shelves/*/books/*}
+    method GetShelf
+      input .lib.GetShelfRequest
+      output .lib.Shelf
+    method ListBooks
+      input .lib.ListBooksRequest
+      output .lib.ListBooksResponse
+      http GET /v1/{parent=shelves/*}/books
+    method CreateBook
+      input .lib.CreateBookRequest
+      output .lib.Book
+      http POST /v1/{parent=shelves/*}/books body=book
+    method UpdateBook
+      input .lib.UpdateBookRequest
+      output .lib.Book
+      http PATCH /v1/{book.name=shelves/*/books/*} body=book
+    method UpdateShelf
+      input .lib.UpdateShelfRequest
+      output .lib.Shelf
+      http PUT /v1/{shelf.name=shelves/*} body=shelf
+    method DeleteBook
+      input .lib.DeleteBookRequest
+      output .lib.Book
+      http DELETE /v1/{name=shelves/*/books/*}
+    method DeleteShelf
+      input .lib.DeleteShelfRequest
+      output .google.protobuf.Empty
+    method UndeleteBook
+      input .lib.UndeleteBookRequest
+      output .lib.Book
+      http POST /v1/{name=shelves/*/books/*}:undelete body=*
+    method BatchGetBooks
+      input .lib.BatchGetBooksRequest
+      output .lib.BatchGetBooksResponse
+      http GET /v1/books:batchGet
+    method BatchDeleteBooks
+      input .lib.BatchDeleteBooksRequest
+      output .google.protobuf.Empty
+      http POST /v1/books:batchDelete body=*
+    method ArchiveBook
+      input .lib.ArchiveBookRequest
+      output .lib.Book
+    method ExpungeBook
+      input .lib.ExpungeBookRequest
+      output .google.protobuf.Empty
+      http POST /v1/{name=shelves/*/books/*}:expunge body=*
+    method SearchBooks
+      input .lib.SearchBooksRequest
+      output .lib.ListBooksResponse
+      http POST /v1/books:search body=*
+    method CountBooks
+      input .lib.CountBooksRequest
+      output .lib.CountBooksResponse
+      http GET /v1/{parent=shelves/*}/books:count
+  service lib.Bare

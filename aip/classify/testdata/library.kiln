@@ -1,0 +1,255 @@
+# The fixture of the classify tests. Every standard class has a method with
+# the right shape and one with the right name and the wrong shape. The
+# resources are declared in one file and the methods in another.
+file google/protobuf/wkt.proto
+  package google.protobuf
+  message google.protobuf.Empty
+  message google.protobuf.FieldMask
+    field paths 1 string card=repeated
+file google/longrunning/operations.proto
+  package google.longrunning
+  message google.longrunning.Operation
+    field name 1 string
+file lib/resources.proto
+  package lib
+  message lib.Shelf
+    resource lib.example.com/Shelf
+      pattern shelves/{shelf}
+    field name 1 string
+  message lib.Book
+    resource lib.example.com/Book
+      pattern shelves/{shelf}/books/{book}
+      pattern publishers/{publisher}/books/{book}
+    field name 1 string
+  message lib.Note
+    field name 1 string
+  message lib.Policy
+    field version 1 int32
+file lib/service.proto
+  package lib
+  import lib/resources.proto
+  message lib.GetBookRequest
+    field name 1 string behavior=required ref=lib.example.com/Book
+  message lib.GetShelfRequest
+    field name 1 string
+  message lib.GetShelfResponse
+    field shelf 1 .lib.Shelf
+  message lib.GetNoteRequest
+    field name 1 string
+  message lib.GetIamPolicyRequest
+    field resource 1 string ref=*
+  message lib.GetPageRequest
+    field page_id 1 string
+  message lib.ListBooksRequest
+    field parent 1 string child_ref=lib.example.com/Book
+    field page_size 2 int32
+    field page_token 3 string
+  message lib.ListBooksResponse
+    field books 1 .lib.Book card=repeated
+    field next_page_token 2 string
+  message lib.ListShelvesRequest
+    field page_size 1 int32
+  message lib.ListShelvesResponse
+    field shelves 1 .lib.Shelf card=repeated
+    field next_page_token 2 string
+  message lib.CreateBookRequest
+    field parent 1 string child_ref=lib.example.com/Book
+    field book_id 2 string
+    field book 3 .lib.Book
+  message lib.CreateShelfRequest
+    field shelf 1 .lib.Shelf
+  message lib.CreateNoteRequest
+    field parent 1 string
+  message lib.UpdateBookRequest
+    field book 1 .lib.Book
+    field update_mask 2 .google.protobuf.FieldMask
+  message lib.UpdateShelfRequest
+    field shelf 1 .lib.Shelf
+    field update_mask 2 string
+  message lib.DeleteBookRequest
+    field name 1 string ref=lib.example.com/Book
+  message lib.DeleteShelfRequest
+    field name 1 string
+  message lib.DeleteNoteRequest
+    field name 1 string
+  message lib.DeletePageRequest
+    field name 1 string
+  message lib.DeletePageResponse
+  message lib.UndeleteShelfRequest
+    field name 1 string ref=lib.example.com/Shelf
+  message lib.UndeleteBookRequest
+    field name 1 string ref=lib.example.com/Book
+  message lib.BatchGetBooksRequest
+    field parent 1 string
+    field names 2 string card=repeated ref=lib.example.com/Book
+  message lib.BatchGetBooksResponse
+    field books 1 .lib.Book card=repeated
+  message lib.BatchGetShelvesRequest
+    field parent 1 string
+  message lib.BatchGetShelvesResponse
+    field shelves 1 .lib.Shelf card=repeated
+  message lib.BatchCreateBooksRequest
+    field parent 1 string
+    field requests 2 .lib.CreateBookRequest card=repeated
+  message lib.BatchCreateBooksResponse
+    field books 1 .lib.Book card=repeated
+  message lib.BatchCreateShelvesRequest
+    field requests 1 .lib.CreateShelfRequest card=repeated
+  message lib.BatchCreateShelvesResponse
+    field count 1 int32
+  message lib.BatchUpdateBooksRequest
+    field requests 1 .lib.UpdateBookRequest card=repeated
+  message lib.BatchUpdateBooksResponse
+    field books 1 .lib.Book card=repeated
+  message lib.BatchUpdateShelvesRequest
+    field shelves 1 .lib.Shelf card=repeated
+  message lib.BatchUpdateShelvesResponse
+    field shelves 1 .lib.Shelf card=repeated
+  message lib.BatchDeleteBooksRequest
+    field names 1 string card=repeated ref=lib.example.com/Book
+  message lib.BatchDeleteNotesRequest
+    field requests 1 .lib.DeleteNoteRequest card=repeated
+  message lib.BatchDeleteShelvesRequest
+    field names 1 string card=repeated
+  message lib.ArchiveBookRequest
+    field name 1 string ref=lib.example.com/Book
+  message lib.ArchiveBookResponse
+  message lib.SearchBooksRequest
+    field query 1 string
+  message lib.SearchBooksResponse
+    field books 1 .lib.Book card=repeated
+  message lib.TranslateTextRequest
+    field text 1 string
+  message lib.TranslateTextResponse
+    field text 1 string
+  service lib.Library
+    method GetBook
+      input .lib.GetBookRequest
+      output .lib.Book
+      http GET /v1/{name=shelves/*/books/*}
+    method GetShelf
+      input .lib.GetShelfRequest
+      output .lib.GetShelfResponse
+      http GET /v1/{name=shelves/*}
+    method GetNote
+      input .lib.GetNoteRequest
+      output .lib.Note
+    method GetIamPolicy
+      input .lib.GetIamPolicyRequest
+      output .lib.Policy
+      http POST /v1/{resource=shelves/*}:getIamPolicy body=*
+    method GetPage
+      input .lib.GetPageRequest
+      output .lib.Book
+    method ListBooks
+      input .lib.ListBooksRequest
+      output .lib.ListBooksResponse
+      http GET /v1/{parent=shelves/*}/books
+    method ListShelves
+      input .lib.ListShelvesRequest
+      output .lib.ListShelvesResponse
+      http GET /v1/shelves
+    method CreateBook
+      input .lib.CreateBookRequest
+      output .lib.Book
+      http POST /v1/{parent=shelves/*}/books body=book
+    method CreateShelf
+      input .lib.CreateShelfRequest
+      output .google.longrunning.Operation
+      http POST /v1/shelves body=shelf
+      lro response=Shelf metadata=OperationMetadata
+    method CreateNote
+      input .lib.CreateNoteRequest
+      output .lib.Note
+    method UpdateBook
+      input .lib.UpdateBookRequest
+      output .lib.Book
+      http PATCH /v1/{book.name=shelves/*/books/*} body=book
+    method UpdateShelf
+      input .lib.UpdateShelfRequest
+      output .lib.Shelf
+      http PATCH /v1/{shelf.name=shelves/*} body=shelf
+    method DeleteBook
+      input .lib.DeleteBookRequest
+      output .google.protobuf.Empty
+      http DELETE /v1/{name=shelves/*/books/*}
+    method DeleteShelf
+      input .lib.DeleteShelfRequest
+      output .lib.Shelf
+      http DELETE /v1/{name=shelves/*}
+    method DeleteNote
+      input .lib.DeleteNoteRequest
+      output .google.longrunning.Operation
+      lro response=google.protobuf.Empty metadata=OperationMetadata
+    method DeletePage
+      input .lib.DeletePageRequest
+      output .lib.DeletePageResponse
+    method UndeleteShelf
+      input .lib.UndeleteShelfRequest
+      output .lib.Shelf
+      http POST /v1/{name=shelves/*}:undelete body=*
+    method UndeleteBook
+      input .lib.UndeleteBookRequest
+      output .google.protobuf.Empty
+    method BatchGetBooks
+      input .lib.BatchGetBooksRequest
+      output .lib.BatchGetBooksResponse
+      http GET /v1/{parent=shelves/*}/books:batchGet
+    method BatchGetShelves
+      input .lib.BatchGetShelvesRequest
+      output .lib.BatchGetShelvesResponse
+      http GET /v1/shelves:batchGet
+    method BatchCreateBooks
+      input .lib.BatchCreateBooksRequest
+      output .lib.BatchCreateBooksResponse
+      http POST /v1/{parent=shelves/*}/books:batchCreate body=*
+    method BatchCreateShelves
+      input .lib.BatchCreateShelvesRequest
+      output .lib.BatchCreateShelvesResponse
+    method BatchUpdateBooks
+      input .lib.BatchUpdateBooksRequest
+      output .google.longrunning.Operation
+      http POST /v1/{parent=shelves/*}/books:batchUpdate body=*
+      lro response=lib.BatchUpdateBooksResponse metadata=OperationMetadata
+    method BatchUpdateShelves
+      input .lib.BatchUpdateShelvesRequest
+      output .lib.BatchUpdateShelvesResponse
+    method BatchDeleteBooks
+      input .lib.BatchDeleteBooksRequest
+      output .google.protobuf.Empty
+      http POST /v1/{parent=shelves/*}/books:batchDelete body=*
+    method BatchDeleteNotes
+      input .lib.BatchDeleteNotesRequest
+      output .google.protobuf.Empty
+    method BatchDeleteShelves
+      input .lib.BatchDeleteShelvesRequest
+      output .google.protobuf.Empty
+      http DELETE /v1/shelves:batchDelete
+    method ArchiveBook
+      input .lib.ArchiveBookRequest
+      output .lib.ArchiveBookResponse
+      http POST /v1/{name=shelves/*/books/*}:archive body=*
+    method SearchBooks
+      input .lib.SearchBooksRequest
+      output .lib.SearchBooksResponse
+      http GET /v1/books:search
+    method TranslateText
+      input .lib.TranslateTextRequest
+      output .lib.TranslateTextResponse
+  service lib.Odd
+    method GetBook
+      input .lib.GetBookRequest
+      output stream .lib.Book
+    method ListBooks
+      input .lib.ListBooksRequest
+      output .lib.ListBooksResponse
+      http POST /v1/{parent=shelves/*}/books:list body=*
+    method DeleteBook
+      input .lib.GetBookRequest
+      output .google.protobuf.Empty
+    method CreateShelf
+      input .lib.CreateShelfRequest
+      output .google.longrunning.Operation
+    method Getaway
+      input .lib.GetBookRequest
+      output .lib.Book
