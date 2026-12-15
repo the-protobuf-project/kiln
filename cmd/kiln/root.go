@@ -43,7 +43,7 @@ func newRoot() *cobra.Command {
 		SilenceUsage:  true,
 		SilenceErrors: true,
 	}
-	root.AddCommand(newIR(), &cobra.Command{
+	root.AddCommand(newIR(), newExplain(), &cobra.Command{
 		Use:   "version",
 		Short: "Print the version",
 		Args:  cobra.NoArgs,
@@ -52,6 +52,30 @@ func newRoot() *cobra.Command {
 		},
 	})
 	return root
+}
+
+// build loads the protos under paths, calls use with the result when the
+// build succeeded, and then prints every diagnostic, including the ones use
+// caused, to the command's stderr. With no paths it loads the current
+// directory.
+func build(cmd *cobra.Command, paths, includes []string, use func(*driver.Result) error) error {
+	if len(paths) == 0 {
+		paths = []string{"."}
+	}
+	var found diag.Collector
+	res, err := driver.Load(cmd.Context(), driver.Options{Inputs: paths, ImportPaths: includes}, &found)
+	if err == nil {
+		err = use(res)
+	}
+	if rerr := report(cmd.ErrOrStderr(), res.Sources, found.All()); rerr != nil {
+		return rerr
+	}
+	return err
+}
+
+// includeFlag adds the -I flag to cmd and returns where its values land.
+func includeFlag(cmd *cobra.Command) *[]string {
+	return cmd.Flags().StringSliceP("include", "I", nil, "directory to resolve imports against (repeatable)")
 }
 
 // report renders ds to w, in colour when w is a terminal that wants it.

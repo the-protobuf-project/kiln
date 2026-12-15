@@ -7,7 +7,6 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/the-protobuf-project/kiln/diag"
 	"github.com/the-protobuf-project/kiln/driver"
 	"github.com/the-protobuf-project/kiln/ir/text"
 )
@@ -22,10 +21,9 @@ func newIR() *cobra.Command {
 // newIRDump returns "kiln ir dump".
 func newIRDump() *cobra.Command {
 	var (
-		format   string
-		level    string
-		includes []string
-		deps     bool
+		format string
+		level  string
+		deps   bool
 	)
 	cmd := &cobra.Command{
 		Use:   "dump [paths...]",
@@ -35,24 +33,16 @@ func newIRDump() *cobra.Command {
 			"paths; --deps adds every file they import. The json format is provisional:\n" +
 			"it always holds the whole module, and its shape will change when the\n" +
 			"kiln.ir.v1 schema is published.",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			if level != "l1" {
-				return fmt.Errorf("level %q is not built yet; only l1 is", level)
-			}
-			if format != "text" && format != "json" {
-				return fmt.Errorf("format %q is not known; use text or json", format)
-			}
-			if len(args) == 0 {
-				args = []string{"."}
-			}
-			var found diag.Collector
-			res, err := driver.Load(cmd.Context(), driver.Options{Inputs: args, ImportPaths: includes}, &found)
-			if rerr := report(cmd.ErrOrStderr(), res.Sources, found.All()); rerr != nil {
-				return rerr
-			}
-			if err != nil {
-				return err
-			}
+	}
+	includes := includeFlag(cmd)
+	cmd.RunE = func(cmd *cobra.Command, args []string) error {
+		if level != "l1" {
+			return fmt.Errorf("level %q is not built yet; only l1 is", level)
+		}
+		if format != "text" && format != "json" {
+			return fmt.Errorf("format %q is not known; use text or json", format)
+		}
+		return build(cmd, args, *includes, func(res *driver.Result) error {
 			out := cmd.OutOrStdout()
 			if format == "json" {
 				enc := json.NewEncoder(out)
@@ -63,13 +53,12 @@ func newIRDump() *cobra.Command {
 			if deps {
 				dump = text.Print(res.Module)
 			}
-			_, err = io.WriteString(out, dump)
+			_, err := io.WriteString(out, dump)
 			return err
-		},
+		})
 	}
 	cmd.Flags().StringVar(&format, "format", "text", "output format: text or json")
 	cmd.Flags().StringVar(&level, "level", "l1", "IR level to print")
 	cmd.Flags().BoolVar(&deps, "deps", false, "also print the files the inputs import")
-	cmd.Flags().StringSliceVarP(&includes, "include", "I", nil, "directory to resolve imports against (repeatable)")
 	return cmd
 }
