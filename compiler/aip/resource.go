@@ -15,8 +15,8 @@ import (
 //
 // A resource with several patterns can have several parents. The patterns
 // are tried in the order written and the first one with a parent in the
-// module decides. When two resources have the pattern looked for, the one
-// declared first is used. Parent is the zero Ref for a top-level resource,
+// module decides. When several resources have the pattern looked for, the one
+// whose package is nearest is used; see ir.Module.Nearest. Parent is the zero Ref for a top-level resource,
 // and for one whose parent is not in the module.
 var Parent = &fact.Key[ir.Ref]{
 	ID: "aip.parent", Kind: ir.KindResource,
@@ -42,11 +42,12 @@ var Parent = &fact.Key[ir.Ref]{
 	}),
 }
 
-// withPattern returns the first resource of m, other than the one at index
-// skip, that has a pattern matching want. It returns the zero Ref when
-// there is none.
+// withPattern returns the resource of m, other than the one at index skip,
+// that has a pattern matching want, and the one nearest to skip when there
+// are several. It returns the zero Ref when there is none.
 func withPattern(m *ir.Module, want pattern.Pattern, skip uint32) ir.Ref {
 	slashes := len(want.Segments) - 1
+	var found []ir.Ref
 	for i := range m.Resources {
 		if uint32(i) == skip {
 			continue
@@ -57,9 +58,10 @@ func withPattern(m *ir.Module, want pattern.Pattern, skip uint32) ir.Ref {
 				continue
 			}
 			if p, err := pattern.Parse(text); err == nil && p.Matches(want) {
-				return ir.Ref{Kind: ir.KindResource, Index: uint32(i)}
+				found = append(found, ir.Ref{Kind: ir.KindResource, Index: uint32(i)})
+				break
 			}
 		}
 	}
-	return ir.Ref{}
+	return m.Nearest(found, m.PackageOf(ir.Ref{Kind: ir.KindResource, Index: skip}))
 }

@@ -37,22 +37,19 @@ func Select(m *ir.Module, selector string, kind ir.Kind) []ir.Ref {
 	return out
 }
 
-// resource selects by resource type: the resource itself, or its message
-// when the fact is about messages.
+// resource selects by resource type: every declaration of the resource, or
+// the messages they are on when the fact is about messages.
 func resource(m *ir.Module, typ string, kind ir.Kind) []ir.Ref {
-	r, ok := m.Resource(typ)
-	if !ok {
-		return nil
-	}
-	switch kind {
-	case ir.KindResource, ir.KindInvalid:
-		return []ir.Ref{r}
-	case ir.KindMessage:
-		if msg := m.Resources[r.Index].Message; !msg.IsZero() {
-			return []ir.Ref{msg}
+	var out []ir.Ref
+	for _, r := range m.ResourcesOf(typ) {
+		switch msg := m.Resources[r.Index].Message; {
+		case kind == ir.KindResource || kind == ir.KindInvalid:
+			out = append(out, r)
+		case kind == ir.KindMessage && !msg.IsZero():
+			out = append(out, msg)
 		}
 	}
-	return nil
+	return out
 }
 
 // glob reports whether the name elements match the pattern elements. A

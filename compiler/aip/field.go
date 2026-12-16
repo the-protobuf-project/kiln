@@ -50,9 +50,9 @@ var References = &fact.Key[ir.Ref]{
 			return ir.Ref{}, false
 		}
 		if f.Reference.Type != "" {
-			return q.Module().Resource(f.Reference.Type)
+			return q.Module().ResourceFrom(f.Reference.Type, q.Module().PackageOf(r))
 		}
-		child, ok := q.Module().Resource(f.Reference.ChildType)
+		child, ok := q.Module().ResourceFrom(f.Reference.ChildType, q.Module().PackageOf(r))
 		if !ok {
 			return ir.Ref{}, false
 		}

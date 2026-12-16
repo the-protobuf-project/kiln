@@ -95,13 +95,20 @@ func route(path string) string {
 	})
 }
 
-// resource compares an old resource with the new one of the same type.
+// resource compares an old resource with the new one of the same type: the
+// one nearest to its package, which for a resource message must be in it.
 func (c *comparison) resource(was *ir.Resource) {
-	r, ok := c.new.Resource(was.Name)
-	if !ok {
-		if c.lost(was.Message) {
-			return
-		}
+	if c.lost(was.Message) {
+		return
+	}
+	pkg := c.old.Files[was.File].Package
+	all := c.new.ResourcesOf(was.Name)
+	if !was.Message.IsZero() {
+		// Another version of the API having the resource does not help.
+		all = slices.DeleteFunc(slices.Clone(all), func(r ir.Ref) bool { return c.new.PackageOf(r) != pkg })
+	}
+	r := c.new.Nearest(all, pkg)
+	if r.IsZero() {
 		c.report(CodeRemoved, &was.Node, c.parent(was.Message), true, "resource type %s was removed", was.Name)
 		return
 	}
