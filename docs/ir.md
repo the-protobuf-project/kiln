@@ -28,6 +28,7 @@ interface Document {
 /** What every declaration has. */
 interface Node {
   name: string; // the full name, the type of a resource, or the path of a file
+  file?: string; // the file it is written in, when that is not the one it is listed under
   comment?: string; // the comment before it, without its markers
   options?: Option[]; // the options that have no member of their own
   span?: Span; // the whole declaration
@@ -55,8 +56,8 @@ interface Position {
 
 interface File extends Node {
   package?: string;
-  syntax: string; // "proto2", "proto3" or "editions"
-  edition?: string; // such as "2024"
+  syntax: string; // "proto2", "proto3", "editions" or "openapi"
+  edition?: string; // such as "2024", or the version of OpenAPI, such as "3.1"
   imports?: FileImport[];
   messages?: Message[];
   enums?: Enum[];
@@ -102,7 +103,7 @@ interface Field extends Node {
   type_name?: string; // which message or enum
   cardinality: string; // "singular", "optional", "repeated" or "map"
   map_key?: string; // the type of a map's keys; type is that of its values
-  json_name?: string;
+  json_name?: string; // absent when its value is not under a key of its own
   oneof?: string; // the oneof it is in
   default?: string; // the default it declares, which can be ""
   behavior?: string[]; // google.api.field_behavior, such as "output_only"
@@ -128,6 +129,7 @@ interface Enum extends Node {
 
 interface EnumValue extends Node {
   number: number;
+  json_name?: string; // what it is in JSON, when that is not its name
 }
 
 interface Service extends Node {
@@ -165,6 +167,11 @@ interface Resource extends Node {
   plural?: string;
 }
 ```
+
+The graph of an OpenAPI document has the same shape. [openapi.md](openapi.md)
+says what becomes what, where its numbers come from, and which fields have no
+`json_name`. There a file can come before one it imports, when the two refer to
+each other.
 
 A `map` is one field, and the entry message that protobuf makes for it is not
 listed. A name can be that of a declaration in an imported file, which is in

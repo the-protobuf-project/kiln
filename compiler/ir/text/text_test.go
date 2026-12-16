@@ -44,8 +44,9 @@ file acme/library/v1/library.proto
     field parent 1 string json=parent child_ref=library.acme.com/Book
   enum acme.library.v1.Genre
     value GENRE_UNSPECIFIED 0
-    value FICTION 1
+    value FICTION 1 json=fiction
       doc "Made up."
+    value NO_GENRE 2 json=""
   service acme.library.v1.LibraryService
     host library.acme.com
     scope https://example.com/auth/library

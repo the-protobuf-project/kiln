@@ -1,0 +1,76 @@
+file api.yaml
+  package pet_store.v1
+  syntax openapi
+  edition 3.0
+  import google/protobuf/timestamp.proto
+  import owner.yaml
+  doc "A sample API."
+  message pet_store.v1.ListPetsRequest
+    field limit 316332342 int32 card=optional json=limit
+      option buf.validate.field 1159 1a021864
+    field x_request_id 494838562 string card=optional json=X-Request-Id
+  message pet_store.v1.ListPetsResponse
+    field body 464157052 .pet_store.v1.Pet card=repeated
+  message pet_store.v1.CreatePetRequest
+    field body 464157052 .pet_store.v1.Pet card=optional behavior=required
+  message pet_store.v1.ShowPetByIdRequest
+    field pet_id 125787840 string card=optional json=petId behavior=required
+  message pet_store.v1.Pet
+    field id 389573346 int64 card=optional json=id behavior=output_only
+    field name 221887979 string card=optional json=name behavior=required
+    field tag 368519576 string card=optional json=tag
+    field status 441153525 .pet_store.v1.Pet.Status card=optional json=status
+    field owner 359091420 .pet_store.v1.Owner card=optional json=owner
+    field friends 198958303 .pet_store.v1.Pet card=repeated json=friends
+    field attributes 33545116 map<string,string> json=attributes
+    field created_at 389580604 .google.protobuf.Timestamp card=optional json=createdAt
+    field kind 420733514 .pet_store.v1.Pet.Kind card=optional json=kind
+    message pet_store.v1.Pet.Kind
+      oneof one_of
+      field cat 108289032 .pet_store.v1.Cat card=optional oneof=one_of
+      field dog 107527441 .pet_store.v1.Dog card=optional oneof=one_of
+    enum pet_store.v1.Pet.Status closed
+      value STATUS_AVAILABLE 177892830 json=available
+      value STATUS_PENDING 77370466 json=pending
+      value STATUS_SOLD 115666961 json=sold
+  message pet_store.v1.Cat
+    field pet_type 287003599 string card=optional json=petType behavior=required
+    field hunting_skill 19800398 string card=optional json=huntingSkill
+  message pet_store.v1.Dog
+    field pet_type 287003599 string card=optional json=petType behavior=required
+    field pack_size 133250790 int64 card=optional json=packSize
+  message pet_store.v1.Base
+    field pet_type 287003599 string card=optional json=petType behavior=required
+  message pet_store.v1.Error
+    field code 422669564 int32 card=optional json=code
+    field message 82970854 string card=optional json=message
+  service pet_store.v1.PetsService
+    doc "Everything about pets."
+    host pets.example.com
+    method ListPets
+      doc "List all pets."
+      input .pet_store.v1.ListPetsRequest
+      output .pet_store.v1.ListPetsResponse
+      http GET /v1/pets response_body=body
+    method CreatePet
+      input .pet_store.v1.CreatePetRequest
+      output .pet_store.v1.Pet
+      http POST /v1/pets body=body
+    method ShowPetById
+      input .pet_store.v1.ShowPetByIdRequest
+      output .pet_store.v1.Pet
+      http GET /v1/pets/{pet_id}
+file owner.yaml
+  package pet_store.v1
+  syntax openapi
+  edition 3.0
+  import api.yaml
+  message pet_store.v1.Owner
+    field name 221887979 string card=optional json=name
+    field pets 250237566 .pet_store.v1.Pet card=repeated json=pets
+---
+api.yaml:22:11-22:21 note openapi::dropped: the API graph has no place for the difference between a header and a query parameter
+api.yaml:26:11-26:22 note openapi::dropped: the API graph has no place for description of a response
+  note: this is the first of 3 places
+api.yaml:32:9-32:16 note openapi::dropped: the API graph has no place for a response that is an error
+api.yaml:88:26-88:49 note openapi::dropped: the API graph has no place for a discriminator, which is a property of every branch

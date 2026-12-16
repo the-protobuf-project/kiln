@@ -1,0 +1,44 @@
+openapi: 3.0.3
+info: {title: All Of, version: 3.2.1-alpha.4}
+paths: {}
+components:
+  schemas:
+    Named:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string, description: The name.}
+    Timed:
+      type: object
+      properties:
+        createTime: {type: string, format: date-time, readOnly: true}
+        name: {type: string, maxLength: 10}
+    Book:
+      allOf:
+        - $ref: '#/components/schemas/Named'
+        - $ref: '#/components/schemas/Timed'
+        - type: object
+          properties:
+            pages: {type: integer, format: int32}
+            secret: {type: string, format: password, writeOnly: true}
+            name: {type: integer}
+    Alias:
+      $ref: '#/components/schemas/Book'
+    Wrapped:
+      allOf:
+        - $ref: '#/components/schemas/Book'
+      description: Only stands for Book.
+    Tree:
+      type: object
+      properties:
+        children:
+          type: array
+          items: {$ref: '#/components/schemas/Tree'}
+        index:
+          type: object
+          additionalProperties: {$ref: '#/components/schemas/Tree'}
+        grid:
+          type: object
+          additionalProperties:
+            type: array
+            items: {type: string}

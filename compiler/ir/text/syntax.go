@@ -67,6 +67,15 @@ func defaultText(f *ir.Field) string {
 	return "default=" + atom(f.Default)
 }
 
+// jsonText returns what v is in JSON as an argument, or "" when that is its
+// name.
+func jsonText(v *ir.EnumValue) string {
+	if !v.HasJSONName {
+		return ""
+	}
+	return "json=" + atom(v.JSONName)
+}
+
 // numbers writes one line for each range.
 func (p *printer) numbers(depth int, key string, list []ir.Numbers) {
 	for _, r := range list {

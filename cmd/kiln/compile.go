@@ -12,10 +12,10 @@ import (
 	"github.com/the-protobuf-project/kiln/compiler/source"
 )
 
-// compile loads and lints the protos under paths, fixes them, compares them
-// with --against, answers --explain, writes every --emit, and prints the
-// diagnostics to stderr. Nothing is emitted when an
-// error was reported.
+// compile loads and lints the protos or documents at paths, fixes them,
+// compares them with --against, answers --explain, writes every --emit, and
+// prints the diagnostics to stderr. Nothing is emitted when an error was
+// reported.
 func compile(cmd *cobra.Command, paths []string, o options) error {
 	outputs, err := parseEmits(o.emit, o.codegen)
 	if err != nil {
@@ -34,6 +34,9 @@ func compile(cmd *cobra.Command, paths []string, o options) error {
 	}
 	if len(paths) == 0 {
 		paths = []string{"."}
+	}
+	if err := needDescriptors(paths, outputs, o.fix != ""); err != nil {
+		return err
 	}
 	opts := driver.Options{Inputs: paths, ImportPaths: o.includes, Config: o.config, Edition: o.edition}
 	deny, strict := denied(o.deny)

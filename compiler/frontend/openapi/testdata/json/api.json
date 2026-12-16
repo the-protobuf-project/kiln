@@ -1,0 +1,29 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "Ünicode \"Shop\"", "version": "2024-06-20"},
+  "paths": {
+    "/items/{item_id}": {
+      "parameters": [{"name": "item_id", "in": "path", "required": true, "schema": {"type": "string"}}],
+      "delete": {
+        "operationId": "deleteItem",
+        "responses": {"204": {"description": "gone"}}
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Item": {
+        "type": "object",
+        "description": "Ein \u00dcbel – one thing.",
+        "properties": {
+          "näme": {"type": ["string", "null"], "minLength": 1, "maxLength": 20},
+          "price": {"type": "number", "format": "double", "minimum": 0, "exclusiveMaximum": 1000},
+          "tags": {"type": "array", "items": {"type": "string"}, "maxItems": 5},
+          "parent": {"$ref": "#/components/schemas/Item"},
+          "data": {"type": "string", "contentEncoding": "base64"},
+          "sizes": {"type": "array", "items": {"type": "array", "items": {"type": "integer"}}}
+        }
+      }
+    }
+  }
+}

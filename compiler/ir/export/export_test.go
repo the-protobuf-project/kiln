@@ -44,6 +44,8 @@ file a.proto
     message a.Book.Page local
   enum a.Color closed
     value RED 1
+    value BLUE 2 json=blue
+    value NONE 3 json=""
   extension a.hint 100 string card=optional extends=a.Book json=hint
   service a.Library
     method GetBook

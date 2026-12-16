@@ -1,0 +1,54 @@
+file api.yaml
+  package _123_ops.v7
+  syntax openapi
+  edition 3.0
+  doc "123 ops!"
+  message _123_ops.v7.GetThingsRequest
+    field page_size 495949038 int64 card=optional json=page_size default=10
+    field id 389573346 string card=optional json=id
+    field session 56577278 string card=optional json=session
+    field filter 132212862 string card=optional json=filter behavior=required
+  message _123_ops.v7.GetThingsResponse
+    field things 511332153 string card=repeated json=things
+  message _123_ops.v7.MakeThingHttpRequest
+    field body 464157052 bytes card=optional
+  message _123_ops.v7.MakeThingResponse
+    field body 464157052 string card=optional
+  message _123_ops.v7.PutThingsByIdByOtherRequest
+    field id 389573346 string card=optional json=id behavior=required
+    field other 142446076 string card=optional json=other behavior=required
+    field body 464157052 ._123_ops.v7.Thing card=optional behavior=required
+  message _123_ops.v7.Thing
+    field name 221887979 string card=optional json=name
+  message _123_ops.v7.MakeThingRequest
+    field x 487346319 string card=optional json=x
+  service _123_ops.v7.DefaultService
+    method GetThings
+      input ._123_ops.v7.GetThingsRequest
+      output ._123_ops.v7.GetThingsResponse
+      http GET /api/things
+  service _123_ops.v7.ThingStoreService
+    method MakeThing
+      option deprecated 33 01
+      input ._123_ops.v7.MakeThingHttpRequest
+      output ._123_ops.v7.MakeThingResponse
+      http POST /api/things body=body response_body=body
+  service _123_ops.v7.ThingService
+    method PutThingsByIdByOther
+      input ._123_ops.v7.PutThingsByIdByOtherRequest
+      output ._123_ops.v7.Thing
+      http PUT /api/things/{id}/{other} body=body
+---
+api.yaml:4:10-4:43 note openapi::dropped: the API graph has no place for a host with a variable in it
+api.yaml:5:5-5:34 note openapi::dropped: the API graph has no place for a server after the first
+api.yaml:12:27-12:37 note openapi::dropped: the API graph has no place for the difference between a cookie and a query parameter
+api.yaml:13:11-13:61 note openapi::dropped: the API graph has no place for a header that OpenAPI has other words for
+api.yaml:17:11-17:22 note openapi::dropped: the API graph has no place for description of a response
+  note: this is the first of 3 places
+api.yaml:24:9-24:14 note openapi::dropped: the API graph has no place for a second response that is a success
+api.yaml:25:9-25:14 note openapi::dropped: the API graph has no place for a response that is an error
+api.yaml:27:27-27:32 note openapi::dropped: the API graph has no place for a tag after the first
+api.yaml:32:11-32:21 warning openapi::unsupported: a body that is text/plain is in the API graph as if it were JSON
+api.yaml:39:3-39:23 warning openapi::unsupported: the path has {other}, which is no parameter
+  note: the API graph has a string here
+api.yaml:52:5-52:62 note openapi::dropped: the API graph has no place for a part of components that no operation uses

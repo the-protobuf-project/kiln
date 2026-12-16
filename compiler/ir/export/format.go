@@ -6,6 +6,7 @@ package export
 // node is what every kind of node has.
 type node struct {
 	Name     string   `json:"name"`
+	File     string   `json:"file,omitempty"`
 	Comment  string   `json:"comment,omitempty"`
 	Options  []option `json:"options,omitempty"`
 	Span     *span    `json:"span,omitempty"`
@@ -107,7 +108,8 @@ type enum struct {
 
 type enumValue struct {
 	node
-	Number int32 `json:"number"`
+	Number   int32   `json:"number"`
+	JSONName *string `json:"json_name,omitempty"`
 }
 
 type service struct {

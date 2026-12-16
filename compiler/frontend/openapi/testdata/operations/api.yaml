@@ -1,0 +1,73 @@
+openapi: 3.0.0
+info: {title: '123 ops!', version: '7'}
+servers:
+  - url: https://{region}.example.com/api/
+  - url: http://other.example.com
+paths:
+  /things:
+    get:
+      parameters:
+        - {name: page_size, in: query, schema: {type: integer, default: 10}}
+        - {name: id, in: query, schema: {type: string}}
+        - {name: session, in: cookie, schema: {type: string}}
+        - {name: Accept, in: header, schema: {type: string}}
+        - $ref: '#/components/parameters/Filter'
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  things: {type: array, items: {type: string}}
+        '201': {description: also}
+        '404': {description: none}
+    post:
+      tags: [Thing Store, extra]
+      operationId: make-thing
+      deprecated: true
+      requestBody:
+        content:
+          text/plain: {}
+      responses:
+        default:
+          description: whatever
+          content:
+            application/json:
+              schema: {type: string}
+  /things/{id}/{other}:
+    put:
+      tags: [ThingService]
+      parameters:
+        - {name: id, in: path, schema: {type: string}}
+      requestBody:
+        $ref: '#/components/requestBodies/Thing'
+      responses:
+        '2XX':
+          $ref: '#/components/responses/Thing'
+components:
+  parameters:
+    Filter: {name: filter, in: query, required: true, schema: {type: string}}
+    Unused: {name: unused, in: query, schema: {type: string}}
+  requestBodies:
+    Thing:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Thing'}
+  responses:
+    Thing:
+      description: a thing
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Thing'}
+  schemas:
+    Thing:
+      type: object
+      properties:
+        name: {type: string}
+    MakeThingRequest:
+      type: object
+      properties:
+        x: {type: string}

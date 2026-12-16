@@ -65,9 +65,10 @@ func newRoot() *cobra.Command {
 	var o options
 	root := &cobra.Command{
 		Use:   "kiln [flags] [paths...]",
-		Short: "A compiler for protobuf APIs",
+		Short: "A compiler for API definitions",
 		Long: "kiln compiles and lints the protos under the paths (default: the current\n" +
-			"directory) and prints what is wrong with them. Flags say what else to do.\n" +
+			"directory), or the OpenAPI documents at them, and prints what is wrong\n" +
+			"with them. Flags say what else to do.\n" +
 			"\"kiln lsp\" runs a language server for editors; see kiln lsp --help.",
 		Args:          cobra.ArbitraryArgs,
 		Version:       version,
@@ -87,7 +88,7 @@ func newRoot() *cobra.Command {
 	f.StringArrayVarP(&o.codegen, "codegen", "C", nil, "parameter for a plugin, as NAME.KEY=VALUE (repeatable)")
 	f.StringVar(&o.fix, "fix", "", "apply the fixes that are safe, or with --fix=unsafe also those that may change a name or a type")
 	f.Lookup("fix").NoOptDefVal = fixSafe
-	f.StringVar(&o.against, "against", "", "report what breaks for clients of an earlier version: a git revision, or a directory of protos")
+	f.StringVar(&o.against, "against", "", "report what breaks for clients of an earlier version: a git revision, a directory, or a document")
 	f.StringSliceVarP(&o.deny, "deny", "D", nil, "make the problems of a lint rule errors: a rule, a group such as core::0131, or warnings (repeatable)")
 	f.StringVar(&o.format, "error-format", "human", "how to print problems: human, json (as api-linter does) or sarif")
 	f.BoolVar(&o.deps, "deps", false, "with --emit=ir, ir-json or facts, also print the files the inputs import")

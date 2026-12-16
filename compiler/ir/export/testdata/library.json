@@ -126,6 +126,16 @@
             {
               "name": "a.RED",
               "number": 1
+            },
+            {
+              "name": "a.BLUE",
+              "number": 2,
+              "json_name": "blue"
+            },
+            {
+              "name": "a.NONE",
+              "number": 3,
+              "json_name": ""
             }
           ]
         }

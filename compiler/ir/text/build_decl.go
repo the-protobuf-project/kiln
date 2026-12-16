@@ -158,6 +158,10 @@ func (b *builder) enum(ln *line, file int, parent ir.Ref) uint32 {
 			continue
 		}
 		v := ir.EnumValue{Node: ir.Node{Name: join(scope, b.arg(k, 0)), File: ir.FileID(file)}, Parent: idx, Number: b.number(k, 1)}
+		b.pairs(k, 2, func(key, json string) bool {
+			v.HasJSONName, v.JSONName = true, json
+			return key == "json"
+		})
 		for _, kk := range k.kids {
 			if !b.common(&v.Node, kk) {
 				b.unknown(kk, "value")

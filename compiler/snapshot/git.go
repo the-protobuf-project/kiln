@@ -69,8 +69,9 @@ func (r *repository) relative(abs string) (string, bool) {
 	return rel, err == nil && filepath.IsLocal(rel)
 }
 
-// export writes every proto of commit to the same path below dir.
-func (r *repository) export(ctx context.Context, commit, dir string) error {
+// export writes every file of commit that keep accepts to the same path below
+// dir.
+func (r *repository) export(ctx context.Context, commit, dir string, keep func(path string) bool) error {
 	list, err := git(ctx, r.root, nil, "ls-tree", "-r", "-z", "--full-tree", commit)
 	if err != nil {
 		return err
@@ -81,7 +82,7 @@ func (r *repository) export(ctx context.Context, commit, dir string) error {
 		// An entry is "MODE TYPE ID<tab>PATH". Mode 100 is a file.
 		info, path, ok := strings.Cut(entry, "\t")
 		parts := strings.Fields(info)
-		if !ok || len(parts) != 3 || !strings.HasPrefix(parts[0], "100") || !strings.HasSuffix(path, ".proto") {
+		if !ok || len(parts) != 3 || !strings.HasPrefix(parts[0], "100") || !keep(path) {
 			continue
 		}
 		if !filepath.IsLocal(filepath.FromSlash(path)) {

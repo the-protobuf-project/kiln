@@ -6,9 +6,7 @@ import (
 
 	"github.com/the-protobuf-project/kiln/compiler/compat"
 	"github.com/the-protobuf-project/kiln/compiler/diag"
-	"github.com/the-protobuf-project/kiln/compiler/frontend/proto"
 	"github.com/the-protobuf-project/kiln/compiler/ir"
-	"github.com/the-protobuf-project/kiln/compiler/ir/build"
 	"github.com/the-protobuf-project/kiln/compiler/snapshot"
 	"github.com/the-protobuf-project/kiln/compiler/source"
 )
@@ -17,18 +15,18 @@ import (
 const (
 	// CodeAgainstBroken is reported when the old version does not compile.
 	CodeAgainstBroken = "kiln::against::broken"
-	// CodeAgainstEmpty is reported when the old version has no such protos.
+	// CodeAgainstEmpty is reported when the old version has no such files.
 	CodeAgainstEmpty = "kiln::against::empty"
 )
 
 // Against reports what res, which Load made from opts, breaks for clients of
-// the version rev: a git revision, or a directory. The files of that version
-// are added to res.Sources as "rev:path". A break that the configuration
-// accepts is a note, and an entry there that accepts none is a warning. The
-// error is nil, ErrFailed when the old version does not compile, or says why
-// there is no such version.
+// the version rev: a git revision, a directory, or a document. The files of
+// that version are added to res.Sources as "rev:path". A break that the
+// configuration accepts is a note, and an entry there that accepts none is a
+// warning. The error is nil, ErrFailed when the old version does not compile,
+// or says why there is no such version.
 func Against(ctx context.Context, opts Options, res *Result, rev string, out diag.Sink) error {
-	old, err := loadOld(ctx, opts, rev)
+	old, err := loadOld(ctx, opts, res, rev)
 	if err != nil {
 		return err
 	}
@@ -59,30 +57,28 @@ type oldVersion struct {
 	sources []*source.File
 }
 
-// loadOld compiles the version rev of the inputs of opts.
-func loadOld(ctx context.Context, opts Options, rev string) (*oldVersion, error) {
-	snap, err := snapshot.Take(ctx, rev, opts.Inputs, opts.ImportPaths)
+// loadOld compiles the version rev of the inputs of opts. res is the newer
+// version, which a front end may need to name things as it did.
+func loadOld(ctx context.Context, opts Options, res *Result, rev string) (*oldVersion, error) {
+	front, _ := choose(opts.Inputs, diag.Discard) // Load has checked that there is one
+	snap, err := snapshot.Take(ctx, rev, snapshot.Inputs{Paths: opts.Inputs, ImportPaths: opts.ImportPaths, Ends: front.ends, Tree: front.protos})
 	if err != nil {
 		return nil, err
 	}
 	defer snap.Close()
 	v := &oldVersion{name: snap.Name}
 	if len(snap.Inputs) == 0 {
-		d := diag.New(CodeAgainstEmpty, diag.Note, source.Span{}, "%s has none of these protos, so nothing can break", snap.Name)
+		d := diag.New(CodeAgainstEmpty, diag.Note, source.Span{}, "%s has none of these %s, so nothing can break", snap.Name, front.name)
 		v.problem = &d
 		return v, nil
 	}
 	var found diag.Collector // what is wrong with the old version is history
-	old, err := proto.Compile(ctx, proto.Options{Inputs: snap.Inputs, ImportPaths: snap.ImportPaths}, &found)
-	if err != nil && !errors.Is(err, proto.ErrFailed) {
+	old, err := front.compile(ctx, Options{Inputs: snap.Inputs, ImportPaths: snap.ImportPaths}, res, &found)
+	if err != nil && !errors.Is(err, ErrFailed) {
 		return nil, err
 	}
-	var module *ir.Module
-	if err == nil {
-		module = build.Module(old.Files, old.Sources, &found)
-	}
-	for _, path := range old.Sources.Paths() {
-		v.sources = append(v.sources, source.NewFile(snap.Name+":"+path, old.Sources.Get(path).Content))
+	for _, path := range old.sources.Paths() {
+		v.sources = append(v.sources, source.NewFile(snap.Name+":"+path, old.sources.Get(path).Content))
 	}
 	for _, d := range found.All() {
 		if d.Severity == diag.Error {
@@ -92,11 +88,6 @@ func loadOld(ctx context.Context, opts Options, rev string) (*oldVersion, error)
 			return v, nil
 		}
 	}
-	v.module = module
-	for _, f := range old.Files {
-		if r, ok := module.FileByPath(f.Path()); ok {
-			v.roots = append(v.roots, ir.FileID(r.Index))
-		}
-	}
+	v.module, v.roots = old.module, old.rootIDs()
 	return v, nil
 }

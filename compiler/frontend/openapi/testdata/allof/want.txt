@@ -1,0 +1,36 @@
+file api.yaml
+  package all_of.v3alpha4
+  syntax openapi
+  edition 3.0
+  import google/protobuf/timestamp.proto
+  doc "All Of"
+  message all_of.v3alpha4.Named
+    field name 221887979 string card=optional json=name behavior=required
+      doc "The name."
+  message all_of.v3alpha4.Timed
+    field create_time 484391814 .google.protobuf.Timestamp card=optional json=createTime behavior=output_only
+    field name 221887979 string card=optional json=name
+      option buf.validate.field 1159 7202180a
+  message all_of.v3alpha4.Book
+    field name 221887979 int64 card=optional json=name behavior=required
+    field create_time 484391814 .google.protobuf.Timestamp card=optional json=createTime behavior=output_only
+    field pages 200316389 int32 card=optional json=pages
+    field secret 108816661 string card=optional json=secret behavior=input_only
+      option debug_redact 16 01
+  message all_of.v3alpha4.Wrapped
+    doc "Only stands for Book."
+    field name 221887979 int64 card=optional json=name behavior=required
+    field create_time 484391814 .google.protobuf.Timestamp card=optional json=createTime behavior=output_only
+    field pages 200316389 int32 card=optional json=pages
+    field secret 108816661 string card=optional json=secret behavior=input_only
+      option debug_redact 16 01
+  message all_of.v3alpha4.Tree
+    field children 128567766 .all_of.v3alpha4.Tree card=repeated json=children
+    field index 151693740 map<string,.all_of.v3alpha4.Tree> json=index
+    field grid 260512407 map<string,.all_of.v3alpha4.Tree.GridValue> json=grid
+    message all_of.v3alpha4.Tree.GridValue
+      field items 444150673 string card=repeated
+---
+api.yaml:24:13-24:17 warning openapi::conflict: no value of name fits every part of this allOf
+  note: the API graph has the later one
+api.yaml:25:5-25:10 note openapi::dropped: the API graph has no place for the name of a schema that only stands for another one, so that its users hold that one

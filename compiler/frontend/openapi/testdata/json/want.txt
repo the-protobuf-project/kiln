@@ -1,0 +1,29 @@
+file api.json
+  package nicode_shop.v20240620
+  syntax openapi
+  edition 3.1
+  import google/protobuf/empty.proto
+  doc "Ünicode \"Shop\""
+  message nicode_shop.v20240620.DeleteItemRequest
+    field item_id 504435326 string card=optional json=item_id behavior=required
+  message nicode_shop.v20240620.Item
+    doc "Ein Übel – one thing."
+    field n_me 223865315 string card=optional json=näme
+      option buf.validate.field 1159 7202100172021814
+    field price 189023531 double card=optional json=price
+      option buf.validate.field 1159 12092900000000000000001209110000000000408f40
+    field tags 337046440 string card=repeated json=tags
+      option buf.validate.field 1159 9201021005
+    field parent 181271813 .nicode_shop.v20240620.Item card=optional json=parent
+    field data 410182316 bytes card=optional json=data
+    field sizes 87418112 .nicode_shop.v20240620.Item.SizesItem card=repeated json=sizes
+    message nicode_shop.v20240620.Item.SizesItem
+      field items 444150673 int64 card=repeated
+  service nicode_shop.v20240620.DefaultService
+    method DeleteItem
+      input .nicode_shop.v20240620.DeleteItemRequest
+      output .google.protobuf.Empty
+      http DELETE /items/{item_id}
+---
+api.json:9:31-9:44 note openapi::dropped: the API graph has no place for description of a response
+api.json:19:40-19:46 note openapi::dropped: the API graph has no place for null as something else than a value that is not there
