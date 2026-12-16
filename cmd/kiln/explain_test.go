@@ -20,6 +20,10 @@ func TestExplain(t *testing.T) {
 		t.Errorf("primary key:\n%s", out)
 	}
 	// A resource is found by its type.
+	_, out, _ = kiln("--explain=aip.classification@acme.library.v1.LibraryService.GetBook", "testdata/library")
+	if want := "  value   Class=get, Message=acme.library.v1.Book, Resource=library.acme.com/Book\n"; !strings.Contains(out, want) {
+		t.Errorf("a struct does not print as its fields:\n%s", out)
+	}
 	_, out, _ = kiln("--explain=aip.parent@library.acme.com/Book", "testdata/library")
 	if !strings.Contains(out, "  value   none\n") {
 		t.Errorf("parent of a resource whose parent is not declared:\n%s", out)

@@ -1,18 +1,21 @@
 // Package aip is the standard fact catalogue: the questions about an API
 // that the API Improvement Proposals answer, each as a fact.Key.
 //
-// Every key here is derived. None reads an option of its own: the answers
-// come from the shape of the API, which is to say from what level 1 of the
-// IR already holds (names, types, comments, HTTP rules, resources, field
-// behaviour), and from each other. A key that needs another key asks for it
-// with fact.Get, so the Table records the read.
+// Almost every key here is derived: the answer comes from the shape of the
+// API, which is to say from what level 1 of the IR already holds (names,
+// types, comments, HTTP rules, resources, field behaviour), and from other
+// keys. A key that needs another key asks for it with fact.Get, so the Table
+// records the read. Two keys cannot be derived and read an option:
+// aip.bounds reads buf.validate.field, and aip.sensitive reads debug_redact.
 //
 // The keys, by the kind of node they apply to:
 //
 //	method    aip.classification aip.method_class aip.custom_verb aip.resource
 //	          aip.read_only aip.idempotent aip.destructive
 //	message   aip.stored aip.primary_key aip.timestamps aip.soft_delete
+//	          aip.holds_sensitive
 //	field     aip.required aip.output_only aip.immutable aip.references
+//	          aip.bounds aip.sensitive
 //	resource  aip.parent
 //	service   aip.error_domain
 //	any       aip.description aip.summary
@@ -40,8 +43,8 @@ func Keys() []fact.Registered {
 	return []fact.Registered{
 		Classification, MethodClass, CustomVerb, Resource,
 		ReadOnly, Idempotent, Destructive,
-		Stored, PrimaryKey, Timestamps, SoftDelete,
-		Required, OutputOnly, Immutable, References,
+		Stored, PrimaryKey, Timestamps, SoftDelete, HoldsSensitive,
+		Required, OutputOnly, Immutable, References, Bounds, Sensitive,
 		Parent,
 		ErrorDomain,
 		Description, Summary,

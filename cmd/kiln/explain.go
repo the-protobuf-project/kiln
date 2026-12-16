@@ -37,7 +37,7 @@ func (q question) answer(w io.Writer, res *driver.Result) error {
 	if !ok {
 		return fmt.Errorf("no fact key %q; --print=fact-keys lists them", q.key)
 	}
-	explain(w, res.Module, info)
+	explain(w, res, info)
 	return nil
 }
 
@@ -53,13 +53,14 @@ func find(m *ir.Module, name string) (ir.Ref, bool) {
 }
 
 // explain prints one fact with its provenance.
-func explain(w io.Writer, m *ir.Module, info fact.Info) {
+func explain(w io.Writer, res *driver.Result, info fact.Info) {
+	m, format := res.Module, res.Facts.Format
 	fmt.Fprintf(w, "%s of %s %s\n", info.ID, info.Ref.Kind, m.Node(info.Ref).Name)
 	if info.Source == fact.Unset {
 		fmt.Fprintln(w, "  value   none: nothing answers this fact")
 		return
 	}
-	fmt.Fprintf(w, "  value   %s\n", value(m, info.Value))
+	fmt.Fprintf(w, "  value   %s\n", format(info.Value))
 	from := info.Source.String()
 	if info.Rule != "" {
 		from += ", rule " + info.Rule
@@ -72,22 +73,6 @@ func explain(w io.Writer, m *ir.Module, info fact.Info) {
 		fmt.Fprintln(w, "  note    the annotation says what would be derived anyway; it can be deleted")
 	}
 	for _, read := range info.Reads {
-		fmt.Fprintf(w, "  reads   %s of %s\n", read.ID, name(m, read.Ref))
+		fmt.Fprintf(w, "  reads   %s of %s\n", read.ID, format(read.Ref))
 	}
-}
-
-// value formats a fact's value. A reference to a node prints as its name.
-func value(m *ir.Module, v any) string {
-	if r, ok := v.(ir.Ref); ok {
-		return name(m, r)
-	}
-	return fmt.Sprintf("%v", v)
-}
-
-// name returns the name of the node at r, or "none" when r points at nothing.
-func name(m *ir.Module, r ir.Ref) string {
-	if n := m.Node(r); n != nil {
-		return n.Name
-	}
-	return "none"
 }
