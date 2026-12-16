@@ -10,17 +10,22 @@ import (
 	"github.com/the-protobuf-project/kiln/compiler/driver"
 	"github.com/the-protobuf-project/kiln/compiler/ir/text"
 	"github.com/the-protobuf-project/kiln/plugin/protoc"
+	"github.com/the-protobuf-project/kiln/view"
 )
 
 // emitters maps each built-in --emit kind to the function that produces it.
 // Any other kind names a protoc plugin.
 //
-// "descriptors" is level 0, an encoded FileDescriptorSet. "ir" is the
+// "descriptors" is level 0, an encoded FileDescriptorSet. "graph" is an HTML
+// page that shows level 1 and its facts as a graph. "ir" is the
 // canonical text form of level 1. "ir-json" is the whole module as JSON; its
 // shape is provisional until the kiln.ir.v1 schema is published.
 var emitters = map[string]func(res *driver.Result, deps bool) ([]byte, error){
 	"descriptors": func(res *driver.Result, _ bool) ([]byte, error) {
 		return protoc.DescriptorSet(res.Descriptors)
+	},
+	"graph": func(res *driver.Result, _ bool) ([]byte, error) {
+		return view.Page(res.Facts, res.Roots)
 	},
 	"ir": func(res *driver.Result, deps bool) ([]byte, error) {
 		if deps {

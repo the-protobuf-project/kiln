@@ -1,0 +1,50 @@
+@import "@ui-sdk/core/layer.css";
+@import "@ui-sdk/core/web.css";
+
+:root {
+  --service: #4186f5;
+  --resource: #0f9c58;
+  --enum: #fcc005;
+  --message: var(--ui-input);
+  --page: light-dark(#f6f8fa, #0d1117);
+  --ui-background: light-dark(#ffffff, #161b22);
+  --ui-foreground: light-dark(#1f2933, #e6edf3);
+  --ui-muted: light-dark(#eef2f6, #222a35);
+  --ui-muted-foreground: light-dark(#55606e, #9aa7b4);
+  --ui-border: light-dark(#d0d7de, #30363d);
+  --ui-input: light-dark(#7d8997, #6b7785);
+  --ui-ring: light-dark(#2b6fe0, #6ba2f8);
+  --ui-ring-border: var(--ui-ring);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--page);
+  color: var(--ui-foreground);
+  font: var(--ui-font-size) / var(--ui-line-height) var(--ui-font-sans);
+}
+
+/* The panes lay themselves out, so the panels around them add no padding. */
+[data-slot="resizable"] {
+  height: 100dvh;
+  border: 0;
+
+  & > [data-slot="resizable-panel"] {
+    padding: 0;
+    background: var(--ui-background);
+  }
+}
+
+:where(h1, h2, h3, p, dl, dd, pre) {
+  margin: 0;
+}
+
+:where(code, pre, .mono) {
+  font-family: var(--ui-font-mono);
+}

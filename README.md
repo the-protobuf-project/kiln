@@ -9,12 +9,12 @@
   Many sources in, one intermediate representation, many targets out.
 </p>
 
-> **Status: milestone 2 of 7, in progress.** `kiln` compiles protos, reports
-> syntax and link errors, prints the IR with `--emit=ir`, explains facts with
-> `--explain`, and runs `protoc` plugins with `--emit=go=gen`. Lint, `--fix`,
-> kiln's own plugins, `view` and everything else on this page are designed but
-> not built, and there is no release to install yet. To try it:
-> `go run ./cmd/kiln --emit=ir <dir>`.
+> **Status: milestone 2 of 7 is built.** `kiln` compiles protos, reports
+> syntax and link errors, prints the IR with `--emit=ir`, draws it with
+> `--emit=graph`, explains facts with `--explain`, and runs `protoc` plugins
+> with `--emit=go=gen`. Lint, `--fix`, kiln's own plugins and everything else
+> on this page are designed but not built, and there is no release to install
+> yet. To try it: `go run ./cmd/kiln --emit=graph=api.html <dir>`.
 
 kiln is part of [The Protobuf Project](https://github.com/the-protobuf-project).
 The project's mark is one pill fanning out into three: one `.proto` becomes many
@@ -59,13 +59,13 @@ $ kiln --fix                      # apply the fixes that are safe
 $ kiln --emit=store,mcp,cli       # run plugins; no config file needed
 $ kiln --emit=go=gen,go-grpc=gen  # run the official protoc-gen-go and protoc-gen-go-grpc
 $ kiln --emit=ir                  # see exactly what kiln understood
+$ kiln --emit=graph=api.html      # the same, as a page to open in a browser
 $ kiln --explain=aip.read_only@acme.library.v1.LibraryService.GetBook
 $ kiln --against=main             # what this change breaks
 ```
 
 It is one command, in the manner of `rustc`: protos go in, and flags say what
-comes out. Only what is not a compile gets a subcommand: `kiln view` (the IR as
-an interactive graph), `kiln serve` (a mock of the API), `kiln lsp` (the
+comes out. Only what is not a compile gets a subcommand: `kiln serve` (a mock of the API), `kiln lsp` (the
 editor) and `kiln new` (scaffold a plugin or a runtime).
 
 kiln runs with zero configuration. It finds protos through `buf.yaml` or the
@@ -92,6 +92,14 @@ plugins never read them.
 
 The IR has a text form for people and tests, a JSON form with a published
 schema, and a binary form for plugins and caching.
+
+`--emit=graph` draws it: services, the resources they act on, and what those
+hold and refer to. Select a box or a field to see its facts, where each one came
+from, and its source. The page is one HTML file that works offline.
+
+<p align="center">
+  <img src="docs/assets/graph.png" alt="The graph of a library API with the Book resource selected: LibraryService acts on Book, which holds Author and State and refers to Reader. A panel on the right lists Book's fields, facts and source." width="900">
+</p>
 
 ## Facts, not annotations
 
@@ -221,7 +229,7 @@ compiler/
   config/ overlay/   the optional kiln.yaml
   driver/            runs the stages in order
 plugin/protoc/       runs protoc-gen-* programs
-view/                the IR as an interactive page
+view/                the IR as an interactive page; view/web is its Svelte source
 internal/repocheck/  the rules below, as a test
 ```
 
@@ -239,7 +247,7 @@ name has a doc comment.
 | | Delivers | You can run |
 | --- | --- | --- |
 | M1 | Sources, diagnostics, the API graph, the proto front end, text IR | `kiln --emit=ir` |
-| M2 | Facts, the AIP catalogue, optional config, overlay | `kiln --explain`, `kiln view` |
+| M2 | Facts, the AIP catalogue, optional config, overlay | `kiln --explain`, `kiln --emit=graph` |
 | M3 | Lint driver, the upstream AIP rules, native rules with fixes | `kiln --fix` |
 | M4 | Plugin SDK, protoc shim, caches; http and streams migrated; the CLI generator | `kiln --emit=http,streams,cli` |
 | M5 | Dialects; store, service and mcp migrated; breaking-change checks | `kiln --against` |
