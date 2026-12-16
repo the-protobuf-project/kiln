@@ -49,6 +49,7 @@ func TestErrors(t *testing.T) {
 		{"itself", "api.yaml", head + "components: {schemas: {A: {$ref: '#/components/schemas/A'}}}\n", "3:34 openapi::cycle", "itself"},
 		{"in a circle", "api.yaml", head + "components: {schemas: {A: {$ref: '#/components/schemas/B'}, B: {$ref: '#/components/schemas/A'}}}\n", "3:34 openapi::cycle", "itself"},
 		{"no type", "api.yaml", head + "components: {schemas: {A: {type: thing}}}\n", "3:34 openapi::invalid", "\"thing\" is no type"},
+		{"no slash", "api.yaml", head + "paths: {pets: {get: {responses: {}}}}\n", "3:9 openapi::invalid", "must start with /"},
 		{"bad parameter", "api.yaml", head + "paths: {/a: {get: {parameters: [{name: x, in: body}], responses: {}}}}\n", "3:33 openapi::invalid", "a parameter needs"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

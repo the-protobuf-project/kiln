@@ -93,7 +93,7 @@ func (v *view) shape() kinds {
 	case v.enum != nil:
 		var out kinds
 		for _, value := range v.enum.list {
-			out |= [...]kinds{0, booleans, numbers | whole, strings_, lists, objects}[value.kind]
+			out |= kindOf(value)
 		}
 		return out
 	case len(v.props) > 0 || v.extra != nil || v.closed:
@@ -104,6 +104,11 @@ func (v *view) shape() kinds {
 		return strings_
 	}
 	return anything &^ nulls
+}
+
+// kindOf returns the type of the value n, or 0 for null.
+func kindOf(n *node) kinds {
+	return [...]kinds{0, booleans, numbers | whole, strings_, lists, objects}[n.kind]
 }
 
 // same reports whether two nodes say the same. left is how many nodes may

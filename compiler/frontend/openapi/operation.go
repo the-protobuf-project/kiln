@@ -39,6 +39,10 @@ func (c *compiler) operations(d *doc) {
 			c.rep.drop(at.at, at.key+" of paths")
 			continue
 		}
+		if !strings.HasPrefix(at.key, "/") {
+			c.rep.errorf(CodeInvalid, at.at, "a path must start with /: write /%s", at.key)
+			continue
+		}
 		item := c.deref(at.val)
 		if item == nil || !c.expect(item, "a path", object) {
 			continue

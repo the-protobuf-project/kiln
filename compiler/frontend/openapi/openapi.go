@@ -78,8 +78,9 @@ type compiler struct {
 	types map[*node]typ
 	busy  map[*node]bool // schemas whose type is being worked out
 	kinds map[*node]kinds
-	told  map[*node]bool // nodes whose unused keywords were reported
-	queue []func()       // messages that are declared and not yet filled
+	ends  map[*node]*node // what strip comes to, of every schema on the way
+	told  map[*node]bool  // nodes whose unused keywords were reported
+	queue []func()        // messages that are declared and not yet filled
 
 	decls    []*decl         // the ones at the top level
 	byNode   map[*node]*decl // the message or the enum that a schema is
@@ -98,7 +99,7 @@ func Compile(ctx context.Context, opts Options, sink diag.Sink) (*Result, error)
 		opts: opts, set: source.NewSet(), rep: newReport(sink),
 		docs: map[string]*doc{}, byName: map[string]*doc{},
 		named: map[*node]naming{}, views: map[*node]*view{}, types: map[*node]typ{}, busy: map[*node]bool{},
-		kinds: map[*node]kinds{}, told: map[*node]bool{}, byNode: map[*node]*decl{}, around: map[*node]*decl{},
+		kinds: map[*node]kinds{}, ends: map[*node]*node{}, told: map[*node]bool{}, byNode: map[*node]*decl{}, around: map[*node]*decl{},
 	}
 	res := &Result{Sources: c.set}
 	asked := c.inputs()

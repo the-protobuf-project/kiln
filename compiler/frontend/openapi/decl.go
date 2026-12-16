@@ -102,7 +102,7 @@ func (c *compiler) component(m member) {
 		c.named[m.val] = naming{m.key, m.at, m.span}
 	}
 	c.typeOf(m.val, place{name: m.key, at: m.at, span: m.span})
-	switch _, last := c.strip(m.val); {
+	switch last := c.end(m.val); {
 	case c.byNode[m.val] != nil || c.around[m.val] != nil || last == nil:
 	case last != m.val:
 		c.rep.drop(m.at, "the name of a schema that only stands for another one, so that its users hold that one")

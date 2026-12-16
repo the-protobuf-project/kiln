@@ -54,10 +54,10 @@ to the document and refer to that.
 | Its `summary` and `description` | The comment of the method |
 | Path, query, header and cookie parameters | Fields of the method's request message, `ListPetsRequest` |
 | The request body | The field `body` of the request, and `body: "body"` of the HTTP rule |
-| The verb and the path | The HTTP rule. The path of the first server comes first, and a variable is called as its field |
+| The verb and the path | The HTTP rule. The path of the first server comes first, with its variables at their defaults, and a variable of the path is called as its field |
 | The first response from 200 to 299, else `default` | The output. When its body is not an object, the output is a message `ListPetsResponse` whose field `body` is the body |
 | No body in that response | `google.protobuf.Empty` |
-| The host of the first server | The default host of the services |
+| The host of the first server, with its variables at their defaults | The default host of the services |
 
 Field names are in lower_snake_case and type names in UpperCamelCase, as in
 protos, so that rules that know `create_time` also know `createTime`. The name

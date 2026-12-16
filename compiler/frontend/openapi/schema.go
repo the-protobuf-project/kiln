@@ -42,7 +42,7 @@ func (c *compiler) plain(n *node, v *view, at place) typ {
 // leftover reports the values of an enum that is no string and a format that
 // says more than the graph can.
 func (c *compiler) leftover(v *view) {
-	if v.enum != nil {
+	if v.enum != nil && len(v.enum.list) > 0 {
 		c.rep.drop(v.enum.span, "the list of values of a schema that is no string")
 	}
 	if v.format != nil {
