@@ -147,6 +147,10 @@ The Go module `github.com/the-protobuf-project/kiln/abi/go` has:
 | `irv1` | The Go types of `kiln.ir.v1`, which kiln itself writes the graph with |
 | `factsv1` | The Go types of `kiln.facts.v1`, which kiln itself writes the facts with |
 | `pluginv1` | The Go code of `plugin.proto` |
+| `plugintest` | Runs a generator in a Go test, on the request that kiln makes |
+| `golden` | Compares output with golden files in a Go test, and rewrites them with `-update` |
+| `naming`, `header`, `templates` | Identifiers and case, the header of a generated file, embedded templates |
+| `scaffold` | The files that `kiln plugin new` writes |
 
 It never imports the rest of kiln; a test of the repository holds it to that.
 
@@ -181,6 +185,109 @@ the parameters (`Param`, `Params`), the edition of a file (`Edition`), and
 whether kiln attached the Context (`Attached`). The graph and the facts are
 read only when asked for, so a plugin that does not ask needs no kiln.
 `plugin.Options{MaximumEdition: ...}.Run` narrows the editions.
+
+## Starting a plugin
+
+`kiln plugin new NAME [DIR]` writes a Go plugin `protoc-gen-NAME` into `DIR`
+(by default `protoc-gen-NAME`), and runs `go mod tidy` there. It builds and
+passes `kiln plugin test` at once:
+
+```console
+$ kiln plugin new docs --module=github.com/acme/protoc-gen-docs
+$ cd protoc-gen-docs
+$ kiln plugin test
+ok    library
+```
+
+```text
+main.go            the entry point; sets up the header of generated files
+generate.go        an example generator: a text file for each proto
+templates/         its layout, as text/template files
+generate_test.go   runs each test case as a Go test
+testdata/library/  the test case: proto/, params and golden/
+go.mod, README.md, .github/workflows/ci.yaml, .gitignore, .gitattributes
+```
+
+The case `library` has a proto2 file, a proto3 file, an edition 2023 file and
+an edition 2024 file, so a new plugin is tested on each from the start.
+
+The header names the plugin with `header.SetTool` and gives the module as
+its last line with `header.SetProject`, in an `init` function, so that it is
+the same in a Go test, where the program is the test binary.
+
+The files come from the `scaffold` package of `abi/go`, so they are under the
+Apache License, and the plugin can have any licence. The plugin requires the
+`abi/go` of the same version as kiln. A kiln built from source has no
+version: give it `--abi=DIR`, the `abi/go` directory of its checkout, and
+`go.mod` gets a `replace` directive to it.
+
+## Testing a plugin
+
+`kiln plugin test [DIR]` builds the Go plugin in `DIR` (by default `.`) and
+runs it on each test case in `DIR/testdata`:
+
+```text
+testdata/
+  NAME/        one case
+    proto/     the protos; each is a file to generate
+    params     the parameter string, such as "comments=true" (optional)
+    golden/    the files the plugin should write
+```
+
+For each case it compiles the protos as `kiln --emit=NAME=DIR` would, with
+`DIR/kiln.yaml` when there is one, and runs the plugin in `DIR`. It fails
+when:
+
+- the output differs from `golden/`: a file differs, is missing, or is new;
+- a second run writes something else, which is most often a map written in
+  range order;
+- the output under `protoc` differs from the output under kiln.
+
+With `--update` it rewrites `golden/` from the output instead, and still checks
+the other two. It prints `ok` or `FAIL` for each case, with the first line
+that differs in each file, and exits with 1 when a case fails.
+
+### Under protoc, what can differ
+
+For the `protoc` run, kiln sends the same request with no Context, and the
+plugin runs kiln itself, the one `KILN` names or else the running kiln. It
+then reads the graph and the facts from descriptors, and three things are
+missing, as they are under `protoc` and `buf`: spans, the `at` of facts, and
+the comments of files that are only imported. (In a test case every proto is
+a file to generate, so this concerns imports from outside the case, such as
+`google/api`.)
+
+kiln compares the two outputs whole. A plugin that writes one of the three
+writes other code under `protoc` than under kiln, which its users would not
+expect; so the test fails, and says why. Use spans and `at` for messages, not
+for output.
+
+## Testing in Go
+
+The package `plugintest` gives a Go test the request that kiln sends, by
+running `kiln --emit=plugin-request` (it does not import kiln). The test that
+`kiln plugin new` writes reads the same cases:
+
+```go
+func TestCases(t *testing.T) {
+	for _, c := range plugintest.Cases(t, "testdata") {
+		t.Run(c.Name, func(t *testing.T) {
+			req := plugintest.Request(t, c.Protos, c.Param)
+			got := plugintest.Generate(t, options, req, generate)
+			golden.Check(t, c.Golden, got)
+			golden.Same(t, got, plugintest.Generate(t, options, req, generate))
+		})
+	}
+}
+```
+
+`go test -update` rewrites the golden files. `plugintest.Detach` takes the
+Context off a request, as `protoc` sends it. kiln must be installed, or `KILN`
+must name it.
+
+`kiln --emit=plugin-request=FILE` writes the encoded request with the Context
+after it, as kiln sends it to a plugin, with every input as a file to generate
+and no parameter.
 
 ## Versions
 
