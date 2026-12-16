@@ -10,6 +10,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/the-protobuf-project/kiln/compiler/driver"
+	"github.com/the-protobuf-project/kiln/compiler/lsp"
 )
 
 // version is what kiln --version prints. Releases set it at link time.
@@ -48,6 +49,9 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 0
 	case errors.Is(err, driver.ErrFailed):
 		return 1 // the diagnostics have been printed
+	case errors.Is(err, lsp.ErrAborted):
+		fmt.Fprintln(stderr, "kiln:", err)
+		return 1 // the protocol asks for 1 after an exit without shutdown
 	default:
 		fmt.Fprintln(stderr, "kiln:", err)
 		return 2
