@@ -110,7 +110,7 @@ func (c *compiler) keyword(v *view, n *node, m member, owner *node) {
 			v.extra = m.val
 		case m.val.text == "false":
 			v.closed = true
-			c.rep.drop(m.span, "additionalProperties: false")
+			c.rep.Drop(m.span, "additionalProperties: false")
 		}
 	case "format":
 		v.format = m.val
@@ -119,10 +119,10 @@ func (c *compiler) keyword(v *view, n *node, m member, owner *node) {
 			v.unions = append(v.unions, union{m, n.get("discriminator")})
 		}
 	case "prefixItems":
-		c.rep.unsupported(m.at, "a list of any values", "a list whose elements each have a schema of their own")
+		c.rep.Unsupported(m.at, "a list of any values", "a list whose elements each have a schema of their own")
 	case "nullable":
 		if m.val.text == "true" {
-			c.rep.drop(m.val.span, notNull)
+			c.rep.Drop(m.val.span, notNull)
 		}
 	default:
 		v.words[m.key] = m
@@ -141,7 +141,7 @@ func (c *compiler) property(v *view, p prop) {
 			return
 		}
 		if c.kindsOf(old.val)&c.kindsOf(p.val) == 0 {
-			c.rep.add(conflict(p, old))
+			c.rep.Add(conflict(p, old))
 		} else {
 			both := &node{kind: list, span: p.val.span, list: []*node{old.val, p.val}}
 			p.val = newObject(p.val.span, []member{{key: "allOf", at: p.at, span: p.span, val: both}})

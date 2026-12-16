@@ -32,7 +32,7 @@ func (c *compiler) resolve(n *node) *node {
 		return nil
 	}
 	if scheme.MatchString(ref.text) {
-		c.rep.errorf(CodeRemoteRef, ref.span, "kiln does not fetch %s: save the file next to this one and refer to that", ref.text)
+		c.rep.Errorf(CodeRemoteRef, ref.span, "kiln does not fetch %s: save the file next to this one and refer to that", ref.text)
 		return nil
 	}
 	file, pointer, _ := strings.Cut(ref.text, "#")
@@ -67,7 +67,7 @@ func has(list []*doc, d *doc) bool {
 func (c *compiler) point(d *doc, pointer string, ref *node) *node {
 	at, name := d.root, naming{name: stem(d.name), span: d.root.span}
 	if pointer != "" && pointer[0] != '/' {
-		c.rep.errorf(CodeUnresolvedRef, ref.span, "kiln follows a path such as #/components/schemas/Book, and not the anchor #%s", pointer)
+		c.rep.Errorf(CodeUnresolvedRef, ref.span, "kiln follows a path such as #/components/schemas/Book, and not the anchor #%s", pointer)
 		return nil
 	}
 	for _, token := range strings.Split(pointer, "/")[1:] {
@@ -80,7 +80,7 @@ func (c *compiler) point(d *doc, pointer string, ref *node) *node {
 			next, found = member{key: "Item", val: at.list[i], span: at.list[i].span}, true
 		}
 		if !found {
-			c.rep.errorf(CodeUnresolvedRef, ref.span, "%s has nothing at %s", d.name, pointer)
+			c.rep.Errorf(CodeUnresolvedRef, ref.span, "%s has nothing at %s", d.name, pointer)
 			return nil
 		}
 		at, name = next.val, naming{next.key, next.at, next.span}
@@ -96,7 +96,7 @@ func (c *compiler) point(d *doc, pointer string, ref *node) *node {
 func (c *compiler) deref(n *node) *node {
 	for seen := map[*node]bool{}; n != nil && n.get("$ref") != nil; n = c.resolve(n) {
 		if seen[n] {
-			c.rep.errorf(CodeCycle, n.get("$ref").span, "this $ref leads back to itself")
+			c.rep.Errorf(CodeCycle, n.get("$ref").span, "this $ref leads back to itself")
 			return nil
 		}
 		seen[n] = true

@@ -24,7 +24,7 @@ type jsonReader struct {
 func readJSON(f *source.File, rep *report) *node {
 	r := &jsonReader{file: f, src: f.Content, rep: rep}
 	if !utf8.Valid(f.Content) {
-		rep.errorf(CodeSyntax, source.Span{File: f.Path}, "the file is not UTF-8 text")
+		rep.Errorf(CodeSyntax, source.Span{File: f.Path}, "the file is not UTF-8 text")
 		return nil
 	}
 	// Editors on Windows often start a file with a byte order mark, which
@@ -39,7 +39,7 @@ func readJSON(f *source.File, rep *report) *node {
 		if errors.As(err, &syntax) {
 			at = min(max(r.i+int(syntax.Offset)-1, 0), at)
 		}
-		rep.errorf(CodeSyntax, r.span(at, min(at+1, len(r.src))), "this is not valid JSON: %v", err)
+		rep.Errorf(CodeSyntax, r.span(at, min(at+1, len(r.src))), "this is not valid JSON: %v", err)
 		return nil
 	}
 	n := r.value(0)
@@ -75,7 +75,7 @@ func (r *jsonReader) value(depth int) *node {
 	start := r.i
 	if depth > maxDepth {
 		if !r.bad {
-			r.rep.errorf(CodeSyntax, r.span(start, start), "the file is nested more than %d levels deep", maxDepth)
+			r.rep.Errorf(CodeSyntax, r.span(start, start), "the file is nested more than %d levels deep", maxDepth)
 		}
 		r.bad, r.i = true, len(r.src)
 		return &node{}

@@ -3,6 +3,7 @@ package openapi
 import (
 	"strings"
 
+	"github.com/the-protobuf-project/kiln/compiler/frontend/lower"
 	"github.com/the-protobuf-project/kiln/compiler/ir"
 	"github.com/the-protobuf-project/kiln/compiler/source"
 )
@@ -105,9 +106,9 @@ func (c *compiler) component(m member) {
 	switch last := c.end(m.val); {
 	case c.byNode[m.val] != nil || c.around[m.val] != nil || last == nil:
 	case last != m.val:
-		c.rep.drop(m.at, "the name of a schema that only stands for another one, so that its users hold that one")
+		c.rep.Drop(m.at, "the name of a schema that only stands for another one, so that its users hold that one")
 	default:
-		c.rep.drop(m.at, "the name of a schema that becomes no message and no enum, so that its users hold what it stands for")
+		c.rep.Drop(m.at, "the name of a schema that becomes no message and no enum, so that its users hold what it stands for")
 	}
 }
 
@@ -127,6 +128,6 @@ func (c *compiler) wrapper(n *node, at place) typ {
 func (c *compiler) inline(d *decl, name string, n, at *node) *field {
 	f := &field{name: name, span: at.span}
 	d.fields = append(d.fields, f)
-	c.describe(f, n, place{parent: d, name: camel(name), span: at.span})
+	c.describe(f, n, place{parent: d, name: lower.Camel(name), span: at.span})
 	return f
 }

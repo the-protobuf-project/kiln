@@ -33,7 +33,7 @@ func (c *compiler) typeNames(n *node) kinds {
 		case "null":
 			out |= nulls
 			if n.kind == list {
-				c.rep.drop(name.span, notNull)
+				c.rep.Drop(name.span, notNull)
 			}
 		case "boolean":
 			out |= booleans
@@ -52,7 +52,7 @@ func (c *compiler) typeNames(n *node) kinds {
 				out |= nulls
 				continue
 			}
-			c.rep.errorf(CodeInvalid, name.span, "%q is no type: it is one of array, boolean, integer, null, number, object and string", name.text)
+			c.rep.Errorf(CodeInvalid, name.span, "%q is no type: it is one of array, boolean, integer, null, number, object and string", name.text)
 		}
 	}
 	return out

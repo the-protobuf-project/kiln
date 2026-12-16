@@ -1,6 +1,9 @@
 package openapi
 
-import "github.com/the-protobuf-project/kiln/compiler/ir"
+import (
+	"github.com/the-protobuf-project/kiln/compiler/frontend/lower"
+	"github.com/the-protobuf-project/kiln/compiler/ir"
+)
 
 // work works out the type of the schema n, which stands for itself.
 func (c *compiler) work(n *node, at place) typ {
@@ -9,7 +12,7 @@ func (c *compiler) work(n *node, at place) typ {
 	}
 	v := c.viewOf(n)
 	if tag, ok := v.words["discriminator"]; ok && len(v.unions) == 0 {
-		c.rep.unsupported(tag.at, "only what they have in common", "a schema that stands for every one that extends it")
+		c.rep.Unsupported(tag.at, "only what they have in common", "a schema that stands for every one that extends it")
 	}
 	if len(v.unions) > 0 {
 		return c.alternatives(n, v, at)
@@ -43,10 +46,10 @@ func (c *compiler) plain(n *node, v *view, at place) typ {
 // says more than the graph can.
 func (c *compiler) leftover(v *view) {
 	if v.enum != nil && len(v.enum.list) > 0 {
-		c.rep.drop(v.enum.span, "the list of values of a schema that is no string")
+		c.rep.Drop(v.enum.span, "the list of values of a schema that is no string")
 	}
 	if v.format != nil {
-		c.rep.drop(v.format.span, "the format "+v.format.text)
+		c.rep.Drop(v.format.span, "the format "+v.format.text)
 	}
 }
 
@@ -61,7 +64,7 @@ func (c *compiler) string(v *view) typ {
 	}
 	for _, m := range []member{encoding, v.words["contentMediaType"]} {
 		if m.val != nil {
-			c.rep.drop(m.at, m.key+" of a schema")
+			c.rep.Drop(m.at, m.key+" of a schema")
 		}
 	}
 	if v.format != nil {
@@ -138,9 +141,9 @@ func (c *compiler) fill(d *decl, n *node, v *view) {
 				in = t.decl
 			}
 		}
-		f := &field{name: snake(p.key), json: p.key, at: p.at, span: p.span}
+		f := &field{name: lower.Snake(p.key), json: p.key, at: p.at, span: p.span}
 		d.fields = append(d.fields, f)
-		c.describe(f, p.val, place{parent: in, name: camel(p.key), at: p.at, span: p.span})
+		c.describe(f, p.val, place{parent: in, name: lower.Camel(p.key), at: p.at, span: p.span})
 		if v.required[p.key] && !f.behavior.Has(ir.OutputOnly) {
 			f.behavior |= ir.Required // of what only the service sets, it is a promise and no demand
 		}
@@ -165,7 +168,7 @@ func (c *compiler) unknown(v *view) {
 	}
 	for _, name := range v.demands {
 		if !has[name.text] {
-			c.rep.drop(name.span, "a required property that the schema does not describe")
+			c.rep.Drop(name.span, "a required property that the schema does not describe")
 		}
 	}
 }

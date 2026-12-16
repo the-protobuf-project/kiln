@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/the-protobuf-project/kiln/compiler/diag"
+	"github.com/the-protobuf-project/kiln/compiler/frontend/lower"
 	"github.com/the-protobuf-project/kiln/compiler/source"
 )
 
@@ -20,7 +21,7 @@ func (c *compiler) names() {
 		switch {
 		case d.made:
 			return 2
-		case camel(d.name) != d.name:
+		case lower.Camel(d.name) != d.name:
 			return 1
 		}
 		return 0
@@ -29,7 +30,7 @@ func (c *compiler) names() {
 		return cmp.Or(cmp.Compare(rank(a), rank(b)), cmp.Compare(a.span.File, b.span.File), cmp.Compare(a.span.Start.Offset, b.span.Start.Offset))
 	})
 	for _, d := range top {
-		want := camel(d.name)
+		want := lower.Camel(d.name)
 		if free := httpName(want); d.made && taken[c.scope(d.span)+"."+want] && free != want {
 			want = free
 		}
@@ -61,13 +62,13 @@ func (c *compiler) scope(at source.Span) string { return c.byName[at.File].scope
 // claim returns the full name of something in scope that wants to be called
 // name, and reports when it has to be another.
 func (c *compiler) claim(scope, name string, at place, taken map[string]bool) string {
-	got := unique(name, func(s string) bool { return taken[scope+"."+s] })
+	got := lower.Unique(name, func(s string) bool { return taken[scope+"."+s] })
 	if got != name {
 		where := at.at
 		if !where.IsValid() {
 			where = at.span
 		}
-		c.rep.add(diag.New(CodeRenamed, diag.Note, where, "this is called %s in the API graph, since %s is taken", got, name))
+		c.rep.Add(diag.New(CodeRenamed, diag.Note, where, "this is called %s in the API graph, since %s is taken", got, name))
 	}
 	taken[scope+"."+got] = true
 	return scope + "." + got
@@ -82,8 +83,8 @@ func (c *compiler) name(d *decl, scope, want string, taken map[string]bool) {
 		values := slices.Clone(d.values)
 		slices.SortStableFunc(values, func(a, b *value) int { return cmp.Compare(a.json, b.json) })
 		for _, v := range values {
-			v.assigned = c.claim(scope, valueName(short, v.json), place{at: v.span}, taken)
-			v.number = numberOf(v.assigned[len(scope)+1:], numbers)
+			v.assigned = c.claim(scope, lower.ValueName(short, v.json), place{at: v.span}, taken)
+			v.number = lower.Number(v.assigned[len(scope)+1:], numbers)
 		}
 		return
 	}
@@ -102,14 +103,14 @@ func (c *compiler) name(d *decl, scope, want string, taken map[string]bool) {
 	}
 	slices.SortStableFunc(fields, func(a, b *field) int { return cmp.Compare(a.name, b.name) })
 	for _, f := range fields {
-		f.number = numberOf(f.name, numbers)
+		f.number = lower.Number(f.name, numbers)
 	}
 	for i, name := range d.oneofs {
-		d.oneofs[i] = unique(name, func(s string) bool { return taken[d.full+"."+s] })
+		d.oneofs[i] = lower.Unique(name, func(s string) bool { return taken[d.full+"."+s] })
 		taken[d.full+"."+d.oneofs[i]] = true
 	}
 	for _, n := range inOrder(d.nested) {
-		c.name(n, d.full, camel(n.name), taken)
+		c.name(n, d.full, lower.Camel(n.name), taken)
 	}
 }
 

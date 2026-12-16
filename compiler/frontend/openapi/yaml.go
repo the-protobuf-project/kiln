@@ -41,19 +41,19 @@ func readYAML(f *source.File, rep *report) *node {
 	y := &yamlReader{file: f, src: f.Content, rep: rep, lines: yamlLines(f.Content), done: map[*yaml.Node]*node{}}
 	whole := source.Span{File: f.Path}
 	if !utf8.Valid(f.Content) {
-		rep.errorf(CodeSyntax, whole, "the file is not UTF-8 text")
+		rep.Errorf(CodeSyntax, whole, "the file is not UTF-8 text")
 		return nil
 	}
 	var top, next yaml.Node
 	dec := yaml.NewDecoder(bytes.NewReader(f.Content))
 	err := decode(dec, &top)
 	if errors.Is(err, io.EOF) || err == nil && len(top.Content) == 0 {
-		rep.errorf(CodeSyntax, whole, "the file is empty")
+		rep.Errorf(CodeSyntax, whole, "the file is empty")
 		return nil
 	}
 	if err == nil {
 		if err = decode(dec, &next); err == nil {
-			rep.errorf(CodeSyntax, y.point(y.offset(next.Line, next.Column)), "the file holds a second YAML document, and only one can be read")
+			rep.Errorf(CodeSyntax, y.point(y.offset(next.Line, next.Column)), "the file holds a second YAML document, and only one can be read")
 			return nil
 		}
 	}
@@ -64,7 +64,7 @@ func readYAML(f *source.File, rep *report) *node {
 			whole = y.point(y.offset(line, 1))
 			message = strings.Replace(message, m[0], "", 1)
 		}
-		rep.errorf(CodeSyntax, whole, "this is not valid YAML: %s", message)
+		rep.Errorf(CodeSyntax, whole, "this is not valid YAML: %s", message)
 		return nil
 	}
 	n, _ := y.node(top.Content[0], 0)
@@ -142,7 +142,7 @@ func (y *yamlReader) point(from int) source.Span {
 // fail reports an error in the file.
 func (y *yamlReader) fail(code string, at source.Span, format string, args ...any) {
 	y.bad = true
-	y.rep.errorf(code, at, format, args...)
+	y.rep.Errorf(code, at, format, args...)
 }
 
 // node converts n, and returns where it ends as it is written here: for an

@@ -1,6 +1,10 @@
 package openapi
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/the-protobuf-project/kiln/compiler/frontend/lower"
+)
 
 // service is the operations with one first tag.
 type service struct {
@@ -36,11 +40,11 @@ func (c *compiler) operations(d *doc) {
 	var mine []*service
 	for _, at := range paths.val.members() {
 		if strings.HasPrefix(at.key, "x-") {
-			c.rep.drop(at.at, at.key+" of paths")
+			c.rep.Drop(at.at, at.key+" of paths")
 			continue
 		}
 		if !strings.HasPrefix(at.key, "/") {
-			c.rep.errorf(CodeInvalid, at.at, "a path must start with /: write /%s", at.key)
+			c.rep.Errorf(CodeInvalid, at.at, "a path must start with /: write /%s", at.key)
 			continue
 		}
 		item := c.deref(at.val)
@@ -50,7 +54,7 @@ func (c *compiler) operations(d *doc) {
 		c.unused(item, "a path", pathKeys)
 		for _, key := range []string{"summary", "description"} {
 			if m, ok := item.find(key); ok {
-				c.rep.drop(m.at, key+" of a path")
+				c.rep.Drop(m.at, key+" of a path")
 			}
 		}
 		for _, op := range item.members() {
@@ -77,7 +81,7 @@ func (c *compiler) operations(d *doc) {
 // tag, which is nil when it has none.
 func serviceName(op *node) (string, *node) {
 	for _, tag := range op.get("tags").items() {
-		name := camel(tag.text)
+		name := lower.Camel(tag.text)
 		if strings.HasSuffix(name, "Service") {
 			return name, tag
 		}
@@ -108,8 +112,8 @@ func (c *compiler) method(d *doc, at member, item *node, op member) *method {
 	c.unused(op.val, "an operation", operationKeys)
 	m := &method{verb: strings.ToUpper(op.key), path: map[string]*field{}}
 	m.name, m.at, m.span = methodName(op.key, at.key), op.at, op.span
-	if id := op.val.get("operationId"); id != nil && legible(id.text) {
-		m.name, m.at = camel(id.text), id.span
+	if id := op.val.get("operationId"); id != nil && lower.Legible(id.text) {
+		m.name, m.at = lower.Camel(id.text), id.span
 	}
 	m.comment = strings.TrimSpace(op.val.str("description"))
 	if summary := strings.TrimSpace(op.val.str("summary")); summary != "" && !strings.HasPrefix(m.comment, summary) {
@@ -120,7 +124,7 @@ func (c *compiler) method(d *doc, at member, item *node, op member) *method {
 	}
 	for i, tag := range op.val.get("tags").items() {
 		if i > 0 {
-			c.rep.drop(tag.span, "a tag after the first")
+			c.rep.Drop(tag.span, "a tag after the first")
 		}
 	}
 	m.route = c.base(d, item, op.val) + at.key
@@ -141,16 +145,16 @@ func sentence(s string) string {
 // methodName names an operation without an operationId after what it does:
 // GET /users/{id}/posts is GetUsersByIdPosts.
 func methodName(verb, path string) string {
-	name := camel(verb)
+	name := lower.Camel(verb)
 	for _, part := range strings.Split(path, "/") {
 		for part != "" {
 			fixed, rest, variable := strings.Cut(part, "{")
-			if legible(fixed) {
-				name += strings.TrimPrefix(camel(fixed), "_")
+			if lower.Legible(fixed) {
+				name += strings.TrimPrefix(lower.Camel(fixed), "_")
 			}
 			inner, after, _ := strings.Cut(rest, "}")
-			if variable && legible(inner) {
-				name += "By" + strings.TrimPrefix(camel(inner), "_")
+			if variable && lower.Legible(inner) {
+				name += "By" + strings.TrimPrefix(lower.Camel(inner), "_")
 			}
 			part = after
 		}

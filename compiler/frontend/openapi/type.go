@@ -59,13 +59,13 @@ func (c *compiler) strip(n *node) (chain []*node, last *node) {
 			if ref := n.get("$ref"); ref != nil {
 				at = ref.span
 			}
-			c.rep.errorf(CodeCycle, at, "this schema is defined as itself")
+			c.rep.Errorf(CodeCycle, at, "this schema is defined as itself")
 			return chain, nil
 		}
 		seen[n] = true
 		chain = append(chain, n)
 		if n.is("nullable") {
-			c.rep.drop(n.get("nullable").span, notNull)
+			c.rep.Drop(n.get("nullable").span, notNull)
 		}
 		next := n
 		if ref := n.get("$ref"); ref != nil && n.get("allOf") == nil && !shaped(n) {
@@ -138,7 +138,7 @@ func (c *compiler) typeOf(n *node, at place) typ {
 		return t
 	}
 	if c.busy[last] {
-		c.rep.errorf(CodeCycle, last.span, "this schema is defined as itself")
+		c.rep.Errorf(CodeCycle, last.span, "this schema is defined as itself")
 		return wellKnown(anyValue)
 	}
 	c.busy[last] = true

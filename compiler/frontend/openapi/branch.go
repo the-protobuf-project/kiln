@@ -1,6 +1,9 @@
 package openapi
 
-import "github.com/the-protobuf-project/kiln/compiler/ir"
+import (
+	"github.com/the-protobuf-project/kiln/compiler/frontend/lower"
+	"github.com/the-protobuf-project/kiln/compiler/ir"
+)
 
 // tagged reports whether a property of a tells it from b: one that a demands
 // with a fixed value, such as "type" or "deleted", and that b demands with
@@ -54,7 +57,7 @@ func (c *compiler) branches(d *decl, u union) {
 		if ref := b.get("$ref"); ref != nil {
 			f.at = ref.span
 		}
-		f.typ = c.single(b, place{parent: d, name: camel(name), span: b.span})
+		f.typ = c.single(b, place{parent: d, name: lower.Camel(name), span: b.span})
 		d.fields = append(d.fields, f)
 	}
 }
@@ -64,10 +67,10 @@ func (c *compiler) branches(d *decl, u union) {
 func (c *compiler) branchName(b, tag *node) string {
 	last := c.end(b)
 	if name, ok := c.named[last]; ok && last != nil {
-		return snake(name.name)
+		return lower.Snake(name.name)
 	}
-	if title := b.str("title"); legible(title) {
-		return snake(title)
+	if title := b.str("title"); lower.Legible(title) {
+		return lower.Snake(title)
 	}
 	v := c.viewOf(b)
 	for _, p := range v.props {
@@ -76,7 +79,7 @@ func (c *compiler) branchName(b, tag *node) string {
 		}
 		if only := c.values(p.val); len(only) == 1 {
 			for value := range only {
-				return snake(value)
+				return lower.Snake(value)
 			}
 		}
 	}
