@@ -32,11 +32,14 @@ type Gen struct {
 	kiln    *pluginv1.Context
 	loaded  bool
 	loadErr error
-	ir      *irv1.Document
-	facts   *factsv1.Document
-	out     []*pluginpb.CodeGeneratorResponse_File
-	written map[string]bool
-	err     error
+	// sentContext is the Context that came with the request, once sentRead.
+	sentContext *pluginv1.Context
+	sentRead    bool
+	ir          *irv1.Document
+	facts       *factsv1.Document
+	out         []*pluginpb.CodeGeneratorResponse_File
+	written     map[string]bool
+	err         error
 }
 
 // newGen reads an encoded request.

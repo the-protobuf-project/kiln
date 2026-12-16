@@ -57,6 +57,17 @@ func TestPluginNewAndTest(t *testing.T) {
 		t.Fatalf("exit %d, stdout:\n%s\nstderr:\n%s", code, out, errs)
 	}
 
+	// Run by kiln, the header names kiln and its version.
+	bin, gen := t.TempDir(), t.TempDir()
+	goIn(t, dir, "build", "-o", filepath.Join(bin, "protoc-gen-demo"), ".")
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	if code, _, errs := kiln("--emit=demo="+gen, filepath.Join(dir, "testdata", "library", "proto")); code != 0 {
+		t.Fatalf("kiln --emit=demo: exit %d, stderr:\n%s", code, errs)
+	}
+	if got, _ := os.ReadFile(filepath.Join(gen, "book.txt")); !strings.Contains(string(got), "# \tkiln v"+version+"\n") {
+		t.Errorf("the header under kiln:\n%s", got)
+	}
+
 	golden := filepath.Join(dir, "testdata", "library", "golden", "shelf.txt")
 	want, err := os.ReadFile(golden)
 	if err != nil {

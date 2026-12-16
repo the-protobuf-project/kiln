@@ -28,7 +28,10 @@ func runCase(cmd *cobra.Command, gen protoc.Generator, c testCase, self string, 
 	if err != nil {
 		return []string{"the protos in " + c.protos + " do not compile"}, nil
 	}
-	ctx, err := protoc.NewContext(version, res.Facts)
+	// The Context names no version, so that a header that names the
+	// compiler is the same under kiln and protoc, and golden files do not
+	// change with kiln's version. See plugin.Gen.Compiler in abi/go.
+	ctx, err := protoc.NewContext("", res.Facts)
 	if err != nil {
 		return nil, err
 	}

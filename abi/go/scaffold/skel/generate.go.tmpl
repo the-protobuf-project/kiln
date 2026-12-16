@@ -42,7 +42,7 @@ func generate(g *plugin.Gen) error {
 			return fmt.Errorf("kiln sent no graph of %s", fd.Path())
 		}
 		data := fileData{
-			Header:  header.Render("#", header.Info{PluginVersion: version, ProtocVersion: compilerVersion(g), Source: f.Name}),
+			Header:  header.Render("#", header.Info{PluginVersion: version, Compiler: g.Compiler(), Source: f.Name}),
 			Name:    f.Name,
 			Package: f.Package,
 			Edition: g.Edition(f.Name).String(),
@@ -123,18 +123,4 @@ func newMethod(m irv1.Method, index map[factsv1.Name]*factsv1.Node, file string)
 		_ = fact.Decode(&out.ReadOnly)
 	}
 	return out
-}
-
-// compilerVersion returns the version of the compiler that sent the request,
-// such as "v31.1", or "" when it does not say, as kiln does not.
-func compilerVersion(g *plugin.Gen) string {
-	v := g.Request.GetCompilerVersion()
-	if v == nil {
-		return ""
-	}
-	s := fmt.Sprintf("v%d.%d.%d", v.GetMajor(), v.GetMinor(), v.GetPatch())
-	if v.GetSuffix() != "" {
-		s += "-" + v.GetSuffix()
-	}
-	return s
 }

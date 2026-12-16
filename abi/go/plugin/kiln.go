@@ -45,8 +45,7 @@ func (g *Gen) Context() (*pluginv1.Context, error) {
 // Attached reports whether the request came with kiln's Context, that is,
 // whether kiln runs the plugin.
 func (g *Gen) Attached() bool {
-	var a pluginv1.Attachment
-	return proto.Unmarshal(g.raw, &a) == nil && a.KilnContext != nil
+	return g.sent() != nil
 }
 
 // IR returns kiln's API graph of every file of the request.

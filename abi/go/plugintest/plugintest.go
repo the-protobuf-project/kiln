@@ -41,6 +41,7 @@ import (
 	"google.golang.org/protobuf/types/pluginpb"
 
 	"github.com/the-protobuf-project/kiln/abi/go/plugin"
+	"github.com/the-protobuf-project/kiln/abi/go/pluginv1"
 )
 
 // Case is one test case: protos, a parameter, and the files the plugin
@@ -80,7 +81,8 @@ func Cases(t testing.TB, root string) []Case {
 
 // Request compiles the protos in dir with kiln and returns the encoded
 // request that kiln sends a plugin for them, with param as its parameter.
-// Every proto in dir is a file to generate. kiln runs in the current
+// Every proto in dir is a file to generate. The Context names no version of
+// kiln, as in "kiln plugin test", so golden files do not change with it. kiln runs in the current
 // directory, so a kiln.yaml there applies. When kiln is not installed, or
 // the protos do not compile, t fails.
 func Request(t testing.TB, dir, param string) []byte {
@@ -100,17 +102,20 @@ func Request(t testing.TB, dir, param string) []byte {
 	if err != nil {
 		t.Fatalf("%s wrote no request; it may be too old: %v", kiln, err)
 	}
-	if param == "" {
-		return data
-	}
-	// The Context after the request reads as an unknown field of it, which
-	// is kept, so the request can be decoded, changed and encoded again.
 	req := &pluginpb.CodeGeneratorRequest{}
+	var a pluginv1.Attachment
 	if err := proto.Unmarshal(data, req); err != nil {
 		t.Fatal(err)
 	}
-	req.Parameter = proto.String(param)
-	return marshal(t, req)
+	if err := proto.Unmarshal(data, &a); err != nil || a.KilnContext == nil {
+		t.Fatalf("%s wrote a request with no Context: %v", kiln, err)
+	}
+	if param != "" {
+		req.Parameter = proto.String(param)
+	}
+	a.KilnContext.KilnVersion = ""
+	req.ProtoReflect().SetUnknown(nil)
+	return append(marshal(t, req), marshal(t, &pluginv1.Attachment{KilnContext: a.KilnContext})...)
 }
 
 // Detach returns req without kiln's Context, as protoc and buf send it. A

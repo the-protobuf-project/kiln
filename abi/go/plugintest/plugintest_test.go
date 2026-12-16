@@ -74,10 +74,10 @@ func TestRequest(t *testing.T) {
 		t.Fatal(err)
 	}
 	var a pluginv1.Attachment
-	if err := proto.Unmarshal(data, &a); err != nil || a.KilnContext == nil {
-		t.Fatalf("no Context: %v", err)
+	if err := proto.Unmarshal(data, &a); err != nil || a.KilnContext == nil || a.KilnContext.KilnVersion != "" {
+		t.Fatalf("no Context, or one that names kiln's version: %v, %v", err, a.KilnContext.GetKilnVersion())
 	}
-	if req.GetParameter() != "k=v" || len(req.FileToGenerate) != 1 || req.FileToGenerate[0] != "a.proto" {
+	if req.GetParameter() != "k=v" || len(req.FileToGenerate) != 1 || req.FileToGenerate[0] != "a.proto" || len(req.ProtoFile) != 1 {
 		t.Fatalf("%v", req)
 	}
 }
