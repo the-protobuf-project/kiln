@@ -1,0 +1,19 @@
+# Each extension refers to what this file defines, so the file of the type
+# it extends must import this one.
+extend type Query {
+  pet(kind: Kind): Pet
+}
+
+extend type User {
+  pet: Pet
+  grid: [[Pet!]!]
+}
+
+type Pet {
+  name: String
+}
+
+enum Kind {
+  CAT
+  DOG
+}
