@@ -11,31 +11,30 @@ import (
 // prefix names them.
 //
 // The stages of the compiler live under compiler/. What sits beside it is
-// for people outside the compiler: the plugin side, the viewer, the binary.
+// for people outside the compiler: the plugin side and the binary.
 //
 // A new package must be added here before it will pass.
 var layers = map[string]int{
-	"internal":             0,  // helpers that depend on nothing else in the module
-	"compiler/source":      0,  // files, positions, spans
-	"compiler/diag":        1,  // diagnostics, suggestions, edits, sinks
-	"compiler/ir":          2,  // L1 node storage, refs, text form
-	"compiler/fact":        3,  // fact keys and the fact table
-	"compiler/pass":        3,  // pass interface and manager
-	"compiler/aip":         4,  // standard fact catalogue, classification, patterns
-	"compiler/config":      4,  // kiln.yaml loader and selectors
-	"compiler/overlay":     4,  // overlay rules into the fact table
-	"compiler/frontend":    5,  // sources to descriptors
-	"compiler/ir/build":    5,  // descriptors to L1
-	"compiler/diag/render": 5,  // terminal, JSON, SARIF
-	"compiler/lint":        5,  // rule driver, native rules, upstream adapter
-	"compiler/fix":         5,  // checked fixer
-	"compiler/dialect":     5,  // L2 dialects
-	"lang":                 5,  // one description per language: names, types, imports
-	"plugin":               6,  // SDK runtime, external protocol, protoc shim
-	"":                     7,  // the root package: the names a plugin author needs
-	"compiler/driver":      8,  // the build scheduler
-	"view":                 9,  // the IR as an interactive page
-	"cmd":                  10, // the binaries
+	"internal":             0, // helpers that depend on nothing else in the module
+	"compiler/source":      0, // files, positions, spans
+	"compiler/diag":        1, // diagnostics, suggestions, edits, sinks
+	"compiler/ir":          2, // L1 node storage, refs, text form
+	"compiler/fact":        3, // fact keys and the fact table
+	"compiler/pass":        3, // pass interface and manager
+	"compiler/aip":         4, // standard fact catalogue, classification, patterns
+	"compiler/config":      4, // kiln.yaml loader and selectors
+	"compiler/overlay":     4, // overlay rules into the fact table
+	"compiler/frontend":    5, // sources to descriptors
+	"compiler/ir/build":    5, // descriptors to L1
+	"compiler/diag/render": 5, // terminal, JSON, SARIF
+	"compiler/lint":        5, // rule driver, native rules, upstream adapter
+	"compiler/fix":         5, // checked fixer
+	"compiler/dialect":     5, // L2 dialects
+	"lang":                 5, // one description per language: names, types, imports
+	"plugin":               6, // SDK runtime, external protocol, protoc shim
+	"":                     7, // the root package: the names a plugin author needs
+	"compiler/driver":      8, // the build scheduler
+	"cmd":                  9, // the binaries
 }
 
 // layerOf returns the layer of the package at dir, a path from the module
