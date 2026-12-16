@@ -29,7 +29,9 @@ func (c *compiler) module() *ir.Module {
 	for _, s := range c.services {
 		for _, m := range s.methods {
 			l.ref(m.span.File, s.span.File)
-			l.ref(m.span.File, m.out.span.File)
+			l.ref(m.span.File, m.out.home())
+			l.ref(s.span.File, m.in.home())
+			l.ref(s.span.File, m.out.home())
 		}
 	}
 	files := l.files()
@@ -42,6 +44,16 @@ func (c *compiler) module() *ir.Module {
 		l.file(name)
 	}
 	return l.m
+}
+
+// home returns the name of the file that stores d: that of the declaration
+// at the top level that it is in. A list of lists that an extension adds is
+// written in the file of the extension, and stored in that of its type.
+func (d *decl) home() string {
+	for d.parent != nil {
+		d = d.parent
+	}
+	return d.span.File
 }
 
 // ref says that what is written in the file from uses what is in the file to.
@@ -57,11 +69,14 @@ func (l *layout) ref(from, to string) {
 
 // uses records what the fields of d use. A field that an extension adds is
 // written in the file of the extension, which uses the file of the type too.
+// The file that stores d uses what the field holds as well, wherever the
+// field is written.
 func (l *layout) uses(d *decl) {
 	for _, f := range d.fields {
 		l.ref(f.span.File, d.span.File)
 		if f.decl != nil {
-			l.ref(f.span.File, f.decl.span.File)
+			l.ref(f.span.File, f.decl.home())
+			l.ref(d.home(), f.decl.home())
 		}
 	}
 	for _, n := range d.nested {

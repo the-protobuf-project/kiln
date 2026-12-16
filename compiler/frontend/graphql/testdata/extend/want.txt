@@ -1,0 +1,32 @@
+file e.graphql
+  package extend
+  syntax graphql
+  import q.graphql
+  message extend.PetRequest
+    field kind 420733514 .extend.Kind card=optional json=kind
+  message extend.Pet
+    field name 221887979 string card=optional json=name
+  enum extend.Kind closed
+    value KIND_CAT 487076313 json=CAT
+    value KIND_DOG 367018657 json=DOG
+file q.graphql
+  package extend
+  syntax graphql
+  import e.graphql
+  message extend.MeRequest
+  message extend.User
+    field id 389573346 string card=optional json=id behavior=required
+    field pet 155945602 .extend.Pet card=optional json=pet
+    field grid 260512407 .extend.User.Grid card=repeated json=grid
+    message extend.User.Grid
+      field items 444150673 .extend.Pet card=repeated
+  service extend.QueryService
+    method Me
+      option idempotency_level 34 01
+      input .extend.MeRequest
+      output .extend.User
+    method Pet
+      option idempotency_level 34 01
+      input .extend.PetRequest
+      output .extend.Pet
+---
