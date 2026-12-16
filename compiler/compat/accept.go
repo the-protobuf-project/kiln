@@ -18,7 +18,7 @@ const prefix = "kiln::breaking::"
 var codes = []string{
 	CodeRemoved, CodeRenamed, CodeRenumbered, CodeFieldType, CodeFieldJSON, CodeFieldOneof, CodeFieldBehavior,
 	CodeFieldRequired, CodeFieldDefault, CodeEnumClosed, CodeLocal, CodeMethodType, CodeMethodHTTP,
-	CodeMethodSignature, CodeResourcePattern,
+	CodeMethodSignature, CodeResourcePattern, CodeValueJSON,
 }
 
 // Accept is an entry that says a breaking change is meant.
