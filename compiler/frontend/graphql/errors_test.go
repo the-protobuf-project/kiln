@@ -76,7 +76,6 @@ func TestErrors(t *testing.T) {
 		{"enum root", "schema { query: E }\nenum E { A }", "1:17 graphql::invalid", "must be an object type"},
 		{"one root for two", "schema { query: A mutation: A }\ntype A { x: Int }", "2:6 graphql::invalid", "root of both"},
 		{"bad operation", "schema { read: A }", "1:10 graphql::syntax", "query, mutation or subscription"},
-		{"extend no schema", "type Query { x: Int }\nextend schema @deprecated", "2:8 graphql::invalid", "no schema to extend"},
 		{"implements a type", "type A implements B { x: Int }\ntype B { x: Int }", "1:19 graphql::invalid", "only an interface"},
 		{"directive twice", "directive @d on FIELD\ndirective @d on FIELD", "2:12 graphql::duplicate", "defined twice"},
 		{"bad location", "directive @d on FOO", "1:17 graphql::syntax", "no place for a directive"},

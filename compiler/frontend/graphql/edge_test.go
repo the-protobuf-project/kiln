@@ -85,6 +85,20 @@ func TestImplicitRoots(t *testing.T) {
 	}
 }
 
+// TestExtendImplicitSchema checks that an extension of a schema that is not
+// defined extends the one of the default roots, as a subgraph of Apollo
+// Federation 2 does, and can name another root.
+func TestExtendImplicitSchema(t *testing.T) {
+	got, diags := printed(t, "extend schema @link(url: \"https://specs.apollo.dev/federation/v2.0\") { mutation: Change }\n"+
+		"type Query { a: Int }\ntype Change { b: Int }\ntype Mutation { c: Int }")
+	if !strings.Contains(got, "service in.QueryService") || !strings.Contains(got, "service in.ChangeService") || strings.Contains(got, "MutationService") {
+		t.Errorf("got\n%s", got)
+	}
+	if len(diags) != 1 || diags[0].Code != CodeUnsupported || !strings.Contains(diags[0].Message, "@link") {
+		t.Errorf("%v", diags)
+	}
+}
+
 // TestComments checks the descriptions: a block string loses the
 // indentation that its lines have in common, and the reason of @deprecated
 // is a paragraph of its own.

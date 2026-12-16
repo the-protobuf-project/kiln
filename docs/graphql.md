@@ -61,7 +61,9 @@ input types, and escapes such as `\u{1F600}`.
 | A field of `subscription` | A method whose output streams from the server |
 
 The root types are `Query`, `Mutation` and `Subscription`, or those that
-`schema` names. A root type is no message of its own unless a field holds it,
+`schema` names. `extend schema` without a definition, as a subgraph of Apollo
+Federation 2 starts, extends the schema of those three, and a root it names
+takes the place of the one of that name. A root type is no message of its own unless a field holds it,
 as the payloads of Relay's mutations often do. A method has no HTTP rule, since
 a schema says nothing of paths.
 
@@ -125,7 +127,7 @@ A schema has no version, so a breaking change is always an error.
 
 The graph has no place for some of what a schema says: the interfaces that a
 type implements, the arguments of a field below the root, null in a list,
-defaults that are lists or objects, the names of custom scalars, and
+defaults that are null, lists or objects, the names of custom scalars, and
 directives other than the spec's own. Each is reported once as
 `graphql::dropped`, with the number of places it is in, so nothing is lost in
 silence. A directive that the schema uses and does not define, as a schema of
