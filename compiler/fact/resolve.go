@@ -37,6 +37,8 @@ type frame struct {
 	// read, directly or through others. Below its own depth, the answer
 	// rests on a value that is still changing and must not be cached.
 	low int
+	// mark is how many answers were pending when this one started.
+	mark int
 }
 
 // resolve answers s for the node at r, from the cache when it can.
@@ -52,24 +54,21 @@ func (t *Table) resolve(s *spec, r ir.Ref) *result {
 		}
 		return res
 	}
+	if res, ok := t.reuse(e); ok {
+		return res
+	}
 	if s.kind != ir.KindInvalid && r.Kind != s.kind {
 		t.out.Report(diag.New(CodeKind, diag.Error, t.at(r), "fact %s applies to a %s, but %s is a %s", s.id, s.kind, t.name(r), r.Kind))
 		return &result{value: s.def, source: Default}
 	}
-	res := &result{running: true, depth: len(t.stack), provisional: s.bottom}
-	f := &frame{e: e, low: math.MaxInt}
+	res := &result{running: true, depth: len(t.stack), provisional: t.start(s, e)}
+	f := &frame{e: e, low: math.MaxInt, mark: len(t.pending)}
 	t.results[e] = res
 	t.stack = append(t.stack, f)
 	t.answer(s, r, res, f)
 	t.stack = t.stack[:len(t.stack)-1]
 	res.running, res.reads = false, f.reads
-	if f.low < res.depth {
-		// The answer used a value that an entry further down is still
-		// settling. Hand it back but compute it again next time.
-		delete(t.results, e)
-		parent := t.stack[len(t.stack)-1]
-		parent.low = min(parent.low, f.low)
-	}
+	t.settle(s, res, f)
 	return res
 }
 
@@ -128,6 +127,7 @@ func (t *Table) derive(s *spec, r ir.Ref, res *result, f *frame) (any, string, b
 			return next, rule.id, true
 		}
 		res.provisional = next
+		t.drop(f.mark) // what was worked out from the value before is out of date
 	}
 }
 

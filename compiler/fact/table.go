@@ -31,6 +31,13 @@ type Table struct {
 	overlays map[entry]overlay
 	results  map[entry]*result
 	stack    []*frame
+
+	// tentative holds the answers that rest on an entry still being
+	// computed, and pending the same in the order they were made. hint
+	// holds what an answer was before it was dropped.
+	tentative map[entry]*pending
+	pending   []*pending
+	hint      map[entry]any
 }
 
 // entry names one fact of one node.
@@ -60,6 +67,7 @@ func NewTable(m *ir.Module, out diag.Sink, edition int) *Table {
 	return &Table{
 		m: m, out: out, edition: edition,
 		keys: map[string]*spec{}, overlays: map[entry]overlay{}, results: map[entry]*result{},
+		tentative: map[entry]*pending{}, hint: map[entry]any{},
 	}
 }
 
