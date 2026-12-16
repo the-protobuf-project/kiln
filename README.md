@@ -246,12 +246,14 @@ something else, and no other node:
   names the message. A field elsewhere that used it is a break of its own.
 - A new field that clients must set breaks the message it is in, so the entry
   names the message. It covers every such field.
-- A resource is named by its message, or by its type when it has none.
+- A resource is named by its message, or by its type when it has none. An entry
+  that lets a message stop being a resource (`removed`) lets the message go too.
 
 An entry that accepts nothing is a warning, so the list does not outlive the
 change. `kiln --against=main --fix` deletes those that are certain to be of no
-use. Entries are for the version you compare with: one that is of no use against
-`main` may still be needed against an older release.
+use, which a run on a part of the protos cannot always tell. Entries are for the
+version you compare with: one that is of no use against `main` may still be
+needed against an older release.
 
 ## Generating code
 

@@ -51,6 +51,10 @@ func (c *comparison) unused(a Accept, in files) Unused {
 	for _, name := range c.around(a.Node) {
 		if r, ok := c.old.Lookup(name); ok {
 			if in[c.old.Node(r).File] {
+				if a.key().code == CodeFieldBehavior && !c.sends(r) {
+					d = d.WithNote("what a field asks of clients is compared only in what they send, and no method that was compared takes this message")
+					return Unused{Diagnostic: d, Delete: diag.MaybeIncorrect}
+				}
 				return Unused{Diagnostic: d, Delete: diag.MachineApplicable}
 			}
 			break
@@ -64,6 +68,16 @@ func (c *comparison) unused(a Accept, in files) Unused {
 	}
 	d = d.WithNote("the files that were compared have nothing of that name")
 	return Unused{Diagnostic: d, Delete: diag.Unspecified}
+}
+
+// sends reports whether the node at r of the old version is a message that
+// clients can send, or a field of one.
+func (c *comparison) sends(r ir.Ref) bool {
+	name := c.old.Node(r).Name
+	if r.Kind == ir.KindField {
+		name = scope(name)
+	}
+	return c.sent[name]
 }
 
 // meant returns a break that is not accepted and that a may be meant for, or
