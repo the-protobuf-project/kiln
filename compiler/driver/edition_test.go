@@ -86,7 +86,7 @@ message Book {
 		t.Fatal(err)
 	}
 	opts := Options{Inputs: []string{dir}, ImportPaths: []string{dir}}
-	res, err := Fix(context.Background(), opts, nil, false)
+	res, err := Fix(context.Background(), opts, nil, "", false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -100,7 +100,7 @@ message Book {
 	if want := strings.Replace(src, `plural: "books" }`, `plural: "books" singular: "book" }`, 1); string(got) != want {
 		t.Errorf("the fixed file is\n%s", got)
 	}
-	if again, err := Fix(context.Background(), opts, nil, false); err != nil || len(again.Files()) != 0 {
+	if again, err := Fix(context.Background(), opts, nil, "", false); err != nil || len(again.Files()) != 0 {
 		t.Errorf("fixing again changes %v, %v", again.Files(), err)
 	}
 }

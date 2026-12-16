@@ -37,7 +37,7 @@ func applyFixes(cmd *cobra.Command, opts driver.Options, deny []string, o option
 	if o.fix != fixSafe && o.fix != fixUnsafe {
 		return fmt.Errorf("--fix takes no value, or unsafe; not %q", o.fix)
 	}
-	res, err := driver.Fix(cmd.Context(), opts, deny, o.fix == fixUnsafe)
+	res, err := driver.Fix(cmd.Context(), opts, deny, o.against, o.fix == fixUnsafe)
 	if errors.Is(err, driver.ErrFailed) {
 		return nil
 	}

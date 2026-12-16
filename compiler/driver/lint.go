@@ -42,8 +42,12 @@ func Lint(res *Result, deny []string, out diag.Sink) error {
 }
 
 // Fix applies the suggestions of everything Load and Lint report for opts,
-// in memory; see package fix. The caller writes the result.
-func Fix(ctx context.Context, opts Options, deny []string, unsafe bool) (*fix.Result, error) {
+// in memory; see package fix. With rev, a version as Against takes it, it also
+// deletes the entries of the configuration that accept none of the breaks
+// since. The breaks themselves have no fix, and Fix does not look at them.
+// The caller writes the result.
+func Fix(ctx context.Context, opts Options, deny []string, rev string, unsafe bool) (*fix.Result, error) {
+	unused := unusedFinder(ctx, opts, rev)
 	return fix.Run(func(replace map[string][]byte) (*fix.State, error) {
 		var found diag.Collector
 		opts.Replace = replace
@@ -54,6 +58,7 @@ func Fix(ctx context.Context, opts Options, deny []string, unsafe bool) (*fix.Re
 		if err := Lint(res, deny, &found); err != nil {
 			return nil, err
 		}
+		unused(res, &found)
 		mine := map[string]bool{res.Config.Path: true}
 		for _, r := range res.Roots {
 			mine[res.Module.Files[r].Name] = true

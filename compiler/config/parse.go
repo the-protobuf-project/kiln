@@ -37,7 +37,7 @@ func parse(f *source.File, sources *source.Set, out diag.Sink) (*File, bool) {
 		p.bad(root, "the file must be a mapping of settings")
 		return nil, false
 	}
-	p.pairs(root, "the file", []string{"edition", "overlay", "lint"}, func(key string, v *yaml.Node) {
+	p.pairs(root, "the file", []string{"edition", "overlay", "lint", "against"}, func(key string, v *yaml.Node) {
 		switch key {
 		case "edition":
 			if v.Decode(&cfg.Edition) != nil || cfg.Edition < 0 {
@@ -47,6 +47,8 @@ func parse(f *source.File, sources *source.Set, out diag.Sink) (*File, bool) {
 			cfg.Overlay = p.overlay(v)
 		case "lint":
 			cfg.Lint = p.lint(v)
+		case "against":
+			cfg.Accept = p.against(v)
 		}
 	})
 	return cfg, p.ok
