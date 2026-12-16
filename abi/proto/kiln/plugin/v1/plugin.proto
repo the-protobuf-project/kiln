@@ -1,0 +1,81 @@
+// Copyright 2026 Srikanth K.
+// SPDX-License-Identifier: Apache-2.0
+
+// The contract between kiln and its plugins.
+//
+// A kiln plugin is an ordinary protoc plugin, a program named protoc-gen-NAME
+// that reads a google.protobuf.compiler.CodeGeneratorRequest on stdin and
+// writes a CodeGeneratorResponse on stdout. It works under protoc, buf and
+// kiln alike.
+//
+// When kiln runs a plugin, it also sends what it already knows about the
+// files: the API graph and the facts. They travel in a Context, in field
+// 536870911 of the request (see Attachment). That field is not part of
+// CodeGeneratorRequest, so a plugin that does not know kiln ignores it.
+//
+// docs/plugins.md describes the contract in full.
+//
+// This file is in edition 2023. It moves to edition 2024 once a stable release
+// of google.golang.org/protobuf generates code for it; today only a release
+// candidate does, and every plugin would then need that candidate.
+edition = "2023";
+
+package kiln.plugin.v1;
+
+import "google/protobuf/descriptor.proto";
+
+option features.field_presence = IMPLICIT;
+option go_package = "github.com/the-protobuf-project/kiln/abi/go/pluginv1;pluginv1";
+
+// Context is what kiln knows about the files of a request, beyond their
+// descriptors.
+//
+// It covers every file of the request's proto_file, not only those in
+// file_to_generate, so a plugin can follow a type into a file that is only
+// imported.
+message Context {
+  // The version of kiln that made it, such as "0.4.0".
+  string kiln_version = 1;
+
+  // The format of ir, "kiln.ir.v1". A plugin that does not know the format
+  // should stop with an error and not guess.
+  string ir_format = 2;
+
+  // The API graph, as the JSON that "kiln --emit=ir-json --deps" writes.
+  // docs/ir.md describes it.
+  bytes ir = 3;
+
+  // The format of facts, "kiln.facts.v1".
+  string facts_format = 4;
+
+  // The facts, as the JSON that "kiln --emit=facts --deps" writes.
+  // docs/facts.md describes it.
+  bytes facts = 5;
+
+  // Every file, in the order of ir: a file comes after the ones it imports.
+  repeated File files = 6;
+}
+
+// File says which edition a file is written in, so a plugin can tell without
+// reading descriptors or JSON.
+message File {
+  // The path of the file, as in the request's proto_file.
+  string path = 1;
+
+  // EDITION_PROTO2, EDITION_PROTO3, EDITION_2023, EDITION_2024 and so on.
+  // EDITION_UNKNOWN for a file that is not a proto, such as an OpenAPI
+  // document. The enum is closed, so the field has explicit presence.
+  google.protobuf.Edition edition = 2 [features.field_presence = EXPLICIT];
+}
+
+// Attachment is how the Context travels in a CodeGeneratorRequest.
+//
+// An encoded message is a list of fields, so kiln writes the request and then
+// this message after it. A reader of CodeGeneratorRequest sees an unknown
+// field and skips it; a reader of Attachment sees only the Context.
+//
+// The field number is the largest that protobuf allows. Fields are added to
+// CodeGeneratorRequest from 1 upwards, so it will never be taken.
+message Attachment {
+  Context kiln_context = 536870911;
+}

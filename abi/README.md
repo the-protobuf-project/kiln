@@ -1,0 +1,27 @@
+# abi
+
+The contract between kiln and its plugins, and the Go module that plugins
+import. Everything here is under the [Apache License 2.0](LICENSE); the rest of
+kiln is under the AGPL. Nothing here imports the rest of kiln.
+
+```text
+proto/kiln/plugin/v1/plugin.proto  the contract, in edition 2023
+go/                                github.com/the-protobuf-project/kiln/abi/go
+  plugin/                          the entry point of a plugin: plugin.Run
+  irv1/ factsv1/                   kiln.ir.v1 and kiln.facts.v1 as Go types
+  pluginv1/                        the Go code of plugin.proto, generated
+```
+
+[docs/plugins.md](../docs/plugins.md) describes the contract.
+
+## Regenerating pluginv1
+
+Use the `protoc-gen-go` of the version that `go/go.mod` requires, so the code
+matches the runtime that plugins get. CI checks that the code is current. From
+`abi/go`:
+
+```console
+$ go build -o /tmp/protoc-gen-go google.golang.org/protobuf/cmd/protoc-gen-go
+$ protoc -I ../proto --plugin=protoc-gen-go=/tmp/protoc-gen-go --go_out=. \
+    --go_opt=module=github.com/the-protobuf-project/kiln/abi/go kiln/plugin/v1/plugin.proto
+```
