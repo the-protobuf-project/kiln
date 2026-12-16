@@ -56,7 +56,7 @@ interface Position {
 
 interface File extends Node {
   package?: string;
-  syntax: string; // "proto2", "proto3", "editions" or "openapi"
+  syntax: string; // "proto2", "proto3", "editions", "openapi" or "graphql"
   edition?: string; // such as "2024", or the version of OpenAPI, such as "3.1"
   imports?: FileImport[];
   messages?: Message[];
@@ -168,10 +168,10 @@ interface Resource extends Node {
 }
 ```
 
-The graph of an OpenAPI document has the same shape. [openapi.md](openapi.md)
-says what becomes what, where its numbers come from, and which fields have no
-`json_name`. There a file can come before one it imports, when the two refer to
-each other.
+The graph of an OpenAPI document or a GraphQL schema has the same shape.
+[openapi.md](openapi.md) and [graphql.md](graphql.md) say what becomes what,
+where the numbers come from, and which fields have no `json_name`. There a file
+can come before one it imports, when the two refer to each other.
 
 A `map` is one field, and the entry message that protobuf makes for it is not
 listed. A name can be that of a declaration in an imported file, which is in

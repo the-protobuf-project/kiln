@@ -1,0 +1,99 @@
+"""
+The shop's API.
+
+  It sells things.
+"""
+schema {
+  query: Query
+  mutation: Mutation
+  subscription: Subscription
+}
+
+"An instant, as RFC 3339 writes it."
+scalar DateTime @specifiedBy(url: "https://www.rfc-editor.org/rfc/rfc3339")
+
+scalar JSON
+
+"Something with an ID."
+interface Node {
+  id: ID!
+}
+
+"""
+A thing for sale.
+"""
+type Product implements Node & Priced @key(fields: "id") {
+  id: ID!
+  "What it is called."
+  name: String!
+  price: Money
+  tags: [String!]!
+  sizes: [Int]
+  grid: [[Float!]]
+  createdAt: DateTime
+  legacyCode: String @deprecated(reason: "Use `id`.")
+  oldName: String @deprecated
+  reviews(first: Int = 10, after: String): [Review!]!
+  status: Status
+  metadata: JSON
+}
+
+interface Priced {
+  price: Money
+}
+
+type Money {
+  amount: Float!
+  currency: String!
+}
+
+type Review {
+  stars: Int!
+  body: String
+  author: User
+}
+
+type User implements Node {
+  id: ID!
+  userName: String
+  user_name: String
+}
+
+enum Status {
+  "On the shelf."
+  AVAILABLE
+  SOLD_OUT
+  DISCONTINUED @deprecated(reason: "We keep everything now.")
+}
+
+union SearchResult = | Product | User
+
+input ProductFilter {
+  status: Status = AVAILABLE
+  minPrice: Float = 1
+  maxPrice: Float
+  tags: [String!] = ["new"]
+  query: String! = "*"
+  owner: ID!
+}
+
+type Query {
+  "Finds one product."
+  product(id: ID!): Product
+  products(filter: ProductFilter, first: Int = 20): [Product!]!
+  search(text: String!): [SearchResult!]!
+  count: Int!
+  status(id: ID!): Status @deprecated
+  node(id: ID!): Node
+}
+
+type Mutation {
+  createProduct(name: String!, price: Float): Product!
+  deleteProduct(id: ID!): Boolean!
+}
+
+type Subscription {
+  priceChanged(productId: ID!): Money!
+}
+
+directive @key(fields: String!) repeatable on OBJECT | INTERFACE

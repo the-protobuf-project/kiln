@@ -1,0 +1,396 @@
+"An issue, which tracks work, a question or a bug."
+type Issue implements Node & Comment & Reactable & Closable {
+  id: ID!
+  "The number of the issue in its repository."
+  number: Int!
+  title: String!
+  author: Actor
+  body: Markdown!
+  bodyHTML: String!
+  createdAt: DateTime!
+  lastEditedAt: DateTime
+  viewerCanUpdate: Boolean!
+  closed: Boolean!
+  closedAt: DateTime
+  state: IssueState!
+  stateReason: IssueStateReason
+  repository: Repository!
+  assignees(first: Int, after: String): UserConnection!
+  labels(first: Int, after: String, orderBy: LabelOrder = {field: NAME, direction: ASC}): LabelConnection
+  comments(first: Int, after: String): IssueCommentConnection!
+  milestone: Milestone
+  reactionGroups: [ReactionGroup!]
+  viewerCanReact: Boolean!
+  url: URI!
+  "Whether the issue is locked, so that only collaborators can comment."
+  locked: Boolean!
+  activeLockReason: LockReason
+  "The ID of the issue in the database of the service."
+  databaseId: Int @deprecated(reason: "Use `id`, which is global.")
+}
+
+"Whether an issue is open."
+enum IssueState {
+  OPEN
+  CLOSED
+}
+
+"Why an issue was closed."
+enum IssueStateReason {
+  COMPLETED
+  NOT_PLANNED
+  REOPENED
+}
+
+"Why a conversation was locked."
+enum LockReason {
+  OFF_TOPIC
+  RESOLVED
+  SPAM
+  TOO_HEATED
+}
+
+"A comment on an issue."
+type IssueComment implements Node & Comment & Reactable {
+  id: ID!
+  author: Actor
+  body: Markdown!
+  bodyHTML: String!
+  createdAt: DateTime!
+  lastEditedAt: DateTime
+  viewerCanUpdate: Boolean!
+  issue: Issue!
+  pullRequest: PullRequest
+  reactionGroups: [ReactionGroup!]
+  viewerCanReact: Boolean!
+  isMinimized: Boolean!
+  minimizedReason: String
+}
+
+"A list of comments."
+type IssueCommentConnection {
+  edges: [IssueCommentEdge]
+  nodes: [IssueComment]
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+"One comment in a list."
+type IssueCommentEdge {
+  cursor: String!
+  node: IssueComment
+}
+
+"A pull request: changes that someone asks to merge."
+type PullRequest implements Node & Comment & Reactable & Closable {
+  id: ID!
+  number: Int!
+  title: String!
+  author: Actor
+  body: Markdown!
+  bodyHTML: String!
+  createdAt: DateTime!
+  lastEditedAt: DateTime
+  viewerCanUpdate: Boolean!
+  closed: Boolean!
+  closedAt: DateTime
+  merged: Boolean!
+  mergedAt: DateTime
+  mergedBy: Actor
+  isDraft: Boolean!
+  baseRefName: String!
+  headRefName: String!
+  headRefOid: GitObjectID!
+  additions: Int!
+  deletions: Int!
+  changedFiles: Int!
+  mergeable: MergeableState!
+  repository: Repository!
+  reviewRequests(first: Int): ReviewRequestConnection
+  reactionGroups: [ReactionGroup!]
+  viewerCanReact: Boolean!
+  "The lines that were changed in each file, as a list of hunks."
+  diffHunks: [[String!]!]
+}
+
+"Whether a pull request can be merged."
+enum MergeableState {
+  CONFLICTING
+  MERGEABLE
+  UNKNOWN
+}
+
+"How to merge a pull request."
+enum PullRequestMergeMethod {
+  MERGE
+  REBASE
+  SQUASH
+}
+
+"A request for a review."
+type ReviewRequest implements Node {
+  id: ID!
+  pullRequest: PullRequest!
+  requestedReviewer: RequestedReviewer
+}
+
+"Who can be asked for a review."
+union RequestedReviewer = User | Team | Bot
+
+"A list of requests for reviews."
+type ReviewRequestConnection {
+  edges: [ReviewRequestEdge]
+  nodes: [ReviewRequest]
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+"One request in a list."
+type ReviewRequestEdge {
+  cursor: String!
+  node: ReviewRequest
+}
+
+"A label of issues and pull requests."
+type Label implements Node {
+  id: ID!
+  name: String!
+  "The colour, as six hexadecimal digits."
+  color: String!
+  description: String
+  isDefault: Boolean!
+}
+
+"A list of labels."
+type LabelConnection {
+  edges: [LabelEdge]
+  nodes: [Label]
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+"One label in a list."
+type LabelEdge {
+  cursor: String!
+  node: Label
+}
+
+"How to order labels."
+input LabelOrder {
+  field: LabelOrderField!
+  direction: OrderDirection!
+}
+
+"What labels can be ordered by."
+enum LabelOrderField {
+  NAME
+  CREATED_AT
+}
+
+"A milestone: issues that are due together."
+type Milestone implements Node & Closable {
+  id: ID!
+  title: String!
+  description: String
+  dueOn: DateTime
+  closed: Boolean!
+  closedAt: DateTime
+  "How much of it is done, from 0 to 100."
+  progressPercentage: Float!
+}
+
+"How many people reacted with one emoji."
+type ReactionGroup {
+  content: ReactionContent!
+  createdAt: DateTime
+  viewerHasReacted: Boolean!
+  reactors(first: Int): ReactorConnection!
+}
+
+"The emoji that people can react with."
+enum ReactionContent {
+  THUMBS_UP
+  THUMBS_DOWN
+  LAUGH
+  HOORAY
+  CONFUSED
+  HEART
+  ROCKET
+  EYES
+}
+
+"Who reacted."
+type ReactorConnection {
+  nodes: [Reactor]
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+"Who can react."
+union Reactor = User | Bot | Organization
+
+"What a new issue says."
+input CreateIssueInput {
+  repositoryId: ID!
+  title: String!
+  body: String
+  assigneeIds: [ID!]
+  labelIds: [ID!]
+  milestoneId: ID
+  "A string that the payload echoes, to match it with its request."
+  clientMutationId: String
+}
+
+"What createIssue gives."
+type CreateIssuePayload {
+  clientMutationId: String
+  issue: Issue
+}
+
+"What to change of an issue."
+input UpdateIssueInput {
+  id: ID!
+  title: String
+  body: String
+  assigneeIds: [ID!]
+  labelIds: [ID!]
+  milestoneId: ID
+  state: IssueState
+  clientMutationId: String
+}
+
+"What updateIssue gives."
+type UpdateIssuePayload {
+  clientMutationId: String
+  issue: Issue
+}
+
+"Which issue to close, and why."
+input CloseIssueInput {
+  issueId: ID!
+  stateReason: IssueStateReason = COMPLETED
+  clientMutationId: String
+}
+
+"What closeIssue gives."
+type CloseIssuePayload {
+  clientMutationId: String
+  issue: Issue
+}
+
+"Which issue to open again."
+input ReopenIssueInput {
+  issueId: ID!
+  clientMutationId: String
+}
+
+"What reopenIssue gives."
+type ReopenIssuePayload {
+  clientMutationId: String
+  issue: Issue
+}
+
+"Which issue to delete."
+input DeleteIssueInput {
+  issueId: ID!
+  clientMutationId: String
+}
+
+"What deleteIssue gives."
+type DeleteIssuePayload {
+  clientMutationId: String
+  repository: Repository
+}
+
+"What a new comment says."
+input AddCommentInput {
+  subjectId: ID!
+  body: String!
+  clientMutationId: String
+}
+
+"What addComment gives."
+type AddCommentPayload {
+  clientMutationId: String
+  commentEdge: IssueCommentEdge
+  subject: Node
+}
+
+"Which reaction to add, and to what."
+input AddReactionInput {
+  subjectId: ID!
+  content: ReactionContent!
+  clientMutationId: String
+}
+
+"What addReaction gives."
+type AddReactionPayload {
+  clientMutationId: String
+  reactionGroups: [ReactionGroup!]
+  subject: Reactable
+}
+
+"Which reaction to take back."
+input RemoveReactionInput {
+  subjectId: ID!
+  content: ReactionContent!
+  clientMutationId: String
+}
+
+"What removeReaction gives."
+type RemoveReactionPayload {
+  clientMutationId: String
+  subject: Reactable
+}
+
+"What a new pull request asks."
+input CreatePullRequestInput {
+  repositoryId: ID!
+  baseRefName: String!
+  headRefName: String!
+  title: String!
+  body: String
+  draft: Boolean = false
+  maintainerCanModify: Boolean = true
+  clientMutationId: String
+}
+
+"What createPullRequest gives."
+type CreatePullRequestPayload {
+  clientMutationId: String
+  pullRequest: PullRequest
+}
+
+"How to merge a pull request."
+input MergePullRequestInput {
+  pullRequestId: ID!
+  mergeMethod: PullRequestMergeMethod = MERGE
+  commitHeadline: String
+  commitBody: String
+  "The commit that the head must be at, so that nothing newer is merged unseen."
+  expectedHeadOid: GitObjectID
+  clientMutationId: String
+}
+
+"What mergePullRequest gives."
+type MergePullRequestPayload {
+  clientMutationId: String
+  pullRequest: PullRequest
+}
+
+"Whom to ask for a review."
+input RequestReviewsInput {
+  pullRequestId: ID!
+  userIds: [ID!]
+  teamIds: [ID!]
+  "Whether to add them to those who were asked before, or to replace those."
+  union: Boolean = false
+  clientMutationId: String
+}
+
+"What requestReviews gives."
+type RequestReviewsPayload {
+  clientMutationId: String
+  pullRequest: PullRequest
+  requestedReviewersEdge: UserEdge
+}

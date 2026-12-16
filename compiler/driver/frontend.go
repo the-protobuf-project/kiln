@@ -10,6 +10,7 @@ import (
 	"google.golang.org/protobuf/reflect/protoreflect"
 
 	"github.com/the-protobuf-project/kiln/compiler/diag"
+	"github.com/the-protobuf-project/kiln/compiler/frontend/graphql"
 	"github.com/the-protobuf-project/kiln/compiler/frontend/openapi"
 	"github.com/the-protobuf-project/kiln/compiler/frontend/proto"
 	"github.com/the-protobuf-project/kiln/compiler/ir"
@@ -70,6 +71,7 @@ type compiled struct {
 var frontEnds = []frontEnd{
 	{name: "protos", ends: []string{".proto"}, protos: true, compile: compileProtos},
 	{name: "OpenAPI documents", ends: []string{".yaml", ".yml", ".json"}, compile: compileOpenAPI},
+	{name: "GraphQL schemas", ends: []string{".graphql", ".graphqls", ".gql"}, compile: compileGraphQL},
 }
 
 // frontEndOf returns the front end that a path is for.
@@ -140,6 +142,20 @@ func compileOpenAPI(ctx context.Context, opts Options, like *Result, out diag.Si
 	}
 	got, err := openapi.Compile(ctx, o, out)
 	if errors.Is(err, openapi.ErrFailed) {
+		err = ErrFailed
+	}
+	return &compiled{module: got.Module, roots: got.Files, sources: got.Sources}, err
+}
+
+// compileGraphQL is the front end for GraphQL schemas. All inputs together are
+// one schema.
+func compileGraphQL(ctx context.Context, opts Options, like *Result, out diag.Sink) (*compiled, error) {
+	o := graphql.Options{Inputs: opts.Inputs, Roots: opts.ImportPaths, Replace: opts.Replace}
+	if like != nil {
+		o.Package = graphql.Package(like.Module, like.Roots)
+	}
+	got, err := graphql.Compile(ctx, o, out)
+	if errors.Is(err, graphql.ErrFailed) {
 		err = ErrFailed
 	}
 	return &compiled{module: got.Module, roots: got.Files, sources: got.Sources}, err

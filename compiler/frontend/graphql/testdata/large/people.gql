@@ -1,0 +1,256 @@
+"A person with an account."
+type User implements Node & Actor {
+  id: ID!
+  login: String!
+  name: String
+  email: String!
+  bio: String
+  company: String
+  location: String
+  avatarUrl(size: Int): URI!
+  url: URI!
+  createdAt: DateTime!
+  isSiteAdmin: Boolean!
+  followers(first: Int, after: String): UserConnection!
+  following(first: Int, after: String): UserConnection!
+  repositories(first: Int, after: String, privacy: RepositoryPrivacy, isFork: Boolean): RepositoryConnection!
+  organizations(first: Int): OrganizationConnection!
+  status: UserStatus
+  "The keys that sign the commits of this person."
+  publicKeys: [String!]!
+}
+
+"What a person says about what they are doing."
+type UserStatus implements Node {
+  id: ID!
+  emoji: String
+  message: String
+  expiresAt: DateTime
+  indicatesLimitedAvailability: Boolean!
+}
+
+"A program that acts for an app."
+type Bot implements Node & Actor {
+  id: ID!
+  login: String!
+  avatarUrl(size: Int): URI!
+  url: URI!
+  createdAt: DateTime!
+}
+
+"An organization: people and repositories together."
+type Organization implements Node & Actor {
+  id: ID!
+  login: String!
+  name: String
+  description: String
+  avatarUrl(size: Int): URI!
+  url: URI!
+  email: String
+  websiteUrl: URI
+  isVerified: Boolean!
+  membersWithRole(first: Int, after: String): OrganizationMemberConnection!
+  teams(first: Int, after: String, query: String): TeamConnection!
+  repositories(first: Int, after: String, privacy: RepositoryPrivacy): RepositoryConnection!
+}
+
+"A team of an organization."
+type Team implements Node {
+  id: ID!
+  name: String!
+  slug: String!
+  description: String
+  privacy: TeamPrivacy!
+  organization: Organization!
+  parentTeam: Team
+  members(first: Int, after: String, role: TeamMemberRole): UserConnection!
+}
+
+"Who can see a team."
+enum TeamPrivacy {
+  SECRET
+  VISIBLE
+}
+
+"What a member of a team may do."
+enum TeamMemberRole {
+  MAINTAINER
+  MEMBER
+}
+
+"A repository: code, and the issues about it."
+type Repository implements Node {
+  id: ID!
+  name: String!
+  nameWithOwner: String!
+  owner: RepositoryOwner!
+  description: String
+  homepageUrl: URI
+  url: URI!
+  isPrivate: Boolean!
+  isArchived: Boolean!
+  isFork: Boolean!
+  visibility: RepositoryPrivacy!
+  primaryLanguage: Language
+  languages(first: Int): [Language!]
+  stargazerCount: Int!
+  forkCount: Int!
+  createdAt: DateTime!
+  pushedAt: DateTime
+  defaultBranchRef: Ref
+  licenseInfo: License
+  codeOfConduct: CodeOfConduct
+  issues(first: Int, after: String, states: [IssueState!], labels: [String!]): IssueConnection!
+  issue(number: Int!): Issue
+  pullRequests(first: Int, after: String, states: [IssueState!]): PullRequestConnection!
+  labels(first: Int, after: String): LabelConnection
+  milestones(first: Int, after: String): [Milestone!]
+  topics: [String!]!
+}
+
+"Who can own a repository."
+union RepositoryOwner = User | Organization
+
+"Who can see a repository."
+enum RepositoryPrivacy {
+  PUBLIC
+  PRIVATE
+  INTERNAL
+}
+
+"A language of programming, as the code of a repository is in."
+type Language implements Node {
+  id: ID!
+  name: String!
+  "The colour of the language, such as #3178c6."
+  color: String
+}
+
+"A branch or a tag."
+type Ref implements Node {
+  id: ID!
+  name: String!
+  prefix: String!
+  target: GitObjectID
+}
+
+"A license of open source."
+type License implements Node {
+  id: ID!
+  key: String!
+  name: String!
+  spdxId: String
+  url: URI
+  permissions: [LicenseRule]!
+  conditions: [LicenseRule]!
+  limitations: [LicenseRule]!
+}
+
+"What a license allows, demands or forbids."
+type LicenseRule {
+  key: String!
+  label: String!
+  description: String!
+}
+
+"A code of conduct."
+type CodeOfConduct implements Node {
+  id: ID!
+  key: String!
+  name: String!
+  body: String
+  url: URI
+}
+
+"A list of people."
+type UserConnection {
+  edges: [UserEdge]
+  nodes: [User]
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+"One person in a list."
+type UserEdge {
+  cursor: String!
+  node: User
+}
+
+"A list of organizations."
+type OrganizationConnection {
+  nodes: [Organization]
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+"The members of an organization."
+type OrganizationMemberConnection {
+  edges: [OrganizationMemberEdge]
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+"One member and their role."
+type OrganizationMemberEdge {
+  cursor: String!
+  node: User
+  role: OrganizationMemberRole
+  hasTwoFactorEnabled: Boolean
+}
+
+"What a member of an organization may do."
+enum OrganizationMemberRole {
+  ADMIN
+  MEMBER
+}
+
+"A list of teams."
+type TeamConnection {
+  nodes: [Team]
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+"A list of repositories."
+type RepositoryConnection {
+  edges: [RepositoryEdge]
+  nodes: [Repository]
+  pageInfo: PageInfo!
+  totalCount: Int!
+  "The size of all of them, in kilobytes."
+  totalDiskUsage: Int!
+}
+
+"One repository in a list."
+type RepositoryEdge {
+  cursor: String!
+  node: Repository
+}
+
+"A list of issues."
+type IssueConnection {
+  edges: [IssueEdge]
+  nodes: [Issue]
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+"One issue in a list."
+type IssueEdge {
+  cursor: String!
+  node: Issue
+}
+
+"A list of pull requests."
+type PullRequestConnection {
+  edges: [PullRequestEdge]
+  nodes: [PullRequest]
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+"One pull request in a list."
+type PullRequestEdge {
+  cursor: String!
+  node: PullRequest
+}

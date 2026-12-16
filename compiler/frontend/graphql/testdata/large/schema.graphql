@@ -1,0 +1,240 @@
+"""
+The API of a tracker for the issues of software projects: organizations own
+repositories, repositories have issues and pull requests, and people comment,
+review and react.
+
+Pagination follows the Relay connection specification.
+"""
+schema {
+  query: Query
+  mutation: Mutation
+  subscription: Subscription
+}
+
+"An instant, as RFC 3339 writes it, such as `2024-06-20T10:00:00Z`."
+scalar DateTime @specifiedBy(url: "https://www.rfc-editor.org/rfc/rfc3339")
+
+"An absolute URL."
+scalar URI @specifiedBy(url: "https://www.rfc-editor.org/rfc/rfc3986")
+
+"A Git object ID, forty hexadecimal digits."
+scalar GitObjectID
+
+"Text in Markdown, as people write it."
+scalar Markdown
+
+"""
+An object with an ID that is unique among all objects, so that it can be
+fetched again with `node`.
+"""
+interface Node {
+  "The ID of the object."
+  id: ID!
+}
+
+"Something that people can comment on."
+interface Comment {
+  author: Actor
+  body: Markdown!
+  bodyHTML: String!
+  createdAt: DateTime!
+  lastEditedAt: DateTime
+  viewerCanUpdate: Boolean!
+}
+
+"Something that has reactions."
+interface Reactable {
+  reactionGroups: [ReactionGroup!]
+  viewerCanReact: Boolean!
+}
+
+"Something that can be closed."
+interface Closable {
+  closed: Boolean!
+  closedAt: DateTime
+}
+
+"Who can do something: a person, a bot or an organization."
+interface Actor {
+  login: String!
+  avatarUrl(size: Int): URI!
+  url: URI!
+}
+
+"Information to help in going through a connection."
+type PageInfo {
+  "Where the last edge ends, to ask for what comes after."
+  endCursor: String
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
+}
+
+"The ways of ordering a list."
+enum OrderDirection {
+  "From the smallest to the greatest."
+  ASC
+  "From the greatest to the smallest."
+  DESC
+}
+
+"Everything that a request can fetch."
+type Query {
+  "Fetches an object by its ID."
+  node(
+    "The ID of the object."
+    id: ID!
+  ): Node
+
+  "Fetches several objects by their IDs."
+  nodes(ids: [ID!]!): [Node]!
+
+  "The person who is signed in."
+  viewer: User!
+
+  "Finds a repository by its owner and its name."
+  repository(owner: String!, name: String!, followRenames: Boolean = true): Repository
+
+  "Finds an organization by its login."
+  organization(login: String!): Organization
+
+  "Finds a person by their login."
+  user(login: String!): User
+
+  "Searches issues, pull requests, repositories and people."
+  search(
+    query: String!
+    type: SearchType!
+    first: Int
+    after: String
+    last: Int
+    before: String
+  ): SearchResultItemConnection!
+
+  "The codes of conduct that a repository can adopt."
+  codesOfConduct: [CodeOfConduct]
+
+  "Finds a license by its key, such as mit."
+  license(key: String!): License
+
+  "How much of the rate limit is left."
+  rateLimit(dryRun: Boolean = false): RateLimit
+
+  "The labels that every new repository starts with."
+  defaultLabels: [String!]! @deprecated(reason: "Labels are now set per organization.")
+}
+
+"Everything that changes something."
+type Mutation {
+  "Opens an issue."
+  createIssue(input: CreateIssueInput!): CreateIssuePayload
+  "Changes the title, the body, the assignees or the labels of an issue."
+  updateIssue(input: UpdateIssueInput!): UpdateIssuePayload
+  "Closes an issue, as done or as not planned."
+  closeIssue(input: CloseIssueInput!): CloseIssuePayload
+  "Opens an issue that was closed."
+  reopenIssue(input: ReopenIssueInput!): ReopenIssuePayload
+  "Deletes an issue for good."
+  deleteIssue(input: DeleteIssueInput!): DeleteIssuePayload
+  "Adds a comment to an issue or a pull request."
+  addComment(input: AddCommentInput!): AddCommentPayload
+  "Adds a reaction to something that has reactions."
+  addReaction(input: AddReactionInput!): AddReactionPayload
+  "Takes a reaction back."
+  removeReaction(input: RemoveReactionInput!): RemoveReactionPayload
+  "Opens a pull request."
+  createPullRequest(input: CreatePullRequestInput!): CreatePullRequestPayload
+  "Merges a pull request."
+  mergePullRequest(input: MergePullRequestInput!): MergePullRequestPayload
+  "Asks people for a review."
+  requestReviews(input: RequestReviewsInput!): RequestReviewsPayload
+  "Stars a repository."
+  addStar(starrableId: ID!): Repository
+  "Takes a star back."
+  removeStar(starrableId: ID!): Repository
+  "Marks every notification as read, and says how many there were."
+  markNotificationsAsRead(before: DateTime): Int!
+}
+
+"What happens while a client listens."
+type Subscription {
+  "Each comment that is added to an issue or a pull request."
+  commentAdded(subjectId: ID!): IssueComment!
+  "Each change of the state of an issue."
+  issueStateChanged(repositoryId: ID!, states: [IssueState!]): Issue!
+  "Each notification of the viewer."
+  notifications: Notification!
+}
+
+"The kinds of thing that a search finds."
+enum SearchType {
+  ISSUE
+  REPOSITORY
+  USER
+  DISCUSSION @deprecated(reason: "Discussions are searched as issues.")
+}
+
+"What a search found."
+union SearchResultItem = Issue | PullRequest | Repository | User | Organization
+
+"A list of what a search found."
+type SearchResultItemConnection {
+  edges: [SearchResultItemEdge]
+  nodes: [SearchResultItem]
+  pageInfo: PageInfo!
+  issueCount: Int!
+  repositoryCount: Int!
+  userCount: Int!
+}
+
+"One thing that a search found."
+type SearchResultItemEdge {
+  cursor: String!
+  node: SearchResultItem
+  "The parts of the text that matched, with the place of each."
+  textMatches: [TextMatch]
+}
+
+"A part of a text that matched a search."
+type TextMatch {
+  fragment: String!
+  highlights: [TextMatchHighlight!]!
+  property: String!
+}
+
+"Where a match is in a fragment."
+type TextMatchHighlight {
+  beginIndice: Int!
+  endIndice: Int!
+  text: String!
+}
+
+"How much of the rate limit is left."
+type RateLimit {
+  cost: Int!
+  limit: Int!
+  nodeCount: Int!
+  remaining: Int!
+  resetAt: DateTime!
+  used: Int!
+}
+
+"A notification of the viewer."
+type Notification implements Node {
+  id: ID!
+  reason: NotificationReason!
+  subject: SearchResultItem
+  unread: Boolean!
+  updatedAt: DateTime!
+}
+
+"Why the viewer was told."
+enum NotificationReason {
+  ASSIGN
+  AUTHOR
+  COMMENT
+  MENTION
+  REVIEW_REQUESTED
+  SUBSCRIBED
+  STATE_CHANGE
+}

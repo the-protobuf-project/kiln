@@ -1,0 +1,15 @@
+# The extension comes before the type it extends, which is in c.gql.
+extend type RootQuery {
+  "Every B."
+  bees(first: Int = 10): [[B!]!]
+  viewer: RootQuery!
+}
+
+extend enum Kind {
+  THIRD
+}
+
+type A {
+  b: B
+  kind: Kind
+}

@@ -29,7 +29,7 @@ var ErrFailed = errors.New("kiln: the build failed")
 // Options says what to load.
 type Options struct {
 	// Inputs are .proto files, or directories searched for them; or else
-	// OpenAPI documents. See frontEnds.
+	// OpenAPI documents, or the files of a GraphQL schema. See frontEnds.
 	Inputs []string
 	// ImportPaths are the directories imports are resolved against. When
 	// empty, the directories of the inputs are used.

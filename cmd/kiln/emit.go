@@ -60,7 +60,7 @@ func needDescriptors(paths []string, outputs []output, fix bool) error {
 		return nil
 	}
 	if fix {
-		return fmt.Errorf("--fix edits protos, and kiln has no fixes for an OpenAPI document")
+		return fmt.Errorf("--fix edits protos, and kiln has no fixes for an OpenAPI document or a GraphQL schema")
 	}
 	for _, o := range outputs {
 		if o.gen != nil || o.kind == "descriptors" {
