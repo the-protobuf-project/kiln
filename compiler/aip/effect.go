@@ -8,6 +8,9 @@ import (
 
 // ReadOnly says a method changes nothing. It is true for:
 //
+//   - a method whose idempotency_level is NO_SIDE_EFFECTS, which is how
+//     protobuf says so, and how a front end without HTTP rules does, such as
+//     for a query of GraphQL;
 //   - a Get (AIP-131), a List (AIP-132) and a BatchGet (AIP-231);
 //   - a custom method served with HTTP GET, which AIP-136 keeps for
 //     methods that only retrieve data;
@@ -18,9 +21,14 @@ import (
 var ReadOnly = &fact.Key[bool]{
 	ID: "aip.read_only", Kind: ir.KindMethod,
 	Rules: rule("aip/read-only-from-class", func(q *fact.Query, r ir.Ref) (bool, bool) {
-		switch fact.Get(q, MethodClass, r).V {
-		case classify.Unknown:
+		class := fact.Get(q, MethodClass, r).V
+		if class == classify.Unknown {
 			return false, false
+		}
+		if idempotency(q, r) == noSideEffects {
+			return true, true
+		}
+		switch class {
 		case classify.Get, classify.List, classify.BatchGet:
 			return true, true
 		case classify.Custom:
@@ -34,6 +42,7 @@ var ReadOnly = &fact.Key[bool]{
 // it once. It is true for:
 //
 //   - a method that is ReadOnly;
+//   - a method whose idempotency_level is IDEMPOTENT;
 //   - a method served with HTTP GET, PUT or DELETE, which HTTP defines as
 //     idempotent;
 //   - a Delete (AIP-135) with no HTTP rule, since DELETE is what it would
@@ -49,7 +58,7 @@ var Idempotent = &fact.Key[bool]{
 		if class == classify.Unknown {
 			return false, false
 		}
-		if fact.Get(q, ReadOnly, r).V {
+		if fact.Get(q, ReadOnly, r).V || idempotency(q, r) == idempotent {
 			return true, true
 		}
 		switch httpVerb(q, r) {
