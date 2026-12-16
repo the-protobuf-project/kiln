@@ -1,7 +1,6 @@
 package proto
 
 import (
-	"bytes"
 	"errors"
 	"io/fs"
 	"os"
@@ -24,6 +23,8 @@ type resolver struct {
 	roots   []string
 	replace map[string][]byte
 	rep     *report
+	cache   *Cache // may be nil
+	round   int    // of the compile, for cache
 }
 
 // FindFileByPath implements protocompile.Resolver.
@@ -35,10 +36,9 @@ func (r *resolver) FindFileByPath(path string) (protocompile.SearchResult, error
 	if file == nil {
 		return findBuiltin(path)
 	}
-	syntax := reporter.NewHandler(r.rep.reporter(fixed(CodeSyntax)))
-	tree, err := parser.Parse(path, bytes.NewReader(file.Content), syntax)
+	tree, err := r.cache.parse(path, file.Content, r.rep, r.round)
 	if err != nil {
-		return protocompile.SearchResult{}, errReported
+		return protocompile.SearchResult{}, err
 	}
 	invalid := reporter.NewHandler(r.rep.reporter(fixed(CodeInvalid)))
 	parsed, err := parser.ResultFromAST(tree, true, invalid)
@@ -60,15 +60,19 @@ func (r *resolver) read(path string) (*source.File, error) {
 	}
 	for _, root := range r.roots {
 		disk := filepath.Join(root, filepath.FromSlash(path))
-		content, err := os.ReadFile(disk)
-		if errors.Is(err, fs.ErrNotExist) || isDir(err) {
-			continue
-		}
-		if err != nil {
-			return nil, unwrapPath(err)
-		}
-		if text, ok := r.replace[path]; ok {
-			content = text
+		content, ok := r.replace[disk]
+		if !ok {
+			var err error
+			content, err = os.ReadFile(disk)
+			if errors.Is(err, fs.ErrNotExist) || isDir(err) {
+				continue
+			}
+			if err != nil {
+				return nil, unwrapPath(err)
+			}
+			if text, ok := r.replace[path]; ok {
+				content = text
+			}
 		}
 		f := source.NewFile(path, content)
 		f.Disk = disk

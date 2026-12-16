@@ -39,8 +39,12 @@ type Options struct {
 	// directory of each input file is a root.
 	ImportPaths []string
 	// Replace holds text to compile instead of what is on disk, keyed by
-	// the path of a file relative to an import root.
+	// the path of a file relative to an import root. A key can also be the
+	// absolute path of a file, and that file need not be on disk.
 	Replace map[string][]byte
+	// Cache keeps what a compile parsed for the next one with the same
+	// Cache, which then parses only the files that changed. It may be nil.
+	Cache *Cache
 }
 
 // Result is what Compile produced.
@@ -71,7 +75,7 @@ func Compile(ctx context.Context, opts Options, sink diag.Sink) (*Result, error)
 
 	in := resolveInputs(opts, rep)
 	if len(in.files) > 0 {
-		files, err := compileAll(ctx, in, rep)
+		files, err := compileAll(ctx, in, rep, opts.Cache)
 		if err != nil {
 			return res, err
 		}

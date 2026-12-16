@@ -12,7 +12,7 @@ import (
 // kiln runs the command and returns its exit code and both outputs.
 func kiln(args ...string) (code int, stdout, stderr string) {
 	var out, errs bytes.Buffer
-	code = run(args, &out, &errs)
+	code = run(args, strings.NewReader(""), &out, &errs)
 	return code, out.String(), errs.String()
 }
 

@@ -61,7 +61,11 @@ type Pass struct {
 	// Roots lists the files of Module that were asked for. A rule reports
 	// problems in these only.
 	Roots []ir.FileID
+	// Memo keeps what rules found in files that did not change since an
+	// earlier Run. It may be nil; see Known and Keep.
+	Memo *Memo
 
+	known  []found // by the index in Files, when there is a Memo
 	report func(diag.Diagnostic)
 }
 
@@ -71,6 +75,10 @@ func (p *Pass) Report(d diag.Diagnostic) { p.report(d) }
 // Run checks p with every rule whose level is not Allow and reports the
 // problems to out.
 func Run(rules []Rule, at *Levels, p Pass, out diag.Sink) {
+	if p.Memo != nil {
+		p.known = p.Memo.begin(p.Files, p.Module.Sources)
+		defer p.Memo.end()
+	}
 	for _, r := range rules {
 		level := at.Of(r)
 		if level == Allow {

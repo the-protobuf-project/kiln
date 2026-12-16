@@ -14,12 +14,14 @@ package apilinter
 
 import (
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
 
 	upstream "github.com/googleapis/api-linter/v2/lint"
 	"github.com/googleapis/api-linter/v2/rules"
+	"google.golang.org/protobuf/reflect/protoreflect"
 
 	"github.com/the-protobuf-project/kiln/compiler/diag"
 	"github.com/the-protobuf-project/kiln/compiler/lint"
@@ -66,47 +68,83 @@ func about(code string) string {
 	return "AIP-" + strings.TrimLeft(parts[1], "0") + ": " + strings.ReplaceAll(parts[len(parts)-1], "-", " ")
 }
 
-// check runs one rule on every file of p.
+// check runs one rule on every file of p. A file that did not change since an
+// earlier run is not checked again: its problems are those of then.
 func check(p *lint.Pass, name upstream.RuleName, rule upstream.ProtoRule) {
+	code := string(name)
+	found := make([][]diag.Diagnostic, len(p.Files))
+	var todo []int
+	for i := range p.Files {
+		var known bool
+		if found[i], known = p.Known(code, i); !known {
+			todo = append(todo, i)
+		}
+	}
+	answers := make([]answer, len(todo))
+	each(len(todo), func(j int) { answers[j] = ask(name, rule, p.Files[todo[j]]) })
+	var c *context
+	for j, a := range answers {
+		if len(a.problems) > 0 && c == nil {
+			c = newContext(p)
+		}
+		i := todo[j]
+		found[i] = a.convert(c, p.Files[i], name)
+		p.Keep(code, i, found[i])
+	}
+	for _, ds := range found {
+		for _, d := range ds {
+			p.Report(d)
+		}
+	}
+}
+
+// answer is what a rule says about one file.
+type answer struct {
+	problems []upstream.Problem
+	// obeyed holds the identity of the problems that the linter reports also
+	// when a comment may switch the rule off.
+	obeyed []string
+	errs   []error
+}
+
+// ask runs one rule on one file.
+func ask(name upstream.RuleName, rule upstream.ProtoRule, fd protoreflect.FileDescriptor) answer {
+	var a answer
 	run := func(obeyComments bool) []upstream.Problem {
 		linter := upstream.New(upstream.RuleRegistry{name: rule},
 			upstream.Configs{{EnabledRules: []string{"all"}}}, upstream.IgnoreCommentDisables(!obeyComments))
-		perFile := make([]upstream.Response, len(p.Files))
-		errs := make([]error, len(p.Files))
-		each(len(p.Files), func(i int) {
-			answers, err := linter.LintProtos(p.Files[i])
-			if len(answers) > 0 {
-				perFile[i] = answers[0]
-			}
-			errs[i] = err
-		})
-		var found []upstream.Problem
-		for i, fd := range p.Files {
-			if errs[i] != nil {
-				p.Report(diag.New(CodeRule, diag.Warning, source.Span{File: fd.Path()}, "rule %s did not finish: %v", name, errs[i]))
-			}
-			found = append(found, perFile[i].Problems...)
+		answers, err := linter.LintProtos(fd)
+		if err != nil {
+			a.errs = append(a.errs, err)
 		}
-		return found
+		if len(answers) == 0 {
+			return nil
+		}
+		return answers[0].Problems
 	}
-	found := run(name == Exempt)
-	if len(found) == 0 {
-		return
-	}
-	obeyed := map[string]bool{}
-	if name != Exempt {
+	a.problems = run(name == Exempt)
+	if len(a.problems) > 0 && name != Exempt {
 		for _, q := range run(true) {
-			obeyed[identity(q)] = true
+			a.obeyed = append(a.obeyed, identity(q))
 		}
 	}
-	c := newContext(p)
-	for _, q := range found {
+	return a
+}
+
+// convert returns the diagnostics of a, about the file fd.
+func (a answer) convert(c *context, fd protoreflect.FileDescriptor, name upstream.RuleName) []diag.Diagnostic {
+	var out []diag.Diagnostic
+	for _, err := range a.errs {
+		out = append(out, diag.New(CodeRule, diag.Warning, source.Span{File: fd.Path()}, "rule %s did not finish: %v", name, err))
+	}
+	for _, q := range a.problems {
 		d := c.convert(q)
-		if name != Exempt && !obeyed[identity(q)] {
+		if name != Exempt && !slices.Contains(a.obeyed, identity(q)) {
 			d = d.WithNote("the comment that disables this rule has no effect: kiln follows every AIP rule")
 		}
-		p.Report(d)
+		out = append(out, d)
 	}
+	return out
 }
 
 // each calls do with every number below n, on all processors, and returns when

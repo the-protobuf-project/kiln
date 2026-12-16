@@ -7,6 +7,7 @@
 //	kiln --emit=go=gen,go-grpc=gen        run protoc-gen-go and protoc-gen-go-grpc
 //	kiln --explain=KEY@NODE [paths...]    say what a fact is and why
 //	kiln --print=fact-keys                list the facts, compiling nothing
+//	kiln lsp [-I dir] [--config file]     a language server for editors
 //
 // It exits with 0 on success, 1 when an error was reported, and 2 when it
 // was called wrongly.
@@ -15,5 +16,5 @@ package main
 import "os"
 
 func main() {
-	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+	os.Exit(run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
 }

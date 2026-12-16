@@ -15,27 +15,28 @@ import (
 //
 // A new package must be added here before it will pass.
 var layers = map[string]int{
-	"internal":             0, // helpers that depend on nothing else in the module
-	"compiler/source":      0, // files, positions, spans
-	"compiler/diag":        1, // diagnostics, suggestions, edits, sinks
-	"compiler/ir":          2, // L1 node storage, refs, text form
-	"compiler/fact":        3, // fact keys and the fact table
-	"compiler/pass":        3, // pass interface and manager
-	"compiler/aip":         4, // standard fact catalogue, classification, patterns
-	"compiler/config":      4, // kiln.yaml loader and selectors
-	"compiler/overlay":     4, // overlay rules into the fact table
-	"compiler/fact/export": 4, // facts as JSON, for programs outside kiln
-	"compiler/frontend":    5, // sources to descriptors
-	"compiler/ir/build":    5, // descriptors to L1
-	"compiler/diag/render": 5, // terminal, JSON, SARIF
-	"compiler/snapshot":    5, // earlier versions of the inputs, from git
-	"compiler/compat":      5, // what a new version breaks
-	"compiler/lint":        5, // rule driver, native rules, upstream adapter
-	"compiler/fix":         5, // checked fixer
-	"plugin":               6, // runs generators, which are programs outside kiln
-	"":                     7, // the root package, which is empty
-	"compiler/driver":      8, // the build scheduler
-	"cmd":                  9, // the binaries
+	"internal":             0,  // helpers that depend on nothing else in the module
+	"compiler/source":      0,  // files, positions, spans
+	"compiler/diag":        1,  // diagnostics, suggestions, edits, sinks
+	"compiler/ir":          2,  // L1 node storage, refs, text form
+	"compiler/fact":        3,  // fact keys and the fact table
+	"compiler/pass":        3,  // pass interface and manager
+	"compiler/aip":         4,  // standard fact catalogue, classification, patterns
+	"compiler/config":      4,  // kiln.yaml loader and selectors
+	"compiler/overlay":     4,  // overlay rules into the fact table
+	"compiler/fact/export": 4,  // facts as JSON, for programs outside kiln
+	"compiler/frontend":    5,  // sources to descriptors
+	"compiler/ir/build":    5,  // descriptors to L1
+	"compiler/diag/render": 5,  // terminal, JSON, SARIF
+	"compiler/snapshot":    5,  // earlier versions of the inputs, from git
+	"compiler/compat":      5,  // what a new version breaks
+	"compiler/lint":        5,  // rule driver, native rules, upstream adapter
+	"compiler/fix":         5,  // checked fixer
+	"plugin":               6,  // runs generators, which are programs outside kiln
+	"":                     7,  // the root package, which is empty
+	"compiler/driver":      8,  // the build scheduler
+	"compiler/lsp":         9,  // the language server, over the driver
+	"cmd":                  10, // the binaries
 }
 
 // layerOf returns the layer of the package at dir, a path from the module

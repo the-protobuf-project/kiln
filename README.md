@@ -34,6 +34,7 @@ through one representation in the middle, and leave as targets on the right.
 - [Lint that fixes](#lint-that-fixes)
 - [Breaking changes](#breaking-changes)
 - [Generating code](#generating-code)
+- [Editors](#editors)
 - [Repository layout](#repository-layout)
 - [Roadmap](#roadmap)
 
@@ -270,6 +271,42 @@ own releases; kiln has no plugin SDK and no registry. A generator that wants
 answers instead of descriptors reads [`--emit=facts`](docs/facts.md) and the API
 graph in [`--emit=ir-json`](docs/ir.md). Both are JSON in a versioned format.
 
+## Editors
+
+`kiln lsp` is a language server: the editor starts it and talks to it on stdin
+and stdout. It compiles the folder the editor has open as `kiln` would, with
+the text of the editor in place of what is on disk, and shows:
+
+- the problems of every proto and of `kiln.yaml` while you type, also in files
+  that are not saved, and none once they are fixed;
+- a quick fix for each suggestion of a problem; the ones `kiln --fix` would
+  apply are marked preferred;
+- on hover, the comment of a declaration and its facts, with where each came
+  from;
+- go to definition for type names, imports and resource types in strings,
+  such as that of a `resource_reference`; and the outline of a file.
+
+It takes `-I`, `--config`, `--edition` and `-D` as `kiln` does. Relative paths
+are below the open folder. A directory called `lsp` is `./lsp`. What did not
+change since the last compile is kept in memory: in a workspace of 1170 files
+an edit shows its problems in about 0.2 seconds, where a whole compile takes
+about 0.9.
+
+In Neovim 0.11 or later:
+
+```lua
+vim.lsp.config('kiln', {
+  cmd = { 'kiln', 'lsp', '-I', '.', '-I', '../deps' },
+  filetypes = { 'proto' },
+  root_markers = { 'kiln.yaml', '.git' },
+})
+vim.lsp.enable('kiln')
+```
+
+Any other editor needs the same: run `kiln lsp` with its flags over stdio for
+`*.proto` files, and for `kiln.yaml` too if the editor can send it. Positions
+are counted in UTF-16, or in UTF-8 when the editor offers that.
+
 ## Repository layout
 
 The compiler's stages are under `compiler/`. What sits beside it is for people
@@ -288,6 +325,7 @@ compiler/
   fix/               applies fixes, checked
   snapshot/ compat/  an earlier version from git; what the new one breaks
   driver/            runs the stages in order
+  lsp/               the language server, for editors
 plugin/protoc/       runs protoc-gen-* programs
 internal/repocheck/  the rules below, as a test
 ```
@@ -310,7 +348,7 @@ name has a doc comment.
 | Done | Facts as versioned JSON for other programs | `kiln --emit=facts` |
 | Done | The API graph as versioned JSON for other programs | `kiln --emit=ir-json` |
 | Done | proto2, proto3 and the editions 2023 and 2024 in one graph, with extensions, defaults and reserved numbers | `kiln --emit=ir` |
-| Later | Editor support, and caching for large APIs | `kiln lsp` |
+| Done | Editor support, and caching for large APIs | `kiln lsp` |
 | Later | OpenAPI and GraphQL front ends | |
 
 ## License
