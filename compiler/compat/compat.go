@@ -10,13 +10,7 @@
 // by its full name, so moving one to another file of its package is fine.
 package compat
 
-import (
-	"regexp"
-
-	"github.com/the-protobuf-project/kiln/compiler/diag"
-	"github.com/the-protobuf-project/kiln/compiler/ir"
-	"github.com/the-protobuf-project/kiln/compiler/source"
-)
+import "github.com/the-protobuf-project/kiln/compiler/ir"
 
 // The codes of breaking changes.
 const (
@@ -59,20 +53,22 @@ const (
 type comparison struct {
 	old, new *ir.Module
 	name     string
-	out      diag.Sink
+	breaks   []Break
 	// sent holds the names of the messages that clients of both versions can
 	// send.
 	sent map[string]bool
 }
 
-// Compare reports to out what new breaks of the files roots of old. name is
-// what the old version is called. The text of its files is looked up as
+// Compare returns what new breaks of the files roots of old. name is what
+// the old version is called. The text of its files is looked up as
 // "name:path", as git writes the path of a file in a revision.
 //
 // A breaking change is an error, or a warning in a package whose version is
-// an alpha or a beta, which AIP-181 allows to change.
-func Compare(old, new *ir.Module, roots []ir.FileID, name string, out diag.Sink) {
-	c := &comparison{old: old, new: new, name: name, out: out, sent: sendable(new)}
+// an alpha or a beta, which AIP-181 allows to change. One that an entry of
+// accept covers is a note. The second result holds the entries that cover
+// none.
+func Compare(old, new *ir.Module, roots []ir.FileID, name string, accept []Accept) ([]Break, []Unused) {
+	c := &comparison{old: old, new: new, name: name, sent: sendable(new)}
 	before := sendable(old)
 	for message := range c.sent {
 		if !before[message] {
@@ -108,39 +104,7 @@ func Compare(old, new *ir.Module, roots []ir.FileID, name string, out diag.Sink)
 			c.resource(r)
 		}
 	}
-}
-
-// unstable matches the last element of a package that is an alpha or a beta:
-// v1alpha, v1beta1, v1p1beta1.
-var unstable = regexp.MustCompile(`(^|\.)v\d+(p\d+)?(alpha|beta)\d*$`)
-
-// report reports that the node was of the old version is broken. now is the
-// node that took its place or, when gone is set, the one it is missing from;
-// nil when there is neither.
-func (c *comparison) report(code string, was, now *ir.Node, gone bool, format string, args ...any) {
-	then := was.Span
-	then.File = c.name + ":" + then.File
-	if gone && !then.IsValid() {
-		then = source.Span{File: then.File}
-	}
-	at := source.Span{File: then.File, Start: was.NameSpan.Start, End: was.NameSpan.End}
-	if !at.IsValid() {
-		at = then
-	}
-	if now != nil && now.NameSpan.IsValid() {
-		at = now.NameSpan
-	} else if now != nil && now.Span.IsValid() {
-		at = now.Span
-	}
-	d := diag.New(code, diag.Error, at, format, args...)
-	if now != nil && then.IsValid() {
-		d = d.WithLabel(then, "this is what "+c.name+" has")
-	}
-	if pkg := c.old.Files[was.File].Package; unstable.MatchString(pkg) {
-		d.Severity = diag.Warning
-		d = d.WithNote("%s is not a stable version, so it may change", pkg)
-	}
-	c.out.Report(d)
+	return c.breaks, c.settle(accept, in)
 }
 
 // find returns the node of the new version with the name and kind given.

@@ -44,7 +44,7 @@ func TestFix(t *testing.T) {
 		for mode, unsafe := range map[string]bool{"safe": false, "unsafe": true} {
 			t.Run(name+"/"+mode, func(t *testing.T) {
 				dir, opts := copyCase(t, name)
-				res, err := Fix(context.Background(), opts, nil, unsafe)
+				res, err := Fix(context.Background(), opts, nil, "", unsafe)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -61,7 +61,7 @@ func TestFix(t *testing.T) {
 					}
 					golden(t, filepath.Join("testdata/fix", name, mode+"."+file+".golden"), got)
 				}
-				again, err := Fix(context.Background(), opts, nil, unsafe)
+				again, err := Fix(context.Background(), opts, nil, "", unsafe)
 				if err != nil || len(again.Files()) != 0 {
 					t.Errorf("fixing again changes %v, %v", again.Files(), err)
 				}
@@ -96,7 +96,7 @@ func TestFixKeepsChangedFiles(t *testing.T) {
 	var res *fix.Result
 	fixed := func() {
 		var err error
-		if res, err = Fix(context.Background(), opts, nil, false); err != nil || len(res.Fixed) == 0 {
+		if res, err = Fix(context.Background(), opts, nil, "", false); err != nil || len(res.Fixed) == 0 {
 			t.Fatalf("nothing was fixed: %v", err)
 		}
 	}
@@ -131,7 +131,7 @@ func TestFixBroken(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "in.proto"), []byte("syntax = \"proto3\";\nmessage {"), 0o640); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Fix(context.Background(), opts, nil, true); err != ErrFailed {
+	if _, err := Fix(context.Background(), opts, nil, "", true); err != ErrFailed {
 		t.Errorf("error is %v", err)
 	}
 	var c diag.Collector

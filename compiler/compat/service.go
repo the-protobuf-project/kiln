@@ -101,6 +101,14 @@ func (c *comparison) resource(was *ir.Resource) {
 	if c.lost(was.Message) {
 		return
 	}
+	from := len(c.breaks)
+	defer func() {
+		// Two versions of an API share a resource type but no message, and to
+		// accept a break in v1beta1 must not accept the same one in v1.
+		for i := from; i < len(c.breaks) && !was.Message.IsZero(); i++ {
+			c.breaks[i].Node = c.old.Node(was.Message).Name
+		}
+	}()
 	pkg := c.old.Files[was.File].Package
 	all := c.new.ResourcesOf(was.Name)
 	if !was.Message.IsZero() {

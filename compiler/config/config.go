@@ -10,6 +10,11 @@
 //	      aip.read_only: true
 //	lint:                    # raise the level of a lint rule
 //	  core::0192::has-comments: deny
+//	against:                 # accept a breaking change that is meant
+//	  accept:
+//	    - break: renamed
+//	      node: acme.library.v1.Book.title
+//	      reason: No client has read it since 2024.
 //
 // Parsing is strict: a key the file may not hold is an error that names the
 // keys it may. Every value keeps the span it was written at, so a
@@ -52,6 +57,9 @@ type File struct {
 	Overlay []Rule
 	// Lint lists the levels of lint rules in the order written.
 	Lint []LintLevel
+	// Accept lists the breaking changes that are meant, in the order
+	// written.
+	Accept []Accept
 }
 
 // Rule sets facts on the nodes a selector matches.

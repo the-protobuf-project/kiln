@@ -228,6 +228,31 @@ resource lost. Moving a declaration to another file of
 its package is fine. In an alpha or a beta version, such as `v1beta1`, a
 breaking change is a warning.
 
+A break that is meant is accepted in `kiln.yaml`, and nowhere else:
+
+```yaml
+against:
+  accept:
+    - break: renamed                       # the code, without kiln::breaking::
+      node: acme.library.v1.Book.title     # its full name in the earlier version
+      reason: No client has read it since 2024.
+```
+
+It then is a note that gives the reason, also with `-D warnings`. An entry covers
+every break with its code and its node, such as a method that takes and returns
+something else, and no other node:
+
+- A message that is removed is one break. Its fields are not listed, so the entry
+  names the message. A field elsewhere that used it is a break of its own.
+- A new field that clients must set breaks the message it is in, so the entry
+  names the message. It covers every such field.
+- A resource is named by its message, or by its type when it has none.
+
+An entry that accepts nothing is a warning, so the list does not outlive the
+change. `kiln --against=main --fix` deletes those that are certain to be of no
+use. Entries are for the version you compare with: one that is of no use against
+`main` may still be needed against an older release.
+
 ## Generating code
 
 kiln generates no code itself. `--emit=NAME=DIR` runs the program
@@ -279,7 +304,7 @@ name has a doc comment.
 | Done | Sources, diagnostics, the API graph, the proto front end, text IR | `kiln --emit=ir` |
 | Done | Facts, the AIP catalogue, optional config, overlay | `kiln --explain` |
 | Done | Google's AIP rules, kiln's own rules, checked fixes | `kiln --fix` |
-| Done | Breaking changes against git or a directory | `kiln --against` |
+| Done | Breaking changes against git or a directory, and accepting one that is meant | `kiln --against` |
 | Done | Facts as versioned JSON for other programs | `kiln --emit=facts` |
 | Done | The API graph as versioned JSON for other programs | `kiln --emit=ir-json` |
 | Done | proto2, proto3 and the editions 2023 and 2024 in one graph, with extensions, defaults and reserved numbers | `kiln --emit=ir` |

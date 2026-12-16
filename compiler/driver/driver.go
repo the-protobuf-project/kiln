@@ -13,6 +13,7 @@ import (
 	"google.golang.org/protobuf/reflect/protoreflect"
 
 	"github.com/the-protobuf-project/kiln/compiler/aip"
+	"github.com/the-protobuf-project/kiln/compiler/compat"
 	"github.com/the-protobuf-project/kiln/compiler/config"
 	"github.com/the-protobuf-project/kiln/compiler/diag"
 	"github.com/the-protobuf-project/kiln/compiler/fact"
@@ -88,6 +89,7 @@ func Load(ctx context.Context, opts Options, out diag.Sink) (*Result, error) {
 		return res, ErrFailed
 	}
 	res.Config = cfg
+	compat.Check(accepted(cfg), sink)
 	if err != nil {
 		if errors.Is(err, proto.ErrFailed) {
 			return res, ErrFailed
