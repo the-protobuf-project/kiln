@@ -34,6 +34,7 @@ through one representation in the middle, and leave as targets on the right.
 - [Lint that fixes](#lint-that-fixes)
 - [Breaking changes](#breaking-changes)
 - [Generating code](#generating-code)
+- [Writing a plugin](#writing-a-plugin)
 - [Editors](#editors)
 - [OpenAPI](#openapi)
 - [GraphQL](#graphql)
@@ -269,9 +270,48 @@ $ kiln --emit=go=gen,go-grpc=gen -C go.paths=source_relative
 
 A plugin runs only when the protos have no errors, and files are written only
 when every plugin succeeded. A plugin lives in its own repository and has its
-own releases; kiln has no plugin SDK and no registry. A generator that wants
-answers instead of descriptors reads [`--emit=facts`](docs/facts.md) and the API
-graph in [`--emit=ir-json`](docs/ir.md). Both are JSON in a versioned format.
+own releases; kiln has no registry. kiln sends each plugin the request that
+`protoc` would, plus the API graph and the facts of its files, in a field that
+plugins which do not know kiln skip. A plugin that says which editions it
+supports is held to them: kiln names the file and its edition when one is
+outside the range.
+
+The protos can also come as a descriptor set, a `.binpb` or `.pb` file such as
+`buf build -o` and `kiln --emit=descriptors` write. It becomes the same graph
+and facts, without source text: no spans, and no `--fix`.
+
+## Writing a plugin
+
+A kiln plugin is a `protoc` plugin, so it also runs under `protoc` and
+`buf generate`. What it gets from kiln is the API graph and the facts, so it
+need not work out from descriptors what a resource or a standard method is.
+[docs/plugins.md](docs/plugins.md) describes the contract, which is
+[`abi/proto/kiln/plugin/v1/plugin.proto`](abi/proto/kiln/plugin/v1/plugin.proto),
+and the graph and the facts are in [docs/ir.md](docs/ir.md) and
+[docs/facts.md](docs/facts.md).
+
+In Go, the module `github.com/the-protobuf-project/kiln/abi/go` does the
+reading and writing:
+
+```go
+func main() {
+	plugin.Run(func(g *plugin.Gen) error {
+		graph, err := g.IR()
+		if err != nil {
+			return err
+		}
+		for _, fd := range g.Generate {
+			g.Write(fd.Path()+".txt", []byte(graph.File(fd.Path()).Package))
+		}
+		return nil
+	})
+}
+```
+
+Under kiln the graph comes with the request. Under `protoc` or `buf` the
+helper runs `kiln` on the request's descriptors to get the same graph, so kiln
+must be installed there. The helper declares editions support, from proto2 to
+2024 unless the plugin says otherwise.
 
 ## Editors
 
@@ -360,6 +400,7 @@ cmd/kiln/            the command line
 compiler/
   source/ diag/      files and positions; diagnostics and how they print
   frontend/proto/    .proto files to descriptors
+  frontend/descset/  descriptor sets (.binpb) to descriptors
   frontend/openapi/  OpenAPI documents to the API graph
   frontend/graphql/  GraphQL schemas to the API graph
   frontend/lower/    names and numbers that both of those derive
@@ -372,12 +413,17 @@ compiler/
   snapshot/ compat/  an earlier version from git; what the new one breaks
   driver/            runs the stages in order
   lsp/               the language server, for editors
-plugin/protoc/       runs protoc-gen-* programs
+plugin/protoc/       runs protoc-gen-* programs, and attaches the graph and facts
 internal/repocheck/  the rules below, as a test
+abi/                 the plugin contract and the Go module for plugins; Apache-2.0
+  proto/             kiln/plugin/v1/plugin.proto
+  go/                plugin (the entry point), irv1 and factsv1 (the JSON
+                     formats as Go types), pluginv1 (the contract's Go code)
 ```
 
 Packages are layered, and a package imports only from layers below it. The order
-is in `internal/repocheck/layers.go`.
+is in `internal/repocheck/layers.go`. Nothing under `abi/` imports the rest of
+kiln; the same test holds it to that, and to the rules below.
 
 Three rules are enforced by a test, not by review: no Go file is longer than
 200 lines, no directory is more than three levels deep, and every exported
@@ -397,14 +443,21 @@ name has a doc comment.
 | Done | Editor support, and caching for large APIs | `kiln lsp` |
 | Done | OpenAPI 3.0 and 3.1 documents as a second front end | `kiln api.yaml` |
 | Done | GraphQL schemas as a third front end | `kiln schema.graphql` |
+| Done | The plugin contract: the graph and facts sent to plugins, a Go module for plugins, descriptor sets as input | `kiln --emit=NAME=DIR` |
 
 ## License
 
 Copyright © 2026 Srikanth K. kiln is licensed under the
 [GNU Affero General Public License](LICENSE), version 3 or later
-(`AGPL-3.0-or-later`).
+(`AGPL-3.0-or-later`), except for the `abi/` directory.
+
+| Part | License |
+| --- | --- |
+| `cmd/`, `compiler/`, `plugin/`, `internal/` | AGPL-3.0-or-later |
+| `abi/`: the plugin contract and the Go module `abi/go` | [Apache-2.0](abi/LICENSE) |
 
 Using kiln puts no license on your work: not on your protos, and not on what
 kiln writes about them or what a plugin generates from them. A plugin is a
 program of its own that kiln starts, and can have any license. A program that
-imports kiln's Go packages is built on kiln, and the AGPL covers it.
+imports kiln's Go packages is built on kiln, and the AGPL covers it; a plugin
+imports only `abi/go`, which is Apache-2.0.
