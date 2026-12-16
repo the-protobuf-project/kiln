@@ -25,9 +25,9 @@ func TestLSP(t *testing.T) {
 	if code != 0 || !strings.Contains(out.String(), `"serverInfo":{"name":"kiln"`) || !strings.Contains(out.String(), `"id":2,"result":null`) {
 		t.Errorf("exit %d, stdout %q, stderr %q", code, out.String(), errs.String())
 	}
-	// Without shutdown, the editor went away.
+	// Without shutdown, the editor went away; the protocol asks for exit 1.
 	code = run([]string{"lsp"}, strings.NewReader(""), &out, &errs)
-	if code != 2 || !strings.Contains(errs.String(), "without shutting the server down") {
+	if code != 1 || !strings.Contains(errs.String(), "without shutting the server down") {
 		t.Errorf("exit %d, stderr %q", code, errs.String())
 	}
 	if code, _, errs := kiln("lsp", "extra"); code != 2 || !strings.Contains(errs, "unknown command") {
