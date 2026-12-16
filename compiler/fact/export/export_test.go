@@ -58,7 +58,7 @@ func TestJSON(t *testing.T) {
 	if !sameJSON(t, got, []byte(want)) {
 		t.Errorf("got:\n%s\nwant:\n%s", got, want)
 	}
-	if doc := document(table, nil); len(doc.Nodes) != 5 {
+	if doc, _ := document(table, nil); len(doc.Nodes) != 5 {
 		t.Errorf("%d nodes without a list of files, want 5", len(doc.Nodes))
 	}
 }
