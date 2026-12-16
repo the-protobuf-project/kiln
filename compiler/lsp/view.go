@@ -13,7 +13,7 @@ import (
 // the document it asks about, which is the text of that file in the build.
 type view struct {
 	*converter
-	m      *ir.Module
+	m      *ir.Module // nil when the build has none
 	file   ir.FileID
 	name   string // the document, as the compiler names it
 	text   []byte
@@ -24,8 +24,9 @@ type view struct {
 
 // view waits for the build of the newest texts and returns what a request
 // about the document at path sees. That is the newest build, or the last one
-// without errors when the document is the same there. It returns nil when ctx
-// ended first, or when there is nothing to see.
+// without errors when the document is the same there, or else the text and
+// problems of the newest build alone. It returns nil when ctx ended first, or
+// when there is nothing to see.
 func (s *server) view(ctx context.Context, path string) *view {
 	s.mu.Lock()
 	for s.latest == nil || s.latest.change != s.change {
@@ -46,6 +47,25 @@ func (s *server) view(ctx context.Context, path string) *view {
 		if v := s.viewOf(b, path, docs); v != nil {
 			v.latest = latest
 			return v
+		}
+	}
+	// A workspace with an error has no module, but its problems can still
+	// have fixes.
+	return s.textOf(latest, path, docs)
+}
+
+// textOf returns the view of the document at path in b without a module, so
+// with only its text and problems. It returns nil when b does not have the
+// text that the client has.
+func (s *server) textOf(b *build, path string, docs map[string]*document) *view {
+	if b.res == nil || b.res.Sources == nil {
+		return nil
+	}
+	for _, name := range b.res.Sources.Paths() {
+		f := b.res.Sources.Get(name)
+		if f.Disk == path && current(f.Content, path, docs) {
+			c := s.converter(b)
+			return &view{converter: c, name: name, text: f.Content, at: c.of(f), latest: b, docs: docs}
 		}
 	}
 	return nil

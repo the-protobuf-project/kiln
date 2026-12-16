@@ -109,7 +109,8 @@ func (s *server) request(m message) {
 // makes no sense is passed over.
 func (s *server) notification(m message) {
 	var p documentParams
-	if json.Unmarshal(m.Params, &p) != nil && m.Method != "$/cancelRequest" {
+	// Params may be left out, as for initialized by some clients.
+	if len(m.Params) > 0 && json.Unmarshal(m.Params, &p) != nil && m.Method != "$/cancelRequest" {
 		return
 	}
 	switch m.Method {
