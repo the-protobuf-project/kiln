@@ -6,6 +6,7 @@ package plugintest
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"google.golang.org/protobuf/proto"
@@ -55,6 +56,27 @@ func TestDetachAndGenerate(t *testing.T) {
 	}
 	if got := Generate(t, plugin.Options{}, Detach(t, req), attached); got["a.proto.txt"] != "bare" {
 		t.Errorf("detached: %v", got)
+	}
+}
+
+func TestEditionOutOfRange(t *testing.T) {
+	req := &pluginpb.CodeGeneratorRequest{
+		FileToGenerate: []string{"a.proto"},
+		ProtoFile: []*descriptorpb.FileDescriptorProto{{
+			Name: proto.String("a.proto"), Syntax: proto.String("editions"), Edition: descriptorpb.Edition_EDITION_2024.Enum(),
+		}},
+	}
+	resp := &pluginpb.CodeGeneratorResponse{
+		SupportedFeatures: proto.Uint64(uint64(pluginpb.CodeGeneratorResponse_FEATURE_SUPPORTS_EDITIONS)),
+		MinimumEdition:    proto.Int32(int32(descriptorpb.Edition_EDITION_PROTO2)),
+		MaximumEdition:    proto.Int32(int32(descriptorpb.Edition_EDITION_2023)),
+	}
+	if why := supports(marshal(t, req), resp); !strings.Contains(why, "a.proto is in EDITION_2024") {
+		t.Errorf("out of range: %q", why)
+	}
+	resp.MaximumEdition = proto.Int32(int32(descriptorpb.Edition_EDITION_2024))
+	if why := supports(marshal(t, req), resp); why != "" {
+		t.Errorf("in range: %q", why)
 	}
 }
 

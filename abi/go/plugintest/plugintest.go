@@ -131,7 +131,9 @@ func Detach(t testing.TB, req []byte) []byte {
 }
 
 // Generate runs f on req as a plugin with o runs, and returns the files it
-// wrote by name. An error in the response fails t.
+// wrote by name. An error in the response fails t, and so does a file to
+// generate in an edition that o does not support, as protoc, buf and kiln
+// then refuse the output.
 func Generate(t testing.TB, o plugin.Options, req []byte, f func(*plugin.Gen) error) map[string]string {
 	t.Helper()
 	var out bytes.Buffer
@@ -144,6 +146,9 @@ func Generate(t testing.TB, o plugin.Options, req []byte, f func(*plugin.Gen) er
 	}
 	if resp.Error != nil {
 		t.Fatalf("the plugin failed: %s", resp.GetError())
+	}
+	if why := supports(req, resp); why != "" {
+		t.Fatal(why)
 	}
 	files := map[string]string{}
 	for _, file := range resp.GetFile() {
