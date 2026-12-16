@@ -11,6 +11,27 @@ import (
 	"github.com/the-protobuf-project/kiln/abi/go/pluginv1"
 )
 
+// TestAgainstDescriptorSet compares two descriptor sets, and finds a break in
+// a file that the other file of its package imports.
+func TestAgainstDescriptorSet(t *testing.T) {
+	dir := t.TempDir()
+	sets := map[string]string{}
+	for name, field := range map[string]string{"old": "title", "new": "heading"} {
+		protos := filepath.Join(dir, name)
+		os.MkdirAll(protos, 0o755)
+		os.WriteFile(filepath.Join(protos, "a.proto"), []byte("syntax = \"proto3\";\npackage p.v1;\nimport \"b.proto\";\nmessage A { B b = 1; }\n"), 0o644)
+		os.WriteFile(filepath.Join(protos, "b.proto"), []byte("syntax = \"proto3\";\npackage p.v1;\nmessage B { string "+field+" = 1; }\n"), 0o644)
+		sets[name] = protos + ".binpb"
+		if code, _, errs := kiln("--emit=descriptors="+sets[name], protos); code != 0 {
+			t.Fatalf("exit %d, stderr:\n%s", code, errs)
+		}
+	}
+	code, _, errs := kiln("--against="+sets["old"], sets["new"])
+	if code != 1 || !strings.Contains(errs, "error[kiln::breaking::renamed]: field title was renamed to heading") {
+		t.Errorf("exit %d, stderr:\n%s", code, errs)
+	}
+}
+
 // TestDescriptorSetInput checks that a descriptor set is an input, that it
 // cannot be fixed, and that --emit=plugin-context writes a Context of it.
 func TestDescriptorSetInput(t *testing.T) {

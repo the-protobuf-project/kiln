@@ -10,7 +10,9 @@
 //
 // A set must hold every file that its files import. The files that no other
 // file of the sets imports are the ones asked for, as the inputs are for
-// protos; the others are only imported.
+// protos, and so is every file in the package of one of them: protoc writes
+// a set of an API with the files that import each other in it, which are no
+// less asked for. The others, such as google/api, are only imported.
 package descset
 
 import (
@@ -133,7 +135,7 @@ func complete(set *descriptorpb.FileDescriptorSet, out diag.Sink) bool {
 }
 
 // roots returns the paths of the files of set that no file of it imports,
-// sorted.
+// and of the files in their packages, sorted.
 func roots(set *descriptorpb.FileDescriptorSet) []string {
 	imported := map[string]bool{}
 	for _, f := range set.File {
@@ -141,9 +143,15 @@ func roots(set *descriptorpb.FileDescriptorSet) []string {
 			imported[dep] = true
 		}
 	}
-	var out []string
+	asked := map[string]bool{}
 	for _, f := range set.File {
 		if !imported[f.GetName()] {
+			asked[f.GetPackage()] = true
+		}
+	}
+	var out []string
+	for _, f := range set.File {
+		if !imported[f.GetName()] || asked[f.GetPackage()] {
 			out = append(out, f.GetName())
 		}
 	}

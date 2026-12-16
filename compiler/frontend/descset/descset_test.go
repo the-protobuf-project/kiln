@@ -66,6 +66,26 @@ func TestCompile(t *testing.T) {
 	}
 }
 
+// A file that is imported is asked for when it is in the package of a file
+// that is asked for: the set is of that API.
+func TestRootsByPackage(t *testing.T) {
+	a, b := file("a.proto", "b.proto", "z.proto"), file("b.proto")
+	b.Package = a.Package
+	b.MessageType[0].Name = proto.String("N")
+	var found diag.Collector
+	res, err := Compile(context.Background(), []string{writeSet(t, "a.binpb", file("z.proto"), b, a)}, &found)
+	if err != nil {
+		t.Fatal(err, found.All())
+	}
+	var names []string
+	for _, f := range res.Files {
+		names = append(names, f.Path())
+	}
+	if !slices.Equal(names, []string{"a.proto", "b.proto"}) {
+		t.Errorf("roots %v", names)
+	}
+}
+
 func TestProblems(t *testing.T) {
 	other := file("z.proto")
 	other.Package = proto.String("elsewhere")
