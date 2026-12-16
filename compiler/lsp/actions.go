@@ -21,7 +21,7 @@ func actions(v *view, p documentParams) any {
 	}
 	c := v.s.converter(v.latest) // its problems are those of the newest texts
 	f := c.file(v.name)
-	if f == nil || !current(f.Content, v.path(), v.docs) {
+	if f == nil || !current(f.Content, f.Disk, v.docs) {
 		return out
 	}
 	lines := c.of(f)
@@ -38,9 +38,6 @@ func actions(v *view, p documentParams) any {
 	}
 	return out
 }
-
-// path returns where the document is.
-func (v *view) path() string { return v.m.Sources.Get(v.name).Disk }
 
 // action returns the action that makes the edits of s, a suggestion of d.
 // ok is false when an edit is in a file the client cannot open.

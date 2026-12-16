@@ -51,7 +51,11 @@ func (s *server) watch() {
 // ask answers a request about a document with answer, in the background.
 func (s *server) ask(m message, answer func(*view, documentParams) any) {
 	var p documentParams
-	if err := json.Unmarshal(m.Params, &p); err != nil || p.TextDocument.URI == "" {
+	if err := json.Unmarshal(m.Params, &p); err != nil {
+		s.fail(m.ID, invalidParams, "the parameters of %s are not valid: %v", m.Method, err)
+		return
+	}
+	if p.TextDocument.URI == "" {
 		s.fail(m.ID, invalidParams, "%s needs a textDocument", m.Method)
 		return
 	}

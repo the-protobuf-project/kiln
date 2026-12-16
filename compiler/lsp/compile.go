@@ -60,7 +60,8 @@ func (s *server) compileAll() {
 		}
 		pause = nil
 		s.mu.Lock()
-		behind := s.change > 0 && (s.latest == nil || s.latest.change != s.change)
+		// Without a build yet, a request waits for the first one.
+		behind := s.latest == nil || s.latest.change != s.change
 		left := s.opts.Delay - time.Since(s.changed)
 		hurry := s.hurry
 		s.mu.Unlock()

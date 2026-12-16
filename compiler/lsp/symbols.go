@@ -19,6 +19,9 @@ const (
 // document, with what is declared in them.
 func symbols(v *view, _ documentParams) any {
 	m := v.m
+	if m == nil {
+		return nil
+	}
 	f := &m.Files[v.file]
 	out := []Symbol{}
 	add := func(k ir.Kind, list []uint32) {

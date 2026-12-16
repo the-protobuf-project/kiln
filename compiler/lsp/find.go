@@ -36,6 +36,9 @@ func (v *view) declared(offset int) (r ir.Ref, onName, ok bool) {
 // name it: a declaration's own name, a type name, the path of an import, or a
 // resource type in a string.
 func (v *view) target(offset int) (r ir.Ref, start, end int, ok bool) {
+	if v.m == nil {
+		return ir.Ref{}, 0, 0, false
+	}
 	inner, onName, inside := v.declared(offset)
 	if s, e, found := quoted(v.text, offset); found {
 		text := string(v.text[s:e])
