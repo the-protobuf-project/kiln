@@ -9,7 +9,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/the-protobuf-project/kiln/driver"
+	"github.com/the-protobuf-project/kiln/compiler/driver"
 )
 
 // version is what kiln --version prints. Releases set it at link time.

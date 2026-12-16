@@ -8,9 +8,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/the-protobuf-project/kiln/diag"
-	"github.com/the-protobuf-project/kiln/driver"
-	"github.com/the-protobuf-project/kiln/source"
+	"github.com/the-protobuf-project/kiln/compiler/diag"
+	"github.com/the-protobuf-project/kiln/compiler/driver"
+	"github.com/the-protobuf-project/kiln/compiler/source"
 )
 
 // codeGenerator is reported when a protoc plugin fails.

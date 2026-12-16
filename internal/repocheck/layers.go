@@ -6,33 +6,36 @@ import (
 )
 
 // layers is the import order of the repository. A package may import a
-// package in a lower layer, or one in its own layer that shares its first
-// path element (ir/text may import ir). A prefix covers its subpackages
-// unless a longer prefix names them.
+// package in a lower layer, or one of its own family: compiler/ir/text may
+// import compiler/ir. A prefix covers its subpackages unless a longer
+// prefix names them.
 //
-// A new top-level package must be added here before it will pass.
+// The stages of the compiler live under compiler/. What sits beside it is
+// for people outside the compiler: the plugin side, the viewer, the binary.
+//
+// A new package must be added here before it will pass.
 var layers = map[string]int{
-	"internal":    0, // helpers that depend on nothing else in the module
-	"source":      0, // files, positions, spans
-	"diag":        1, // diagnostics, suggestions, edits, sinks
-	"ir":          2, // L1 node storage, refs, text form
-	"fact":        3, // fact keys and the fact table
-	"pass":        3, // pass interface and manager
-	"aip":         4, // standard fact catalogue, classification, patterns
-	"config":      4, // kiln.yaml loader and selectors
-	"overlay":     4, // overlay rules into the fact table
-	"frontend":    5, // sources to descriptors
-	"ir/build":    5, // descriptors to L1
-	"diag/render": 5, // terminal, JSON, SARIF
-	"lint":        5, // rule driver, native rules, upstream adapter
-	"fix":         5, // checked fixer
-	"dialect":     5, // L2 dialects
-	"code":        5, // L3 code model
-	"backend":     5, // target descriptions and printers
-	"plugin":      6, // SDK runtime, external protocol, protoc shim
-	"":            7, // the root package: the names a plugin author needs
-	"driver":      8, // the build scheduler
-	"cmd":         9, // the binaries
+	"internal":             0,  // helpers that depend on nothing else in the module
+	"compiler/source":      0,  // files, positions, spans
+	"compiler/diag":        1,  // diagnostics, suggestions, edits, sinks
+	"compiler/ir":          2,  // L1 node storage, refs, text form
+	"compiler/fact":        3,  // fact keys and the fact table
+	"compiler/pass":        3,  // pass interface and manager
+	"compiler/aip":         4,  // standard fact catalogue, classification, patterns
+	"compiler/config":      4,  // kiln.yaml loader and selectors
+	"compiler/overlay":     4,  // overlay rules into the fact table
+	"compiler/frontend":    5,  // sources to descriptors
+	"compiler/ir/build":    5,  // descriptors to L1
+	"compiler/diag/render": 5,  // terminal, JSON, SARIF
+	"compiler/lint":        5,  // rule driver, native rules, upstream adapter
+	"compiler/fix":         5,  // checked fixer
+	"compiler/dialect":     5,  // L2 dialects
+	"lang":                 5,  // one description per language: names, types, imports
+	"plugin":               6,  // SDK runtime, external protocol, protoc shim
+	"":                     7,  // the root package: the names a plugin author needs
+	"compiler/driver":      8,  // the build scheduler
+	"view":                 9,  // the IR as an interactive page
+	"cmd":                  10, // the binaries
 }
 
 // layerOf returns the layer of the package at dir, a path from the module
@@ -48,7 +51,7 @@ func layerOf(dir string) (int, bool) {
 		}
 		p = p[:i]
 	}
-	return layers[""], true
+	return layers[""], dir == ""
 }
 
 // importProblem returns why the package at from may not import the package
@@ -65,8 +68,13 @@ func importProblem(from, to string) string {
 	return fmt.Sprintf("%s (layer %d) may not import %s (layer %d)", name(from), lf, name(to), lt)
 }
 
-// family returns the first path element of dir.
+// family returns the part of dir that names its family: the stage for a
+// package under compiler/, the first path element for any other.
 func family(dir string) string {
+	if stage, ok := strings.CutPrefix(dir, "compiler/"); ok {
+		first, _, _ := strings.Cut(stage, "/")
+		return "compiler/" + first
+	}
 	first, _, _ := strings.Cut(dir, "/")
 	return first
 }

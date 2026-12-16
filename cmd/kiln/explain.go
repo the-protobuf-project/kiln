@@ -5,9 +5,9 @@ import (
 	"io"
 	"strings"
 
-	"github.com/the-protobuf-project/kiln/driver"
-	"github.com/the-protobuf-project/kiln/fact"
-	"github.com/the-protobuf-project/kiln/ir"
+	"github.com/the-protobuf-project/kiln/compiler/driver"
+	"github.com/the-protobuf-project/kiln/compiler/fact"
+	"github.com/the-protobuf-project/kiln/compiler/ir"
 )
 
 // question is what --explain asks: a fact key and the node it is about.

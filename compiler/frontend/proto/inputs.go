@@ -1,0 +1,127 @@
+package proto
+
+import (
+	"io/fs"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+
+	"github.com/the-protobuf-project/kiln/compiler/diag"
+	"github.com/the-protobuf-project/kiln/compiler/source"
+)
+
+// inputs is the resolved form of Options: the import roots as absolute
+// directories, and the requested files as paths relative to a root.
+type inputs struct {
+	roots []string
+	files []string // sorted, unique, slash-separated
+}
+
+// resolveInputs expands directories, picks the import roots and names every
+// requested file relative to a root. Problems are reported to rep under
+// CodeInput and the offending input is left out.
+func resolveInputs(opts Options, rep *report) inputs {
+	var in inputs
+	var found []string // absolute paths of the requested files
+	implicit := len(opts.ImportPaths) == 0
+	for _, p := range opts.ImportPaths {
+		in.addRoot(p)
+	}
+	for _, p := range opts.Inputs {
+		abs, err := filepath.Abs(p)
+		if err != nil {
+			rep.inputError(p, "cannot resolve path: %v", err)
+			continue
+		}
+		info, err := os.Stat(abs)
+		switch {
+		case err != nil:
+			rep.inputError(p, "cannot read input: %v", unwrapPath(err))
+		case info.IsDir():
+			if implicit {
+				in.addRoot(abs)
+			}
+			protos, err := walk(abs)
+			if err != nil {
+				rep.inputError(p, "cannot read directory: %v", unwrapPath(err))
+			}
+			found = append(found, protos...)
+		default:
+			if implicit {
+				in.addRoot(filepath.Dir(abs))
+			}
+			found = append(found, abs)
+		}
+	}
+	seen := map[string]bool{}
+	for _, abs := range found {
+		name, ok := in.relative(abs)
+		if !ok {
+			rep.inputError(abs, "file is not under any import path")
+			continue
+		}
+		if !seen[name] {
+			seen[name] = true
+			in.files = append(in.files, name)
+		}
+	}
+	sort.Strings(in.files)
+	return in
+}
+
+// addRoot appends dir to the roots as an absolute path, once.
+func (in *inputs) addRoot(dir string) {
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		abs = dir
+	}
+	for _, r := range in.roots {
+		if r == abs {
+			return
+		}
+	}
+	in.roots = append(in.roots, abs)
+}
+
+// relative returns abs as a slash-separated path below the first root that
+// contains it.
+func (in *inputs) relative(abs string) (string, bool) {
+	for _, root := range in.roots {
+		rel, err := filepath.Rel(root, abs)
+		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+			continue
+		}
+		return filepath.ToSlash(rel), true
+	}
+	return "", false
+}
+
+// walk returns the .proto files under dir at any depth.
+func walk(dir string) ([]string, error) {
+	var out []string
+	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if !d.IsDir() && strings.HasSuffix(d.Name(), ".proto") {
+			out = append(out, path)
+		}
+		return nil
+	})
+	return out, err
+}
+
+// unwrapPath strips the operation and path from a file system error, since
+// the diagnostic already names the file.
+func unwrapPath(err error) error {
+	if pe, ok := err.(*fs.PathError); ok {
+		return pe.Err
+	}
+	return err
+}
+
+// inputError reports a problem with an input that has no position in a file.
+func (r *report) inputError(path, format string, args ...any) {
+	r.add(diag.New(CodeInput, diag.Error, source.Span{File: filepath.ToSlash(path)}, format, args...))
+}
