@@ -27,7 +27,7 @@ func (p *parser) deeper() bool {
 		return false
 	}
 	if p.depth > maxDepth {
-		p.lx.rep.Errorf(CodeSyntax, p.lx.span(p.prev.start, p.prev.end), "lists cannot be nested more than %d levels deep", maxDepth)
+		p.lx.rep.Errorf(CodeSyntax, p.lx.span(p.prev.start, p.prev.end), "lists and objects cannot be nested more than %d levels deep", maxDepth)
 		p.failed = true
 		return false
 	}

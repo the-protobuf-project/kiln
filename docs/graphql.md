@@ -28,9 +28,12 @@ schema does not have. Their rules do not run on it, and `--emit=descriptors`,
 graph, do run.
 
 kiln checks what the spec demands of names, types, directives and defaults,
-but not yet two of its rules: that an object type has every field of the
-interfaces it implements, and that input types do not demand each other in a
-circle that no value can close.
+but not yet three of its rules: that a type has every field of the interfaces
+it implements, and implements their interfaces too; that input types do not
+demand each other in a circle that no value can close; and that a directive
+does not use itself in its own arguments. It takes two things of later drafts
+of the spec, which real schemas use: `@deprecated` on arguments and fields of
+input types, and escapes such as `\u{1F600}`.
 
 ## What becomes what
 
@@ -48,7 +51,7 @@ circle that no value can close.
 | `Int`, `Float`, `String`, `Boolean` | `int32`, `double`, `string`, `bool` |
 | `ID`, and every custom scalar | `string`. The URL of `@specifiedBy` is a sentence of the comment of each field of the scalar |
 | A default of a scalar or an enum | The default of the field |
-| `@deprecated` | The option `deprecated`. Its reason is the last paragraph of the comment |
+| `@deprecated` | The option `deprecated`. Its reason is a paragraph of the comment, which starts with `Deprecated:` |
 | A description | The comment |
 | The root types of `query`, `mutation` and `subscription` | A service each: `Query` becomes `QueryService` |
 | A field of a root type | A method, named in UpperCamelCase: `createUser` is `CreateUser` |

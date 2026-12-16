@@ -47,6 +47,9 @@ func (c *compiler) rootTypes() {
 			}
 		}
 	}
+	if _, ok := seen["query"]; def != nil && !ok {
+		c.rep.Errorf(CodeInvalid, def.name.span, "the schema names no root of query, and the spec asks for one")
+	}
 	for _, op := range ops {
 		t := c.roots[op]
 		if t == nil {
