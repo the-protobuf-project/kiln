@@ -107,7 +107,7 @@ func (c *compiler) component(m member) {
 	case last != m.val:
 		c.rep.drop(m.at, "the name of a schema that only stands for another one, so that its users hold that one")
 	default:
-		c.rep.drop(m.at, "the name of a schema that is no object and no enum, so that its users hold what it stands for")
+		c.rep.drop(m.at, "the name of a schema that becomes no message and no enum, so that its users hold what it stands for")
 	}
 }
 

@@ -41,7 +41,7 @@ to the document and refer to that.
 | `oneOf`, `anyOf` | A message with a `oneof`, when every branch can be told apart; see below |
 | `type: array` | A repeated field |
 | `additionalProperties` with a schema | A map from string. A schema with properties as well gets a field `additional_properties` |
-| `required` | `field_behavior` REQUIRED |
+| `required` | `field_behavior` REQUIRED; of a property that is also `readOnly`, only OUTPUT_ONLY, since a client does not send it |
 | `readOnly`, `writeOnly` | OUTPUT_ONLY, INPUT_ONLY |
 | `deprecated` | The option `deprecated` |
 | `default` | The default of the field |
