@@ -36,7 +36,7 @@ func Lint(res *Result, deny []string, out diag.Sink) error {
 		return ErrFailed
 	}
 	lint.Run(LintRules(), levels, lint.Pass{
-		Files: res.Descriptors, Module: res.Module, Facts: res.Facts, Roots: res.Roots,
+		Files: res.Descriptors, Module: res.Module, Facts: res.Facts, Roots: res.Roots, Memo: res.cache.memo(),
 	}, out)
 	return nil
 }

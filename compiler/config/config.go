@@ -25,6 +25,7 @@ import (
 	"errors"
 	"io/fs"
 	"os"
+	"path/filepath"
 
 	"github.com/the-protobuf-project/kiln/compiler/diag"
 	"github.com/the-protobuf-project/kiln/compiler/source"
@@ -94,23 +95,28 @@ type LintLevel struct {
 // Load reads the file at path. An empty path means Name in the working
 // directory, and then a missing file is not an error: Load returns the zero
 // File. The file's text is added to sources so diagnostics can show it. When
-// replace has an entry for the path, that is used as the text of the file.
+// replace has an entry for the path, or for the absolute form of it, that is
+// used as the text of the file, which then need not be on disk.
 // Problems are reported to out; if there is any, Load returns false.
 func Load(path string, replace map[string][]byte, sources *source.Set, out diag.Sink) (*File, bool) {
 	optional := path == ""
 	if optional {
 		path = Name
 	}
-	data, err := os.ReadFile(path)
+	data, given := replace[path]
+	if abs, err := filepath.Abs(path); err == nil && !given {
+		data, given = replace[abs]
+	}
+	var err error
+	if !given {
+		data, err = os.ReadFile(path)
+	}
 	if err != nil {
 		if optional && errors.Is(err, fs.ErrNotExist) {
 			return &File{}, true
 		}
 		out.Report(diag.New(CodeRead, diag.Error, source.Span{File: path}, "cannot read the configuration: %v", err))
 		return nil, false
-	}
-	if text, ok := replace[path]; ok {
-		data = text
 	}
 	f := source.NewFile(path, data)
 	f.Disk = path

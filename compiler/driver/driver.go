@@ -43,7 +43,10 @@ type Options struct {
 	Edition int
 	// Replace holds text to use instead of what is on disk, keyed by the
 	// path of a proto relative to an import root, or of the configuration.
+	// A key can also be an absolute path, and that file need not be on disk.
 	Replace map[string][]byte
+	// Cache makes loading again after a small change quick. It may be nil.
+	Cache *Cache
 }
 
 // Result is what Load produced.
@@ -69,6 +72,8 @@ type Result struct {
 	// Config is what the configuration file says, or nil when it could not
 	// be read.
 	Config *config.File
+
+	cache *Cache
 }
 
 // Load compiles the inputs and builds the level 1 IR. Diagnostics go to
@@ -82,8 +87,8 @@ func Load(ctx context.Context, opts Options, out diag.Sink) (*Result, error) {
 		}
 		out.Report(d)
 	})
-	compiled, err := proto.Compile(ctx, proto.Options{Inputs: opts.Inputs, ImportPaths: opts.ImportPaths, Replace: opts.Replace}, sink)
-	res := &Result{Sources: compiled.Sources}
+	compiled, err := proto.Compile(ctx, proto.Options{Inputs: opts.Inputs, ImportPaths: opts.ImportPaths, Replace: opts.Replace, Cache: opts.Cache.front()}, sink)
+	res := &Result{Sources: compiled.Sources, cache: opts.Cache}
 	cfg, ok := config.Load(opts.Config, opts.Replace, res.Sources, sink)
 	if !ok {
 		return res, ErrFailed

@@ -37,7 +37,13 @@ func resolveInputs(opts Options, rep *report) inputs {
 			continue
 		}
 		info, err := os.Stat(abs)
+		_, given := opts.Replace[abs]
 		switch {
+		case given:
+			if implicit {
+				in.addRoot(filepath.Dir(abs))
+			}
+			found = append(found, abs)
 		case err != nil:
 			rep.inputError(p, "cannot read input: %v", unwrapPath(err))
 		case info.IsDir():
@@ -49,6 +55,11 @@ func resolveInputs(opts Options, rep *report) inputs {
 				rep.inputError(p, "cannot read directory: %v", unwrapPath(err))
 			}
 			found = append(found, protos...)
+			for path := range opts.Replace { // some may not be on disk
+				if rel, ok := below(abs, path); ok && rel != "." && strings.HasSuffix(path, ".proto") {
+					found = append(found, path)
+				}
+			}
 		default:
 			if implicit {
 				in.addRoot(filepath.Dir(abs))
@@ -90,13 +101,20 @@ func (in *inputs) addRoot(dir string) {
 // contains it.
 func (in *inputs) relative(abs string) (string, bool) {
 	for _, root := range in.roots {
-		rel, err := filepath.Rel(root, abs)
-		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-			continue
+		if rel, ok := below(root, abs); ok {
+			return filepath.ToSlash(rel), true
 		}
-		return filepath.ToSlash(rel), true
 	}
 	return "", false
+}
+
+// below returns path relative to dir, when dir contains it. dir is absolute.
+func below(dir, path string) (string, bool) {
+	rel, err := filepath.Rel(dir, path)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return "", false
+	}
+	return rel, true
 }
 
 // walk returns the .proto files under dir at any depth.

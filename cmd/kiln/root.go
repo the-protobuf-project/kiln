@@ -31,10 +31,15 @@ type options struct {
 	against  string
 }
 
-// run executes kiln with args and returns its exit code.
-func run(args []string, stdout, stderr io.Writer) int {
+// run executes kiln with args and returns its exit code. "kiln lsp" is the
+// language server; a path called lsp is ./lsp.
+func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	root := newRoot()
+	if len(args) > 0 && args[0] == "lsp" {
+		root, args = newLSP(), args[1:]
+	}
 	root.SetArgs(args)
+	root.SetIn(stdin)
 	root.SetOut(stdout)
 	root.SetErr(stderr)
 	err := root.ExecuteContext(context.Background())
@@ -49,15 +54,17 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 }
 
-// newRoot returns the kiln command. There are no subcommands: everything
-// that is one compile is a flag on it.
+// newRoot returns the kiln command. Everything that is one compile is a flag
+// on it; only the language server, which is not a compile, is a command of its
+// own, see newLSP.
 func newRoot() *cobra.Command {
 	var o options
 	root := &cobra.Command{
 		Use:   "kiln [flags] [paths...]",
 		Short: "A compiler for protobuf APIs",
 		Long: "kiln compiles and lints the protos under the paths (default: the current\n" +
-			"directory) and prints what is wrong with them. Flags say what else to do.",
+			"directory) and prints what is wrong with them. Flags say what else to do.\n" +
+			"\"kiln lsp\" runs a language server for editors; see kiln lsp --help.",
 		Args:          cobra.ArbitraryArgs,
 		Version:       version,
 		SilenceUsage:  true,
