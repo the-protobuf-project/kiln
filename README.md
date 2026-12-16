@@ -9,12 +9,12 @@
   Many sources in, one intermediate representation, many targets out.
 </p>
 
-> **Status: milestone 3 of 7 is built.** `kiln` compiles protos, reports
-> syntax and link errors, lints against Google's AIP rules, fixes with `--fix`,
-> prints the IR with `--emit=ir`, explains facts with `--explain`, and runs
-> `protoc` plugins with `--emit=go=gen`. kiln's own plugins and everything
-> else on this page are designed but not built, and there is no release to
-> install yet. To try it: `go run ./cmd/kiln <dir>`.
+> **Status:** `kiln` compiles protos, reports syntax and link errors, lints
+> against Google's AIP rules, fixes with `--fix`, finds breaking changes with
+> `--against`, prints the IR with `--emit=ir`, explains facts with `--explain`,
+> and runs `protoc` plugins with `--emit=go=gen`. What is still to come is in
+> the [roadmap](#roadmap). There is no release to install yet. To try it:
+> `go run ./cmd/kiln <dir>`.
 
 kiln is part of [The Protobuf Project](https://github.com/the-protobuf-project).
 The project's mark is one pill fanning out into three: one `.proto` becomes many
@@ -32,31 +32,29 @@ through one representation in the middle, and leave as targets on the right.
 - [How it works](#how-it-works)
 - [Facts, not annotations](#facts-not-annotations)
 - [Lint that fixes](#lint-that-fixes)
-- [Writing a plugin](#writing-a-plugin)
+- [Breaking changes](#breaking-changes)
+- [Generating code](#generating-code)
 - [Repository layout](#repository-layout)
 - [Roadmap](#roadmap)
 
 ## Why
 
-Today every generator in the project is its own `protoc` plugin. Each one parses
-the same files again, builds its own model, defines its own options, and ships
-on its own schedule. kiln replaces that with one compiler.
+Today every generator in the project is its own `protoc` plugin. Each one builds its
+own model from raw descriptors and defines its own options. kiln does that
+part once: it is the compiler, and generators are plugins outside it.
 
 | Today | With kiln |
 | --- | --- |
-| One process per plugin, each decoding the request again | One process, one parse |
-| Five unrelated models; plugins re-read raw descriptors | One API graph every plugin reads |
+| Five unrelated models; plugins re-read raw descriptors | One API graph that any plugin can read |
 | 43 custom options, most restating what the API already says | Typed facts derived from the AIP shape |
 | The AIP linter is a separate tool that only reports | Lint is a compiler pass, and it carries fixes |
-| Plugins only in Go | Plugins in any language over a serialized IR |
-| A config file per plugin | No config needed; one optional `kiln.yaml` for overrides |
+| Breaking changes are found by yet another tool | `kiln --against=main`, by the AIP rules |
 
 ## What you type
 
 ```console
 $ kiln                            # check: errors and AIP lint, rustc-style
 $ kiln --fix                      # apply the fixes that are safe
-$ kiln --emit=store,mcp,cli       # run plugins; no config file needed
 $ kiln --emit=go=gen,go-grpc=gen  # run the official protoc-gen-go and protoc-gen-go-grpc
 $ kiln --emit=ir                  # see exactly what kiln understood
 $ kiln --explain=aip.read_only@acme.library.v1.LibraryService.GetBook
@@ -64,38 +62,34 @@ $ kiln --against=main             # what this change breaks
 ```
 
 It is one command, in the manner of `rustc`: protos go in, and flags say what
-comes out. Only what is not a compile gets a subcommand: `kiln serve` (a mock of the API), `kiln lsp` (the
-editor) and `kiln new` (scaffold a plugin or a runtime).
+comes out. Only what is not a compile will get a subcommand, such as
+`kiln lsp` for editors.
 
-kiln runs with zero configuration. It finds protos through `buf.yaml` or the
-working directory, reads Go paths from `go.mod`, and runs every lint rule at its
-default level. `kiln.yaml` is optional and holds only overrides.
+kiln runs with zero configuration: every lint rule has a default level, and
+`kiln.yaml` is optional and holds only overrides.
 
 ## How it works
 
-kiln is built the way LLVM is: front ends, an intermediate representation in
-levels, passes over it, and back ends. Descriptors are the first level. They
-are kept for the official generators, which need them as input; kiln's own
-plugins never read them.
+kiln is built the way LLVM is: a front end, an intermediate representation in
+levels, and passes over it. Code generation is left to plugins, which are
+programs of their own.
 
 <p align="center">
-  <img src="docs/assets/levels.svg" alt="The four IR levels and what is produced from each." width="900">
+  <img src="docs/assets/levels.svg" alt="Descriptors become the API graph, facts are derived from it, and plugins outside kiln read the output." width="900">
 </p>
 
 | Level | What it holds | Who reads it |
 | --- | --- | --- |
-| **L0** | Descriptors with source positions | The L1 builder, `protoc` plugins, the wire-compatibility check |
-| **L1** | The API graph: resources, methods, fields, patterns, standard options decoded | Lint, facts, simple plugins |
-| **L2** | Dialects, one per feature: schema, service, agent, client, event, wire | Plugin templates, SQL and other declarative outputs |
-| **L3** | An optional code model for printers shared across plugins and languages | Language back ends |
+| **L0** | Descriptors with source positions | The L1 builder, Google's lint rules, `protoc` plugins |
+| **L1** | The API graph: resources, methods, fields, patterns, standard options decoded | Lint, facts, the breaking-change check |
+| **Facts** | What the AIPs say follows from the graph, such as which methods only read | Lint, and whoever asks with `--explain` |
 
-The IR has a text form for people and tests, a JSON form with a published
-schema, and a binary form for plugins and caching.
+The IR has a text form for people and tests and a JSON form for programs.
 
 ## Facts, not annotations
 
-A plugin never reads an option. It asks a typed question, and kiln answers it
-from the first place that has an answer.
+Nobody has to read an option. kiln takes a typed question and answers it from
+the first place that has an answer.
 
 <p align="center">
   <img src="docs/assets/facts.svg" alt="How a fact is resolved: overlay, then annotation, then derived, then default." width="900">
@@ -183,51 +177,48 @@ fix that makes anything worse is taken back, and kiln says why.
 | maybe-incorrect | Right for the rule, but changes a name or a type someone may depend on | `--fix=unsafe`, or one click in the editor |
 | has-placeholders | A person must write part of it, such as a comment | The editor, as a template |
 
-## Writing a plugin
+## Breaking changes
 
-A plugin is templates plus the facts it needs. The model, the template
-function library, file naming, formatting, tests and error reporting come from
-kiln.
-
-<p align="center">
-  <img src="docs/assets/plugin.svg" alt="How kiln and a plugin talk: describe, generate, return files." width="820">
-</p>
-
-```go
-package main
-
-import (
-	"embed"
-
-	"github.com/the-protobuf-project/kiln"
-)
-
-//go:embed target/cli/go/*.tpl
-var cliGo embed.FS
-
-func main() {
-	kiln.Main(kiln.Plugin{
-		Name: "cli",
-		Targets: []kiln.Target{
-			{Name: "cli", Lang: "go", Each: kiln.PerResource, Templates: cliGo, Data: commands},
-		},
-	})
-}
-```
+`kiln --against=main` compares the protos with an earlier version and reports
+what stops working for its clients, whether they were generated from the protos
+or call the API as JSON over HTTP.
 
 ```text
-cli/
-  plugin.go              kiln.Main: name, facts, targets
-  facts.go               the facts this plugin derives
-  target/
-    cli/go/              command.go.tpl, root.go.tpl
-    cli/rust/            add a folder to add a language
-  testdata/              library.proto and golden output
+error[kiln::breaking::renamed]: field title was renamed to heading
+  --> library.proto:41:10
+   |
+41 |   string heading = 2 [(google.api.field_behavior) = REQUIRED];
+   |          ^^^^^^^
+  ::: main:library.proto:41:3
+   |
+41 |   string title = 2 [(google.api.field_behavior) = REQUIRED];
+   |   ---------------------------------------------------------- this is what main has
 ```
 
-Plugins run in process when they are written in Go and compiled into kiln, or
-as a separate executable in any language. The same Go plugin also builds as a
-`protoc-gen-*` binary, so `buf` and `protoc` users keep working.
+The earlier version is a git revision, or a directory of protos. For a branch
+it is the commit where yours left it, so what others merged since does not look
+removed. Uncommitted changes count.
+
+Reported are declarations that are removed, renamed or renumbered; other types,
+JSON names and oneofs of fields; fields that clients must now set or may no
+longer set; other requests, responses, HTTP routes and signatures of methods;
+and name patterns that a resource lost. Moving a declaration to another file of
+its package is fine. In an alpha or a beta version, such as `v1beta1`, a
+breaking change is a warning.
+
+## Generating code
+
+kiln generates no code itself. `--emit=NAME=DIR` runs the program
+`protoc-gen-NAME` on the compiled protos, so every `protoc` plugin works:
+
+```console
+$ kiln --emit=go=gen,go-grpc=gen -C go.paths=source_relative
+```
+
+A plugin runs only when the protos have no errors, and files are written only
+when every plugin succeeded. A plugin lives in its own repository and has its
+own releases; kiln has no plugin SDK and no registry. A generator that wants
+the API graph instead of descriptors reads `--emit=ir-json`.
 
 ## Repository layout
 
@@ -244,15 +235,14 @@ compiler/
   config/ overlay/   the optional kiln.yaml
   lint/              the AIP rules, kiln's own, and the edits that fix them
   fix/               applies fixes, checked
+  snapshot/ compat/  an earlier version from git; what the new one breaks
   driver/            runs the stages in order
 plugin/protoc/       runs protoc-gen-* programs
 internal/repocheck/  the rules below, as a test
 ```
 
 Packages are layered, and a package imports only from layers below it. The order
-is in `internal/repocheck/layers.go`. Still to come: `compiler/dialect`,
-`lang` (one description per language) and the root package, which holds the few
-names a plugin author needs.
+is in `internal/repocheck/layers.go`.
 
 Three rules are enforced by a test, not by review: no Go file is longer than
 200 lines, no directory is more than three levels deep, and every exported
@@ -262,13 +252,14 @@ name has a doc comment.
 
 | | Delivers | You can run |
 | --- | --- | --- |
-| M1 | Sources, diagnostics, the API graph, the proto front end, text IR | `kiln --emit=ir` |
-| M2 | Facts, the AIP catalogue, optional config, overlay | `kiln --explain` |
-| M3 | Lint driver, the upstream AIP rules, native rules with fixes | `kiln --fix` |
-| M4 | Plugin SDK, protoc shim, caches; http and streams migrated; the CLI generator | `kiln --emit=http,streams,cli` |
-| M5 | Dialects; store, service and mcp migrated; breaking-change checks | `kiln --against` |
-| M6 | Intents (Dart, Swift, Kotlin), embedded C and C++, Rust and TypeScript SDKs | `kiln lsp` |
-| M7 | On-site deployment bundle, client SDKs, OpenAPI and GraphQL front ends | `kiln --emit=bundle` |
+| Done | Sources, diagnostics, the API graph, the proto front end, text IR | `kiln --emit=ir` |
+| Done | Facts, the AIP catalogue, optional config, overlay | `kiln --explain` |
+| Done | Google's AIP rules, kiln's own rules, checked fixes | `kiln --fix` |
+| Done | Breaking changes against git or a directory | `kiln --against` |
+| Next | Facts as output, and a versioned schema for it and the IR | `kiln --emit=facts` |
+| Next | Known gaps: a resource declared in two files; proto2 defaults, `required` and extensions in the IR | |
+| Later | Editor support, and caching for large APIs | `kiln lsp` |
+| Later | OpenAPI and GraphQL front ends | |
 
 ## License
 
