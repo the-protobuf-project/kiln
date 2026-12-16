@@ -81,6 +81,19 @@ func (g *Gen) Facts() (*factsv1.Document, error) {
 	return g.facts, nil
 }
 
+// FindKiln returns the kiln program to run: the one KILN names, or else the
+// one on PATH. It returns ErrNoKiln when there is none.
+func FindKiln() (string, error) {
+	if path := os.Getenv(KilnEnv); path != "" {
+		return path, nil
+	}
+	path, err := exec.LookPath("kiln")
+	if err != nil {
+		return "", ErrNoKiln
+	}
+	return path, nil
+}
+
 // load returns the attached Context, or runs kiln for one.
 func (g *Gen) load() (*pluginv1.Context, error) {
 	var a pluginv1.Attachment
@@ -104,13 +117,9 @@ func (g *Gen) load() (*pluginv1.Context, error) {
 // runKiln writes the files of req as a descriptor set and has kiln make the
 // Context of it.
 func runKiln(req *pluginpb.CodeGeneratorRequest) (*pluginv1.Context, error) {
-	path := os.Getenv(KilnEnv)
-	if path == "" {
-		found, err := exec.LookPath("kiln")
-		if err != nil {
-			return nil, ErrNoKiln
-		}
-		path = found
+	path, err := FindKiln()
+	if err != nil {
+		return nil, err
 	}
 	dir, err := os.MkdirTemp("", "kiln-plugin-")
 	if err != nil {

@@ -1,0 +1,83 @@
+// Copyright 2026 Srikanth K.
+// SPDX-License-Identifier: Apache-2.0
+
+package plugintest
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/descriptorpb"
+	"google.golang.org/protobuf/types/pluginpb"
+
+	"github.com/the-protobuf-project/kiln/abi/go/plugin"
+	"github.com/the-protobuf-project/kiln/abi/go/pluginv1"
+)
+
+func TestCases(t *testing.T) {
+	root := t.TempDir()
+	for _, dir := range []string{"b/proto", "a/proto", "notacase"} {
+		if err := os.MkdirAll(filepath.Join(root, dir), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(root, "b", "params"), []byte("x=1\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got := Cases(t, root)
+	if len(got) != 2 || got[0].Name != "a" || got[1].Name != "b" || got[0].Param != "" || got[1].Param != "x=1" ||
+		got[1].Golden != filepath.Join(root, "b", "golden") || got[1].Protos != filepath.Join(root, "b", "proto") {
+		t.Fatalf("%+v", got)
+	}
+}
+
+// request returns an encoded request for one file, with a Context after it
+// as kiln sends it.
+func request(t *testing.T) []byte {
+	req := &pluginpb.CodeGeneratorRequest{
+		FileToGenerate: []string{"a.proto"},
+		ProtoFile:      []*descriptorpb.FileDescriptorProto{{Name: proto.String("a.proto"), Syntax: proto.String("proto3")}},
+	}
+	data := marshal(t, req)
+	return append(data, marshal(t, &pluginv1.Attachment{KilnContext: &pluginv1.Context{KilnVersion: "1"}})...)
+}
+
+func TestDetachAndGenerate(t *testing.T) {
+	attached := func(g *plugin.Gen) error {
+		g.Write(g.Generate[0].Path()+".txt", []byte(map[bool]string{true: "attached", false: "bare"}[g.Attached()]))
+		return nil
+	}
+	req := request(t)
+	if got := Generate(t, plugin.Options{}, req, attached); got["a.proto.txt"] != "attached" {
+		t.Errorf("with the Context: %v", got)
+	}
+	if got := Generate(t, plugin.Options{}, Detach(t, req), attached); got["a.proto.txt"] != "bare" {
+		t.Errorf("detached: %v", got)
+	}
+}
+
+// TestRequest runs kiln, when there is one; kiln's own tests run it on a new
+// plugin, which uses Request.
+func TestRequest(t *testing.T) {
+	if _, err := plugin.FindKiln(); err != nil {
+		t.Skip(err)
+	}
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "a.proto"), []byte("syntax = \"proto3\";\npackage a;\nmessage A {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	req := &pluginpb.CodeGeneratorRequest{}
+	data := Request(t, dir, "k=v")
+	if err := proto.Unmarshal(data, req); err != nil {
+		t.Fatal(err)
+	}
+	var a pluginv1.Attachment
+	if err := proto.Unmarshal(data, &a); err != nil || a.KilnContext == nil {
+		t.Fatalf("no Context: %v", err)
+	}
+	if req.GetParameter() != "k=v" || len(req.FileToGenerate) != 1 || req.FileToGenerate[0] != "a.proto" {
+		t.Fatalf("%v", req)
+	}
+}
