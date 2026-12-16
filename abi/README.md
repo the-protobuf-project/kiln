@@ -10,6 +10,9 @@ go/                                github.com/the-protobuf-project/kiln/abi/go
   plugin/                          the entry point of a plugin: plugin.Run
   irv1/ factsv1/                   kiln.ir.v1 and kiln.facts.v1 as Go types
   pluginv1/                        the Go code of plugin.proto, generated
+  plugintest/ golden/              running a generator in a Go test, golden files
+  naming/ header/ templates/       identifiers, file headers, embedded templates
+  scaffold/                        the files that "kiln plugin new" writes
 ```
 
 [docs/plugins.md](../docs/plugins.md) describes the contract.

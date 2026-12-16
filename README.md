@@ -67,8 +67,8 @@ $ kiln --against=main             # what this change breaks
 ```
 
 It is one command, in the manner of `rustc`: protos go in, and flags say what
-comes out. Only what is not a compile will get a subcommand, such as
-`kiln lsp` for editors.
+comes out. Only what is not a compile gets a subcommand: `kiln lsp` for
+editors, and `kiln plugin new` and `kiln plugin test` for writing plugins.
 
 kiln runs with zero configuration: every lint rule has a default level, and
 `kiln.yaml` is optional and holds only overrides.
@@ -313,6 +313,20 @@ helper runs `kiln` on the request's descriptors to get the same graph, so kiln
 must be installed there. The helper declares editions support, from proto2 to
 2024 unless the plugin says otherwise.
 
+Two commands start and test a plugin:
+
+```console
+$ kiln plugin new docs        # write protoc-gen-docs: a Go plugin, its test cases and CI
+$ cd protoc-gen-docs
+$ kiln plugin test            # build it, run each case, compare with the golden files
+$ kiln plugin test --update   # rewrite the golden files from the output
+```
+
+A new plugin builds and passes at once, on a proto2, a proto3, an edition 2023
+and an edition 2024 file. `kiln plugin test` also fails when two runs differ,
+or when the output under `protoc` differs from the output under kiln. See
+[docs/plugins.md](docs/plugins.md#starting-a-plugin).
+
 ## Editors
 
 `kiln lsp` is a language server: the editor starts it and talks to it on stdin
@@ -418,7 +432,9 @@ internal/repocheck/  the rules below, as a test
 abi/                 the plugin contract and the Go module for plugins; Apache-2.0
   proto/             kiln/plugin/v1/plugin.proto
   go/                plugin (the entry point), irv1 and factsv1 (the JSON
-                     formats as Go types), pluginv1 (the contract's Go code)
+                     formats as Go types), pluginv1 (the contract's Go code),
+                     plugintest and golden (for tests), scaffold (what
+                     kiln plugin new writes), naming, header, templates
 ```
 
 Packages are layered, and a package imports only from layers below it. The order
