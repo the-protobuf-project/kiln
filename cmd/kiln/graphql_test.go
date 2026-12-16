@@ -36,7 +36,8 @@ func TestGraphQL(t *testing.T) {
 	if code != 0 || !strings.Contains(out, "value   true") {
 		t.Errorf("a query: exit %d, %s", code, out)
 	}
-	for _, args := range [][]string{{"--emit=descriptors"}, {"--emit=go=gen"}, {"--fix"}} {
+	fakePlugin(t, "exit 0") // so that a plugin is found and it is the input that is wrong
+	for _, args := range [][]string{{"--emit=descriptors"}, {"--emit=fake=gen"}, {"--fix"}} {
 		code, _, errs := kiln(append(args, "schema.graphql")...)
 		if code != 2 || !strings.Contains(errs, "protos") {
 			t.Errorf("%v: exit %d, stderr %q", args, code, errs)
