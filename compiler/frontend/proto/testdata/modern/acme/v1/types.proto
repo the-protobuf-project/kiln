@@ -1,0 +1,7 @@
+edition = "2024";
+
+package acme.v1;
+
+message Size {
+  int32 width = 1;
+}

@@ -7,6 +7,9 @@
 // under a stable code with the prefix "proto::". It never prints and never
 // panics on bad input.
 //
+// A build with a file in edition 2024 goes through another compiler than one
+// without; see next.go. The result is the same otherwise.
+//
 // Imports of google/protobuf, google/api, google/rpc, google/type and
 // google/longrunning resolve with nothing configured. A file with the same
 // path under an import root takes precedence.

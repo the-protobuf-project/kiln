@@ -57,5 +57,18 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
+      # protoc defines what edition 2024 means. A test compiles the same files
+      # with it and with kiln, and is skipped where protoc is not installed.
+      - name: Install protoc
+        env:
+          VERSION: "37.0"
+          SHA256: afa8f4004b4c8f446c03359258f6819d57bf061e6a92d5d52b42949a28c6ba88
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/protoc.zip" "https://github.com/protocolbuffers/protobuf/releases/download/v$VERSION/protoc-$VERSION-linux-x86_64.zip"
+          echo "$SHA256  $RUNNER_TEMP/protoc.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/protoc.zip" -d "$RUNNER_TEMP/protoc"
+          echo "$RUNNER_TEMP/protoc/bin" >> "$GITHUB_PATH"
       - run: go build ./...
       - run: go test -race ./...
+        env:
+          KILN_NEEDS_PROTOC: "1"

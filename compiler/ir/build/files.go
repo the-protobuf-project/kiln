@@ -27,10 +27,7 @@ func (b *builder) order(roots []protoreflect.FileDescriptor) {
 		}
 		index[fd.Path()] = len(all)
 		all = append(all, fd)
-		imports := fd.Imports()
-		for i := range imports.Len() {
-			stack = append(stack, imports.Get(i).FileDescriptor)
-		}
+		imported(fd, func(imp protoreflect.FileDescriptor) { stack = append(stack, imp) })
 	}
 	// The stack pops in an order that depends on roots. Sorting by path
 	// first makes everything that follows independent of it.
@@ -76,16 +73,14 @@ func depthOf(i int, all []protoreflect.FileDescriptor, index map[string]int, dep
 	}
 	depth[i] = visiting
 	d := 0
-	imports := all[i].Imports()
-	for k := range imports.Len() {
-		imp := imports.Get(k).FileDescriptor
+	imported(all[i], func(imp protoreflect.FileDescriptor) {
 		if !usable(imp) {
-			continue
+			return
 		}
 		if j, ok := index[imp.Path()]; ok {
 			d = max(d, depthOf(j, all, index, depth)+1)
 		}
-	}
+	})
 	depth[i] = d
 	return d
 }
@@ -93,6 +88,13 @@ func depthOf(i int, all []protoreflect.FileDescriptor, index map[string]int, dep
 // imports sets the files fd imports on f, in the order written. An import
 // that is not in the module is reported and left out.
 func (b *builder) imports(f *ir.File, fd protoreflect.FileDescriptor) {
+	options := optionImports(fd)
+	for i := range options.Len() {
+		// One that is not there is allowed: only its options are unknown.
+		if id, ok := b.fileIDs[options.Get(i).Path()]; ok {
+			f.OptionImports = append(f.OptionImports, id)
+		}
+	}
 	imports := fd.Imports()
 	if imports.Len() == 0 {
 		return

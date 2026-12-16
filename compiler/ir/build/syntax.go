@@ -26,6 +26,54 @@ func syntax(f *ir.File, fd protoreflect.FileDescriptor) {
 	}
 }
 
+// optionImports returns the files fd imports only for their options. Go's
+// descriptors have them, but protoreflect.FileDescriptor has no method for it.
+func optionImports(fd protoreflect.FileDescriptor) protoreflect.FileImports {
+	if f, ok := fd.(interface {
+		OptionImports() protoreflect.FileImports
+	}); ok {
+		return f.OptionImports()
+	}
+	return noImports
+}
+
+// noImports is an empty list of imports.
+var noImports = descriptorpb.File_google_protobuf_descriptor_proto.Imports()
+
+// imported calls each with every file fd imports, in either way.
+func imported(fd protoreflect.FileDescriptor, each func(protoreflect.FileDescriptor)) {
+	for _, list := range []protoreflect.FileImports{fd.Imports(), optionImports(fd)} {
+		for i := range list.Len() {
+			each(list.Get(i).FileDescriptor)
+		}
+	}
+}
+
+// local reports whether other files cannot use d, a message or an enum.
+func local(d protoreflect.Descriptor) bool {
+	if v, ok := d.(interface{ Visibility() int32 }); ok {
+		switch descriptorpb.SymbolVisibility(v.Visibility()) {
+		case descriptorpb.SymbolVisibility_VISIBILITY_LOCAL:
+			return true
+		case descriptorpb.SymbolVisibility_VISIBILITY_EXPORT:
+			return false
+		}
+	}
+	_, top := d.Parent().(protoreflect.FileDescriptor)
+	file := d.ParentFile()
+	opts, _ := file.Options().(*descriptorpb.FileOptions)
+	switch opts.GetFeatures().GetDefaultSymbolVisibility() {
+	case descriptorpb.FeatureSet_VisibilityFeature_EXPORT_ALL:
+		return false
+	case descriptorpb.FeatureSet_VisibilityFeature_EXPORT_TOP_LEVEL:
+		return !top
+	case descriptorpb.FeatureSet_VisibilityFeature_LOCAL_ALL, descriptorpb.FeatureSet_VisibilityFeature_STRICT:
+		return true
+	}
+	e, ok := file.(interface{ Edition() int32 })
+	return ok && file.Syntax() == protoreflect.Editions && e.Edition() >= int32(descriptorpb.Edition_EDITION_2024) && !top
+}
+
 // encoding returns how fd is written on the wire. The descriptor has
 // already worked out what its syntax, or the features of its edition, say.
 func encoding(fd protoreflect.FieldDescriptor) ir.Encoding {

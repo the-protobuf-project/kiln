@@ -12,6 +12,9 @@ func (v *verifier) files() {
 		for _, imp := range f.Imports {
 			v.ref(&f.Node, Ref{Kind: KindFile, Index: uint32(imp)}, KindFile, false, "import")
 		}
+		for _, imp := range f.OptionImports {
+			v.ref(&f.Node, Ref{Kind: KindFile, Index: uint32(imp)}, KindFile, false, "option import")
+		}
 		v.indexes(&f.Node, f.Messages, KindMessage, "message")
 		v.indexes(&f.Node, f.Enums, KindEnum, "enum")
 		v.indexes(&f.Node, f.Services, KindService, "service")

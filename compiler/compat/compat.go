@@ -43,6 +43,8 @@ const (
 	// CodeEnumClosed is an enum that now refuses, or accepts, numbers that
 	// are none of its values.
 	CodeEnumClosed = "kiln::breaking::enum-closed"
+	// CodeLocal is a message or an enum that other files can no longer use.
+	CodeLocal = "kiln::breaking::local"
 	// CodeMethodType is a method that takes or returns something else.
 	CodeMethodType = "kiln::breaking::method-type"
 	// CodeMethodHTTP is a method that no longer answers an HTTP request.
