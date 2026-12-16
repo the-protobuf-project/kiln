@@ -208,19 +208,27 @@ as a separate executable in any language. The same Go plugin also builds as a
 
 ## Repository layout
 
-Packages are layered, and a package imports only from layers below it.
+The compiler's stages are under `compiler/`. What sits beside it is for people
+outside the compiler.
 
-| Layer | Packages | Job |
-| --- | --- | --- |
-| 0 | `source` | Files, positions, spans |
-| 1 | `diag` | Diagnostics, suggestions, edits |
-| 2 | `ir` | The API graph and its text form |
-| 3 | `fact`, `pass` | Typed facts; the pass manager |
-| 4 | `aip`, `config`, `overlay` | The standard fact catalogue; optional configuration |
-| 5 | `frontend`, `lint`, `fix`, `dialect`, `backend` | Front ends, rules, the fixer, dialects, printers |
-| 6 | `plugin` | The SDK runtime and the external protocol |
-| 7 | `kiln` (root) | The few names a plugin author needs |
-| 8 | `cmd/kiln` | The binary |
+```text
+cmd/kiln/            the command line
+compiler/
+  source/ diag/      files and positions; diagnostics and how they print
+  frontend/proto/    .proto files to descriptors
+  ir/                the API graph; ir/build makes it, ir/text prints and parses it
+  fact/ aip/         typed facts; the standard AIP ones
+  config/ overlay/   the optional kiln.yaml
+  driver/            runs the stages in order
+plugin/protoc/       runs protoc-gen-* programs
+view/                the IR as an interactive page
+internal/repocheck/  the rules below, as a test
+```
+
+Packages are layered, and a package imports only from layers below it. The order
+is in `internal/repocheck/layers.go`. Still to come: `compiler/lint`,
+`compiler/fix`, `compiler/dialect`, `lang` (one description per language) and
+the root package, which holds the few names a plugin author needs.
 
 Three rules are enforced by a test, not by review: no Go file is longer than
 200 lines, no directory is more than three levels deep, and every exported

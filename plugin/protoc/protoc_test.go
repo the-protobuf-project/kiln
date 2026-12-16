@@ -12,8 +12,8 @@ import (
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/types/descriptorpb"
 
-	"github.com/the-protobuf-project/kiln/diag"
-	front "github.com/the-protobuf-project/kiln/frontend/proto"
+	"github.com/the-protobuf-project/kiln/compiler/diag"
+	front "github.com/the-protobuf-project/kiln/compiler/frontend/proto"
 	"github.com/the-protobuf-project/kiln/plugin/protoc"
 )
 

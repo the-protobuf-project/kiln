@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/the-protobuf-project/kiln/driver"
-	"github.com/the-protobuf-project/kiln/ir/text"
+	"github.com/the-protobuf-project/kiln/compiler/driver"
+	"github.com/the-protobuf-project/kiln/compiler/ir/text"
 	"github.com/the-protobuf-project/kiln/plugin/protoc"
 )
 

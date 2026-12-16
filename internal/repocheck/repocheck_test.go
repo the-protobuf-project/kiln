@@ -51,12 +51,12 @@ func rules(t *testing.T, root string) []string {
 
 func TestClean(t *testing.T) {
 	root := tree(t, map[string]string{
-		"source/a.go":      "// Package source is clean.\npackage source\n\n// A is documented.\nfunc A() {}\n",
-		"diag/d.go":        "// Package diag imports down.\npackage diag\n\nimport _ \"example.com/m/source\"\n",
-		"ir/ir.go":         "// Package ir is layer 2.\npackage ir\n",
-		"ir/text/t.go":     "// Package text imports its own family.\npackage text\n\nimport _ \"example.com/m/ir\"\n",
-		"source/a_test.go": "package source\n\nfunc TestUndocumented() {}\n",
-		"testdata/x/x.go":  "package x\n\nfunc Skipped() {}\n",
+		"compiler/source/a.go":      "// Package source is clean.\npackage source\n\n// A is documented.\nfunc A() {}\n",
+		"compiler/diag/d.go":        "// Package diag imports down.\npackage diag\n\nimport _ \"example.com/m/compiler/source\"\n",
+		"compiler/ir/ir.go":         "// Package ir is layer 2.\npackage ir\n",
+		"compiler/ir/text/t.go":     "// Package text imports its own family.\npackage text\n\nimport _ \"example.com/m/compiler/ir\"\n",
+		"compiler/source/a_test.go": "package source\n\nfunc TestUndocumented() {}\n",
+		"testdata/x/x.go":           "package x\n\nfunc Skipped() {}\n",
 	})
 	if got := rules(t, root); len(got) != 0 {
 		t.Fatalf("want no problems, got %v", got)
@@ -72,24 +72,26 @@ func TestProblems(t *testing.T) {
 		body string
 		want string
 	}{
-		{"long file", "source/a.go", long, "source/a.go: file-length"},
-		{"generated file is exempt", "source/a.go", "// Package source.\npackage source\n", ""},
-		{"no package comment", "source/a.go", "package source\n", "source/a.go: package-comment"},
-		{"undocumented func", "source/a.go", "// Package source.\npackage source\n\nfunc A() {}\n", "source/a.go: doc-comment"},
-		{"undocumented type", "source/a.go", "// Package source.\npackage source\n\ntype A int\n", "source/a.go: doc-comment"},
-		{"undocumented const", "source/a.go", "// Package source.\npackage source\n\nconst (\n\tA = 1\n)\n", "source/a.go: doc-comment"},
-		{"method on unexported type", "source/a.go", "// Package source.\npackage source\n\ntype a int\n\nfunc (a) String() string { return \"\" }\n", ""},
-		{"import up a layer", "source/a.go", "// Package source.\npackage source\n\nimport _ \"example.com/m/diag\"\n", "source/a.go: import-layer"},
-		{"import across a layer", "lint/a.go", "// Package lint.\npackage lint\n\nimport _ \"example.com/m/fix\"\n", "lint/a.go: import-layer"},
-		{"too deep", "ir/a/b/c/x.go", "// Package c.\npackage c\n", "ir/a/b/c/x.go: depth"},
+		{"long file", "compiler/source/a.go", long, "compiler/source/a.go: file-length"},
+		{"generated file is exempt", "compiler/source/a.go", "// Package source.\npackage source\n", ""},
+		{"no package comment", "compiler/source/a.go", "package source\n", "compiler/source/a.go: package-comment"},
+		{"undocumented func", "compiler/source/a.go", "// Package source.\npackage source\n\nfunc A() {}\n", "compiler/source/a.go: doc-comment"},
+		{"undocumented type", "compiler/source/a.go", "// Package source.\npackage source\n\ntype A int\n", "compiler/source/a.go: doc-comment"},
+		{"undocumented const", "compiler/source/a.go", "// Package source.\npackage source\n\nconst (\n\tA = 1\n)\n", "compiler/source/a.go: doc-comment"},
+		{"method on unexported type", "compiler/source/a.go", "// Package source.\npackage source\n\ntype a int\n\nfunc (a) String() string { return \"\" }\n", ""},
+		{"import up a layer", "compiler/source/a.go", "// Package source.\npackage source\n\nimport _ \"example.com/m/compiler/diag\"\n", "compiler/source/a.go: import-layer"},
+		{"import across a layer", "compiler/lint/a.go", "// Package lint.\npackage lint\n\nimport _ \"example.com/m/compiler/fix\"\n", "compiler/lint/a.go: import-layer"},
+		{"stages are not one family", "compiler/fix/a.go", "// Package fix.\npackage fix\n\nimport _ \"example.com/m/compiler/lint\"\n", "compiler/fix/a.go: import-layer"},
+		{"unknown stage", "compiler/mystery/x.go", "// Package mystery.\npackage mystery\n", "compiler/mystery/x.go: layer"},
+		{"too deep", "compiler/ir/a/b/x.go", "// Package b.\npackage b\n", "compiler/ir/a/b/x.go: depth"},
 		{"unknown package", "mystery/x.go", "// Package mystery.\npackage mystery\n", "mystery/x.go: layer"},
-		{"syntax error", "source/a.go", "package\n", "source/a.go: parse"},
+		{"syntax error", "compiler/source/a.go", "package\n", "compiler/source/a.go: parse"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			files := map[string]string{tc.path: tc.body}
 			if tc.name == "generated file is exempt" {
-				files["source/zz_gen.go"] = gen
+				files["compiler/source/zz_gen.go"] = gen
 			}
 			got := rules(t, tree(t, files))
 			if tc.want == "" && len(got) != 0 {
