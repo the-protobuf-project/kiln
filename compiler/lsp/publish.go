@@ -1,8 +1,10 @@
 package lsp
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/the-protobuf-project/kiln/compiler/diag"
@@ -40,13 +42,15 @@ func (s *server) show(b *build, err error) {
 			p := list(path)
 			p.Diagnostics = append(p.Diagnostics, c.diagnostic(d))
 		}
-		for uri := range s.shown {
+		// In a fixed order, so that the same texts give the same messages.
+		for _, uri := range slices.Sorted(maps.Keys(s.shown)) {
 			if lists[uri] == nil {
 				s.notify("textDocument/publishDiagnostics", publishParams{URI: uri, Diagnostics: []Diagnostic{}})
 				delete(s.shown, uri)
 			}
 		}
-		for uri, p := range lists {
+		for _, uri := range slices.Sorted(maps.Keys(lists)) {
+			p := lists[uri]
 			if now := string(encode(p)); s.shown[uri] != now {
 				s.notify("textDocument/publishDiagnostics", p)
 				s.shown[uri] = now
