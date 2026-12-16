@@ -38,7 +38,8 @@ func TestOpenAPI(t *testing.T) {
 	if code != 0 || !strings.Contains(out, "  message pet_store.v1.Pet\n") || !strings.Contains(out, "      http GET /pets/{id}\n") {
 		t.Fatalf("exit %d, stdout:\n%s\nstderr:\n%s", code, out, errs)
 	}
-	for _, args := range [][]string{{"--emit=descriptors"}, {"--emit=go=gen"}, {"--fix"}} {
+	fakePlugin(t, "exit 0") // so that a plugin is found and it is the input that is wrong
+	for _, args := range [][]string{{"--emit=descriptors"}, {"--emit=fake=gen"}, {"--fix"}} {
 		code, _, errs := kiln(append(args, "api.yaml")...)
 		if code != 2 || !strings.Contains(errs, "protos") {
 			t.Errorf("%v: exit %d, stderr %q", args, code, errs)
