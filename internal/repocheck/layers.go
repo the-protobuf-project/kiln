@@ -24,6 +24,7 @@ var layers = map[string]int{
 	"compiler/aip":         4, // standard fact catalogue, classification, patterns
 	"compiler/config":      4, // kiln.yaml loader and selectors
 	"compiler/overlay":     4, // overlay rules into the fact table
+	"compiler/fact/export": 4, // facts as JSON, for programs outside kiln
 	"compiler/frontend":    5, // sources to descriptors
 	"compiler/ir/build":    5, // descriptors to L1
 	"compiler/diag/render": 5, // terminal, JSON, SARIF

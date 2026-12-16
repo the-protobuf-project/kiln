@@ -1,6 +1,7 @@
 package aip
 
 import (
+	"encoding/json"
 	"strings"
 
 	"github.com/the-protobuf-project/kiln/compiler/fact"
@@ -64,17 +65,23 @@ var timeFields = [...]string{"create_time", "update_time", "delete_time", "expir
 // Has reports whether t includes every field in want.
 func (t Times) Has(want Times) bool { return t&want == want }
 
-// String returns the names of the fields in t, comma separated, such as
-// "create_time,update_time". It returns "" for the empty set.
-func (t Times) String() string {
-	var out []string
+// Names returns the names of the fields in t, such as "create_time". It is
+// empty, not nil, for the empty set.
+func (t Times) Names() []string {
+	out := []string{}
 	for i, name := range timeFields {
 		if t&(1<<i) != 0 {
 			out = append(out, name)
 		}
 	}
-	return strings.Join(out, ",")
+	return out
 }
+
+// String returns Names, comma separated.
+func (t Times) String() string { return strings.Join(t.Names(), ",") }
+
+// MarshalJSON writes Names as a list.
+func (t Times) MarshalJSON() ([]byte, error) { return json.Marshal(t.Names()) }
 
 // Timestamps says which of the standard timestamp fields a message has:
 // create_time and update_time (AIP-148), delete_time (AIP-164) and

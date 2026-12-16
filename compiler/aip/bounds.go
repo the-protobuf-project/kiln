@@ -1,6 +1,7 @@
 package aip
 
 import (
+	"encoding/json"
 	"strconv"
 	"strings"
 
@@ -39,6 +40,19 @@ type Interval struct {
 	Min, Max string
 	// MinOpen and MaxOpen say the bound itself is not allowed.
 	MinOpen, MaxOpen bool
+}
+
+// MarshalJSON writes the bounds that are set, such as {"min":2,"max":10}. A
+// max of 0 is written, since it is not the same as no max.
+func (c Count) MarshalJSON() ([]byte, error) {
+	out := map[string]uint64{}
+	if c.Min > 0 {
+		out["min"] = c.Min
+	}
+	if c.Bounded {
+		out["max"] = c.Max
+	}
+	return json.Marshal(out)
 }
 
 // String returns c as "2..10", "2.." or "..10", or "" when it bounds nothing.

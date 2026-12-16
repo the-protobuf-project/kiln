@@ -11,7 +11,7 @@
 
 > **Status:** `kiln` compiles protos, reports syntax and link errors, lints
 > against Google's AIP rules, fixes with `--fix`, finds breaking changes with
-> `--against`, prints the IR with `--emit=ir`, explains facts with `--explain`,
+> `--against`, prints the IR with `--emit=ir` and facts with `--emit=facts`,
 > and runs `protoc` plugins with `--emit=go=gen`. What is still to come is in
 > the [roadmap](#roadmap). There is no release to install yet. To try it:
 > `go run ./cmd/kiln <dir>`.
@@ -58,6 +58,7 @@ $ kiln --fix                      # apply the fixes that are safe
 $ kiln --emit=go=gen,go-grpc=gen  # run the official protoc-gen-go and protoc-gen-go-grpc
 $ kiln --emit=ir                  # see exactly what kiln understood
 $ kiln --explain=aip.read_only@acme.library.v1.LibraryService.GetBook
+$ kiln --emit=facts               # every fact as JSON, for other programs
 $ kiln --against=main             # what this change breaks
 ```
 
@@ -82,7 +83,7 @@ programs of their own.
 | --- | --- | --- |
 | **L0** | Descriptors with source positions | The L1 builder, Google's lint rules, `protoc` plugins |
 | **L1** | The API graph: resources, methods, fields, patterns, standard options decoded | Lint, facts, the breaking-change check |
-| **Facts** | What the AIPs say follows from the graph, such as which methods only read | Lint, and whoever asks with `--explain` |
+| **Facts** | What the AIPs say follows from the graph, such as which methods only read | Lint, and plugins with `--emit=facts` |
 
 The IR has a text form for people and tests and a JSON form for programs.
 
@@ -118,7 +119,9 @@ rpc GetBook(GetBookRequest) returns (Book) {
 ```
 
 Every answer records where it came from. `kiln --explain` prints the value,
-the step that produced it, and the rule id.
+the step that produced it, and the rule id. `kiln --emit=facts` writes all of
+them as JSON, in a versioned format that [docs/facts.md](docs/facts.md)
+describes.
 
 ## Lint that fixes
 
@@ -218,7 +221,8 @@ $ kiln --emit=go=gen,go-grpc=gen -C go.paths=source_relative
 A plugin runs only when the protos have no errors, and files are written only
 when every plugin succeeded. A plugin lives in its own repository and has its
 own releases; kiln has no plugin SDK and no registry. A generator that wants
-the API graph instead of descriptors reads `--emit=ir-json`.
+answers instead of descriptors reads [`--emit=facts`](docs/facts.md). The whole
+API graph is in `--emit=ir-json`, whose shape can still change.
 
 ## Repository layout
 
@@ -256,8 +260,9 @@ name has a doc comment.
 | Done | Facts, the AIP catalogue, optional config, overlay | `kiln --explain` |
 | Done | Google's AIP rules, kiln's own rules, checked fixes | `kiln --fix` |
 | Done | Breaking changes against git or a directory | `kiln --against` |
-| Next | Facts as output, and a versioned schema for it and the IR | `kiln --emit=facts` |
-| Next | Known gaps: a resource declared in two files; proto2 defaults, `required` and extensions in the IR | |
+| Done | Facts as versioned JSON for other programs | `kiln --emit=facts` |
+| Next | A versioned schema for the IR as JSON | `kiln --emit=ir-json` |
+| Next | Known gaps: proto2 defaults, `required` and extensions in the IR | |
 | Later | Editor support, and caching for large APIs | `kiln lsp` |
 | Later | OpenAPI and GraphQL front ends | |
 
