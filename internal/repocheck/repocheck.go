@@ -6,7 +6,10 @@
 //   - a package directory is at most MaxDepth levels below the root;
 //   - every package has a package comment;
 //   - every exported name has a doc comment;
-//   - a package imports only packages in a lower layer (see layers.go).
+//   - a package imports only packages in a lower layer (see layers.go);
+//   - nothing under abi imports or requires the kiln module (see abi.go).
+//
+// abi/go is a Go module of its own, and is checked with the rest.
 //
 // Generated files are exempt from the length and comment rules. Test files
 // are exempt from the comment rules, as they are in Go itself.
@@ -36,7 +39,7 @@ type Problem struct {
 	// Line is 1-based, or 0 when the problem is about the whole file.
 	Line int
 	// Rule names the rule: "file-length", "depth", "package-comment",
-	// "doc-comment", "import-layer", "layer" or "parse".
+	// "doc-comment", "import-layer", "layer", "abi-license" or "parse".
 	Rule    string
 	Message string
 }
@@ -75,6 +78,9 @@ func Check(root string) ([]Problem, error) {
 	}
 	c := &checker{root: root, module: module, fset: token.NewFileSet(), pkgs: map[string]*pkgInfo{}}
 	if err := filepath.WalkDir(root, c.visit); err != nil {
+		return nil, err
+	}
+	if err := c.abiModules(); err != nil {
 		return nil, err
 	}
 	c.packageProblems()

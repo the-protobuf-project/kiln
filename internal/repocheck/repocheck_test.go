@@ -86,6 +86,12 @@ func TestProblems(t *testing.T) {
 		{"too deep", "compiler/ir/a/b/x.go", "// Package b.\npackage b\n", "compiler/ir/a/b/x.go: depth"},
 		{"unknown package", "mystery/x.go", "// Package mystery.\npackage mystery\n", "mystery/x.go: layer"},
 		{"syntax error", "compiler/source/a.go", "package\n", "compiler/source/a.go: parse"},
+		{"abi imports abi", "abi/go/b/b.go", "// Package b.\npackage b\n\nimport _ \"example.com/m/abi/go/a\"\n", ""},
+		{"abi imports kiln", "abi/go/b/b.go", "// Package b.\npackage b\n\nimport _ \"example.com/m/compiler/source\"\n", "abi/go/b/b.go: import-layer"},
+		{"abi imports the root", "abi/go/b/b.go", "// Package b.\npackage b\n\nimport _ \"example.com/m\"\n", "abi/go/b/b.go: import-layer"},
+		{"abi requires kiln", "abi/go/go.mod", "module example.com/m/abi/go\n\nrequire (\n\texample.com/m v1.0.0\n)\n", "abi/go/go.mod: abi-license"},
+		{"kiln imports abi", "compiler/lint/a.go", "// Package lint.\npackage lint\n\nimport _ \"example.com/m/abi/go/a\"\n", ""},
+		{"abi too deep", "abi/go/a/b/x.go", "// Package b.\npackage b\n", "abi/go/a/b/x.go: depth"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
