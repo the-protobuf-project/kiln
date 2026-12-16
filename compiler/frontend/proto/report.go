@@ -1,6 +1,7 @@
 package proto
 
 import (
+	"bytes"
 	"sort"
 	"strings"
 	"sync"
@@ -116,8 +117,13 @@ func (r *report) span(s ast.SourceSpan) source.Span {
 		out.Start, out.End = f.At(start.Line, start.Col), f.At(end.Line, end.Col)
 		return out
 	}
-	if f != nil && endOffset <= len(f.Content) && endOffset >= start.Offset {
-		out.Start, out.End = f.Pos(start.Offset), f.Pos(endOffset)
+	// protocompile skips a byte order mark and counts offsets after it.
+	shift := 0
+	if f != nil && bytes.HasPrefix(f.Content, []byte("\xef\xbb\xbf")) {
+		shift = 3
+	}
+	if f != nil && endOffset+shift <= len(f.Content) && endOffset >= start.Offset {
+		out.Start, out.End = f.Pos(start.Offset+shift), f.Pos(endOffset+shift)
 		return out
 	}
 	out.Start = source.Pos{Line: start.Line, Col: start.Col, Offset: start.Offset}

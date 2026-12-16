@@ -26,7 +26,7 @@ import (
 // recent matches the declaration of an edition the first compiler does not
 // read. It can match in a comment, which only means that the second compiler
 // is used where the first would have done.
-var recent = regexp.MustCompile(`(?m)^\s*edition\s*=\s*["'](2024|202[5-9]|20[3-9]\d)["']`)
+var recent = regexp.MustCompile(`(?m)^\x{FEFF}?\s*edition\s*=\s*["'](2024|202[5-9]|20[3-9]\d)["']`)
 
 // imported matches what follows the word "import" in a statement; its group
 // is the path. What it finds in a comment does no harm either.
