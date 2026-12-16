@@ -99,7 +99,9 @@ func (l *lexer) skip() {
 		case c == ' ' || c == '\t' || c == ',' || c == '\n' || c == '\r':
 			l.pos++
 		case c == '#':
-			for l.pos < len(l.src) && l.src[l.pos] != '\n' && l.src[l.pos] != '\r' {
+			// A comment ends at its line, or before a control character,
+			// which the spec allows nowhere and next reports.
+			for l.pos < len(l.src) && (l.src[l.pos] >= 0x20 || l.src[l.pos] == '\t') {
 				l.pos++
 			}
 		case l.has(bom):

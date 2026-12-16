@@ -42,7 +42,9 @@ func scalarFits(v *value, t *typeDef) bool {
 		n, err := strconv.ParseInt(v.text, 10, 64)
 		return v.form == intValue && err == nil && n >= math.MinInt32 && n <= math.MaxInt32
 	case "Float":
-		return v.form == intValue || v.form == floatValue
+		// A Float is finite, so 1e999 is none.
+		_, err := strconv.ParseFloat(v.text, 64)
+		return (v.form == intValue || v.form == floatValue) && err == nil
 	case "String":
 		return v.form == stringValue
 	case "Boolean":

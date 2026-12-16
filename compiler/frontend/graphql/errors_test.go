@@ -82,6 +82,9 @@ func TestErrors(t *testing.T) {
 		{"bad location", "directive @d on FOO", "1:17 graphql::syntax", "no place for a directive"},
 		{"no on", "directive @d(a: Int)", "1:21 graphql::syntax", "on and where"},
 		{"too deep", deep, "1:269 graphql::syntax", "nested more than 256"},
+		{"too deep object", "input I { a: Int = " + strings.Repeat("{a:", 300) + "1" + strings.Repeat("}", 300) + " }", "1:788 graphql::syntax", "lists and objects cannot be nested"},
+		{"infinite float", "input I { a: Float = 1e999 }", "1:22 graphql::invalid", "no value of the type Float"},
+		{"no query root", "schema { mutation: M }\ntype M { x: Int }", "1:1 graphql::invalid", "names no root of query"},
 		{"extend directive", "extend directive @d on FIELD", "1:8 graphql::syntax", "a definition must come here"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

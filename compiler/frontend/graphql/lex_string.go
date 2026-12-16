@@ -15,11 +15,13 @@ func (l *lexer) string() token {
 		if l.pos >= len(l.src) || l.src[l.pos] == '\n' || l.src[l.pos] == '\r' {
 			return l.fail(start, l.pos, "this string has no end on its line; a string over several lines needs three quotes")
 		}
-		switch c := l.src[l.pos]; c {
-		case '"':
+		switch c := l.src[l.pos]; {
+		case c < 0x20 && c != '\t':
+			return l.fail(l.pos, l.pos+1, "%s cannot be in a string; write it as an escape", describeRune(rune(c)))
+		case c == '"':
 			l.pos++
 			return token{kind: text, text: out.String(), start: start, end: l.pos}
-		case '\\':
+		case c == '\\':
 			r, ok := l.escape()
 			if !ok {
 				return token{kind: end, start: len(l.src), end: len(l.src)}
@@ -56,7 +58,7 @@ func (l *lexer) escape() (rune, bool) {
 			return (r-0xd800)<<10 + (low - 0xdc00) + 0x10000, true
 		}
 	}
-	if ok && (r >= 0xd800 && r <= 0xdfff || r > utf8.MaxRune) {
+	if ok && (r < 0 || r >= 0xd800 && r <= 0xdfff || r > utf8.MaxRune) {
 		l.fail(start, l.pos, "this escape is no Unicode scalar value")
 		return 0, false
 	}
@@ -107,6 +109,8 @@ func (l *lexer) blockString() token {
 		case l.has(`"""`):
 			l.pos += 3
 			return token{kind: block, text: blockValue(raw.String()), start: start, end: l.pos}
+		case l.src[l.pos] < 0x20 && l.src[l.pos] != '\t' && l.src[l.pos] != '\n' && l.src[l.pos] != '\r':
+			return l.fail(l.pos, l.pos+1, "%s cannot be in a block string", describeRune(rune(l.src[l.pos])))
 		default:
 			raw.WriteByte(l.src[l.pos])
 			l.pos++
