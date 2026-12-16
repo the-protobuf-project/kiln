@@ -1,6 +1,8 @@
 package proto
 
 import (
+	"slices"
+
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protodesc"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -25,7 +27,7 @@ func (c *nextCompiler) descriptors(set *descriptorpb.FileDescriptorSet, files []
 	if err != nil {
 		return nil, err
 	}
-	linked, err := protodesc.NewFiles(set)
+	linked, err := link(set)
 	if err != nil {
 		return nil, err
 	}
@@ -33,7 +35,7 @@ func (c *nextCompiler) descriptors(set *descriptorpb.FileDescriptorSet, files []
 	if set, err = reread(set, types{dynamicpb.NewTypes(linked)}); err != nil {
 		return nil, err
 	}
-	if linked, err = protodesc.NewFiles(set); err != nil {
+	if linked, err = link(set); err != nil {
 		return nil, err
 	}
 	out := make([]protoreflect.FileDescriptor, len(files))
@@ -71,4 +73,43 @@ func reread(set *descriptorpb.FileDescriptorSet, known optionTypes) (*descriptor
 	}
 	out := &descriptorpb.FileDescriptorSet{}
 	return out, proto.UnmarshalOptions{Resolver: known}.Unmarshal(data, out)
+}
+
+// link links the files of set. protodesc.NewFiles would do, but it takes the
+// files in no fixed order and follows only plain imports: a file that names
+// another with "import option" could then be linked first, and get a
+// placeholder for it. So each file is linked after everything it imports in
+// either way.
+func link(set *descriptorpb.FileDescriptorSet) (*protoregistry.Files, error) {
+	byPath := map[string]*descriptorpb.FileDescriptorProto{}
+	for _, f := range set.File {
+		byPath[f.GetName()] = f
+	}
+	files := new(protoregistry.Files)
+	done := map[string]bool{}
+	var visit func(f *descriptorpb.FileDescriptorProto) error
+	visit = func(f *descriptorpb.FileDescriptorProto) error {
+		if done[f.GetName()] {
+			return nil
+		}
+		done[f.GetName()] = true // an import cycle was reported before this
+		for _, path := range append(slices.Clone(f.Dependency), f.OptionDependency...) {
+			if dep := byPath[path]; dep != nil {
+				if err := visit(dep); err != nil {
+					return err
+				}
+			}
+		}
+		fd, err := protodesc.NewFile(f, files)
+		if err == nil {
+			err = files.RegisterFile(fd)
+		}
+		return err
+	}
+	for _, f := range set.File {
+		if err := visit(f); err != nil {
+			return nil, err
+		}
+	}
+	return files, nil
 }
