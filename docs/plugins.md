@@ -107,7 +107,8 @@ $ kiln api.binpb --emit=ir
 Nothing is parsed. The descriptors become the same graph and facts as the
 protos they were made from, and they are linted. A set must hold every file
 that its files import. The files that no other file of the inputs imports are
-the ones asked for; the rest are only imported. There is no source text, so
+the ones asked for, and so is every file in the package of one of them; the
+rest, such as `google/api`, are only imported. There is no source text, so
 the graph has no spans, a problem names only its file, and `--fix` refuses to
 run.
 
