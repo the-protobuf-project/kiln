@@ -38,8 +38,11 @@ func (c *comparison) message(was *ir.Message) {
 			c.field(&f, same, sent)
 		}
 	}
+	c.extendable(was, now)
 	for j := range list {
-		if f := &list[j]; sent && !known[f] && f.Behavior.Has(ir.Required) {
+		if f := &list[j]; !known[f] && f.Encoding.Required {
+			c.report(CodeFieldRequired, &was.Node, &f.Node, false, "field %s is new and required, so messages without it are refused", f.Short())
+		} else if sent && !known[f] && f.Behavior.Has(ir.Required) {
 			c.report(CodeFieldBehavior, &was.Node, &f.Node, false, "field %s is new and required, so requests without it fail", f.Short())
 		}
 	}
@@ -54,6 +57,7 @@ func (c *comparison) field(was, now *ir.Field, sent bool) {
 	if was.JSONName != now.JSONName && was.Short() == now.Short() {
 		c.report(CodeFieldJSON, &was.Node, &now.Node, false, "field %s is %q in JSON, which was %q", now.Short(), now.JSONName, was.JSONName)
 	}
+	c.encoding(was, now)
 	if a, b := oneof(c.old, was), oneof(c.new, now); a != b {
 		switch {
 		case a == "":
@@ -89,6 +93,9 @@ func holds(m *ir.Module, f *ir.Field) string {
 	if !f.Type.Ref.IsZero() {
 		typ = m.Node(f.Type.Ref).Name
 	}
+	if f.Encoding.Delimited {
+		typ = "group " + typ
+	}
 	switch {
 	case f.Card == ir.Map:
 		return "map<" + f.MapKey.String() + ", " + typ + ">"
@@ -122,6 +129,13 @@ func (c *comparison) enum(was *ir.Enum) {
 		return
 	}
 	now := &c.new.Enums[i]
+	if was.Closed != now.Closed {
+		says := "enum %s is now open, so clients can be sent numbers they do not know"
+		if now.Closed {
+			says = "enum %s is now closed, so numbers that are none of its values are refused"
+		}
+		c.report(CodeEnumClosed, &was.Node, &now.Node, false, says, now.Short())
+	}
 	byNumber, byName := map[int32]*ir.EnumValue{}, map[string]*ir.EnumValue{}
 	for j := now.Values.Start; j < now.Values.Start+now.Values.Len; j++ {
 		v := &c.new.EnumValues[j]

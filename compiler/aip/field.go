@@ -15,10 +15,14 @@ func behavior(id string, want ir.Behavior) []fact.Rule[bool] {
 }
 
 // Required says a field must be set by the caller: it is marked REQUIRED
-// (AIP-203).
+// (AIP-203), or is a required field of proto2, without which a message is not
+// valid at all.
 var Required = &fact.Key[bool]{
 	ID: "aip.required", Kind: ir.KindField,
-	Rules: behavior("aip/required-from-behavior", ir.Required),
+	Rules: rule("aip/required-from-behavior", func(q *fact.Query, r ir.Ref) (bool, bool) {
+		f := field(q, r)
+		return f != nil && (f.Behavior.Has(ir.Required) || f.Encoding.Required), f != nil
+	}),
 }
 
 // OutputOnly says a field is set by the service and ignored on input: it

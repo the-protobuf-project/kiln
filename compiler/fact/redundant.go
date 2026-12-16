@@ -17,7 +17,7 @@ func (t *Table) Redundant() []Info {
 		if s.annotate == nil || len(s.rules) == 0 {
 			continue
 		}
-		for k := ir.KindFile; k <= ir.KindResource; k++ {
+		for _, k := range ir.Kinds() {
 			if s.kind != ir.KindInvalid && s.kind != k {
 				continue
 			}

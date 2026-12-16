@@ -12,15 +12,8 @@ func (b *builder) file(id ir.FileID, fd protoreflect.FileDescriptor) {
 	b.path = fd.Path()
 	f := &m.Files[id]
 	f.Name, f.File, f.Package = b.path, id, string(fd.Package())
-	switch fd.Syntax() {
-	case protoreflect.Proto2:
-		f.Syntax = "proto2"
-	case protoreflect.Proto3:
-		f.Syntax = "proto3"
-	case protoreflect.Editions:
-		f.Syntax = "editions"
-	}
-	f.Imports = b.imports(fd)
+	syntax(f, fd)
+	b.imports(f, fd)
 	b.declare(fd)
 
 	firstResource := len(m.Resources)
@@ -29,6 +22,7 @@ func (b *builder) file(id ir.FileID, fd protoreflect.FileDescriptor) {
 	f.Messages = b.messages(id, fd.Messages(), ir.Ref{}, nil)
 	f.Enums = b.enumList(id, fd.Enums(), ir.Ref{})
 	f.Services = b.services(id, fd.Services())
+	f.Extensions = b.extensionList(id, fd.Extensions(), ir.Ref{})
 	b.nestedStart[b.nMsg] = b.nNested
 	if n := len(m.Resources) - firstResource; n > 0 {
 		f.Resources = make([]uint32, n)
@@ -97,17 +91,29 @@ func (b *builder) message(file ir.FileID, md protoreflect.MessageDescriptor, par
 	self := ir.Ref{Kind: ir.KindMessage, Index: idx}
 	msg.Nested = b.messages(file, nested, self, table)
 	msg.Enums = b.enumList(file, md.Enums(), self)
+	msg.Extensions = b.extensionList(file, md.Extensions(), self)
+	msg.Extendable = fieldNumbers(md.ExtensionRanges())
+	msg.Reserved = ir.Reserved{Numbers: fieldNumbers(md.ReservedRanges()), Names: names(md.ReservedNames())}
 	return idx
 }
 
 // field builds field at of message parent.
 func (b *builder) field(file ir.FileID, parent, at uint32, fd protoreflect.FieldDescriptor) {
 	f := &b.m.Fields[at]
-	f.Name, f.File, f.Parent = string(fd.FullName()), file, parent
-	f.Number, f.JSONName = int32(fd.Number()), fd.JSONName()
+	f.Parent = parent
 	if od := fd.ContainingOneof(); od != nil {
 		f.Oneof = uint32(od.Index()) + 1
 	}
+	b.fieldInto(f, file, fd)
+	b.options(&f.Node, fd.Options(), ownField, at)
+}
+
+// fieldInto sets what a field and an extension have in common.
+func (b *builder) fieldInto(f *ir.Field, file ir.FileID, fd protoreflect.FieldDescriptor) {
+	f.Name, f.File = string(fd.FullName()), file
+	f.Number, f.JSONName = int32(fd.Number()), fd.JSONName()
+	f.Encoding = encoding(fd)
+	f.Default, f.HasDefault = defaultOf(fd)
 	value := fd
 	switch {
 	case fd.IsMap():
@@ -120,5 +126,4 @@ func (b *builder) field(file ir.FileID, parent, at uint32, fd protoreflect.Field
 		f.Card = ir.Optional
 	}
 	f.Type = b.typeOf(f.Name, value)
-	b.options(&f.Node, fd.Options(), ownField, at)
 }

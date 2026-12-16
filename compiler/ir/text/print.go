@@ -2,6 +2,7 @@ package text
 
 import (
 	"encoding/hex"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -95,8 +96,15 @@ func (p *printer) file(f *ir.File) {
 	if f.Syntax != "" {
 		p.line(1, "syntax", atom(f.Syntax))
 	}
+	if f.Edition != "" {
+		p.line(1, "edition", atom(f.Edition))
+	}
 	for _, id := range f.Imports {
-		p.line(1, "import", atom(p.name(ir.Ref{Kind: ir.KindFile, Index: uint32(id)})))
+		public := ""
+		if slices.Contains(f.Public, id) {
+			public = "public"
+		}
+		p.line(1, "import", atom(p.name(ir.Ref{Kind: ir.KindFile, Index: uint32(id)})), public)
 	}
 	p.node(1, &f.Node)
 	for _, i := range f.Resources {
@@ -113,6 +121,7 @@ func (p *printer) file(f *ir.File) {
 	for _, i := range f.Services {
 		p.service(1, i)
 	}
+	p.extensions(1, f.Extensions)
 }
 
 // resource writes one resource declaration.

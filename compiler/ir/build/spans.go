@@ -13,6 +13,7 @@ const (
 	tagName = 1 // name, in every descriptor message
 
 	tagFileMessage, tagFileEnum, tagFileService, tagFileOptions          = 4, 5, 6, 8
+	tagFileExtension, tagMessageExtension                                = 7, 6
 	tagMessageField, tagMessageNested, tagMessageEnum, tagMessageOptions = 2, 3, 4, 7
 	tagFieldOptions                                                      = 8
 	tagEnumValue, tagEnumOptions                                         = 2, 3
@@ -75,6 +76,8 @@ func (s *spanner) file(p protoreflect.SourcePath, loc *protoreflect.SourceLocati
 		if i, rest, ok := at(p, len(f.Services)); ok {
 			s.service(f.Services[i], rest, loc)
 		}
+	case tagFileExtension:
+		s.extension(f.Extensions, p, loc)
 	case tagFileOptions:
 		s.option(&f.Node, ownFile, uint32(s.id), p[1:], loc)
 	}
@@ -128,11 +131,25 @@ func (s *spanner) message(idx uint32, p protoreflect.SourcePath, loc *protorefle
 				s.enum(msg.Enums[i], rest, loc)
 			}
 			return
+		case tagMessageExtension:
+			s.extension(msg.Extensions, p, loc)
+			return
 		case tagMessageOptions:
 			s.option(&msg.Node, ownMessage, idx, p[1:], loc)
 			return
 		default:
 			return
+		}
+	}
+}
+
+// extension handles a location below one of the extensions in list. p starts
+// with the number of the list in its descriptor.
+func (s *spanner) extension(list []uint32, p protoreflect.SourcePath, loc *protoreflect.SourceLocation) {
+	if i, rest, ok := at(p, len(list)); ok {
+		x := &s.b.m.Extensions[list[i]]
+		if !s.decl(&x.Node, rest, loc) && rest[0] == tagFieldOptions {
+			s.option(&x.Node, ownExtension, list[i], rest[1:], loc)
 		}
 	}
 }

@@ -1,7 +1,7 @@
 // Package ir is kiln's level 1 intermediate representation: the API graph.
 //
 // A Module holds one compiled workspace. Its nodes (files, messages, fields,
-// enums, enum values, services, methods and resources) live in flat slices,
+// enums, enum values, services, methods, resources and extensions) live in flat slices,
 // one per kind, and point at each other by index. A Ref names any node. That
 // layout is compact, has no pointer chasing, and maps one to one onto the
 // wire schema that external plugins receive.
@@ -38,11 +38,21 @@ const (
 	KindMethod
 	// KindResource is a google.api.resource declaration.
 	KindResource
+	// KindExtension is an extension field.
+	KindExtension
 )
+
+// Kinds returns every kind of node, in order.
+func Kinds() []Kind {
+	return []Kind{
+		KindFile, KindMessage, KindField, KindEnum, KindEnumValue,
+		KindService, KindMethod, KindResource, KindExtension,
+	}
+}
 
 // String returns the lower-case name of k, as the text form prints it.
 func (k Kind) String() string {
-	names := [...]string{"invalid", "file", "message", "field", "enum", "value", "service", "method", "resource"}
+	names := [...]string{"invalid", "file", "message", "field", "enum", "value", "service", "method", "resource", "extension"}
 	if int(k) < len(names) {
 		return names[k]
 	}

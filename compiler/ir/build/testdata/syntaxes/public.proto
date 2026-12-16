@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package open;
+
+// A proto3 file: nothing here differs from the defaults of the IR.
+message Plain {
+  string name = 1;
+  optional int32 size = 2;
+  repeated int32 tight = 3;
+  repeated int32 loose = 4 [packed = false];
+  Plain child = 5;
+  oneof kind {
+    string toy = 6;
+  }
+  reserved 9 to max;
+}
+
+enum Shade {
+  SHADE_UNSPECIFIED = 0;
+  reserved 3 to max;
+}

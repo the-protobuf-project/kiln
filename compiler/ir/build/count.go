@@ -11,7 +11,7 @@ import (
 
 // counts is how many nodes of each kind the module will hold.
 type counts struct {
-	msgs, fields, nested, oneofs, enums, values, services, methods, imports int
+	msgs, fields, nested, oneofs, enums, values, services, methods, imports, extensions int
 }
 
 // extKey names an extension by the message it extends and its number.
@@ -27,7 +27,7 @@ func (b *builder) count() {
 	b.exts = map[extKey]protoreflect.FieldDescriptor{}
 	for _, fd := range b.files {
 		c.imports += fd.Imports().Len()
-		b.extensions(fd.Extensions())
+		b.extensions(&c, fd.Extensions())
 		b.countMessages(&c, fd.Messages(), false)
 		countEnums(&c, fd.Enums())
 		services := fd.Services()
@@ -44,14 +44,15 @@ func (b *builder) count() {
 	m.EnumValues = make([]ir.EnumValue, c.values)
 	m.Services = make([]ir.Service, c.services)
 	m.Methods = make([]ir.Method, c.methods)
+	m.Extensions = make([]ir.Extension, c.extensions)
 	b.msgs = make(map[protoreflect.FullName]uint32, c.msgs)
 	b.enums = make(map[protoreflect.FullName]uint32, c.enums)
 	b.types = map[string]struct{}{}
 	b.nestedAt = make([]uint32, c.nested)
 	b.nestedStart = make([]uint32, c.msgs+1)
-	// Every message, enum and service is listed once: by its file or by
-	// the message it is nested in.
-	b.u32 = make([]uint32, c.msgs+c.enums+c.services)
+	// Every message, enum, service and extension is listed once: by its file
+	// or by the message it is nested in.
+	b.u32 = make([]uint32, c.msgs+c.enums+c.services+c.extensions)
 	b.oneofs = make([]ir.Oneof, c.oneofs)
 	b.fileID = make([]ir.FileID, c.imports)
 	for i, t := range typedExts {
@@ -79,7 +80,7 @@ func (b *builder) countMessages(c *counts, mds protoreflect.MessageDescriptors, 
 		c.fields += md.Fields().Len()
 		c.oneofs += md.Oneofs().Len()
 		c.nested += md.Messages().Len()
-		b.extensions(md.Extensions())
+		b.extensions(c, md.Extensions())
 		b.countMessages(c, md.Messages(), true)
 		countEnums(c, md.Enums())
 	}
@@ -93,10 +94,11 @@ func countEnums(c *counts, eds protoreflect.EnumDescriptors) {
 	}
 }
 
-// extensions indexes the extensions of the google.protobuf options
+// extensions counts xds and indexes the ones of the google.protobuf options
 // messages, so that an option can be named, and a packed one split, even
 // when the front end left it as an unknown field.
-func (b *builder) extensions(xds protoreflect.ExtensionDescriptors) {
+func (b *builder) extensions(c *counts, xds protoreflect.ExtensionDescriptors) {
+	c.extensions += xds.Len()
 	for i := range xds.Len() {
 		xd := xds.Get(i)
 		on := xd.ContainingMessage()

@@ -21,7 +21,7 @@ interface Facts {
 
 /** Says which declaration is meant. */
 interface Name {
-  kind: "file" | "message" | "field" | "enum" | "value" | "service" | "method" | "resource";
+  kind: "file" | "message" | "field" | "enum" | "value" | "service" | "method" | "resource" | "extension";
   name: string; // the full name, the type of a resource, or the path of a file
   file: string; // the proto it is declared in, as it is imported
 }
@@ -77,7 +77,7 @@ with `--deps`.
 | `aip.timestamps` | message | A list of `"create_time"`, `"update_time"`, `"delete_time"` and `"expire_time"` |
 | `aip.soft_delete` | message | Whether deleting it only marks it deleted |
 | `aip.holds_sensitive` | message | Whether a field in it, at any depth, is sensitive |
-| `aip.required` | field | Whether the caller must set it |
+| `aip.required` | field | Whether the caller must set it: by `field_behavior`, or `required` in proto2 |
 | `aip.output_only` | field | Whether only the service sets it |
 | `aip.immutable` | field | Whether it cannot change later |
 | `aip.references` | field | The resource whose name it holds, or `null` |

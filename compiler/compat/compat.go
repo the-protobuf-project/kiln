@@ -35,6 +35,14 @@ const (
 	// CodeFieldBehavior is a request field that clients must now set, or
 	// may no longer set or change.
 	CodeFieldBehavior = "kiln::breaking::field-behavior"
+	// CodeFieldRequired is a field that became required in the sense of
+	// proto2, or no longer is.
+	CodeFieldRequired = "kiln::breaking::field-required"
+	// CodeFieldDefault is a field with another default.
+	CodeFieldDefault = "kiln::breaking::field-default"
+	// CodeEnumClosed is an enum that now refuses, or accepts, numbers that
+	// are none of its values.
+	CodeEnumClosed = "kiln::breaking::enum-closed"
 	// CodeMethodType is a method that takes or returns something else.
 	CodeMethodType = "kiln::breaking::method-type"
 	// CodeMethodHTTP is a method that no longer answers an HTTP request.
@@ -81,6 +89,11 @@ func Compare(old, new *ir.Module, roots []ir.FileID, name string, out diag.Sink)
 	for i := range old.Enums {
 		if e := &old.Enums[i]; in[e.File] {
 			c.enum(e)
+		}
+	}
+	for i := range old.Extensions {
+		if x := &old.Extensions[i]; in[x.File] {
+			c.extension(x)
 		}
 	}
 	for i := range old.Services {

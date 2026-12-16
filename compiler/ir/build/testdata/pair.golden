@@ -4,16 +4,40 @@ file acme/shared/options.proto
   import google/protobuf/descriptor.proto
   message acme.shared.Display
     doc "How a field is shown."
-    field label 1 string card=optional json=label
-    field width 2 int32 card=optional json=width
+    field label 1 string card=optional json=label wire=required
+    field width 2 int32 card=optional json=width default=80
     field stops 3 fixed32 card=repeated json=stops
       option packed 2 01
     field unit 4 .acme.shared.Unit card=optional json=unit
   message acme.shared.KGroup
     field note 1 string card=optional json=note
-  enum acme.shared.Unit
+  enum acme.shared.Unit closed
     value UNIT_UNKNOWN 0
     value UNIT_EACH 1
+  extension acme.shared.display 60001 .acme.shared.Display card=optional extends=google.protobuf.FieldOptions json=[acme.shared.display]
+  extension acme.shared.marks 60002 fixed32 card=repeated extends=google.protobuf.FieldOptions json=[acme.shared.marks]
+    option packed 2 01
+  extension acme.shared.k_sint32 60101 sint32 card=optional extends=google.protobuf.MessageOptions json=[acme.shared.k_sint32]
+  extension acme.shared.k_sint64 60102 sint64 card=optional extends=google.protobuf.MessageOptions json=[acme.shared.k_sint64]
+  extension acme.shared.k_int64 60103 int64 card=optional extends=google.protobuf.MessageOptions json=[acme.shared.k_int64]
+  extension acme.shared.k_uint64 60104 uint64 card=optional extends=google.protobuf.MessageOptions json=[acme.shared.k_uint64]
+  extension acme.shared.k_sfixed32 60105 sfixed32 card=optional extends=google.protobuf.MessageOptions json=[acme.shared.k_sfixed32]
+  extension acme.shared.k_sfixed64 60106 sfixed64 card=optional extends=google.protobuf.MessageOptions json=[acme.shared.k_sfixed64]
+  extension acme.shared.k_fixed64 60107 fixed64 card=optional extends=google.protobuf.MessageOptions json=[acme.shared.k_fixed64]
+  extension acme.shared.k_float 60108 float card=optional extends=google.protobuf.MessageOptions json=[acme.shared.k_float]
+  extension acme.shared.k_double 60109 double card=optional extends=google.protobuf.MessageOptions json=[acme.shared.k_double]
+  extension acme.shared.k_bytes 60110 bytes card=optional extends=google.protobuf.MessageOptions json=[acme.shared.k_bytes]
+  extension acme.shared.k_enum 60111 .acme.shared.Unit card=optional extends=google.protobuf.MessageOptions json=[acme.shared.k_enum]
+  extension acme.shared.k_strings 60112 string card=repeated extends=google.protobuf.MessageOptions json=[acme.shared.k_strings]
+  extension acme.shared.k_packed 60113 sint32 card=repeated extends=google.protobuf.MessageOptions json=[acme.shared.k_packed]
+    option packed 2 01
+  extension acme.shared.k_doubles 60114 double card=repeated extends=google.protobuf.MessageOptions json=[acme.shared.k_doubles]
+    option packed 2 01
+  extension acme.shared.kgroup 60115 .acme.shared.KGroup card=optional extends=google.protobuf.MessageOptions json=[acme.shared.kgroup] wire=delimited
+  extension acme.shared.k_int32 60116 int32 card=optional extends=google.protobuf.MessageOptions json=[acme.shared.k_int32]
+  extension acme.shared.k_uint32 60117 uint32 card=optional extends=google.protobuf.MessageOptions json=[acme.shared.k_uint32]
+  extension acme.shared.k_bool 60118 bool card=optional extends=google.protobuf.MessageOptions json=[acme.shared.k_bool]
+  extension acme.shared.team 60003 string card=optional extends=google.protobuf.ServiceOptions json=[acme.shared.team]
 file acme/shop/shop.proto
   package acme.shop
   syntax proto3

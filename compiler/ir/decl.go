@@ -8,13 +8,20 @@ type File struct {
 	Package string
 	// Syntax is "proto2", "proto3" or "editions".
 	Syntax string
+	// Edition is the edition, such as "2023", when Syntax is "editions".
+	Edition string
 	// Imports lists the files this one imports, in the order written.
 	Imports []FileID
+	// Public lists those of Imports that are public: who imports this file
+	// can use what they declare.
+	Public []FileID
 	// Messages, Enums and Services index the top-level declarations, in
 	// the order written.
 	Messages []uint32
 	Enums    []uint32
 	Services []uint32
+	// Extensions indexes the extensions declared at the top level.
+	Extensions []uint32
 	// Resources indexes the resources this file declares, on a message or
 	// with a file-level resource_definition.
 	Resources []uint32
@@ -32,6 +39,13 @@ type Message struct {
 	// Nested and Enums index the declarations nested in this message.
 	Nested []uint32
 	Enums  []uint32
+	// Extensions indexes the extensions declared inside this message, which
+	// may extend any message.
+	Extensions []uint32
+	// Extendable lists the field numbers left for extensions.
+	Extendable []Numbers
+	// Reserved is what no field of the message may use.
+	Reserved Reserved
 	// Resource is the resource this message is annotated as, or the zero Ref.
 	Resource Ref
 }
@@ -58,6 +72,13 @@ type Field struct {
 	Card Cardinality
 	// MapKey is the key type when Card is Map.
 	MapKey Scalar
+	Encoding
+	// HasDefault says the field has a default of its own, and Default is
+	// that value as a descriptor writes it: a decimal number, true or false,
+	// the text of a string, bytes with C escapes, or the name of an enum
+	// value.
+	HasDefault bool
+	Default    string
 	// Oneof is 1 plus the index into the parent's Oneofs, or 0 when the
 	// field is in no oneof.
 	Oneof uint32
@@ -88,6 +109,11 @@ type Enum struct {
 	Parent Ref
 	// Values is the enum's values in the order written.
 	Values Range
+	// Closed says a number that is not one of the values is not accepted,
+	// as in proto2. The enums of proto3 are open.
+	Closed bool
+	// Reserved is what no value of the enum may use.
+	Reserved Reserved
 }
 
 // EnumValue is one value of an enum.

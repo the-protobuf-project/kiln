@@ -90,12 +90,12 @@ func depthOf(i int, all []protoreflect.FileDescriptor, index map[string]int, dep
 	return d
 }
 
-// imports returns the IDs of the files fd imports, in the order written.
-// An import that is not in the module is reported and left out.
-func (b *builder) imports(fd protoreflect.FileDescriptor) []ir.FileID {
+// imports sets the files fd imports on f, in the order written. An import
+// that is not in the module is reported and left out.
+func (b *builder) imports(f *ir.File, fd protoreflect.FileDescriptor) {
 	imports := fd.Imports()
 	if imports.Len() == 0 {
-		return nil
+		return
 	}
 	out := b.takeFiles(imports.Len())
 	for i := range imports.Len() {
@@ -110,6 +110,9 @@ func (b *builder) imports(fd protoreflect.FileDescriptor) []ir.FileID {
 			continue
 		}
 		out = append(out, id)
+		if imports.Get(i).IsPublic {
+			f.Public = append(f.Public, id)
+		}
 	}
-	return out
+	f.Imports = out
 }

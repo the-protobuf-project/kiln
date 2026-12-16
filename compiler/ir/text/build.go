@@ -45,8 +45,10 @@ func (b *builder) file(ln *line) {
 			f.Package = b.arg(k, 0)
 		case "syntax":
 			f.Syntax = b.arg(k, 0)
+		case "edition":
+			f.Edition = b.arg(k, 0)
 		case "import":
-			b.imports = append(b.imports, pending{uint32(id), b.arg(k, 0), k})
+			b.imports = append(b.imports, pending{index: uint32(id), name: b.arg(k, 0), at: k})
 		case "resource":
 			b.resource(k, id, ir.Ref{})
 		case "message":
@@ -55,6 +57,8 @@ func (b *builder) file(ln *line) {
 			f.Enums = append(f.Enums, b.enum(k, id, ir.Ref{}))
 		case "service":
 			f.Services = append(f.Services, b.service(k, id))
+		case "extension":
+			f.Extensions = append(f.Extensions, b.extension(k, id, ir.Ref{}))
 		default:
 			if !b.common(&f.Node, k) {
 				b.unknown(k, "file")
@@ -173,6 +177,6 @@ func (b *builder) message_(ln *line, method uint32, queue *[]pending) bool {
 		b.errf(ln, "%s is written as \"%s [stream] .full.Name\"", ln.key, ln.key)
 		return stream
 	}
-	*queue = append(*queue, pending{method, name[1:], ln})
+	*queue = append(*queue, pending{index: method, name: name[1:], at: ln})
 	return stream
 }
