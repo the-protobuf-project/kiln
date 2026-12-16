@@ -1,0 +1,17 @@
+{{.Header}}
+
+{{.Name}}: package {{.Package}}, {{.Edition}}
+{{- range .Messages}}
+
+message {{.Name}}{{if .Resource}}, resource {{.Resource}}{{end}}
+{{- range .Comment}}
+  # {{.}}
+{{- end}}
+{{- range .Fields}}
+  {{.}}
+{{- end}}
+{{- end}}
+{{- range .Methods}}
+
+method {{.Name}}{{if .Class}}, {{.Class}}{{end}}{{if .ReadOnly}}, read only{{end}}
+{{- end}}

@@ -1,0 +1,32 @@
+// Command protoc-gen-@@NAME@@ is a kiln plugin. It is an ordinary protoc
+// plugin, so kiln, protoc and buf all run it:
+//
+//	kiln --emit=@@NAME@@=gen
+//	protoc --@@NAME@@_out=gen api.proto
+//
+// Under kiln the API graph and the facts come with the request. Under protoc
+// and buf the plugin runs kiln to get them, so kiln must be installed.
+package main
+
+import (
+	"github.com/the-protobuf-project/kiln/abi/go/header"
+	"github.com/the-protobuf-project/kiln/abi/go/plugin"
+)
+
+// version is the plugin's version, written in the header of each file.
+const version = "v0.1.0"
+
+// options are the editions the plugin supports. The zero value is proto2 to
+// edition 2024.
+var options = plugin.Options{}
+
+// init sets up the header of the generated files. It runs in tests too,
+// where the program is the test binary, so the header names the plugin.
+func init() {
+	header.SetTool("protoc-gen-@@NAME@@")
+	header.SetProject("@@MODULE@@")
+}
+
+func main() {
+	options.Run(generate)
+}

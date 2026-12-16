@@ -1,0 +1,140 @@
+package main
+
+import (
+	"bytes"
+	"embed"
+	"fmt"
+	"strings"
+
+	"github.com/the-protobuf-project/kiln/abi/go/factsv1"
+	"github.com/the-protobuf-project/kiln/abi/go/header"
+	"github.com/the-protobuf-project/kiln/abi/go/irv1"
+	"github.com/the-protobuf-project/kiln/abi/go/plugin"
+	"github.com/the-protobuf-project/kiln/abi/go/templates"
+)
+
+//go:embed templates
+var templateFiles embed.FS
+
+// files holds the templates, parsed once.
+var files = templates.MustParse(templateFiles, "templates/*.tpl")
+
+// generate is the example generator: for each proto to generate it writes a
+// text file that lists its messages and methods, with what kiln knows of
+// them. The parameter comments=true adds the comments. Replace it with
+// your own.
+//
+// Work out names and values here, in Go, and keep the templates to layout.
+func generate(g *plugin.Gen) error {
+	graph, err := g.IR()
+	if err != nil {
+		return err
+	}
+	facts, err := g.Facts()
+	if err != nil {
+		return err
+	}
+	index := facts.Index()
+	withComments := g.Params()["comments"] == "true"
+	for _, fd := range g.Generate {
+		f := graph.File(fd.Path())
+		if f == nil {
+			return fmt.Errorf("kiln sent no graph of %s", fd.Path())
+		}
+		data := fileData{
+			Header:  header.Render("#", header.Info{PluginVersion: version, ProtocVersion: compilerVersion(g), Source: f.Name}),
+			Name:    f.Name,
+			Package: f.Package,
+			Edition: g.Edition(f.Name).String(),
+		}
+		for _, m := range f.Messages {
+			data.Messages = append(data.Messages, newMessage(m, withComments))
+		}
+		for _, s := range f.Services {
+			for _, m := range s.Methods {
+				data.Methods = append(data.Methods, newMethod(m, index, f.Name))
+			}
+		}
+		var out bytes.Buffer
+		if err := templates.Render(files, &out, "file.txt.tpl", data); err != nil {
+			return err
+		}
+		g.Write(strings.TrimSuffix(f.Name, ".proto")+".txt", out.Bytes())
+	}
+	return nil
+}
+
+// fileData is what the template of one file gets.
+type fileData struct {
+	Header, Name, Package, Edition string
+	Messages                       []message
+	Methods                        []method
+}
+
+// message is one message, ready to print.
+type message struct {
+	Name, Resource string
+	Comment        []string
+	Fields         []string
+}
+
+// method is one method, ready to print.
+type method struct {
+	Name, Class string
+	ReadOnly    bool
+}
+
+// newMessage returns what the template prints of m.
+func newMessage(m irv1.Message, withComments bool) message {
+	out := message{Name: m.Name}
+	if m.Resource != nil {
+		out.Resource = m.Resource.Name
+	}
+	if withComments && m.Comment != "" {
+		out.Comment = strings.Split(strings.TrimSpace(m.Comment), "\n")
+	}
+	for _, f := range m.Fields {
+		typ := f.Type
+		if f.TypeName != "" {
+			typ = f.TypeName
+		}
+		line := fmt.Sprintf("%s %s %s = %d", f.Cardinality, typ, f.Name[strings.LastIndex(f.Name, ".")+1:], f.Number)
+		if len(f.Behavior) > 0 {
+			line += " (" + strings.Join(f.Behavior, ", ") + ")"
+		}
+		out.Fields = append(out.Fields, line)
+	}
+	return out
+}
+
+// newMethod returns what the template prints of m. Its class, such as
+// "get", and whether it only reads are facts that kiln works out from the
+// AIP rules.
+func newMethod(m irv1.Method, index map[factsv1.Name]*factsv1.Node, file string) method {
+	out := method{Name: m.Name}
+	node := index[factsv1.Name{Kind: "method", Name: m.Name, File: file}]
+	if node == nil {
+		return out
+	}
+	if fact, ok := node.Facts["aip.method_class"]; ok {
+		_ = fact.Decode(&out.Class)
+	}
+	if fact, ok := node.Facts["aip.read_only"]; ok {
+		_ = fact.Decode(&out.ReadOnly)
+	}
+	return out
+}
+
+// compilerVersion returns the version of the compiler that sent the request,
+// such as "v31.1", or "" when it does not say, as kiln does not.
+func compilerVersion(g *plugin.Gen) string {
+	v := g.Request.GetCompilerVersion()
+	if v == nil {
+		return ""
+	}
+	s := fmt.Sprintf("v%d.%d.%d", v.GetMajor(), v.GetMinor(), v.GetPatch())
+	if v.GetSuffix() != "" {
+		s += "-" + v.GetSuffix()
+	}
+	return s
+}
