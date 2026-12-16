@@ -14,7 +14,6 @@ import (
 	"github.com/the-protobuf-project/kiln/compiler/frontend/openapi"
 	"github.com/the-protobuf-project/kiln/compiler/frontend/proto"
 	"github.com/the-protobuf-project/kiln/compiler/ir"
-	"github.com/the-protobuf-project/kiln/compiler/ir/build"
 	"github.com/the-protobuf-project/kiln/compiler/source"
 )
 
@@ -44,9 +43,11 @@ type frontEnd struct {
 	// ends lists how the names of its files end. An input goes to the front
 	// end that has its ending.
 	ends []string
-	// protos is set for the front end that has level 0 and that an input is
-	// for when it is a directory, or has an ending that nobody knows.
+	// protos is set for the front end that an input is for when it is a
+	// directory, or has an ending that nobody knows.
 	protos bool
+	// descriptors is set for a front end that gives level 0.
+	descriptors bool
 	// compile compiles the inputs of opts. like is nil, or the newer version
 	// of the API that they will be compared with, for a language where the
 	// full names could differ between the two although clients see no
@@ -69,7 +70,8 @@ type compiled struct {
 
 // frontEnds lists the front ends. Two never share an ending.
 var frontEnds = []frontEnd{
-	{name: "protos", ends: []string{".proto"}, protos: true, compile: compileProtos},
+	{name: "protos", ends: []string{".proto"}, protos: true, descriptors: true, compile: compileProtos},
+	{name: "descriptor sets", ends: []string{".binpb", ".pb"}, descriptors: true, compile: compileDescriptorSets},
 	{name: "OpenAPI documents", ends: []string{".yaml", ".yml", ".json"}, compile: compileOpenAPI},
 	{name: "GraphQL schemas", ends: []string{".graphql", ".graphqls", ".gql"}, compile: compileGraphQL},
 }
@@ -105,9 +107,15 @@ func choose(inputs []string, out diag.Sink) (frontEnd, bool) {
 }
 
 // HasDescriptors reports whether inputs have level 0, the descriptors that
-// protoc plugins and Google's lint rules read. Only protos do.
+// protoc plugins and Google's lint rules read. Protos and descriptor sets do.
 func HasDescriptors(inputs []string) bool {
-	return !slices.ContainsFunc(inputs, func(p string) bool { return !frontEndOf(p).protos })
+	return !slices.ContainsFunc(inputs, func(p string) bool { return !frontEndOf(p).descriptors })
+}
+
+// HasSource reports whether inputs are text that kiln can edit. A descriptor
+// set is not.
+func HasSource(inputs []string) bool {
+	return !slices.ContainsFunc(inputs, func(p string) bool { return frontEndOf(p).name == "descriptor sets" })
 }
 
 // compileProtos is the front end for protos.
@@ -120,18 +128,7 @@ func compileProtos(ctx context.Context, opts Options, _ *Result, out diag.Sink) 
 	if err != nil {
 		return res, err
 	}
-	var found diag.Collector
-	res.module = build.Module(got.Files, got.Sources, &found)
-	for _, d := range found.All() {
-		out.Report(d)
-	}
-	if found.HasErrors() {
-		return res, ErrFailed
-	}
-	for _, f := range got.Files {
-		res.roots = append(res.roots, f.Path())
-	}
-	return res, nil
+	return graph(res, out)
 }
 
 // compileOpenAPI is the front end for OpenAPI documents.
