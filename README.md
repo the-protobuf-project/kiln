@@ -35,6 +35,7 @@ through one representation in the middle, and leave as targets on the right.
 - [Breaking changes](#breaking-changes)
 - [Generating code](#generating-code)
 - [Editors](#editors)
+- [OpenAPI](#openapi)
 - [Repository layout](#repository-layout)
 - [Roadmap](#roadmap)
 
@@ -312,6 +313,24 @@ Any other editor needs the same: run `kiln lsp` with its flags over stdio for
 `*.proto` files, and for `kiln.yaml` too if the editor can send it. Positions
 are counted in UTF-16, or in UTF-8 when the editor offers that.
 
+## OpenAPI
+
+An OpenAPI 3.0 or 3.1 document, in YAML or JSON, is a second way in. It becomes
+the same API graph, so the facts, kiln's own lint rules, `--explain`,
+`--emit=ir`, `--emit=ir-json`, `--emit=facts` and `--against` work on it
+unchanged:
+
+```console
+$ kiln api.yaml --against=main
+```
+
+Schemas become messages and enums, operations become methods of a service for
+each tag, and what the graph has no place for is reported, never dropped in
+silence. OpenAPI has no field numbers, so kiln derives each from its field's
+name, and adding or reordering properties breaks nothing. Google's lint rules
+and `protoc` plugins need descriptors, which only protos have.
+[docs/openapi.md](docs/openapi.md) says what becomes what.
+
 ## Repository layout
 
 The compiler's stages are under `compiler/`. What sits beside it is for people
@@ -322,6 +341,7 @@ cmd/kiln/            the command line
 compiler/
   source/ diag/      files and positions; diagnostics and how they print
   frontend/proto/    .proto files to descriptors
+  frontend/openapi/  OpenAPI documents to the API graph
   ir/                the API graph; ir/build makes it, ir/text prints and parses it,
                      ir/export writes it as JSON
   fact/ aip/         typed facts; the standard AIP ones
@@ -354,7 +374,8 @@ name has a doc comment.
 | Done | The API graph as versioned JSON for other programs | `kiln --emit=ir-json` |
 | Done | proto2, proto3 and the editions 2023 and 2024 in one graph, with extensions, defaults and reserved numbers | `kiln --emit=ir` |
 | Done | Editor support, and caching for large APIs | `kiln lsp` |
-| Later | OpenAPI and GraphQL front ends | |
+| Done | OpenAPI 3.0 and 3.1 documents as a second front end | `kiln api.yaml` |
+| Later | A GraphQL front end | |
 
 ## License
 

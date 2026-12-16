@@ -7,6 +7,9 @@ import (
 
 func (w writer) node(n *ir.Node) node {
 	out := node{Name: n.Name, Comment: n.Comment, Span: spanOf(n.Span), NameSpan: spanOf(n.NameSpan)}
+	if n.File != w.in {
+		out.File = w.m.Files[n.File].Name
+	}
 	for _, o := range n.Options {
 		value := o.Raw
 		if value == nil {
@@ -17,7 +20,7 @@ func (w writer) node(n *ir.Node) node {
 	return out
 }
 
-// spanOf returns s without its file, which is the one the node is in, or nil
+// spanOf returns s without its file, which the node or its file says, or nil
 // when the place is not known.
 func spanOf(s source.Span) *span {
 	if !s.IsValid() {
@@ -90,7 +93,11 @@ func (w writer) enum(i uint32) enum {
 		node: w.node(&e.Node), Local: e.Local, Closed: e.Closed,
 		Values: run(e.Values, func(i uint32) enumValue {
 			v := &w.m.EnumValues[i]
-			return enumValue{node: w.node(&v.Node), Number: v.Number}
+			out := enumValue{node: w.node(&v.Node), Number: v.Number}
+			if v.HasJSONName {
+				out.JSONName = &v.JSONName
+			}
+			return out
 		}),
 		Reserved: ranges(e.Reserved.Numbers), ReservedNames: e.Reserved.Names,
 	}

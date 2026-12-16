@@ -1,14 +1,15 @@
 package ir
 
-// File is one source file. Its Node.Name is the import path and its
-// Node.File is its own ID.
+// File is one source file: a proto, or a file of an OpenAPI document. Its
+// Node.Name is the import path and its Node.File is its own ID.
 type File struct {
 	Node
 	// Package is the proto package.
 	Package string
-	// Syntax is "proto2", "proto3" or "editions".
+	// Syntax is "proto2", "proto3" or "editions", or "openapi".
 	Syntax string
-	// Edition is the edition, such as "2023", when Syntax is "editions".
+	// Edition is the edition, such as "2023", when Syntax is "editions", and
+	// the version, such as "3.1", when it is "openapi".
 	Edition string
 	// Imports lists the files this one imports, in the order written.
 	Imports []FileID
@@ -87,7 +88,9 @@ type Field struct {
 	// Oneof is 1 plus the index into the parent's Oneofs, or 0 when the
 	// field is in no oneof.
 	Oneof uint32
-	// JSONName is the field's name in the JSON mapping.
+	// JSONName is the field's name in the JSON mapping. A field that does not
+	// come from a proto can have none: then its value is not under a key, but
+	// stands where its message does. docs/openapi.md says when.
 	JSONName string
 	// Behavior is the field's google.api.field_behavior.
 	Behavior Behavior
@@ -131,4 +134,16 @@ type EnumValue struct {
 	Parent uint32
 	// Number is the value's number.
 	Number int32
+	// HasJSONName says the value is not its name in JSON but JSONName, which
+	// can be "". Only a value that does not come from a proto has one.
+	HasJSONName bool
+	JSONName    string
+}
+
+// JSON returns what the value is in JSON.
+func (v *EnumValue) JSON() string {
+	if v.HasJSONName {
+		return v.JSONName
+	}
+	return v.Short()
 }

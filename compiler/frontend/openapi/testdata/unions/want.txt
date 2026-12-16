@@ -1,0 +1,48 @@
+file api.yaml
+  package unions.v1beta2
+  syntax openapi
+  edition 3.1
+  doc "Unions"
+  message unions.v1beta2.Shape
+    oneof one_of
+    field circle 136409227 .unions.v1beta2.Circle card=optional oneof=one_of
+    field square 347476556 .unions.v1beta2.Square card=optional oneof=one_of
+  message unions.v1beta2.Circle
+    field kind 420733514 .unions.v1beta2.Circle.Kind card=optional json=kind behavior=required
+    field radius 230313140 double card=optional json=radius behavior=required
+    enum unions.v1beta2.Circle.Kind closed
+      value KIND_CIRCLE 152462544 json=circle
+  message unions.v1beta2.Square
+    field kind 420733514 .unions.v1beta2.Square.Kind card=optional json=kind behavior=required
+    field side 398089823 double card=optional json=side behavior=required
+    enum unions.v1beta2.Square.Kind closed
+      value KIND_SQUARE 40941271 json=square
+  message unions.v1beta2.Mixed
+    oneof one_of
+    field string_value 44076204 string card=optional oneof=one_of
+    field number_value 53628183 int64 card=optional oneof=one_of
+    field list_value 265928907 .unions.v1beta2.Mixed.ListValue card=optional oneof=one_of
+    message unions.v1beta2.Mixed.ListValue
+      field items 444150673 string card=repeated
+  message unions.v1beta2.Holder
+    field id 389573346 .unions.v1beta2.Holder.Id card=optional json=id
+    field maybe 20755123 .unions.v1beta2.Circle card=optional json=maybe
+    field state 405877498 .unions.v1beta2.Holder.State card=optional json=state
+    field level 463071202 int64 card=optional json=level
+    message unions.v1beta2.Holder.Id
+      oneof one_of
+      field string_value 44076204 string card=optional oneof=one_of
+      field number_value 53628183 int64 card=optional oneof=one_of
+    enum unions.v1beta2.Holder.State closed
+      value STATE_ON 290368715 json=on
+      value STATE_OFF 250437836 json=off
+  enum unions.v1beta2.Color closed
+    value COLOR_RED 149310559 json=red
+    value COLOR_GREEN 362079172 json=green
+    value COLOR_BLUE 518713268 json=blue
+---
+api.yaml:22:5-22:10 note openapi::dropped: the API graph has no place for the name of a schema that is no object and no enum, so that its users hold what it stands for
+api.yaml:24:7-24:12 warning openapi::unsupported: the branches of this anyOf cannot be told apart
+  note: the API graph has any value here
+api.yaml:47:15-47:27 note openapi::dropped: the API graph has no place for null as something else than a value that is not there
+api.yaml:50:38-50:47 note openapi::dropped: the API graph has no place for the list of values of a schema that is no string

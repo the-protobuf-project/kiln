@@ -24,13 +24,13 @@ const (
 	CodeFieldType = "kiln::breaking::field-type"
 	// CodeFieldJSON is a field that has another name in JSON.
 	CodeFieldJSON = "kiln::breaking::field-json-name"
+	// CodeValueJSON is an enum value that is something else in JSON.
+	CodeValueJSON = "kiln::breaking::value-json-name"
 	// CodeFieldOneof is a field that moved into or out of a oneof.
 	CodeFieldOneof = "kiln::breaking::field-oneof"
-	// CodeFieldBehavior is a request field that clients must now set, or
-	// may no longer set or change.
+	// CodeFieldBehavior is a request field that clients must now set, or may not.
 	CodeFieldBehavior = "kiln::breaking::field-behavior"
-	// CodeFieldRequired is a field that became required in the sense of
-	// proto2, or no longer is.
+	// CodeFieldRequired is a field that became required as in proto2, or is not now.
 	CodeFieldRequired = "kiln::breaking::field-required"
 	// CodeFieldDefault is a field with another default.
 	CodeFieldDefault = "kiln::breaking::field-default"

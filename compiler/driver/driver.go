@@ -1,5 +1,5 @@
-// Package driver runs the compiler's stages in order: front end, then the
-// level 1 builder, then a fact table with the standard keys registered and
+// Package driver runs the compiler's stages in order: the front end for the
+// language of the inputs, which gives level 1, then a fact table with the standard keys registered and
 // the overlay rules of kiln.yaml applied, then the lint rules and the
 // comparison with an earlier version. It is the one place that knows the
 // whole pipeline; the command line, and later the language server, call it
@@ -17,9 +17,7 @@ import (
 	"github.com/the-protobuf-project/kiln/compiler/config"
 	"github.com/the-protobuf-project/kiln/compiler/diag"
 	"github.com/the-protobuf-project/kiln/compiler/fact"
-	"github.com/the-protobuf-project/kiln/compiler/frontend/proto"
 	"github.com/the-protobuf-project/kiln/compiler/ir"
-	"github.com/the-protobuf-project/kiln/compiler/ir/build"
 	"github.com/the-protobuf-project/kiln/compiler/overlay"
 	"github.com/the-protobuf-project/kiln/compiler/source"
 )
@@ -30,7 +28,8 @@ var ErrFailed = errors.New("kiln: the build failed")
 
 // Options says what to load.
 type Options struct {
-	// Inputs are .proto files, or directories searched for them.
+	// Inputs are .proto files, or directories searched for them; or else
+	// OpenAPI documents. See frontEnds.
 	Inputs []string
 	// ImportPaths are the directories imports are resolved against. When
 	// empty, the directories of the inputs are used.
@@ -52,9 +51,9 @@ type Options struct {
 // Result is what Load produced.
 type Result struct {
 	// Descriptors is level 0: the linked descriptors of the files that were
-	// asked for, sorted by path, or nil when the build failed. Only the
-	// level 1 builder and protoc plugins read it; everything else reads
-	// Module and Facts.
+	// asked for, sorted by path, or nil when the build failed or the input is
+	// no proto. Only the level 1 builder, Google's lint rules and protoc
+	// plugins read it; everything else reads Module and Facts.
 	Descriptors []protoreflect.FileDescriptor
 	// Module is the level 1 IR, or nil when the build failed. It holds the
 	// inputs and every file they import.
@@ -87,8 +86,12 @@ func Load(ctx context.Context, opts Options, out diag.Sink) (*Result, error) {
 		}
 		out.Report(d)
 	})
-	compiled, err := proto.Compile(ctx, proto.Options{Inputs: opts.Inputs, ImportPaths: opts.ImportPaths, Replace: opts.Replace, Cache: opts.Cache.front()}, sink)
-	res := &Result{Sources: compiled.Sources, cache: opts.Cache}
+	front, ok := choose(opts.Inputs, sink)
+	if !ok {
+		return &Result{Sources: source.NewSet(), cache: opts.Cache}, ErrFailed
+	}
+	compiled, err := front.compile(ctx, opts, nil, sink)
+	res := &Result{Sources: compiled.sources, cache: opts.Cache}
 	cfg, ok := config.Load(opts.Config, opts.Replace, res.Sources, sink)
 	if !ok {
 		return res, ErrFailed
@@ -96,15 +99,9 @@ func Load(ctx context.Context, opts Options, out diag.Sink) (*Result, error) {
 	res.Config = cfg
 	compat.Check(accepted(cfg), sink)
 	if err != nil {
-		if errors.Is(err, proto.ErrFailed) {
-			return res, ErrFailed
-		}
 		return res, err
 	}
-	m := build.Module(compiled.Files, compiled.Sources, sink)
-	if failed {
-		return res, ErrFailed
-	}
+	m := compiled.module
 	res.Module = m
 	edition := cfg.Edition
 	if opts.Edition != 0 {
@@ -116,13 +113,19 @@ func Load(ctx context.Context, opts Options, out diag.Sink) (*Result, error) {
 	if failed {
 		return &Result{Sources: res.Sources}, ErrFailed
 	}
-	res.Descriptors = compiled.Files
-	for _, f := range compiled.Files {
-		if r, ok := m.FileByPath(f.Path()); ok {
-			res.Roots = append(res.Roots, ir.FileID(r.Index))
+	res.Descriptors, res.Roots = compiled.descriptors, compiled.rootIDs()
+	return res, nil
+}
+
+// rootIDs returns the files that were asked for, as the module numbers them.
+func (c *compiled) rootIDs() []ir.FileID {
+	var out []ir.FileID
+	for _, path := range c.roots {
+		if r, ok := c.module.FileByPath(path); ok {
+			out = append(out, ir.FileID(r.Index))
 		}
 	}
-	return res, nil
+	return out
 }
 
 // FactKeys returns the ids of the standard fact keys, sorted.

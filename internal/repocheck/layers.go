@@ -37,6 +37,10 @@ var layers = map[string]int{
 	"compiler/driver":      8,  // the build scheduler
 	"compiler/lsp":         9,  // the language server, over the driver
 	"cmd":                  10, // the binaries
+
+	// OpenAPI documents become L1 at once. What they use of protobuf is built
+	// from descriptors, so this is above ir/build.
+	"compiler/frontend/openapi": 6,
 }
 
 // layerOf returns the layer of the package at dir, a path from the module

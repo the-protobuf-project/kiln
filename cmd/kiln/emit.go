@@ -53,6 +53,23 @@ func emitKinds() []string {
 	return out
 }
 
+// needDescriptors returns an error when the flags ask for something that only
+// protos can give: level 0, which plugins read, or edits of the files.
+func needDescriptors(paths []string, outputs []output, fix bool) error {
+	if driver.HasDescriptors(paths) {
+		return nil
+	}
+	if fix {
+		return fmt.Errorf("--fix edits protos, and kiln has no fixes for an OpenAPI document")
+	}
+	for _, o := range outputs {
+		if o.gen != nil || o.kind == "descriptors" {
+			return fmt.Errorf("--emit=%s needs protobuf descriptors, which only protos have; facts, ir and ir-json can be written from any input", o.kind)
+		}
+	}
+	return nil
+}
+
 // output is one --emit. For a built-in kind, path is the file to write or
 // "" for stdout. For a protoc plugin, gen is the plugin and path the
 // directory to write into.

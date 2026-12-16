@@ -78,18 +78,18 @@ func reportUnused(unused []compat.Unused, res *Result, out diag.Sink) {
 // is an entry. A version that cannot be used reports nothing: the compile
 // that follows a fix says what is wrong with it.
 func unusedFinder(ctx context.Context, opts Options, rev string) func(res *Result, out diag.Sink) {
-	load := sync.OnceValue(func() *oldVersion {
-		old, err := loadOld(ctx, opts, rev)
-		if err != nil || old.module == nil {
-			return nil
-		}
-		return old
-	})
+	var once sync.Once
+	var old *oldVersion
 	return func(res *Result, out diag.Sink) {
 		if rev == "" || len(res.Config.Accept) == 0 {
 			return
 		}
-		if old := load(); old != nil {
+		once.Do(func() {
+			if v, err := loadOld(ctx, opts, res, rev); err == nil && v.module != nil {
+				old = v
+			}
+		})
+		if old != nil {
 			_, unused := compat.Compare(old.module, res.Module, old.roots, old.name, accepted(res.Config))
 			reportUnused(unused, res, out)
 		}

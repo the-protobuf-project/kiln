@@ -30,7 +30,7 @@ func JSON(m *ir.Module, files []ir.FileID) ([]byte, error) {
 	for _, f := range files {
 		want[f] = true
 	}
-	w := writer{m}
+	w := writer{m: m}
 	doc := document{Version: Version, Files: []file{}}
 	for i := range m.Files {
 		if files == nil || want[ir.FileID(i)] {
@@ -46,10 +46,15 @@ func JSON(m *ir.Module, files []ir.FileID) ([]byte, error) {
 }
 
 // writer turns the nodes of m into what is written.
-type writer struct{ m *ir.Module }
+type writer struct {
+	m *ir.Module
+	// in is the file that is being written.
+	in ir.FileID
+}
 
 // file returns f with everything declared in it.
 func (w writer) file(f *ir.File) file {
+	w.in = f.File
 	out := file{node: w.node(&f.Node), Package: f.Package, Syntax: f.Syntax, Edition: f.Edition}
 	public := map[ir.FileID]bool{}
 	for _, id := range f.Public {

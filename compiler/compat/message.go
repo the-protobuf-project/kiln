@@ -156,6 +156,8 @@ func (c *comparison) enum(was *ir.Enum) {
 			c.report(CodeRenamed, &v.Node, &taker.Node, false, "value %s was renamed to %s", v.Short(), taker.Short())
 		case same == nil:
 			c.report(CodeRemoved, &v.Node, &now.Node, true, "value %s of %s was removed", v.Short(), was.Short())
+		case same.HasJSONName != v.HasJSONName || same.JSONName != v.JSONName:
+			c.report(CodeValueJSON, &v.Node, &same.Node, false, "value %s is %q in JSON, which was %q", v.Short(), same.JSON(), v.JSON())
 		}
 	}
 }

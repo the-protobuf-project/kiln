@@ -95,7 +95,7 @@ func (p *printer) enum(depth int, i uint32) {
 			continue
 		}
 		v := &p.m.EnumValues[at]
-		p.line(depth+1, "value", atom(v.Short()), strconv.Itoa(int(v.Number)))
+		p.line(depth+1, "value", atom(v.Short()), strconv.Itoa(int(v.Number)), jsonText(v))
 		p.node(depth+2, &v.Node)
 	}
 }
