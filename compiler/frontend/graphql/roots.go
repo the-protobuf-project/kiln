@@ -17,10 +17,9 @@ func (c *compiler) rootTypes() {
 			def = d
 		}
 	}
-	if def == nil && len(c.schema) > 0 {
-		c.rep.Errorf(CodeInvalid, c.schema[0].name.span, "there is no schema to extend; define it, as in schema { query: Query }")
-		return
-	}
+	// Without a definition, an extension extends the schema of the default
+	// roots, as graphql-js takes it. Subgraphs of Apollo Federation 2 start
+	// with "extend schema @link(...)" and define no schema.
 	if def == nil {
 		for _, op := range ops {
 			if t := c.types[defaultRoots[op]]; t != nil && t.form == objectForm {
