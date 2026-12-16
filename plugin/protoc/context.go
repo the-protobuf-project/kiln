@@ -3,6 +3,7 @@ package protoc
 import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/descriptorpb"
+	"google.golang.org/protobuf/types/pluginpb"
 
 	"github.com/the-protobuf-project/kiln/abi/go/factsv1"
 	"github.com/the-protobuf-project/kiln/abi/go/irv1"
@@ -52,16 +53,18 @@ func edition(f *ir.File) descriptorpb.Edition {
 	return descriptorpb.Edition_EDITION_UNKNOWN
 }
 
-// attach returns req, encoded, with c after it in the field that
-// pluginv1.Attachment declares. A plugin that does not know kiln skips that
-// field.
-func attach(req []byte, c *pluginv1.Context) ([]byte, error) {
-	if c == nil {
-		return req, nil
+// Encode returns req as kiln sends it to a plugin: encoded, with c, when it
+// is not nil, after it in the field that pluginv1.Attachment declares. A
+// plugin that does not know kiln skips that field. The same input gives the
+// same bytes.
+func Encode(req *pluginpb.CodeGeneratorRequest, c *pluginv1.Context) ([]byte, error) {
+	data, err := proto.MarshalOptions{Deterministic: true}.Marshal(req)
+	if err != nil || c == nil {
+		return data, err
 	}
 	more, err := proto.MarshalOptions{Deterministic: true}.Marshal(&pluginv1.Attachment{KilnContext: c})
 	if err != nil {
 		return nil, err
 	}
-	return append(req, more...), nil
+	return append(data, more...), nil
 }

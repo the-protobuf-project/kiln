@@ -20,8 +20,10 @@ import (
 // "descriptors" is level 0, an encoded FileDescriptorSet. "ir" is the
 // canonical text form of level 1. "facts" is every fact as JSON, in the
 // versioned format of docs/facts.md. "ir-json" is the IR as JSON, in the
-// versioned format of docs/ir.md. "plugin-context" is what kiln sends a plugin,
-// an encoded kiln.plugin.v1.Context of every file; see docs/plugins.md.
+// versioned format of docs/ir.md. "plugin-context" is what kiln attaches to
+// the request of a plugin, an encoded kiln.plugin.v1.Context of every file;
+// "plugin-request" is the whole request, with the Context attached and every
+// input as a file to generate, for a plugin's tests. See docs/plugins.md.
 var emitters = map[string]func(res *driver.Result, deps bool) ([]byte, error){
 	"descriptors": func(res *driver.Result, _ bool) ([]byte, error) {
 		return protoc.DescriptorSet(res.Descriptors)
@@ -44,6 +46,17 @@ var emitters = map[string]func(res *driver.Result, deps bool) ([]byte, error){
 			return nil, err
 		}
 		return proto.MarshalOptions{Deterministic: true}.Marshal(c)
+	},
+	"plugin-request": func(res *driver.Result, _ bool) ([]byte, error) {
+		c, err := protoc.NewContext(version, res.Facts)
+		if err != nil {
+			return nil, err
+		}
+		req, err := protoc.Request(res.Descriptors, "")
+		if err != nil {
+			return nil, err
+		}
+		return protoc.Encode(req, c)
 	},
 	"ir-json": func(res *driver.Result, deps bool) ([]byte, error) {
 		if deps {
@@ -76,7 +89,7 @@ func needDescriptors(paths []string, outputs []output, fix bool) error {
 		return fmt.Errorf("--fix edits protos, and kiln has no fixes for an OpenAPI document or a GraphQL schema")
 	}
 	for _, o := range outputs {
-		if o.gen != nil || o.kind == "descriptors" {
+		if o.gen != nil || o.kind == "descriptors" || o.kind == "plugin-request" {
 			return fmt.Errorf("--emit=%s needs protobuf descriptors, which only protos and descriptor sets have; facts, ir and ir-json can be written from any input", o.kind)
 		}
 	}
