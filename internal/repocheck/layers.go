@@ -11,7 +11,7 @@ import (
 // prefix names them.
 //
 // The stages of the compiler live under compiler/. What sits beside it is
-// for people outside the compiler: the plugin side and the binary.
+// for people outside the compiler: the binary, and running plugins.
 //
 // A new package must be added here before it will pass.
 var layers = map[string]int{
@@ -27,12 +27,12 @@ var layers = map[string]int{
 	"compiler/frontend":    5, // sources to descriptors
 	"compiler/ir/build":    5, // descriptors to L1
 	"compiler/diag/render": 5, // terminal, JSON, SARIF
+	"compiler/snapshot":    5, // earlier versions of the inputs, from git
+	"compiler/compat":      5, // what a new version breaks
 	"compiler/lint":        5, // rule driver, native rules, upstream adapter
 	"compiler/fix":         5, // checked fixer
-	"compiler/dialect":     5, // L2 dialects
-	"lang":                 5, // one description per language: names, types, imports
-	"plugin":               6, // SDK runtime, external protocol, protoc shim
-	"":                     7, // the root package: the names a plugin author needs
+	"plugin":               6, // runs generators, which are programs outside kiln
+	"":                     7, // the root package, which is empty
 	"compiler/driver":      8, // the build scheduler
 	"cmd":                  9, // the binaries
 }
