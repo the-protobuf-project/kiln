@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -28,6 +29,11 @@ type Generator struct {
 	Param string
 	// Context, when set, is attached to the request. See NewContext.
 	Context *pluginv1.Context
+	// Env holds more KEY=VALUE pairs for the program's environment, after
+	// kiln's own.
+	Env []string
+	// Dir is the directory the program runs in; "" is kiln's own.
+	Dir string
 }
 
 // File is one generated file.
@@ -58,15 +64,16 @@ func (g Generator) Run(ctx context.Context, roots []protoreflect.FileDescriptor,
 	if err != nil {
 		return nil, err
 	}
-	in, err := proto.MarshalOptions{Deterministic: true}.Marshal(req)
-	if err == nil {
-		in, err = attach(in, g.Context)
-	}
+	in, err := Encode(req, g.Context)
 	if err != nil {
 		return nil, err
 	}
 	var out bytes.Buffer
 	cmd := exec.CommandContext(ctx, g.Path)
+	cmd.Dir = g.Dir
+	if len(g.Env) > 0 {
+		cmd.Env = append(os.Environ(), g.Env...)
+	}
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = bytes.NewReader(in), &out, stderr
 	if err := cmd.Run(); err != nil {
 		return nil, fmt.Errorf("protoc-gen-%s did not finish: %w", g.Name, err)
