@@ -10,10 +10,11 @@
 </p>
 
 > **Status: milestone 2 of 7, in progress.** `kiln` compiles protos, reports
-> syntax and link errors, prints the IR with `--emit=ir`, and explains facts with
-> `--explain`. Lint, `--fix`, plugins, `view` and everything else on this page
-> are designed but not built, and there is no release to install yet. To try
-> it: `go run ./cmd/kiln --emit=ir <dir>`.
+> syntax and link errors, prints the IR with `--emit=ir`, explains facts with
+> `--explain`, and runs `protoc` plugins with `--emit=go=gen`. Lint, `--fix`,
+> kiln's own plugins, `view` and everything else on this page are designed but
+> not built, and there is no release to install yet. To try it:
+> `go run ./cmd/kiln --emit=ir <dir>`.
 
 kiln is part of [The Protobuf Project](https://github.com/the-protobuf-project).
 The project's mark is one pill fanning out into three: one `.proto` becomes many
@@ -56,6 +57,7 @@ on its own schedule. kiln replaces that with one compiler.
 $ kiln                            # check: errors and AIP lint, rustc-style
 $ kiln --fix                      # apply the fixes that are safe
 $ kiln --emit=store,mcp,cli       # run plugins; no config file needed
+$ kiln --emit=go=gen,go-grpc=gen  # run the official protoc-gen-go and protoc-gen-go-grpc
 $ kiln --emit=ir                  # see exactly what kiln understood
 $ kiln --explain=aip.read_only@acme.library.v1.LibraryService.GetBook
 $ kiln --against=main             # what this change breaks
@@ -73,8 +75,9 @@ default level. `kiln.yaml` is optional and holds only overrides.
 ## How it works
 
 kiln is built the way LLVM is: front ends, an intermediate representation in
-levels, passes over it, and back ends. Nothing downstream of the first step
-reads protobuf descriptors.
+levels, passes over it, and back ends. Descriptors are the first level. They
+are kept for the official generators, which need them as input; kiln's own
+plugins never read them.
 
 <p align="center">
   <img src="docs/assets/levels.svg" alt="The four IR levels and what is produced from each." width="900">
@@ -82,7 +85,7 @@ reads protobuf descriptors.
 
 | Level | What it holds | Who reads it |
 | --- | --- | --- |
-| **L0** | Descriptors with source positions | Only the L1 builder |
+| **L0** | Descriptors with source positions | The L1 builder, `protoc` plugins, the wire-compatibility check |
 | **L1** | The API graph: resources, methods, fields, patterns, standard options decoded | Lint, facts, simple plugins |
 | **L2** | Dialects, one per feature: schema, service, agent, client, event, wire | Plugin templates, SQL and other declarative outputs |
 | **L3** | An optional code model for printers shared across plugins and languages | Language back ends |

@@ -4,37 +4,40 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"io"
-	"os"
 	"sort"
 	"strings"
 
 	"github.com/the-protobuf-project/kiln/driver"
 	"github.com/the-protobuf-project/kiln/ir/text"
+	"github.com/the-protobuf-project/kiln/plugin/protoc"
 )
 
-// emitters maps each --emit kind to the function that produces it.
+// emitters maps each built-in --emit kind to the function that produces it.
+// Any other kind names a protoc plugin.
 //
-// "ir" is the canonical text form of the level 1 IR. "ir-json" is the whole
-// module as JSON; its shape is provisional until the kiln.ir.v1 schema is
-// published.
-var emitters = map[string]func(w io.Writer, res *driver.Result, deps bool) error{
-	"ir": func(w io.Writer, res *driver.Result, deps bool) error {
-		dump := text.PrintFiles(res.Module, res.Roots)
-		if deps {
-			dump = text.Print(res.Module)
-		}
-		_, err := io.WriteString(w, dump)
-		return err
+// "descriptors" is level 0, an encoded FileDescriptorSet. "ir" is the
+// canonical text form of level 1. "ir-json" is the whole module as JSON; its
+// shape is provisional until the kiln.ir.v1 schema is published.
+var emitters = map[string]func(res *driver.Result, deps bool) ([]byte, error){
+	"descriptors": func(res *driver.Result, _ bool) ([]byte, error) {
+		return protoc.DescriptorSet(res.Descriptors)
 	},
-	"ir-json": func(w io.Writer, res *driver.Result, _ bool) error {
-		enc := json.NewEncoder(w)
+	"ir": func(res *driver.Result, deps bool) ([]byte, error) {
+		if deps {
+			return []byte(text.Print(res.Module)), nil
+		}
+		return []byte(text.PrintFiles(res.Module, res.Roots)), nil
+	},
+	"ir-json": func(res *driver.Result, _ bool) ([]byte, error) {
+		var buf bytes.Buffer
+		enc := json.NewEncoder(&buf)
 		enc.SetIndent("", "  ")
-		return enc.Encode(res.Module)
+		err := enc.Encode(res.Module)
+		return buf.Bytes(), err
 	},
 }
 
-// emitKinds returns the known --emit kinds, sorted.
+// emitKinds returns the built-in --emit kinds, sorted.
 func emitKinds() []string {
 	var out []string
 	for kind := range emitters {
@@ -44,36 +47,49 @@ func emitKinds() []string {
 	return out
 }
 
-// output is one --emit: a kind, and the file to write or "" for stdout.
+// output is one --emit. For a built-in kind, path is the file to write or
+// "" for stdout. For a protoc plugin, gen is the plugin and path the
+// directory to write into.
 type output struct {
 	kind string
 	path string
+	gen  *protoc.Generator
 }
 
-// parseEmits reads the --emit values, each KIND or KIND=FILE.
-func parseEmits(values []string) ([]output, error) {
+// parseEmits reads the --emit values, each KIND, KIND=FILE or PLUGIN=DIR,
+// and the -C values, each PLUGIN.KEY or PLUGIN.KEY=VALUE.
+func parseEmits(values, codegen []string) ([]output, error) {
+	params := map[string][]string{}
+	for _, v := range codegen {
+		name, param, ok := strings.Cut(v, ".")
+		if !ok || name == "" || param == "" {
+			return nil, fmt.Errorf("-C takes PLUGIN.KEY=VALUE, such as go.paths=source_relative, not %q", v)
+		}
+		params[name] = append(params[name], param)
+	}
 	var out []output
 	for _, v := range values {
 		kind, path, hasPath := strings.Cut(v, "=")
-		if emitters[kind] == nil {
-			return nil, fmt.Errorf("--emit does not know %q; it knows: %s", kind, strings.Join(emitKinds(), ", "))
-		}
 		if hasPath && path == "" {
-			return nil, fmt.Errorf("--emit=%s= names no file", kind)
+			return nil, fmt.Errorf("--emit=%s= says no place to write", kind)
 		}
-		out = append(out, output{kind, path})
+		o := output{kind: kind, path: path}
+		if emitters[kind] == nil {
+			gen, err := protoc.Find(kind)
+			if err != nil {
+				return nil, fmt.Errorf("--emit does not know %q: it is not one of %s, and there is %w", kind, strings.Join(emitKinds(), ", "), err)
+			}
+			if !hasPath {
+				return nil, fmt.Errorf("--emit=%s needs a directory, as --emit=%s=gen", kind, kind)
+			}
+			gen.Param = strings.Join(params[kind], ",")
+			delete(params, kind)
+			o.gen = &gen
+		}
+		out = append(out, o)
+	}
+	for name := range params {
+		return nil, fmt.Errorf("-C %s.%s is for a plugin that --emit does not name", name, params[name][0])
 	}
 	return out, nil
-}
-
-// write produces o. A file is written only once its content is complete.
-func (o output) write(stdout io.Writer, res *driver.Result, deps bool) error {
-	if o.path == "" {
-		return emitters[o.kind](stdout, res, deps)
-	}
-	var buf bytes.Buffer
-	if err := emitters[o.kind](&buf, res, deps); err != nil {
-		return err
-	}
-	return os.WriteFile(o.path, buf.Bytes(), 0o644)
 }

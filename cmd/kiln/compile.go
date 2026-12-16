@@ -15,7 +15,7 @@ import (
 // --emit, and prints the diagnostics to stderr. Nothing is emitted when
 // loading reported an error.
 func compile(cmd *cobra.Command, paths []string, o options) error {
-	outputs, err := parseEmits(o.emit)
+	outputs, err := parseEmits(o.emit, o.codegen)
 	if err != nil {
 		return err
 	}
@@ -31,7 +31,7 @@ func compile(cmd *cobra.Command, paths []string, o options) error {
 		Inputs: paths, ImportPaths: o.includes, Config: o.config, Edition: o.edition,
 	}, &found)
 	if err == nil {
-		err = produce(cmd.OutOrStdout(), res, question, outputs, o.deps)
+		err = produceAll(cmd, res, question, outputs, o.deps, &found)
 	}
 	if rerr := report(cmd.ErrOrStderr(), res.Sources, found.All()); rerr != nil {
 		return rerr
@@ -42,19 +42,26 @@ func compile(cmd *cobra.Command, paths []string, o options) error {
 	return err
 }
 
-// produce writes everything a successful load was asked for.
-func produce(stdout io.Writer, res *driver.Result, q question, outputs []output, deps bool) error {
+// produceAll answers q, then makes every output, and writes them only when
+// all of them were made.
+func produceAll(cmd *cobra.Command, res *driver.Result, q question, outputs []output, deps bool, found *diag.Collector) error {
 	if q.key != "" {
-		if err := q.answer(stdout, res); err != nil {
+		if err := q.answer(cmd.OutOrStdout(), res); err != nil {
 			return err
 		}
 	}
-	for _, out := range outputs {
-		if err := out.write(stdout, res, deps); err != nil {
+	var files []artifact
+	for _, o := range outputs {
+		made, err := o.produce(cmd, res, deps, found)
+		if err != nil {
 			return err
 		}
+		files = append(files, made...)
 	}
-	return nil
+	if found.HasErrors() {
+		return driver.ErrFailed // a fact reported an error while it was asked for
+	}
+	return writeAll(cmd.OutOrStdout(), files)
 }
 
 // report renders ds to w, in colour when w is a terminal that wants it.

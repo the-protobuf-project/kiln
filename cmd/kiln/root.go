@@ -21,6 +21,7 @@ type options struct {
 	config   string
 	edition  int
 	emit     []string
+	codegen  []string
 	deps     bool
 	explain  string
 	print    string
@@ -67,7 +68,8 @@ func newRoot() *cobra.Command {
 	root.SetVersionTemplate("kiln {{.Version}}\n")
 	f := root.Flags()
 	f.SortFlags = false
-	f.StringSliceVar(&o.emit, "emit", nil, "what to produce, as KIND or KIND=FILE (repeatable): "+strings.Join(emitKinds(), ", "))
+	f.StringSliceVar(&o.emit, "emit", nil, "what to produce (repeatable): "+strings.Join(emitKinds(), ", ")+",\nas KIND or KIND=FILE; or NAME=DIR to run protoc-gen-NAME")
+	f.StringArrayVarP(&o.codegen, "codegen", "C", nil, "parameter for a plugin, as NAME.KEY=VALUE (repeatable)")
 	f.BoolVar(&o.deps, "deps", false, "with --emit=ir, also print the files the inputs import")
 	f.StringVar(&o.explain, "explain", "", "explain a fact of a node, as KEY@NODE")
 	f.StringVar(&o.print, "print", "", "print information and compile nothing: fact-keys")

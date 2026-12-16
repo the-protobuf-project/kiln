@@ -4,6 +4,7 @@
 //	kiln [paths...]                       check the protos and print diagnostics
 //	kiln --emit=ir [paths...]             also print the IR as text
 //	kiln --emit=ir-json=api.json [paths]  write the IR as JSON to a file
+//	kiln --emit=go=gen,go-grpc=gen        run protoc-gen-go and protoc-gen-go-grpc
 //	kiln --explain=KEY@NODE [paths...]    say what a fact is and why
 //	kiln --print=fact-keys                list the facts, compiling nothing
 //

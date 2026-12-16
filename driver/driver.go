@@ -1,14 +1,15 @@
 // Package driver runs the compiler's stages in order: front end, then the
-// level 1 builder, then a fact table with the standard keys registered and the
-// overlay rules of kiln.yaml applied. It
-// is the one place that knows the whole pipeline; the
-// command line, and later the language server and the viewer, call it
-// rather than the stages.
+// level 1 builder, then a fact table with the standard keys registered and
+// the overlay rules of kiln.yaml applied. It is the one place that knows the
+// whole pipeline; the command line, and later the language server and the
+// viewer, call it rather than the stages.
 package driver
 
 import (
 	"context"
 	"errors"
+
+	"google.golang.org/protobuf/reflect/protoreflect"
 
 	"github.com/the-protobuf-project/kiln/aip"
 	"github.com/the-protobuf-project/kiln/config"
@@ -42,6 +43,11 @@ type Options struct {
 
 // Result is what Load produced.
 type Result struct {
+	// Descriptors is level 0: the linked descriptors of the files that were
+	// asked for, sorted by path, or nil when the build failed. Only the
+	// level 1 builder and protoc plugins read it; everything else reads
+	// Module and Facts.
+	Descriptors []protoreflect.FileDescriptor
 	// Module is the level 1 IR, or nil when the build failed. It holds the
 	// inputs and every file they import.
 	Module *ir.Module
@@ -95,6 +101,7 @@ func Load(ctx context.Context, opts Options, out diag.Sink) (*Result, error) {
 	if failed {
 		return &Result{Sources: res.Sources}, ErrFailed
 	}
+	res.Descriptors = compiled.Files
 	for _, f := range compiled.Files {
 		if r, ok := m.FileByPath(f.Path()); ok {
 			res.Roots = append(res.Roots, ir.FileID(r.Index))
