@@ -81,9 +81,13 @@ func (g *Gen) Facts() (*factsv1.Document, error) {
 }
 
 // FindKiln returns the kiln program to run: the one KILN names, or else the
-// one on PATH. It returns ErrNoKiln when there is none.
+// one on PATH. It returns ErrNoKiln when there is none, and an error when
+// KILN names no program.
 func FindKiln() (string, error) {
 	if path := os.Getenv(KilnEnv); path != "" {
+		if _, err := exec.LookPath(path); err != nil {
+			return "", fmt.Errorf("%s is %s, which is no program to run: %w", KilnEnv, path, err)
+		}
 		return path, nil
 	}
 	path, err := exec.LookPath("kiln")

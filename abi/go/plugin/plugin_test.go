@@ -162,6 +162,10 @@ func TestNoKiln(t *testing.T) {
 	if !strings.Contains(resp.GetError(), ErrNoKiln.Error()) {
 		t.Errorf("error %q", resp.GetError())
 	}
+	t.Setenv(KilnEnv, filepath.Join(t.TempDir(), "kiln"))
+	if resp := serve(t, Options{}, request(t, nil), summary); !strings.Contains(resp.GetError(), "KILN is ") || !strings.Contains(resp.GetError(), "which is no program") {
+		t.Errorf("KILN names nothing: %q", resp.GetError())
+	}
 	// A plugin that does not ask for the graph needs no kiln.
 	resp = serve(t, Options{}, request(t, nil), func(g *Gen) error { g.Write("a", nil); return nil })
 	if resp.Error != nil || len(resp.File) != 1 {
