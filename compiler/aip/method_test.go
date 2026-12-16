@@ -31,6 +31,8 @@ func TestMethodKeys(t *testing.T) {
 		{"ExpungeBook", classify.Custom, destr, "expunge", "Book"},
 		{"SearchBooks", classify.Custom, ro | idem, "search", ""}, // POST, read-only by its verb
 		{"CountBooks", classify.Custom, ro | idem, "count", ""},   // GET
+		{"PeekBook", classify.Custom, ro | idem, "peek", "Book"},  // NO_SIDE_EFFECTS, no HTTP rule
+		{"TouchBook", classify.Custom, idem, "touch", "Book"},     // IDEMPOTENT, POST
 	}
 	f := load(t, 0)
 	for _, tt := range tests {

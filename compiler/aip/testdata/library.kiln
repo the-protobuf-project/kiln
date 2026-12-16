@@ -156,4 +156,13 @@ file lib/service.proto
       input .lib.CountBooksRequest
       output .lib.CountBooksResponse
       http GET /v1/{parent=shelves/*}/books:count
+    method PeekBook
+      option idempotency_level 34 01
+      input .lib.ArchiveBookRequest
+      output .lib.Book
+    method TouchBook
+      option idempotency_level 34 02
+      input .lib.ArchiveBookRequest
+      output .lib.Book
+      http POST /v1/{name=shelves/*/books/*}:touch body=*
   service lib.Bare

@@ -1,6 +1,8 @@
 package aip
 
 import (
+	"google.golang.org/protobuf/encoding/protowire"
+
 	"github.com/the-protobuf-project/kiln/compiler/aip/classify"
 	"github.com/the-protobuf-project/kiln/compiler/aip/pattern"
 	"github.com/the-protobuf-project/kiln/compiler/fact"
@@ -69,6 +71,30 @@ var Resource = &fact.Key[ir.Ref]{
 		res := fact.Get(q, Classification, r).V.Resource
 		return res, !res.IsZero()
 	}),
+}
+
+// The values of google.protobuf.MethodOptions.IdempotencyLevel that say
+// something.
+const (
+	noSideEffects = 1
+	idempotent    = 2
+)
+
+// idempotency returns the option idempotency_level of the method at r, or 0,
+// which is IDEMPOTENCY_UNKNOWN, when it has none.
+func idempotency(q *fact.Query, r ir.Ref) uint64 {
+	m := method(q, r)
+	if m == nil {
+		return 0
+	}
+	for _, o := range m.Options {
+		if o.Name == "idempotency_level" && o.Number == 34 {
+			if v, n := protowire.ConsumeVarint(o.Raw); n > 0 {
+				return v
+			}
+		}
+	}
+	return 0
 }
 
 // httpVerb returns the HTTP method of the first HTTP rule of the method at
