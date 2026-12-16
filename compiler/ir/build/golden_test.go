@@ -18,6 +18,7 @@ var fixtures = []struct {
 	{"library", []string{"acme/library/v1/library.proto"}},
 	{"pair", []string{"acme/shop/shop.proto"}},
 	{"spans", []string{"spans.proto"}},
+	{"syntaxes", []string{"two.proto", "ed.proto"}},
 }
 
 func TestGolden(t *testing.T) {

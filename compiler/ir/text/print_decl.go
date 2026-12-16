@@ -19,6 +19,8 @@ func (p *printer) message(depth int, i uint32) {
 	if p.m.Has(msg.Resource) && msg.Resource.Kind == ir.KindResource {
 		p.resource(depth+1, &p.m.Resources[msg.Resource.Index])
 	}
+	p.numbers(depth+1, "extensions", msg.Extendable)
+	p.reserved(depth+1, &msg.Reserved)
 	for _, o := range msg.Oneofs {
 		synthetic := ""
 		if o.Synthetic {
@@ -37,23 +39,32 @@ func (p *printer) message(depth int, i uint32) {
 	for _, e := range msg.Enums {
 		p.enum(depth+1, e)
 	}
+	p.extensions(depth+1, msg.Extensions)
 }
 
 // field writes one field on one line, then its comment and options.
 func (p *printer) field(depth int, msg *ir.Message, f *ir.Field) {
-	card := ""
-	if f.Card == ir.Optional || f.Card == ir.Repeated {
-		card = f.Card.String()
-	}
 	oneof := ""
 	if f.Oneof > 0 && int(f.Oneof) <= len(msg.Oneofs) {
 		oneof = msg.Oneofs[f.Oneof-1].Name
 	}
-	p.line(depth, "field", atom(f.Short()), strconv.Itoa(int(f.Number)), p.typ(f),
-		kv("card", card), kv("oneof", oneof), kv("json", f.JSONName),
-		kv("behavior", behaviorText(f.Behavior)),
-		kv("ref", f.Reference.Type), kv("child_ref", f.Reference.ChildType))
+	p.line(depth, append([]string{"field", atom(f.Short())}, p.fieldWords(f, kv("oneof", oneof))...)...)
 	p.node(depth+1, &f.Node)
+}
+
+// fieldWords returns the arguments of a field or an extension after its
+// name. place says where it belongs, and is written after its cardinality.
+func (p *printer) fieldWords(f *ir.Field, place string) []string {
+	card := ""
+	if f.Card == ir.Optional || f.Card == ir.Repeated {
+		card = f.Card.String()
+	}
+	return []string{
+		strconv.Itoa(int(f.Number)), p.typ(f), kv("card", card), place, kv("json", f.JSONName),
+		kv("wire", encodingText(f.Encoding)), defaultText(f),
+		kv("behavior", behaviorText(f.Behavior)),
+		kv("ref", f.Reference.Type), kv("child_ref", f.Reference.ChildType),
+	}
 }
 
 // typ returns the type of f as one word: a proto keyword, a dotted name
@@ -86,8 +97,13 @@ func (p *printer) enum(depth int, i uint32) {
 		return
 	}
 	e := &p.m.Enums[i]
-	p.line(depth, "enum", atom(e.Name))
+	closed := ""
+	if e.Closed {
+		closed = "closed"
+	}
+	p.line(depth, "enum", atom(e.Name), closed)
 	p.node(depth+1, &e.Node)
+	p.reserved(depth+1, &e.Reserved)
 	for j := range int(e.Values.Len) {
 		at := e.Values.At(j)
 		if int(at) >= len(p.m.EnumValues) {

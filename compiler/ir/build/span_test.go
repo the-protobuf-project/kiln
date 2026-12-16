@@ -14,7 +14,10 @@ func TestNameSpans(t *testing.T) {
 	for _, tc := range fixtures {
 		m := load(t, tc.dir, tc.files...)
 		checked := 0
-		for k := ir.KindMessage; k <= ir.KindMethod; k++ {
+		for _, k := range ir.Kinds() {
+			if k == ir.KindFile || k == ir.KindResource {
+				continue // these are not named by an identifier
+			}
 			for i := range m.Count(k) {
 				n := m.Node(ir.Ref{Kind: k, Index: uint32(i)})
 				f := m.Sources.Get(m.Files[n.File].Name)
@@ -25,10 +28,12 @@ func TestNameSpans(t *testing.T) {
 					continue
 				}
 				checked++
-				if got := f.Text(n.NameSpan); got != n.Short() {
+				got := f.Text(n.NameSpan)
+				// The field or extension of a group has the name of the group in lower case.
+				if got != n.Short() && strings.ToLower(got) != n.Short() {
 					t.Errorf("name span of %s %s covers %q", k, n.Name, got)
 				}
-				if !n.Span.Contains(n.NameSpan) || !strings.Contains(f.Text(n.Span), n.Short()) {
+				if !n.Span.Contains(n.NameSpan) || !strings.Contains(f.Text(n.Span), got) {
 					t.Errorf("span of %s %s is %q", k, n.Name, f.Text(n.Span))
 				}
 			}

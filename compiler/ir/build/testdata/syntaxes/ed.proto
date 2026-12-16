@@ -1,0 +1,48 @@
+edition = "2023";
+
+package ed;
+
+import public "public.proto";
+
+// What every syntax can say.
+message Item {
+  extensions 100 to 199;
+  extensions 500;
+  reserved 50, 60 to 70;
+  reserved old;
+  // The name.
+  string name = 1 [features.field_presence = LEGACY_REQUIRED];
+  int32 size = 2 [default = 5];
+  string label = 3 [default = "say \"hi\""];
+  string blank = 4 [default = ""];
+  Color color = 5 [default = BLUE];
+  bytes raw = 6 [default = "\001z"];
+  double most = 7 [default = inf];
+  int32 plain = 8;
+  repeated int32 loose = 9 [features.repeated_field_encoding = EXPANDED];
+  repeated int32 tight = 10;
+  message Extra {
+    bool on = 1 [default = true];
+  }
+  Extra extra = 11 [features.message_encoding = DELIMITED];
+  // An extension inside a message.
+  extend Item {
+    string inner = 110;
+  }
+}
+
+enum Color {
+  option features.enum_type = CLOSED;
+  reserved 5, 7 to 9;
+  reserved GREEN;
+  RED = 1;
+  BLUE = 2;
+}
+
+// An extension beside the messages.
+extend Item {
+  // Another item.
+  Item friend = 100 [deprecated = true];
+  repeated int32 scores = 101 [features.repeated_field_encoding = EXPANDED];
+  repeated int32 ranks = 102;
+}

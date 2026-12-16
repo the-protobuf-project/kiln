@@ -1,0 +1,100 @@
+file public.proto
+  package open
+  syntax proto3
+  message open.Plain
+    doc "A proto3 file: nothing here differs from the defaults of the IR."
+    reserved 9 536870911
+    oneof kind
+    oneof _size synthetic
+    field name 1 string json=name
+    field size 2 int32 card=optional oneof=_size json=size
+    field tight 3 int32 card=repeated json=tight
+    field loose 4 int32 card=repeated json=loose wire=expanded
+      option packed 2 00
+    field child 5 .open.Plain card=optional json=child
+    field toy 6 string card=optional oneof=kind json=toy
+  enum open.Shade
+    reserved 3 2147483647
+    value SHADE_UNSPECIFIED 0
+file ed.proto
+  package ed
+  syntax editions
+  edition 2023
+  import public.proto public
+  message ed.Item
+    doc "What every syntax can say."
+    extensions 100 199
+    extensions 500 500
+    reserved 50 50
+    reserved 60 70
+    reserved_name old
+    field name 1 string card=optional json=name wire=required
+      doc "The name."
+      option features 21 0803
+    field size 2 int32 card=optional json=size default=5
+    field label 3 string card=optional json=label default="say \"hi\""
+    field blank 4 string card=optional json=blank default=""
+    field color 5 .ed.Color card=optional json=color default=BLUE
+    field raw 6 bytes card=optional json=raw default="\\001z"
+    field most 7 double card=optional json=most default=inf
+    field plain 8 int32 card=optional json=plain
+    field loose 9 int32 card=repeated json=loose wire=expanded
+      option features 21 1802
+    field tight 10 int32 card=repeated json=tight
+    field extra 11 .ed.Item.Extra card=optional json=extra wire=delimited
+      option features 21 2802
+    message ed.Item.Extra
+      field on 1 bool card=optional json=on default=true
+    extension ed.Item.inner 110 string card=optional extends=ed.Item json=[ed.Item.inner]
+  enum ed.Color closed
+    option features 7 1002
+    reserved 5 5
+    reserved 7 9
+    reserved_name GREEN
+    value RED 1
+    value BLUE 2
+  extension ed.friend 100 .ed.Item card=optional extends=ed.Item json=[ed.friend]
+    doc "Another item."
+    option deprecated 3 01
+  extension ed.scores 101 int32 card=repeated extends=ed.Item json=[ed.scores] wire=expanded
+    option features 21 1802
+  extension ed.ranks 102 int32 card=repeated extends=ed.Item json=[ed.ranks]
+file two.proto
+  package two
+  syntax proto2
+  import public.proto public
+  message two.Item
+    doc "What every syntax can say."
+    extensions 100 199
+    extensions 500 500
+    reserved 50 50
+    reserved 60 70
+    reserved_name old
+    field name 1 string card=optional json=name wire=required
+      doc "The name."
+    field size 2 int32 card=optional json=size default=5
+    field label 3 string card=optional json=label default="say \"hi\""
+    field blank 4 string card=optional json=blank default=""
+    field color 5 .two.Color card=optional json=color default=BLUE
+    field raw 6 bytes card=optional json=raw default="\\001z"
+    field most 7 double card=optional json=most default=inf
+    field plain 8 int32 card=optional json=plain
+    field loose 9 int32 card=repeated json=loose wire=expanded
+    field tight 10 int32 card=repeated json=tight
+      option packed 2 01
+    field extra 11 .two.Item.Extra card=optional json=extra wire=delimited
+    message two.Item.Extra
+      field on 1 bool card=optional json=on default=true
+    extension two.Item.inner 110 string card=optional extends=two.Item json=[two.Item.inner]
+  enum two.Color closed
+    reserved 5 5
+    reserved 7 9
+    reserved_name GREEN
+    value RED 1
+    value BLUE 2
+  extension two.friend 100 .two.Item card=optional extends=two.Item json=[two.friend]
+    doc "Another item."
+    option deprecated 3 01
+  extension two.scores 101 int32 card=repeated extends=two.Item json=[two.scores] wire=expanded
+  extension two.ranks 102 int32 card=repeated extends=two.Item json=[two.ranks]
+    option packed 2 01

@@ -104,7 +104,8 @@ type builder struct {
 	ok   bool
 
 	imports []pending // file index, imported path
-	types   []pending // field index, type name
+	types   []pending // field or extension index, type name
+	extends []pending // extension index, extended message
 	inputs  []pending // method index, request name
 	outputs []pending // method index, response name
 }
@@ -114,6 +115,8 @@ type pending struct {
 	index uint32
 	name  string
 	at    *line
+	// kind is the kind of node index is of, where there can be two.
+	kind ir.Kind
 }
 
 // errf reports a problem on ln and marks the parse as failed.

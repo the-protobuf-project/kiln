@@ -87,6 +87,15 @@ programs of their own.
 
 The IR has a text form for people and tests and a JSON form for programs.
 
+proto2, proto3 and edition 2023 all become the same graph. It holds what a file
+means, not how it says so: `required` in proto2 and
+`features.field_presence = LEGACY_REQUIRED` in an edition are one flag, as are a
+group and `DELIMITED`. A file can move from one to the other, and `--against`
+then reports only what really changed. Edition 2024 is not supported yet,
+because the parser kiln uses, [protocompile](https://github.com/bufbuild/protocompile),
+does not read it. Google's rules ask every API for proto3, so a file in another
+syntax gets that one warning.
+
 ## Facts, not annotations
 
 Nobody has to read an option. kiln takes a typed question and answers it from
@@ -204,7 +213,8 @@ removed. Uncommitted changes count.
 
 Reported are declarations that are removed, renamed or renumbered; other types,
 JSON names and oneofs of fields; fields that clients must now set or may no
-longer set; other requests, responses, HTTP routes and signatures of methods;
+longer set; defaults, closed enums, extensions and `required` in proto2 and the
+editions; other requests, responses, HTTP routes and signatures of methods;
 and name patterns that a resource lost. Moving a declaration to another file of
 its package is fine. In an alpha or a beta version, such as `v1beta1`, a
 breaking change is a warning.
@@ -262,7 +272,8 @@ name has a doc comment.
 | Done | Breaking changes against git or a directory | `kiln --against` |
 | Done | Facts as versioned JSON for other programs | `kiln --emit=facts` |
 | Next | A versioned schema for the IR as JSON | `kiln --emit=ir-json` |
-| Next | Known gaps: proto2 defaults, `required` and extensions in the IR | |
+| Done | proto2, proto3 and edition 2023 in one graph, with extensions, defaults and reserved numbers | `kiln --emit=ir` |
+| Waiting | Edition 2024, when protocompile supports it | |
 | Later | Editor support, and caching for large APIs | `kiln lsp` |
 | Later | OpenAPI and GraphQL front ends | |
 

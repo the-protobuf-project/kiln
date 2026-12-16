@@ -30,7 +30,7 @@ func Verify(m *Module, out diag.Sink) {
 		n := m.Node(r)
 		v.report(n, CodeDuplicateName, "%s %q is declared more than once", r.Kind, n.Name)
 	}
-	for k := KindFile; k <= KindResource; k++ {
+	for _, k := range Kinds() {
 		for i := range m.Count(k) {
 			v.node(m.Node(Ref{Kind: k, Index: uint32(i)}))
 		}
@@ -41,6 +41,7 @@ func Verify(m *Module, out diag.Sink) {
 	v.enums()
 	v.services()
 	v.resources()
+	v.extensions()
 }
 
 // verifier carries the module and the sink through the checks.

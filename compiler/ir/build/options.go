@@ -14,6 +14,7 @@ const (
 	ownFile owner = iota
 	ownMessage
 	ownField
+	ownExtension
 	ownEnum
 	ownValue
 	ownService
@@ -25,10 +26,13 @@ var optionsOf = [...]protoreflect.FullName{
 	ownFile:    "google.protobuf.FileOptions",
 	ownMessage: "google.protobuf.MessageOptions",
 	ownField:   "google.protobuf.FieldOptions",
-	ownEnum:    "google.protobuf.EnumOptions",
-	ownValue:   "google.protobuf.EnumValueOptions",
-	ownService: "google.protobuf.ServiceOptions",
-	ownMethod:  "google.protobuf.MethodOptions",
+	// The options of an extension are those of a field, but none of them
+	// has a typed field in the IR.
+	ownExtension: "google.protobuf.FieldOptions",
+	ownEnum:      "google.protobuf.EnumOptions",
+	ownValue:     "google.protobuf.EnumValueOptions",
+	ownService:   "google.protobuf.ServiceOptions",
+	ownMethod:    "google.protobuf.MethodOptions",
 }
 
 // reading is the options message being read and the node it belongs to.

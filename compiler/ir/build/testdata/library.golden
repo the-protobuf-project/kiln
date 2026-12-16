@@ -101,3 +101,7 @@ file acme/library/v1/library.proto
       output .google.longrunning.Operation
       http POST /v1/{parent=shelves/*}/books:import body=books
       lro response=Book metadata=ImportBooksMetadata
+  extension acme.library.v1.hint 50001 string card=optional extends=google.protobuf.FieldOptions json=[acme.library.v1.hint]
+    doc "A hint for tools."
+  extension acme.library.v1.weights 50002 int32 card=repeated extends=google.protobuf.FieldOptions json=[acme.library.v1.weights]
+  extension acme.library.v1.audit 50003 .acme.library.v1.Audit card=optional extends=google.protobuf.MessageOptions json=[acme.library.v1.audit]

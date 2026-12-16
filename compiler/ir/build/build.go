@@ -65,8 +65,8 @@ type builder struct {
 	path string
 	// The next free index of each kind. dMsg and dEnum run ahead of nMsg
 	// and nEnum: they number a file's types before its fields are built.
-	nMsg, nField, nEnum, nValue, nService, nMethod uint32
-	dMsg, dEnum                                    uint32
+	nMsg, nField, nEnum, nValue, nService, nMethod, nExt uint32
+	dMsg, dEnum                                          uint32
 
 	// nestedAt maps the index of a nested message in its parent's
 	// descriptor to its index in the module, or none for a map entry.

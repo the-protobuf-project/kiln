@@ -1,5 +1,7 @@
 package ir
 
+import "slices"
+
 // files checks the references each file holds.
 func (v *verifier) files() {
 	for i := range v.m.Files {
@@ -13,7 +15,13 @@ func (v *verifier) files() {
 		v.indexes(&f.Node, f.Messages, KindMessage, "message")
 		v.indexes(&f.Node, f.Enums, KindEnum, "enum")
 		v.indexes(&f.Node, f.Services, KindService, "service")
+		for _, imp := range f.Public {
+			if !slices.Contains(f.Imports, imp) {
+				v.report(&f.Node, CodeBadRef, "file %q has a public import, file %d, that is not one of its imports", f.Name, imp)
+			}
+		}
 		v.indexes(&f.Node, f.Resources, KindResource, "resource")
+		v.indexes(&f.Node, f.Extensions, KindExtension, "extension")
 	}
 }
 
@@ -26,6 +34,7 @@ func (v *verifier) messages() {
 		v.ref(n, msg.Resource, KindResource, true, "resource")
 		v.indexes(n, msg.Nested, KindMessage, "nested message")
 		v.indexes(n, msg.Enums, KindEnum, "nested enum")
+		v.indexes(n, msg.Extensions, KindExtension, "nested extension")
 		if !v.children(n, msg.Fields, KindField, "fields") {
 			continue
 		}
@@ -47,21 +56,37 @@ func (v *verifier) fields() {
 		if v.m.Has(parent) && int(f.Oneof) > len(v.m.Messages[f.Parent].Oneofs) {
 			v.report(n, CodeBadRef, "field %q is in oneof %d, but its message has %d", f.Name, f.Oneof, len(v.m.Messages[f.Parent].Oneofs))
 		}
-		switch f.Type.Scalar {
-		case ScalarInvalid:
-			v.report(n, CodeBadRef, "field %q has no type", f.Name)
-		case MessageType:
-			v.ref(n, f.Type.Ref, KindMessage, false, "type")
-		case EnumType:
-			v.ref(n, f.Type.Ref, KindEnum, false, "type")
-		default:
-			if !f.Type.Ref.IsZero() {
-				v.report(n, CodeBadRef, "field %q is a %s but also points at a %s", f.Name, f.Type.Scalar, f.Type.Ref.Kind)
-			}
+		v.fieldType(f)
+	}
+}
+
+// fieldType checks the type of a field or an extension.
+func (v *verifier) fieldType(f *Field) {
+	n := &f.Node
+	switch f.Type.Scalar {
+	case ScalarInvalid:
+		v.report(n, CodeBadRef, "field %q has no type", f.Name)
+	case MessageType:
+		v.ref(n, f.Type.Ref, KindMessage, false, "type")
+	case EnumType:
+		v.ref(n, f.Type.Ref, KindEnum, false, "type")
+	default:
+		if !f.Type.Ref.IsZero() {
+			v.report(n, CodeBadRef, "field %q is a %s but also points at a %s", f.Name, f.Type.Scalar, f.Type.Ref.Kind)
 		}
-		if (f.Card == Map) != (f.MapKey != ScalarInvalid) {
-			v.report(n, CodeBadRef, "field %q: a map key type is set exactly when the field is a map", f.Name)
-		}
+	}
+	if (f.Card == Map) != (f.MapKey != ScalarInvalid) {
+		v.report(n, CodeBadRef, "field %q: a map key type is set exactly when the field is a map", f.Name)
+	}
+}
+
+// extensions checks the message each extension extends, its scope and type.
+func (v *verifier) extensions() {
+	for i := range v.m.Extensions {
+		x := &v.m.Extensions[i]
+		v.ref(&x.Node, Ref{Kind: KindMessage, Index: x.Parent}, KindMessage, false, "extended message")
+		v.ref(&x.Node, x.Scope, KindMessage, true, "scope")
+		v.fieldType(&x.Field)
 	}
 }
 

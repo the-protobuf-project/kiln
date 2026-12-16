@@ -87,7 +87,7 @@ func TestOptionRepresentations(t *testing.T) {
 			if text.Print(got) != text.Print(want) {
 				t.Errorf("%s with %s:\n%s", tc.dir, name, own(got))
 			}
-			for k := ir.KindFile; k <= ir.KindResource; k++ {
+			for _, k := range ir.Kinds() {
 				for i := range want.Count(k) {
 					r := ir.Ref{Kind: k, Index: uint32(i)}
 					a, b := want.Node(r), got.Node(r)

@@ -38,8 +38,13 @@ func (b *builder) message(ln *line, file int, parent ir.Ref) uint32 {
 		case "enum":
 			n := b.enum(k, file, self)
 			b.m.Messages[idx].Enums = append(b.m.Messages[idx].Enums, n)
+		case "extension":
+			n := b.extension(k, file, self)
+			b.m.Messages[idx].Extensions = append(b.m.Messages[idx].Extensions, n)
+		case "extensions":
+			b.m.Messages[idx].Extendable = append(b.m.Messages[idx].Extendable, b.numbers(k))
 		default:
-			if !b.common(&b.m.Messages[idx].Node, k) {
+			if msg := &b.m.Messages[idx]; !b.common(&msg.Node, k) && !b.reserved(&msg.Reserved, k) {
 				b.unknown(k, "message")
 			}
 		}
@@ -52,37 +57,17 @@ func (b *builder) field(ln *line, file int, parent uint32, msg *ir.Message) {
 	idx := uint32(len(b.m.Fields))
 	f := ir.Field{Node: ir.Node{Name: join(msg.Name, b.arg(ln, 0)), File: ir.FileID(file)}, Parent: parent}
 	f.Number = b.number(ln, 1)
-	b.typ(ln, idx, &f, b.arg(ln, 2))
+	b.typ(ln, &f, b.arg(ln, 2), ir.Ref{Kind: ir.KindField, Index: idx})
 	b.pairs(ln, 3, func(key, v string) bool {
-		switch key {
-		case "card":
-			switch v {
-			case "optional":
-				f.Card = ir.Optional
-			case "repeated":
-				f.Card = ir.Repeated
-			default:
-				return false
-			}
-		case "oneof":
-			for i, o := range msg.Oneofs {
-				if o.Name == v {
-					f.Oneof = uint32(i) + 1
-				}
-			}
-			return f.Oneof != 0
-		case "json":
-			f.JSONName = v
-		case "behavior":
-			return b.behavior(&f, v)
-		case "ref":
-			f.Reference.Type = v
-		case "child_ref":
-			f.Reference.ChildType = v
-		default:
-			return false
+		if key != "oneof" {
+			return b.fieldPair(&f, key, v)
 		}
-		return true
+		for i, o := range msg.Oneofs {
+			if o.Name == v {
+				f.Oneof = uint32(i) + 1
+			}
+		}
+		return f.Oneof != 0
 	})
 	for _, k := range ln.kids {
 		if !b.common(&f.Node, k) {
@@ -92,9 +77,41 @@ func (b *builder) field(ln *line, file int, parent uint32, msg *ir.Message) {
 	b.m.Fields = append(b.m.Fields, f)
 }
 
-// typ reads a type word into f. A message or enum name is queued for
+// fieldPair sets what one key=value argument of a field or an extension
+// says, and reports whether it is one that both have.
+func (b *builder) fieldPair(f *ir.Field, key, v string) (ok bool) {
+	switch key {
+	case "card":
+		switch v {
+		case "optional":
+			f.Card = ir.Optional
+		case "repeated":
+			f.Card = ir.Repeated
+		default:
+			return false
+		}
+	case "json":
+		f.JSONName = v
+	case "wire":
+		f.Encoding, ok = encodingOf(v)
+		return ok
+	case "default":
+		f.Default, f.HasDefault = v, true
+	case "behavior":
+		return b.behavior(f, v)
+	case "ref":
+		f.Reference.Type = v
+	case "child_ref":
+		f.Reference.ChildType = v
+	default:
+		return false
+	}
+	return true
+}
+
+// typ reads a type word into f, the node at at. A message or enum name is queued for
 // resolving.
-func (b *builder) typ(ln *line, idx uint32, f *ir.Field, word string) {
+func (b *builder) typ(ln *line, f *ir.Field, word string, at ir.Ref) {
 	if rest, ok := strings.CutPrefix(word, "map<"); ok && strings.HasSuffix(rest, ">") {
 		key, value, _ := strings.Cut(strings.TrimSuffix(rest, ">"), ",")
 		f.Card, f.MapKey, word = ir.Map, scalars[key], value
@@ -103,7 +120,7 @@ func (b *builder) typ(ln *line, idx uint32, f *ir.Field, word string) {
 		}
 	}
 	if name, ok := strings.CutPrefix(word, "."); ok {
-		b.types = append(b.types, pending{idx, name, ln})
+		b.types = append(b.types, pending{at.Index, name, ln, at.Kind})
 		return
 	}
 	if f.Type.Scalar = scalars[word]; f.Type.Scalar == ir.ScalarInvalid {
@@ -133,12 +150,13 @@ func (b *builder) behavior(f *ir.Field, list string) bool {
 func (b *builder) enum(ln *line, file int, parent ir.Ref) uint32 {
 	idx := uint32(len(b.m.Enums))
 	e := ir.Enum{Node: ir.Node{Name: b.arg(ln, 0), File: ir.FileID(file)}, Parent: parent}
+	e.Closed = len(ln.args) == 2 && ln.args[1] == "closed"
 	e.Values.Start = uint32(len(b.m.EnumValues))
 	// A value is scoped beside its enum, not inside it.
 	scope := e.Name[:max(strings.LastIndex(e.Name, "."), 0)]
 	for _, k := range ln.kids {
 		if k.key != "value" {
-			if !b.common(&e.Node, k) {
+			if !b.common(&e.Node, k) && !b.reserved(&e.Reserved, k) {
 				b.unknown(k, "enum")
 			}
 			continue
@@ -154,42 +172,4 @@ func (b *builder) enum(ln *line, file int, parent ir.Ref) uint32 {
 	}
 	b.m.Enums = append(b.m.Enums, e)
 	return idx
-}
-
-// resolve turns every queued name into a reference.
-func (b *builder) resolve() {
-	for _, p := range b.imports {
-		r, ok := b.m.FileByPath(p.name)
-		if !ok {
-			b.errf(p.at, "imported file %q is not in this module", p.name)
-			continue
-		}
-		b.m.Files[p.index].Imports = append(b.m.Files[p.index].Imports, ir.FileID(r.Index))
-	}
-	for _, p := range b.types {
-		r, _ := b.m.Lookup(p.name)
-		switch r.Kind {
-		case ir.KindMessage:
-			b.m.Fields[p.index].Type = ir.Type{Scalar: ir.MessageType, Ref: r}
-		case ir.KindEnum:
-			b.m.Fields[p.index].Type = ir.Type{Scalar: ir.EnumType, Ref: r}
-		default:
-			b.errf(p.at, "%q is not a message or enum of this module", p.name)
-		}
-	}
-	for _, p := range b.inputs {
-		b.m.Methods[p.index].Input = b.messageRef(p)
-	}
-	for _, p := range b.outputs {
-		b.m.Methods[p.index].Output = b.messageRef(p)
-	}
-}
-
-// messageRef resolves p to a message.
-func (b *builder) messageRef(p pending) ir.Ref {
-	r, _ := b.m.Lookup(p.name)
-	if r.Kind != ir.KindMessage {
-		b.errf(p.at, "%q is not a message of this module", p.name)
-	}
-	return r
 }

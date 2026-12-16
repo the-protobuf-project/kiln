@@ -81,7 +81,7 @@ func document(t *fact.Table, files []ir.FileID) Document {
 		in[f] = true
 	}
 	doc := Document{Version: Version, Nodes: []Node{}}
-	for k := ir.KindFile; k <= ir.KindResource; k++ {
+	for _, k := range ir.Kinds() {
 		for i := range m.Count(k) {
 			r := ir.Ref{Kind: k, Index: uint32(i)}
 			if files == nil || in[m.Node(r).File] {

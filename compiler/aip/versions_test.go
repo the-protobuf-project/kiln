@@ -9,6 +9,22 @@ import (
 	"github.com/the-protobuf-project/kiln/compiler/ir/text"
 )
 
+// TestLegacyRequired checks that a required field of proto2 is Required.
+func TestLegacyRequired(t *testing.T) {
+	var c diag.Collector
+	m := text.Parse("legacy.kiln", []byte("file a.proto\n  message Item\n    field name 1 string wire=required\n    field size 2 int32\n"), &c)
+	if m == nil {
+		t.Fatal(c.All())
+	}
+	q := fact.NewTable(m, &c, 0).Query()
+	for name, want := range map[string]bool{"Item.name": true, "Item.size": false} {
+		r, _ := m.Lookup(name)
+		if got := fact.Get(q, Required, r).V; got != want {
+			t.Errorf("%s is required: %v", name, got)
+		}
+	}
+}
+
 // TestVersions checks that each version of an API is given its own
 // declaration of a resource that both have.
 func TestVersions(t *testing.T) {

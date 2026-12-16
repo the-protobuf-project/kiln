@@ -19,7 +19,11 @@
 //	      output .acme.library.v1.Book
 //	      http GET /v1/{name=shelves/*/books/*}
 //
-// Messages, enums and services are written with their full names. Fields,
+// What only proto2 and the editions have is written the same way for both: on
+// a field "wire=required", "wire=expanded" and "wire=delimited" and its
+// default, on an enum "closed", and extensions as lines of their own.
+//
+// Messages, enums, services and extensions are written with their full names. Fields,
 // enum values and methods are written with their short names. A type that
 // is a message or an enum is written with a leading dot. An argument that
 // is empty or holds a space or a quote is written as a Go string literal.

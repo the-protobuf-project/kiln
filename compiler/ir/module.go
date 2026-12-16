@@ -17,6 +17,7 @@ type Module struct {
 	Services   []Service
 	Methods    []Method
 	Resources  []Resource
+	Extensions []Extension
 	// Sources holds the text of every file, for spans. It may be nil when
 	// the module came from descriptors with no source.
 	Sources *source.Set
@@ -47,6 +48,8 @@ func (m *Module) Count(k Kind) int {
 		return len(m.Methods)
 	case KindResource:
 		return len(m.Resources)
+	case KindExtension:
+		return len(m.Extensions)
 	}
 	return 0
 }
@@ -75,8 +78,10 @@ func (m *Module) Node(r Ref) *Node {
 		return &m.Services[r.Index].Node
 	case KindMethod:
 		return &m.Methods[r.Index].Node
+	case KindResource:
+		return &m.Resources[r.Index].Node
 	}
-	return &m.Resources[r.Index].Node
+	return &m.Extensions[r.Index].Node
 }
 
 // Lookup finds a message, field, enum, enum value, service or method by its
@@ -103,10 +108,13 @@ func (m *Module) index() {
 		typ := m.Resources[i].Name
 		m.types[typ] = append(m.types[typ], Ref{Kind: KindResource, Index: uint32(i)})
 	}
-	for k := KindFile; k < KindResource; k++ {
+	for _, k := range Kinds() {
 		into := m.names
-		if k == KindFile {
+		switch k {
+		case KindFile:
 			into = m.paths
+		case KindResource:
+			continue
 		}
 		for i := range m.Count(k) {
 			r := Ref{Kind: k, Index: uint32(i)}

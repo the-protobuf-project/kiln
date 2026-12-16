@@ -1,0 +1,46 @@
+syntax = "proto2";
+
+package two;
+
+import public "public.proto";
+
+// What every syntax can say.
+message Item {
+  extensions 100 to 199;
+  extensions 500;
+  reserved 50, 60 to 70;
+  reserved "old";
+  // The name.
+  required string name = 1;
+  optional int32 size = 2 [default = 5];
+  optional string label = 3 [default = "say \"hi\""];
+  optional string blank = 4 [default = ""];
+  optional Color color = 5 [default = BLUE];
+  optional bytes raw = 6 [default = "\001z"];
+  optional double most = 7 [default = inf];
+  optional int32 plain = 8;
+  repeated int32 loose = 9;
+  repeated int32 tight = 10 [packed = true];
+  optional group Extra = 11 {
+    optional bool on = 1 [default = true];
+  }
+  // An extension inside a message.
+  extend Item {
+    optional string inner = 110;
+  }
+}
+
+enum Color {
+  reserved 5, 7 to 9;
+  reserved "GREEN";
+  RED = 1;
+  BLUE = 2;
+}
+
+// An extension beside the messages.
+extend Item {
+  // Another item.
+  optional Item friend = 100 [deprecated = true];
+  repeated int32 scores = 101;
+  repeated int32 ranks = 102 [packed = true];
+}
