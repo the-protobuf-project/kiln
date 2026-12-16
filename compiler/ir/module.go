@@ -22,10 +22,10 @@ type Module struct {
 	Sources *source.Set
 
 	once  sync.Once
-	names map[string]Ref // declarations by fully qualified name
-	types map[string]Ref // resources by type
-	paths map[string]Ref // files by import path
-	dups  []Ref          // nodes whose name was already taken
+	names map[string]Ref   // declarations by fully qualified name
+	types map[string][]Ref // resources by type
+	paths map[string]Ref   // files by import path
+	dups  []Ref            // nodes whose name was already taken
 }
 
 // Count returns how many nodes of kind k the module holds.
@@ -87,13 +87,6 @@ func (m *Module) Lookup(name string) (Ref, bool) {
 	return r, ok
 }
 
-// Resource finds a resource by its type, such as "library.acme.com/Book".
-func (m *Module) Resource(typ string) (Ref, bool) {
-	m.once.Do(m.index)
-	r, ok := m.types[typ]
-	return r, ok
-}
-
 // FileByPath finds a file by its import path.
 func (m *Module) FileByPath(path string) (Ref, bool) {
 	m.once.Do(m.index)
@@ -102,16 +95,18 @@ func (m *Module) FileByPath(path string) (Ref, bool) {
 }
 
 // index builds the name maps. The first node with a name keeps it; later
-// ones are recorded in dups for Verify to report.
+// ones are recorded in dups for Verify to report. Only a resource type may be
+// declared more than once.
 func (m *Module) index() {
-	m.names, m.types, m.paths = map[string]Ref{}, map[string]Ref{}, map[string]Ref{}
-	for k := KindFile; k <= KindResource; k++ {
+	m.names, m.types, m.paths = map[string]Ref{}, map[string][]Ref{}, map[string]Ref{}
+	for i := range m.Resources {
+		typ := m.Resources[i].Name
+		m.types[typ] = append(m.types[typ], Ref{Kind: KindResource, Index: uint32(i)})
+	}
+	for k := KindFile; k < KindResource; k++ {
 		into := m.names
-		switch k {
-		case KindFile:
+		if k == KindFile {
 			into = m.paths
-		case KindResource:
-			into = m.types
 		}
 		for i := range m.Count(k) {
 			r := Ref{Kind: k, Index: uint32(i)}

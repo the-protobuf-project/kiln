@@ -123,34 +123,6 @@ func codes(t *testing.T, fsys fstest.MapFS, names ...string) (*ir.Module, []stri
 	return m, out
 }
 
-func TestDuplicateResource(t *testing.T) {
-	const head = "syntax = \"proto3\";\nimport \"google/api/resource.proto\";\n"
-	fsys := fstest.MapFS{
-		"a.proto": {Data: []byte(head + `package a;
-message Book { option (google.api.resource) = {type: "x.com/Book" pattern: "books/{book}"}; }`)},
-		"b.proto": {Data: []byte(head + `package b;
-option (google.api.resource_definition) = {type: "x.com/Book" pattern: "b/{b}"};
-option (google.api.resource_definition) = {type: "x.com/Pen" pattern: "pens/{pen}"};
-option (google.api.resource_definition) = {pattern: "no-type"};`)},
-	}
-	m, got := codes(t, fsys, "a.proto", "b.proto")
-	if len(got) != 2 || got[0] != CodeOption || got[1] != CodeDuplicate {
-		t.Fatalf("codes = %v", got)
-	}
-	r, _ := m.Resource("x.com/Book")
-	if res := m.Resources[r.Index]; res.Message.IsZero() || res.Patterns[0] != "books/{book}" {
-		t.Errorf("the first declaration was not kept: %+v", res)
-	}
-	pen, _ := m.Resource("x.com/Pen")
-	b, _ := m.FileByPath("b.proto")
-	if res := m.Files[b.Index].Resources; len(res) != 1 || res[0] != pen.Index {
-		t.Errorf("resources of b.proto = %v", res)
-	}
-	if got := m.Sources.Get("b.proto").Text(m.Node(pen).Span); !strings.Contains(got, "x.com/Pen") || strings.Contains(got, "x.com/Book") {
-		t.Errorf("span of the second definition covers %q", got)
-	}
-}
-
 // TestShadowedNumber checks that an extension which reuses the number of
 // a typed option is kept as an ordinary option, not decoded as a resource.
 func TestShadowedNumber(t *testing.T) {

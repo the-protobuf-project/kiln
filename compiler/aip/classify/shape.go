@@ -146,7 +146,7 @@ func (s *shape) ofMessage(r ir.Ref) Result {
 // method's package for a message called one of nouns. f may be nil.
 func (s *shape) ofField(f *ir.Field, nouns ...string) Result {
 	if f != nil && f.Reference.Type != "" {
-		if r, ok := s.m.Resource(f.Reference.Type); ok {
+		if r, ok := s.m.ResourceFrom(f.Reference.Type, s.pkg); ok {
 			return Result{Message: s.m.Resources[r.Index].Message, Resource: r}
 		}
 	}

@@ -29,27 +29,36 @@ func parseQuestion(v string) (question, error) {
 // answer prints the fact q asks about. The node is the full name of a
 // declaration, a resource type, or the path of a file.
 func (q question) answer(w io.Writer, res *driver.Result) error {
-	r, ok := find(res.Module, q.node)
-	if !ok {
+	nodes := find(res.Module, q.node)
+	if len(nodes) == 0 {
 		return fmt.Errorf("no node named %q", q.node)
 	}
-	info, ok := res.Facts.Explain(q.key, r)
-	if !ok {
-		return fmt.Errorf("no fact key %q; --print=fact-keys lists them", q.key)
+	for _, r := range nodes {
+		info, ok := res.Facts.Explain(q.key, r)
+		if !ok {
+			return fmt.Errorf("no fact key %q; --print=fact-keys lists them", q.key)
+		}
+		explain(w, res, info)
+		if len(nodes) > 1 {
+			fmt.Fprintf(w, "  in      %s\n", res.Module.Files[res.Module.Node(r).File].Name)
+		}
 	}
-	explain(w, res, info)
 	return nil
 }
 
 // find looks name up as a declaration, then a resource type, then a file.
-func find(m *ir.Module, name string) (ir.Ref, bool) {
+// Only a resource type can be more than one node.
+func find(m *ir.Module, name string) []ir.Ref {
 	if r, ok := m.Lookup(name); ok {
-		return r, true
+		return []ir.Ref{r}
 	}
-	if r, ok := m.Resource(name); ok {
-		return r, true
+	if all := m.ResourcesOf(name); len(all) > 0 {
+		return all
 	}
-	return m.FileByPath(name)
+	if r, ok := m.FileByPath(name); ok {
+		return []ir.Ref{r}
+	}
+	return nil
 }
 
 // explain prints one fact with its provenance.

@@ -29,8 +29,9 @@ const (
 	// CodeUnresolved is an import, a field type or a method type that
 	// names something the descriptors do not hold.
 	CodeUnresolved = "kiln::ir-build::unresolved"
-	// CodeDuplicate is a message, an enum or a resource type that is
-	// declared more than once in the module. The first one is kept.
+	// CodeDuplicate is a message or an enum that is declared more than
+	// once in the module, or a resource type that two messages of one
+	// package claim. The first one is kept.
 	CodeDuplicate = "kiln::ir-build::duplicate"
 	// CodeOption is an option whose value cannot be read or cannot be
 	// held by the IR.
@@ -53,7 +54,7 @@ type builder struct {
 	msgs    map[protoreflect.FullName]uint32
 	enums   map[protoreflect.FullName]uint32
 	exts    map[extKey]protoreflect.FieldDescriptor
-	types   map[string]struct{} // resource types seen so far
+	types   map[string]struct{} // resource types seen on a message, after its package
 
 	// cur is the options message being read, and each is b.value, made
 	// once so that reading one does not allocate.
