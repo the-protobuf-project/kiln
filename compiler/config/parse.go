@@ -14,13 +14,18 @@ import (
 // The text is added to sources when sources is not nil. Problems are
 // reported to out; if there is any, Parse returns false.
 func Parse(path string, data []byte, sources *source.Set, out diag.Sink) (*File, bool) {
-	p := &parser{file: source.NewFile(path, data), out: out, ok: true}
+	return parse(source.NewFile(path, data), sources, out)
+}
+
+// parse is Parse for a file that has been read.
+func parse(f *source.File, sources *source.Set, out diag.Sink) (*File, bool) {
+	p := &parser{file: f, out: out, ok: true}
 	if sources != nil {
-		sources.Add(p.file)
+		sources.Add(f)
 	}
-	cfg := &File{Path: path}
+	cfg := &File{Path: f.Path}
 	var doc yaml.Node
-	if err := yaml.Unmarshal(data, &doc); err != nil {
+	if err := yaml.Unmarshal(f.Content, &doc); err != nil {
 		p.syntax(err)
 		return nil, false
 	}
@@ -32,7 +37,7 @@ func Parse(path string, data []byte, sources *source.Set, out diag.Sink) (*File,
 		p.bad(root, "the file must be a mapping of settings")
 		return nil, false
 	}
-	p.pairs(root, "the file", []string{"edition", "overlay"}, func(key string, v *yaml.Node) {
+	p.pairs(root, "the file", []string{"edition", "overlay", "lint"}, func(key string, v *yaml.Node) {
 		switch key {
 		case "edition":
 			if v.Decode(&cfg.Edition) != nil || cfg.Edition < 0 {
@@ -40,6 +45,8 @@ func Parse(path string, data []byte, sources *source.Set, out diag.Sink) (*File,
 			}
 		case "overlay":
 			cfg.Overlay = p.overlay(v)
+		case "lint":
+			cfg.Lint = p.lint(v)
 		}
 	})
 	return cfg, p.ok

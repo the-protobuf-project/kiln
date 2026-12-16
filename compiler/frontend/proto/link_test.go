@@ -2,6 +2,8 @@ package proto
 
 import (
 	"errors"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/the-protobuf-project/kiln/compiler/diag"
@@ -60,6 +62,10 @@ func TestLinkErrorsAndWarnings(t *testing.T) {
 	if diags[3].Severity != diag.Warning || diags[4].Severity != diag.Warning {
 		t.Errorf("warnings have the wrong severity: %v", diags)
 	}
+	fix := diags[4].Suggestions
+	if len(fix) != 1 || !strings.HasSuffix(res.Sources.Get("c.proto").Text(fix[0].Edits[0].Span), ";\n") {
+		t.Errorf("the fix of an unused import is %+v", fix)
+	}
 	if got := res.Sources.Get("a.proto").Text(diags[0].Span); got != "Missing" {
 		t.Errorf("span text = %q", got)
 	}
@@ -97,5 +103,21 @@ func TestDeterministic(t *testing.T) {
 				t.Fatalf("run %d: %v, first run had %v", i, diags[j], first[j])
 			}
 		}
+	}
+}
+
+// TestReplace compiles text that is not the text on disk.
+func TestReplace(t *testing.T) {
+	res, diags, err := run(t, Options{Inputs: []string{"link/c.proto"}, Replace: map[string][]byte{
+		"c.proto": []byte("syntax = \"proto3\";\nmessage Fresh {}\n"),
+	}})
+	if err != nil || len(diags) != 0 || len(res.Files) != 1 {
+		t.Fatalf("%v, %v", err, diags)
+	}
+	if res.Files[0].Messages().ByName("Fresh") == nil {
+		t.Error("the text on disk was compiled")
+	}
+	if disk := res.Sources.Get("c.proto").Disk; !strings.HasSuffix(disk, filepath.Join("testdata", "link", "c.proto")) {
+		t.Errorf("the file is on disk at %q", disk)
 	}
 }

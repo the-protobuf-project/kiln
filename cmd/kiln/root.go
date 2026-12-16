@@ -25,6 +25,9 @@ type options struct {
 	deps     bool
 	explain  string
 	print    string
+	deny     []string
+	fix      string
+	format   string
 }
 
 // run executes kiln with args and returns its exit code.
@@ -52,8 +55,8 @@ func newRoot() *cobra.Command {
 	root := &cobra.Command{
 		Use:   "kiln [flags] [paths...]",
 		Short: "A compiler for protobuf APIs",
-		Long: "kiln compiles the protos under the paths (default: the current directory)\n" +
-			"and prints what is wrong with them. Flags say what else to produce.",
+		Long: "kiln compiles and lints the protos under the paths (default: the current\n" +
+			"directory) and prints what is wrong with them. Flags say what else to do.",
 		Args:          cobra.ArbitraryArgs,
 		Version:       version,
 		SilenceUsage:  true,
@@ -70,9 +73,13 @@ func newRoot() *cobra.Command {
 	f.SortFlags = false
 	f.StringSliceVar(&o.emit, "emit", nil, "what to produce (repeatable): "+strings.Join(emitKinds(), ", ")+",\nas KIND or KIND=FILE; or NAME=DIR to run protoc-gen-NAME")
 	f.StringArrayVarP(&o.codegen, "codegen", "C", nil, "parameter for a plugin, as NAME.KEY=VALUE (repeatable)")
+	f.StringVar(&o.fix, "fix", "", "apply the fixes that are safe, or with --fix=unsafe also those that may change a name or a type")
+	f.Lookup("fix").NoOptDefVal = fixSafe
+	f.StringSliceVarP(&o.deny, "deny", "D", nil, "make the problems of a lint rule errors: a rule, a group such as core::0131, or warnings (repeatable)")
+	f.StringVar(&o.format, "error-format", "human", "how to print problems: human, json (as api-linter does) or sarif")
 	f.BoolVar(&o.deps, "deps", false, "with --emit=ir, also print the files the inputs import")
-	f.StringVar(&o.explain, "explain", "", "explain a fact of a node, as KEY@NODE")
-	f.StringVar(&o.print, "print", "", "print information and compile nothing: fact-keys")
+	f.StringVar(&o.explain, "explain", "", "explain a fact of a node, as KEY@NODE, or a lint rule")
+	f.StringVar(&o.print, "print", "", "print information and compile nothing: fact-keys, lints")
 	f.StringSliceVarP(&o.includes, "include", "I", nil, "directory to resolve imports against (repeatable)")
 	f.IntVar(&o.edition, "edition", 0, "edition of the derivation rules (default: kiln.yaml's, else the newest)")
 	f.StringVar(&o.config, "config", "", "configuration file (default: kiln.yaml in the current directory, if any)")
@@ -82,11 +89,17 @@ func newRoot() *cobra.Command {
 
 // printInfo answers --print.
 func printInfo(w io.Writer, what string) error {
-	if what != "fact-keys" {
-		return fmt.Errorf("--print does not know %q; it knows: fact-keys", what)
-	}
-	for _, key := range driver.FactKeys() {
-		fmt.Fprintln(w, key)
+	switch what {
+	case "fact-keys":
+		for _, key := range driver.FactKeys() {
+			fmt.Fprintln(w, key)
+		}
+	case "lints":
+		for _, r := range driver.LintRules() {
+			fmt.Fprintf(w, "%-5s  %s\n", r.Default, r.Code)
+		}
+	default:
+		return fmt.Errorf("--print does not know %q; it knows: fact-keys, lints", what)
 	}
 	return nil
 }

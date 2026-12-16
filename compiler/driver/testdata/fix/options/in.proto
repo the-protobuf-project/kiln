@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+package acme.shop.v1;
+
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/duration.proto";
+
+// Sells things.
+service ShopService {
+  // Retrieves one item.
+  rpc GetItem(GetItemRequest) returns (Item) {
+    option (google.api.http) = {get: "/v1/{name=items/*}"};
+  }
+
+  // Lists items.
+  rpc ListItems(ListItemsRequest) returns (ListItemsResponse) {
+    option (google.api.http) = {get: "/v1/items"};
+  }
+}
+
+// A thing for sale.
+message Item {
+  option (google.api.resource) = {type: "shop.acme.com/Item", pattern: "items/{item}"};
+
+  // The name of the item.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+
+  // How many are left.
+  uint32 left = 2;
+
+  // Lets the warehouse in.
+  string api_key = 3;
+
+  // Lets the owner in.
+  string password = 4 [(google.api.field_behavior) = OPTIONAL]; // not shown
+
+  // Lets the driver in.
+  string auth_token = 5 [
+    (google.api.field_behavior) = OPTIONAL,
+    deprecated = true
+  ];
+
+  // Not a secret, which somebody checked.
+  string old_secret = 6 [debug_redact = false];
+
+  // The time it was added.
+  string create_time = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// What GetItem takes.
+message GetItemRequest {
+  // The item to get.
+  string name = 1 [(google.api.resource_reference) = {type: "shop.acme.com/Item"}];
+}
+
+// What ListItems takes.
+message ListItemsRequest {
+  // How many items to return at most.
+  int32 page_size = 1;
+
+  // Where to go on.
+  string page_token = 2;
+}
+
+// What ListItems returns.
+message ListItemsResponse {
+  // The items.
+  repeated Item items = 1;
+
+  // Where to go on.
+  string next_page_token = 2;
+}

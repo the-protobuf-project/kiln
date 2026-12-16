@@ -14,9 +14,11 @@
 //		WithSuggestion(diag.Replace("rename it", span, fixed, diag.MachineApplicable)))
 package diag
 
-import "fmt"
+import (
+	"fmt"
 
-import "github.com/the-protobuf-project/kiln/compiler/source"
+	"github.com/the-protobuf-project/kiln/compiler/source"
+)
 
 // Severity orders diagnostics by how much they matter.
 type Severity uint8
@@ -46,9 +48,10 @@ func (s Severity) String() string {
 type Applicability uint8
 
 const (
-	// MachineApplicable edits are correct as written; kiln lint --fix applies them.
+	// MachineApplicable edits are correct as written; kiln --fix applies them.
 	MachineApplicable Applicability = iota
-	// MaybeIncorrect edits are probably right but need a person to check.
+	// MaybeIncorrect edits are probably right but need a person to check;
+	// kiln --fix=unsafe applies them.
 	MaybeIncorrect
 	// HasPlaceholders edits contain text a person must replace, such as a comment to write.
 	HasPlaceholders
@@ -84,13 +87,15 @@ type Label struct {
 type Diagnostic struct {
 	// Code is stable and namespaced, for example "core::0131::request-name-field"
 	// or "kiln::redundant-annotation".
-	Code        string
-	Severity    Severity
-	Message     string
-	Span        source.Span
-	Labels      []Label
-	Notes       []string
-	Help        string
+	Code     string
+	Severity Severity
+	Message  string
+	Span     source.Span
+	Labels   []Label
+	Notes    []string
+	Help     string
+	// URL is where the rule behind the diagnostic is documented, or "".
+	URL         string
 	Suggestions []Suggestion
 }
 

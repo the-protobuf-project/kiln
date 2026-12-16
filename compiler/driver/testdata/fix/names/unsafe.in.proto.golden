@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package acme.names.v1;
+
+option java_multiple_files = true;
+option java_outer_classname = "Names";
+option java_package = "com.acme.names.v1";
+
+// What a light does.
+enum Light {
+  // Not known.
+  LIGHT_UNSPECIFIED = 0;
+  // Lit.
+  LIGHT_ON = 1;
+}
+
+// A lamp.
+message Lamp {
+  // What a nested enum does.
+  enum Shade {
+    // No shade.
+    SHADE_UNSPECIFIED = 0;
+  }
+
+  // The colour.
+  Shade shade = 1;
+
+  // The zone it is in.
+  string time_zone = 2;
+
+  // When it was lit.
+  repeated int64 lit_times = 5;
+
+  // Widths in order.
+  repeated int64 widths = 3;
+
+  // api-linter: core::0140::uri=disabled
+  // aip.dev/not-precedent: Somebody wanted it. --)
+  // Where it is.
+  string uri = 4;
+}

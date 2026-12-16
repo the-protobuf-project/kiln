@@ -1,6 +1,6 @@
 // Package driver runs the compiler's stages in order: front end, then the
 // level 1 builder, then a fact table with the standard keys registered and
-// the overlay rules of kiln.yaml applied. It is the one place that knows the
+// the overlay rules of kiln.yaml applied, then the lint rules. It is the one place that knows the
 // whole pipeline; the command line, and later the language server, call it
 // rather than the stages.
 package driver
@@ -39,6 +39,9 @@ type Options struct {
 	// Edition selects the derivation rules. Zero means the configuration's
 	// edition, or the newest when that has none.
 	Edition int
+	// Replace holds text to use instead of what is on disk, keyed by the
+	// path of a proto relative to an import root, or of the configuration.
+	Replace map[string][]byte
 }
 
 // Result is what Load produced.
@@ -61,6 +64,9 @@ type Result struct {
 	// Sources holds the text of every file read, for rendering diagnostics.
 	// It is set even when the build failed.
 	Sources *source.Set
+	// Config is what the configuration file says, or nil when it could not
+	// be read.
+	Config *config.File
 }
 
 // Load compiles the inputs and builds the level 1 IR. Diagnostics go to
@@ -74,12 +80,13 @@ func Load(ctx context.Context, opts Options, out diag.Sink) (*Result, error) {
 		}
 		out.Report(d)
 	})
-	compiled, err := proto.Compile(ctx, proto.Options{Inputs: opts.Inputs, ImportPaths: opts.ImportPaths}, sink)
+	compiled, err := proto.Compile(ctx, proto.Options{Inputs: opts.Inputs, ImportPaths: opts.ImportPaths, Replace: opts.Replace}, sink)
 	res := &Result{Sources: compiled.Sources}
-	cfg, ok := config.Load(opts.Config, res.Sources, sink)
+	cfg, ok := config.Load(opts.Config, opts.Replace, res.Sources, sink)
 	if !ok {
 		return res, ErrFailed
 	}
+	res.Config = cfg
 	if err != nil {
 		if errors.Is(err, proto.ErrFailed) {
 			return res, ErrFailed
@@ -97,7 +104,7 @@ func Load(ctx context.Context, opts Options, out diag.Sink) (*Result, error) {
 	}
 	res.Facts = fact.NewTable(m, out, edition)
 	aip.Register(res.Facts)
-	overlay.Apply(res.Facts, rules(cfg), sink)
+	overlay.Apply(res.Facts, overlayRules(cfg), sink)
 	if failed {
 		return &Result{Sources: res.Sources}, ErrFailed
 	}
@@ -117,8 +124,8 @@ func FactKeys() []string {
 	return t.Keys()
 }
 
-// rules flattens the overlay section of cfg into one rule per fact.
-func rules(cfg *config.File) []overlay.Rule {
+// overlayRules flattens the overlay section of cfg into one rule per fact.
+func overlayRules(cfg *config.File) []overlay.Rule {
 	var out []overlay.Rule
 	for _, r := range cfg.Overlay {
 		for _, s := range r.Set {

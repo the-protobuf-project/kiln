@@ -77,16 +77,16 @@ func TestLoad(t *testing.T) {
 	dir := t.TempDir()
 	t.Chdir(dir)
 	var c diag.Collector
-	if cfg, ok := Load("", nil, &c); !ok || cfg.Edition != 0 || cfg.Path != "" {
+	if cfg, ok := Load("", nil, nil, &c); !ok || cfg.Edition != 0 || cfg.Path != "" {
 		t.Fatalf("no file should give the zero File: %+v %v", cfg, c.All())
 	}
-	if _, ok := Load("missing.yaml", nil, &c); ok || c.All()[0].Code != CodeRead {
+	if _, ok := Load("missing.yaml", nil, nil, &c); ok || c.All()[0].Code != CodeRead {
 		t.Fatalf("a named file that is missing should be an error: %v", c.All())
 	}
 	if err := os.WriteFile(filepath.Join(dir, Name), []byte("edition: 2027\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if cfg, ok := Load("", nil, &c); !ok || cfg.Edition != 2027 {
+	if cfg, ok := Load("", nil, nil, &c); !ok || cfg.Edition != 2027 {
 		t.Fatalf("kiln.yaml in the working directory was not read: %+v", cfg)
 	}
 	if cfg, ok := Parse("kiln.yaml", nil, nil, &c); !ok || cfg.Edition != 0 {

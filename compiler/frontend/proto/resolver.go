@@ -21,8 +21,9 @@ import (
 // errors get their own codes and do not stop the compiler from linking
 // other files.
 type resolver struct {
-	roots []string
-	rep   *report
+	roots   []string
+	replace map[string][]byte
+	rep     *report
 }
 
 // FindFileByPath implements protocompile.Resolver.
@@ -58,14 +59,19 @@ func (r *resolver) read(path string) (*source.File, error) {
 		return nil, nil // not a path below a root, for example "../x.proto"
 	}
 	for _, root := range r.roots {
-		content, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(path)))
+		disk := filepath.Join(root, filepath.FromSlash(path))
+		content, err := os.ReadFile(disk)
 		if errors.Is(err, fs.ErrNotExist) || isDir(err) {
 			continue
 		}
 		if err != nil {
 			return nil, unwrapPath(err)
 		}
+		if text, ok := r.replace[path]; ok {
+			content = text
+		}
 		f := source.NewFile(path, content)
+		f.Disk = disk
 		r.rep.set.Add(f)
 		return f, nil
 	}

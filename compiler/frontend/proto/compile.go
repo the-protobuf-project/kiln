@@ -16,7 +16,7 @@ import (
 func compileAll(ctx context.Context, in inputs, rep *report) ([]protoreflect.FileDescriptor, error) {
 	compiler := func() *protocompile.Compiler {
 		return &protocompile.Compiler{
-			Resolver:       protocompile.WithStandardImports(&resolver{roots: in.roots, rep: rep}),
+			Resolver:       protocompile.WithStandardImports(&resolver{roots: in.roots, replace: in.replace, rep: rep}),
 			Reporter:       rep.reporter(linkCode),
 			SourceInfoMode: protocompile.SourceInfoExtraComments | protocompile.SourceInfoExtraOptionLocations,
 		}

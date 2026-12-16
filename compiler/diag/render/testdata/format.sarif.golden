@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "columnKind": "unicodeCodePoints",
+      "results": [
+        {
+          "fixes": [
+            {
+              "artifactChanges": [
+                {
+                  "artifactLocation": {
+                    "uri": "library/v1/book.proto"
+                  },
+                  "replacements": [
+                    {
+                      "deletedRegion": {
+                        "endColumn": 21,
+                        "endLine": 12,
+                        "startColumn": 10,
+                        "startLine": 12
+                      },
+                      "insertedContent": {
+                        "text": "display_name"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "description": {
+                "text": "rename it"
+              }
+            }
+          ],
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "library/v1/book.proto"
+                },
+                "region": {
+                  "endColumn": 21,
+                  "endLine": 12,
+                  "startColumn": 10,
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "field \"displayName\" should be lower_snake_case"
+          },
+          "ruleId": "core::0140::lower-snake"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "protos/library/v1/shelf.proto"
+                },
+                "region": {
+                  "endColumn": 30,
+                  "endLine": 5,
+                  "startColumn": 26,
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "a column after <wide> characters"
+          },
+          "ruleId": "kiln::after-wide"
+        },
+        {
+          "level": "error",
+          "message": {
+            "text": "no input files"
+          },
+          "ruleId": "kiln::nowhere"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "name": "kiln",
+          "rules": [
+            {
+              "helpUri": "https://linter.aip.dev/140/lower-snake",
+              "id": "core::0140::lower-snake"
+            },
+            {
+              "id": "kiln::after-wide"
+            },
+            {
+              "id": "kiln::nowhere"
+            }
+          ],
+          "version": "1.2.3"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}
