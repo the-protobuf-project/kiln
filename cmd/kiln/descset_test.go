@@ -27,7 +27,7 @@ func TestAgainstDescriptorSet(t *testing.T) {
 		}
 	}
 	code, _, errs := kiln("--against="+sets["old"], sets["new"])
-	if code != 1 || !strings.Contains(errs, "error[kiln::breaking::renamed]: field title was renamed to heading") {
+	if code != 1 || !strings.Contains(errs, "error[kiln::breaking::renamed]: field title was renamed to heading\n --> b.proto\n") {
 		t.Errorf("exit %d, stderr:\n%s", code, errs)
 	}
 }

@@ -28,6 +28,9 @@ var unstable = regexp.MustCompile(`(^|\.)v\d+(p\d+)?(alpha|beta)\d*$`)
 // nil when there is neither.
 func (c *comparison) report(code string, was, now *ir.Node, gone bool, format string, args ...any) {
 	then := was.Span
+	if then.File == "" { // a node with no text, as of a descriptor set
+		then.File = c.old.Files[was.File].Name
+	}
 	then.File = c.name + ":" + then.File
 	if gone && !then.IsValid() {
 		then = source.Span{File: then.File}
@@ -40,6 +43,8 @@ func (c *comparison) report(code string, was, now *ir.Node, gone bool, format st
 		at = now.NameSpan
 	} else if now != nil && now.Span.IsValid() {
 		at = now.Span
+	} else if now != nil && !at.IsValid() {
+		at = source.Span{File: c.new.Files[now.File].Name}
 	}
 	d := diag.New(code, diag.Error, at, format, args...)
 	if now != nil && then.IsValid() {
