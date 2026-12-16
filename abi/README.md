@@ -15,7 +15,9 @@ go/                                github.com/the-protobuf-project/kiln/abi/go
   scaffold/                        the files that "kiln plugin new" writes
 ```
 
-[docs/plugins.md](../docs/plugins.md) describes the contract.
+[docs/plugins.md](../docs/plugins.md) describes the contract. A release of kiln
+`vX.Y.Z` tags this module `abi/go/vX.Y.Z` on the same commit; see its
+section "Versions".
 
 ## Regenerating pluginv1
 

@@ -48,7 +48,8 @@ func TestReplace(t *testing.T) {
 		t.Fatal(err)
 	}
 	mod := string(files["go.mod"])
-	if !strings.Contains(mod, "module acme.dev/docs\n") || !strings.Contains(mod, "replace "+Module+" => /src/kiln/abi/go\n") {
+	if !strings.Contains(mod, "module acme.dev/docs\n") || !strings.Contains(mod, "replace "+Module+" => /src/kiln/abi/go\n") ||
+		!strings.Contains(mod, "go get "+Module+"@VERSION") {
 		t.Errorf("go.mod:\n%s", mod)
 	}
 }

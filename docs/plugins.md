@@ -215,6 +215,15 @@ The header names the plugin with `header.SetTool` and gives the module as
 its last line with `header.SetProject`, in an `init` function, so that it is
 the same in a Go test, where the program is the test binary.
 
+The line under `versions:` that names the compiler comes from
+`Gen.Compiler`: `kiln v0.4.0` when kiln runs the plugin, and
+`protoc v6.31.1` when `protoc` or `buf` runs it, as `protoc-gen-go` writes
+it. kiln leaves the request's `compiler_version` empty, because plugins print
+it as the version of `protoc`; its own version is the Context's
+`kiln_version`. The requests of `kiln plugin test` and `plugintest` name no
+version, so in golden files the line is `protoc (unknown)` under kiln and
+`protoc` alike, and it does not change with kiln's version.
+
 The files come from the `scaffold` package of `abi/go`, so they are under the
 Apache License, and the plugin can have any licence. The plugin requires the
 `abi/go` of the same version as kiln. A kiln built from source has no
@@ -295,6 +304,18 @@ Within `kiln.plugin.v1`, fields are only added. The graph and the facts have
 versions of their own, in `ir_format` and `facts_format`. A change that is not
 an addition makes a new version, `kiln.plugin.v2` or `kiln.ir.v2`, with a
 new Go package beside the old one.
+
+`abi/go` is a Go module of its own in kiln's repository, so its versions are
+tags with its directory in front. kiln `v0.4.0` is tagged together with
+`abi/go/v0.4.0`, on the same commit, and a plugin that kiln 0.4.0 writes
+requires `github.com/the-protobuf-project/kiln/abi/go v0.4.0`. Without that
+tag, `go mod tidy` in a new plugin fails. A change to `abi/go` that is not an
+addition needs a new major version, whose module path ends in `/v2`.
+
+kiln's own `go.mod` points to `./abi/go` with a `replace` directive, so kiln
+is always built with the `abi/go` beside it. The go command refuses
+`go install ...@VERSION` for a module with a `replace` directive, so kiln is
+installed from a checkout or a release binary, as the CI of a new plugin does.
 
 ## Regenerating the Go code
 
