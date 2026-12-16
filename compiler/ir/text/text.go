@@ -40,12 +40,6 @@ import (
 	"github.com/the-protobuf-project/kiln/compiler/ir"
 )
 
-// behaviors names each bit of ir.Behavior, lowest bit first.
-var behaviors = [...]string{
-	"required", "output_only", "input_only", "immutable",
-	"optional", "unordered_list", "non_empty_default", "identifier",
-}
-
 // scalars maps a proto keyword to its scalar type.
 var scalars = func() map[string]ir.Scalar {
 	out := map[string]ir.Scalar{}

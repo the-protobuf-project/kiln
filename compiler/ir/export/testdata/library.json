@@ -1,0 +1,171 @@
+{
+  "version": "kiln.ir.v1",
+  "files": [
+    {
+      "name": "a.proto",
+      "options": [
+        {
+          "name": "x.y",
+          "number": 7,
+          "value": "CAE="
+        }
+      ],
+      "package": "a",
+      "syntax": "editions",
+      "edition": "2024",
+      "imports": [
+        {
+          "path": "b.proto",
+          "public": true
+        }
+      ],
+      "messages": [
+        {
+          "name": "a.Book",
+          "comment": "One <book>.",
+          "name_span": {
+            "start": {
+              "line": 2,
+              "column": 9,
+              "offset": 30
+            },
+            "end": {
+              "line": 2,
+              "column": 13,
+              "offset": 34
+            }
+          },
+          "resource": {
+            "name": "a.example/Book",
+            "patterns": [
+              "books/{book}"
+            ]
+          },
+          "fields": [
+            {
+              "name": "a.Book.name",
+              "number": 1,
+              "type": "string",
+              "cardinality": "singular",
+              "json_name": "name",
+              "behavior": [
+                "required",
+                "immutable"
+              ]
+            },
+            {
+              "name": "a.Book.size",
+              "number": 2,
+              "type": "int32",
+              "cardinality": "optional",
+              "json_name": "size",
+              "default": ""
+            },
+            {
+              "name": "a.Book.pens",
+              "number": 3,
+              "type": "message",
+              "type_name": "b.Pen",
+              "cardinality": "map",
+              "map_key": "string",
+              "json_name": "pens"
+            },
+            {
+              "name": "a.Book.pen",
+              "number": 4,
+              "type": "message",
+              "type_name": "b.Pen",
+              "cardinality": "optional",
+              "json_name": "pen",
+              "oneof": "kind"
+            },
+            {
+              "name": "a.Book.shelf",
+              "number": 7,
+              "type": "string",
+              "cardinality": "singular",
+              "json_name": "shelf",
+              "reference": {
+                "type": "a.example/Shelf"
+              }
+            }
+          ],
+          "oneofs": [
+            {
+              "name": "kind"
+            }
+          ],
+          "messages": [
+            {
+              "name": "a.Book.Page",
+              "local": true
+            }
+          ],
+          "extendable": [
+            {
+              "first": 100,
+              "last": 199
+            }
+          ],
+          "reserved": [
+            {
+              "first": 5,
+              "last": 6
+            }
+          ],
+          "reserved_names": [
+            "old"
+          ]
+        }
+      ],
+      "enums": [
+        {
+          "name": "a.Color",
+          "closed": true,
+          "values": [
+            {
+              "name": "a.RED",
+              "number": 1
+            }
+          ]
+        }
+      ],
+      "services": [
+        {
+          "name": "a.Library",
+          "methods": [
+            {
+              "name": "a.Library.GetBook",
+              "input": "a.Book",
+              "output": "a.Book",
+              "http": [
+                {
+                  "verb": "GET",
+                  "path": "/v1/{name=books/*}"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "extensions": [
+        {
+          "name": "a.hint",
+          "extends": "a.Book",
+          "number": 100,
+          "type": "string",
+          "cardinality": "optional",
+          "json_name": "hint"
+        }
+      ],
+      "resources": [
+        {
+          "name": "a.example/Shelf",
+          "patterns": [
+            "shelves/{shelf}"
+          ]
+        }
+      ]
+    }
+  ]
+}

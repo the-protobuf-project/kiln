@@ -133,16 +133,11 @@ func (b *builder) typ(ln *line, f *ir.Field, word string, at ir.Ref) {
 // and reports whether every name was known.
 func (b *builder) behavior(f *ir.Field, list string) bool {
 	for _, want := range strings.Split(list, ",") {
-		found := false
-		for i, name := range behaviors {
-			if name == want {
-				f.Behavior |= 1 << i
-				found = true
-			}
-		}
-		if !found {
+		one := ir.BehaviorOf(want)
+		if one == 0 {
 			return false
 		}
+		f.Behavior |= one
 	}
 	return true
 }

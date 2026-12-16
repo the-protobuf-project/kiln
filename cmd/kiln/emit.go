@@ -1,14 +1,13 @@
 package main
 
 import (
-	"bytes"
-	"encoding/json"
 	"fmt"
 	"sort"
 	"strings"
 
 	"github.com/the-protobuf-project/kiln/compiler/driver"
 	"github.com/the-protobuf-project/kiln/compiler/fact/export"
+	irexport "github.com/the-protobuf-project/kiln/compiler/ir/export"
 	"github.com/the-protobuf-project/kiln/compiler/ir/text"
 	"github.com/the-protobuf-project/kiln/plugin/protoc"
 )
@@ -18,8 +17,8 @@ import (
 //
 // "descriptors" is level 0, an encoded FileDescriptorSet. "ir" is the
 // canonical text form of level 1. "facts" is every fact as JSON, in the
-// versioned format of docs/facts.md. "ir-json" is the whole module as JSON; its
-// shape is provisional until the kiln.ir.v1 schema is published.
+// versioned format of docs/facts.md. "ir-json" is the IR as JSON, in the
+// versioned format of docs/ir.md.
 var emitters = map[string]func(res *driver.Result, deps bool) ([]byte, error){
 	"descriptors": func(res *driver.Result, _ bool) ([]byte, error) {
 		return protoc.DescriptorSet(res.Descriptors)
@@ -36,12 +35,11 @@ var emitters = map[string]func(res *driver.Result, deps bool) ([]byte, error){
 		}
 		return export.JSON(res.Facts, res.Roots)
 	},
-	"ir-json": func(res *driver.Result, _ bool) ([]byte, error) {
-		var buf bytes.Buffer
-		enc := json.NewEncoder(&buf)
-		enc.SetIndent("", "  ")
-		err := enc.Encode(res.Module)
-		return buf.Bytes(), err
+	"ir-json": func(res *driver.Result, deps bool) ([]byte, error) {
+		if deps {
+			return irexport.JSON(res.Module, nil)
+		}
+		return irexport.JSON(res.Module, res.Roots)
 	},
 }
 
