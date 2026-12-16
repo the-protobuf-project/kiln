@@ -286,11 +286,16 @@ the text of the editor in place of what is on disk, and shows:
 - go to definition for type names, imports and resource types in strings,
   such as that of a `resource_reference`; and the outline of a file.
 
+Hover, go to definition and the outline need a compile without errors. While
+some file has an error, they answer from the last compile without one, for a
+document that has not changed since; problems and their quick fixes are always
+those of the newest text.
+
 It takes `-I`, `--config`, `--edition` and `-D` as `kiln` does. Relative paths
 are below the open folder. A directory called `lsp` is `./lsp`. What did not
 change since the last compile is kept in memory: in a workspace of 1170 files
-an edit shows its problems in about 0.2 seconds, where a whole compile takes
-about 0.9.
+an edit shows its problems in about 0.3 seconds: 0.1 waiting for more typing
+and 0.2 compiling, where a whole compile takes about 0.9.
 
 In Neovim 0.11 or later:
 
