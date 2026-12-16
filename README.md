@@ -9,10 +9,10 @@
   Many sources in, one intermediate representation, many targets out.
 </p>
 
-> **Status: milestone 2 of 7, in progress.** `kiln` compiles protos, reports
+> **Status: milestone 2 of 7 is built.** `kiln` compiles protos, reports
 > syntax and link errors, prints the IR with `--emit=ir`, explains facts with
 > `--explain`, and runs `protoc` plugins with `--emit=go=gen`. Lint, `--fix`,
-> kiln's own plugins, `view` and everything else on this page are designed but
+> kiln's own plugins and everything else on this page are designed but
 > not built, and there is no release to install yet. To try it:
 > `go run ./cmd/kiln --emit=ir <dir>`.
 
@@ -64,8 +64,7 @@ $ kiln --against=main             # what this change breaks
 ```
 
 It is one command, in the manner of `rustc`: protos go in, and flags say what
-comes out. Only what is not a compile gets a subcommand: `kiln view` (the IR as
-an interactive graph), `kiln serve` (a mock of the API), `kiln lsp` (the
+comes out. Only what is not a compile gets a subcommand: `kiln serve` (a mock of the API), `kiln lsp` (the
 editor) and `kiln new` (scaffold a plugin or a runtime).
 
 kiln runs with zero configuration. It finds protos through `buf.yaml` or the
@@ -221,7 +220,6 @@ compiler/
   config/ overlay/   the optional kiln.yaml
   driver/            runs the stages in order
 plugin/protoc/       runs protoc-gen-* programs
-view/                the IR as an interactive page
 internal/repocheck/  the rules below, as a test
 ```
 
@@ -239,7 +237,7 @@ name has a doc comment.
 | | Delivers | You can run |
 | --- | --- | --- |
 | M1 | Sources, diagnostics, the API graph, the proto front end, text IR | `kiln --emit=ir` |
-| M2 | Facts, the AIP catalogue, optional config, overlay | `kiln --explain`, `kiln view` |
+| M2 | Facts, the AIP catalogue, optional config, overlay | `kiln --explain` |
 | M3 | Lint driver, the upstream AIP rules, native rules with fixes | `kiln --fix` |
 | M4 | Plugin SDK, protoc shim, caches; http and streams migrated; the CLI generator | `kiln --emit=http,streams,cli` |
 | M5 | Dialects; store, service and mcp migrated; breaking-change checks | `kiln --against` |

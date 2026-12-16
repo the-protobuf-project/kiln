@@ -1,8 +1,8 @@
 // Package driver runs the compiler's stages in order: front end, then the
 // level 1 builder, then a fact table with the standard keys registered and
 // the overlay rules of kiln.yaml applied. It is the one place that knows the
-// whole pipeline; the command line, and later the language server and the
-// viewer, call it rather than the stages.
+// whole pipeline; the command line, and later the language server, call it
+// rather than the stages.
 package driver
 
 import (
