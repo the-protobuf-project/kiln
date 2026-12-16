@@ -1,0 +1,24 @@
+package main
+
+import (
+	"testing"
+
+	"github.com/the-protobuf-project/kiln/abi/go/golden"
+	"github.com/the-protobuf-project/kiln/abi/go/plugintest"
+)
+
+// TestCases runs the generator on each case in testdata, on the request that
+// kiln makes, and compares what it writes with the case's golden files. Run
+// "go test -update" or "kiln plugin test --update" to rewrite them. kiln
+// must be installed, or KILN must name it.
+func TestCases(t *testing.T) {
+	for _, c := range plugintest.Cases(t, "testdata") {
+		t.Run(c.Name, func(t *testing.T) {
+			req := plugintest.Request(t, c.Protos, c.Param)
+			got := plugintest.Generate(t, options, req, generate)
+			golden.Check(t, c.Golden, got)
+			// A second run must write the same.
+			golden.Same(t, got, plugintest.Generate(t, options, req, generate))
+		})
+	}
+}
