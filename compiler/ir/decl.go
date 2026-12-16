@@ -15,6 +15,9 @@ type File struct {
 	// Public lists those of Imports that are public: who imports this file
 	// can use what they declare.
 	Public []FileID
+	// OptionImports lists the files imported only to set the options they
+	// declare, with "import option". They are not in Imports.
+	OptionImports []FileID
 	// Messages, Enums and Services index the top-level declarations, in
 	// the order written.
 	Messages []uint32
@@ -46,6 +49,8 @@ type Message struct {
 	Extendable []Numbers
 	// Reserved is what no field of the message may use.
 	Reserved Reserved
+	// Local says other files cannot use the message. See Enum.Local.
+	Local bool
 	// Resource is the resource this message is annotated as, or the zero Ref.
 	Resource Ref
 }
@@ -112,6 +117,9 @@ type Enum struct {
 	// Closed says a number that is not one of the values is not accepted,
 	// as in proto2. The enums of proto3 are open.
 	Closed bool
+	// Local says other files cannot use the enum: it is marked local, or is
+	// so by default, as what is nested in a message is from edition 2024 on.
+	Local bool
 	// Reserved is what no value of the enum may use.
 	Reserved Reserved
 }

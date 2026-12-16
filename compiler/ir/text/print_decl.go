@@ -14,7 +14,7 @@ func (p *printer) message(depth int, i uint32) {
 		return
 	}
 	msg := &p.m.Messages[i]
-	p.line(depth, "message", atom(msg.Name))
+	p.line(depth, "message", atom(msg.Name), word("local", msg.Local))
 	p.node(depth+1, &msg.Node)
 	if p.m.Has(msg.Resource) && msg.Resource.Kind == ir.KindResource {
 		p.resource(depth+1, &p.m.Resources[msg.Resource.Index])
@@ -97,11 +97,7 @@ func (p *printer) enum(depth int, i uint32) {
 		return
 	}
 	e := &p.m.Enums[i]
-	closed := ""
-	if e.Closed {
-		closed = "closed"
-	}
-	p.line(depth, "enum", atom(e.Name), closed)
+	p.line(depth, "enum", atom(e.Name), word("closed", e.Closed), word("local", e.Local))
 	p.node(depth+1, &e.Node)
 	p.reserved(depth+1, &e.Reserved)
 	for j := range int(e.Values.Len) {

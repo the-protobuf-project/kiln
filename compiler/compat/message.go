@@ -12,6 +12,7 @@ func (c *comparison) message(was *ir.Message) {
 		return
 	}
 	now := &c.new.Messages[i]
+	c.local(&was.Node, &now.Node, !was.Local && now.Local)
 	byNumber, byName := map[int32]*ir.Field{}, map[string]*ir.Field{}
 	list := fields(c.new, now)
 	for j := range list {
@@ -129,6 +130,7 @@ func (c *comparison) enum(was *ir.Enum) {
 		return
 	}
 	now := &c.new.Enums[i]
+	c.local(&was.Node, &now.Node, !was.Local && now.Local)
 	if was.Closed != now.Closed {
 		says := "enum %s is now open, so clients can be sent numbers they do not know"
 		if now.Closed {

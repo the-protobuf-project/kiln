@@ -1,0 +1,20 @@
+edition = "2024";
+
+package acme.v1;
+
+import "acme/v1/types.proto";
+import "google/protobuf/descriptor.proto";
+
+message Rule {
+  string text = 3;
+  repeated int32 counts = 1;
+  Size size = 2;
+}
+
+extend google.protobuf.MessageOptions {
+  Rule rule = 50001;
+}
+
+extend google.protobuf.FieldOptions {
+  string note = 50002;
+}

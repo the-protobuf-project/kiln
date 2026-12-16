@@ -1,0 +1,65 @@
+// Shelves of a library, in edition 2024.
+edition = "2024";
+
+package acme.v1;
+
+import "acme/v1/types.proto";
+import option "acme/v1/options.proto";
+
+option features.field_presence = IMPLICIT;
+
+// A Shelf holds books.
+message Shelf {
+  option (acme.v1.rule) = {
+    text: "书架"
+    counts: [1, 2]
+    size { width: 3 }
+  };
+
+  // The name. 书架的名字。
+  string name = 1 [(acme.v1.note) = "名", deprecated = true];
+	/* 书 */ int32 tabbed = 2 [features.field_presence = EXPLICIT];
+  Inner inner = 3;
+  Color color = 4 [features.field_presence = EXPLICIT];
+  Size size = 5;
+  repeated int32 loose = 6 [features.repeated_field_encoding = EXPANDED];
+  map<string, Size> sizes = 7;
+  oneof place {
+    string room = 8;
+    string hall = 9;
+  }
+  reserved 20 to 30;
+  reserved old_name;
+
+  // Inner is local, as nothing says otherwise.
+  message Inner {
+    /* The number,
+     * on two lines. */ int32 n = 1;
+    int32 a = 2; /* about neither */ int32 b = 3;
+    int32 c = 4; // after c
+    /* a block */
+    int32 d = 5;
+  }
+
+  // Shared can be used by other files.
+  export message Shared {
+    int32 n = 1;
+  }
+}
+
+// Color is closed and starts at one.
+enum Color {
+  option features.enum_type = CLOSED;
+
+  RED = 1;
+}
+
+local enum Hidden {
+  HIDDEN_UNSPECIFIED = 0;
+}
+
+// Shelves are served here.
+service Shelves {
+  // Gets one.
+  rpc GetShelf(Shelf) returns (stream Shelf.Shared);
+}

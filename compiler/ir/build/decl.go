@@ -92,6 +92,7 @@ func (b *builder) message(file ir.FileID, md protoreflect.MessageDescriptor, par
 	msg.Nested = b.messages(file, nested, self, table)
 	msg.Enums = b.enumList(file, md.Enums(), self)
 	msg.Extensions = b.extensionList(file, md.Extensions(), self)
+	msg.Local = local(md)
 	msg.Extendable = fieldNumbers(md.ExtensionRanges())
 	msg.Reserved = ir.Reserved{Numbers: fieldNumbers(md.ReservedRanges()), Names: names(md.ReservedNames())}
 	return idx

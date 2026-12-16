@@ -106,6 +106,9 @@ func (p *printer) file(f *ir.File) {
 		}
 		p.line(1, "import", atom(p.name(ir.Ref{Kind: ir.KindFile, Index: uint32(id)})), public)
 	}
+	for _, id := range f.OptionImports {
+		p.line(1, "import", atom(p.name(ir.Ref{Kind: ir.KindFile, Index: uint32(id)})), "option")
+	}
 	p.node(1, &f.Node)
 	for _, i := range f.Resources {
 		if p.m.Has(ir.Ref{Kind: ir.KindResource, Index: i}) && p.m.Resources[i].Message.IsZero() {

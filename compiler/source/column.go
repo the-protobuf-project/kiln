@@ -8,9 +8,9 @@ const tabWidth = 8
 // Columns converts the lines and columns of protobuf source code info to
 // positions in one file.
 //
-// Source code info counts both from zero, and its columns are what protoc
-// prints: a tab moves to the next multiple of eight and a character of
-// several bytes is one column. Pos counts bytes, so a line that is not
+// Source code info counts both from zero. A tab moves to the next multiple of
+// eight and a character of several bytes is one column, which is how
+// protocompile counts; protoc has a column for each byte of a character. Pos counts bytes, so a line that is not
 // plain ASCII is walked from its start until the column is reached.
 type Columns struct {
 	file *File

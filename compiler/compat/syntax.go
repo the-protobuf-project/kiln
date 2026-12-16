@@ -33,6 +33,14 @@ func defaultText(f *ir.Field) string {
 	return "the default \"" + f.Default + "\""
 }
 
+// local reports a message or an enum that became local. From edition 2024 on,
+// what is nested in a message is so unless it is marked with export.
+func (c *comparison) local(was, now *ir.Node, became bool) {
+	if became {
+		c.report(CodeLocal, was, now, false, "%s is now local, so files that import it no longer compile", now.Short())
+	}
+}
+
 // extendable reports the extension numbers a message no longer allows.
 func (c *comparison) extendable(was, now *ir.Message) {
 	for _, r := range was.Extendable {

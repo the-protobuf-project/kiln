@@ -22,7 +22,7 @@ func (b *builder) enum(file ir.FileID, ed protoreflect.EnumDescriptor, parent ir
 	b.nEnum++
 	e := &m.Enums[idx]
 	e.Name, e.File, e.Parent = string(ed.FullName()), file, parent
-	e.Closed = ed.IsClosed()
+	e.Closed, e.Local = ed.IsClosed(), local(ed)
 	e.Reserved = ir.Reserved{Numbers: enumNumbers(ed.ReservedRanges()), Names: names(ed.ReservedNames())}
 	b.options(&e.Node, ed.Options(), ownEnum, idx)
 	values := ed.Values()

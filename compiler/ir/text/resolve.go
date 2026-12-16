@@ -11,8 +11,12 @@ func (b *builder) resolve() {
 			continue
 		}
 		f := &b.m.Files[p.index]
+		if p.at.has("option") {
+			f.OptionImports = append(f.OptionImports, ir.FileID(r.Index))
+			continue
+		}
 		f.Imports = append(f.Imports, ir.FileID(r.Index))
-		if len(p.at.args) == 2 && p.at.args[1] == "public" {
+		if p.at.has("public") {
 			f.Public = append(f.Public, ir.FileID(r.Index))
 		}
 	}

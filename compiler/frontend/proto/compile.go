@@ -14,9 +14,13 @@ import (
 // and keeps the files that are still good. The only error returned is the
 // context's.
 func compileAll(ctx context.Context, in inputs, rep *report) ([]protoreflect.FileDescriptor, error) {
+	found := &resolver{roots: in.roots, replace: in.replace, rep: rep}
+	if found.needsNext(in.files) {
+		return compileNext(ctx, in.files, found)
+	}
 	compiler := func() *protocompile.Compiler {
 		return &protocompile.Compiler{
-			Resolver:       protocompile.WithStandardImports(&resolver{roots: in.roots, replace: in.replace, rep: rep}),
+			Resolver:       protocompile.WithStandardImports(found),
 			Reporter:       rep.reporter(linkCode),
 			SourceInfoMode: protocompile.SourceInfoExtraComments | protocompile.SourceInfoExtraOptionLocations,
 		}

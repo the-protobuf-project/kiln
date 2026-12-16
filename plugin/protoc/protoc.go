@@ -30,9 +30,18 @@ func Files(roots []protoreflect.FileDescriptor) []*descriptorpb.FileDescriptorPr
 			return
 		}
 		seen[f.Path()] = true
-		imports := f.Imports()
-		for i := range imports.Len() {
-			visit(imports.Get(i).FileDescriptor)
+		lists := []protoreflect.FileImports{f.Imports()}
+		// Files imported with "import option" are sent too, as protoc does.
+		// protoreflect.FileDescriptor has no method for them.
+		if o, ok := f.(interface {
+			OptionImports() protoreflect.FileImports
+		}); ok {
+			lists = append(lists, o.OptionImports())
+		}
+		for _, imports := range lists {
+			for i := range imports.Len() {
+				visit(imports.Get(i).FileDescriptor)
+			}
 		}
 		out = append(out, protoutil.ProtoFromFileDescriptor(f))
 	}

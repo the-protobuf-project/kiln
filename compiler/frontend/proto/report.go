@@ -135,13 +135,18 @@ func (r *report) reporter(errCode func(error) string) reporter.Reporter {
 			return nil
 		},
 		func(err reporter.ErrorWithPos) {
-			d := diag.New(warningCode(err), diag.Warning, r.span(err), "%s", err.Unwrap().Error())
-			if f := r.set.Get(d.Span.File); d.Code == CodeUnusedImport && f != nil && strings.HasPrefix(f.Text(d.Span), "import") {
-				d = d.WithSuggestion(diag.Replace("delete it", f.Whole(d.Span), "", diag.MachineApplicable))
-			}
-			r.add(d)
+			r.add(r.deletable(diag.New(warningCode(err), diag.Warning, r.span(err), "%s", err.Unwrap().Error())))
 		},
 	)
+}
+
+// deletable returns d with the edit that deletes the statement it points at,
+// when d is about an unused import.
+func (r *report) deletable(d diag.Diagnostic) diag.Diagnostic {
+	if f := r.set.Get(d.Span.File); d.Code == CodeUnusedImport && f != nil && strings.HasPrefix(f.Text(d.Span), "import") {
+		return d.WithSuggestion(diag.Replace("delete it", f.Whole(d.Span), "", diag.MachineApplicable))
+	}
+	return d
 }
 
 // fixed returns a function that gives every error the same code.

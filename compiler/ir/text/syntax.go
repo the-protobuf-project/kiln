@@ -1,6 +1,7 @@
 package text
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -42,6 +43,19 @@ func encodingOf(v string) (e ir.Encoding, ok bool) {
 		}
 	}
 	return e, true
+}
+
+// word returns w when on is set, and "" otherwise.
+func word(w string, on bool) string {
+	if on {
+		return w
+	}
+	return ""
+}
+
+// has reports whether w is an argument of ln after the first.
+func (ln *line) has(w string) bool {
+	return len(ln.args) > 1 && slices.Contains(ln.args[1:], w)
 }
 
 // defaultText returns the default of f as an argument, which can be the
