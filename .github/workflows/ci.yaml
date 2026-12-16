@@ -24,6 +24,9 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
+          cache-dependency-path: |
+            go.sum
+            abi/go/go.sum
       - name: gofmt
         run: |
           unformatted=$(gofmt -l .)
@@ -32,12 +35,18 @@ jobs:
           fi
       - name: go vet
         run: go vet ./...
+      # abi/go is a module of its own, which "./..." at the root does not enter.
+      - name: go vet (abi/go)
+        working-directory: abi/go
+        run: go vet ./...
 
   rules:
     # The repository rules: 200 lines a file, three levels deep, a doc comment
-    # on every package and exported name, and imports that only point down a
-    # layer. This also runs inside `go test ./...`; it is its own job so that
-    # breaking a rule shows on the pull request as a named check.
+    # on every package and exported name, imports that only point down a
+    # layer, and nothing under abi/ that imports or requires the kiln module.
+    # They cover abi/go too. This also runs inside `go test ./...`; it is its
+    # own job so that breaking a rule shows on the pull request as a named
+    # check.
     name: Repository rules
     runs-on: ubuntu-latest
     steps:
@@ -46,6 +55,9 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
+          cache-dependency-path: |
+            go.sum
+            abi/go/go.sum
       - run: go test -run TestRepository -v ./internal/repocheck
 
   test:
@@ -57,6 +69,9 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
+          cache-dependency-path: |
+            go.sum
+            abi/go/go.sum
       # protoc defines what edition 2024 means. A test compiles the same files
       # with it and with kiln, and is skipped where protoc is not installed.
       - name: Install protoc
@@ -72,3 +87,24 @@ jobs:
       - run: go test -race ./...
         env:
           KILN_NEEDS_PROTOC: "1"
+      # abi/go is the module that plugins import. It is built and tested on
+      # its own, with only what its go.mod requires, so it cannot lean on kiln.
+      - name: go test (abi/go)
+        working-directory: abi/go
+        run: |
+          go build ./...
+          go test -race ./...
+      # The Go code of the contract is generated with the protoc-gen-go that
+      # abi/go's go.mod names, so it matches the runtime that plugins get.
+      - name: The Go code of plugin.proto is current
+        working-directory: abi/go
+        run: |
+          go build -o "$RUNNER_TEMP/protoc-gen-go" google.golang.org/protobuf/cmd/protoc-gen-go
+          protoc -I ../proto --plugin=protoc-gen-go="$RUNNER_TEMP/protoc-gen-go" --go_out=. \
+            --go_opt=module=github.com/the-protobuf-project/kiln/abi/go kiln/plugin/v1/plugin.proto
+          git diff --exit-code pluginv1
+      - name: abi/go needs nothing more than its go.mod says
+        working-directory: abi/go
+        run: |
+          go mod tidy
+          git diff --exit-code go.mod go.sum
