@@ -91,8 +91,10 @@ func (p *parser) syntax(err error) {
 }
 
 // pairs calls each for every key of the mapping n that is in known, and
-// reports the others. what names the mapping in the message.
+// reports the others and the ones that are there twice, since only one of the
+// two would count. what names the mapping in the message.
 func (p *parser) pairs(n *yaml.Node, what string, known []string, each func(key string, v *yaml.Node)) {
+	seen := map[string]bool{}
 	for i := 0; i+1 < len(n.Content); i += 2 {
 		key, v := n.Content[i], n.Content[i+1]
 		found := false
@@ -105,6 +107,11 @@ func (p *parser) pairs(n *yaml.Node, what string, known []string, each func(key 
 			p.out.Report(d.WithHelp("it may hold: %s", join(known)))
 			continue
 		}
+		if seen[key.Value] {
+			p.bad(v, "%s is set twice", key.Value)
+			continue
+		}
+		seen[key.Value] = true
 		each(key.Value, v)
 	}
 }

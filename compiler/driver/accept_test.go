@@ -72,6 +72,10 @@ func TestAccept(t *testing.T) {
 		{"a resource type", "items/{item}", "things/{item}", "resource-pattern a.com/Item", "warning unused, error resource-pattern", "node: s.v1.Item}", ""},
 		{"no break", "", "", "renamed s.v1.Item.note", "warning unused", "", "machine-applicable"},
 		{"gone before", "", "", "removed s.v1.Item.gone", "warning unused", "", "machine-applicable"},
+		{"a field that clients send", "", "", "field-behavior s.v1.Item.note", "warning unused", "", "machine-applicable"},
+		// The method that takes it may be in a file that was not compared.
+		{"a message that nobody sends", "", "", "field-behavior s.v1.Report", "warning unused", "", "maybe-incorrect"},
+		{"a field that nobody sends", "", "", "field-behavior s.v1.Report.text", "warning unused", "", "maybe-incorrect"},
 		{"gone with its message", "", "", "removed s.v1.Gone", "warning unused", "", "maybe-incorrect"},
 		{"of other files", "", "", "removed other.v1.Book", "warning unused", "", ""},
 		{"twice", "string note", "string remark", "renamed s.v1.Item.note,renamed s.v1.Item.note", "warning unused, note renamed", "", "machine-applicable"},

@@ -55,6 +55,8 @@ func TestAgainstErrors(t *testing.T) {
 		{"against:\n  accept:\n    - break: removed\n      node: [a.B]\n      reason: r\n", CodeBadValue, "4:13", "must be text"},
 		{"against:\n  accept:\n    - break: removed\n      node: a.*\n      reason: r\n", CodeBadValue, "4:13", "one full name"},
 		{"against:\n  accept:\n    - break: removed\n      break: renamed\n      node: a.B\n      reason: r\n", CodeBadValue, "4:14", "set twice"},
+		{"against:\n  accept: []\n  accept: []\n", CodeBadValue, "3:11", "accept is set twice"},
+		{"against: {}\nagainst: {}\n", CodeBadValue, "2:10", "against is set twice"},
 		{"against:\n  accept:\n    - break: removed\n      node: a.B\n      why: r\n", CodeUnknownKey, "5:7", `no setting "why"`},
 	} {
 		var c diag.Collector
@@ -72,8 +74,8 @@ func TestAgainstErrors(t *testing.T) {
 	}
 }
 
-// TestDeleteAccept deletes entry 0 of each text.
-func TestDeleteAccept(t *testing.T) {
+// TestAcceptDeleter deletes entry 0 of each text.
+func TestAcceptDeleter(t *testing.T) {
 	const a, b = "    - break: removed\n      node: a.A\n      reason: r\n", "    - break: renamed\n      node: a.B\n      reason: r\n"
 	const head = "# Top.\nagainst:\n  accept:\n"
 	for _, tc := range []struct {
@@ -91,10 +93,11 @@ func TestDeleteAccept(t *testing.T) {
 		{"a comment above", head + "    # As agreed.\n" + a + b, head + "    # As agreed.\n" + b, diag.MaybeIncorrect},
 		{"brackets", "against: {accept: [{break: removed, node: a.A, reason: r}]}\n", "", 0},
 		{"braces that go on further left", head + "    - {break: removed,\n  node: a.A, reason: r}\n" + b, "", 0},
+		{"text that goes on further left", head + "    - break: removed\n      node: a.A\n      reason: \"r\n  s\"\n" + b, "", 0},
 		{"a name used elsewhere", head + "    - break: removed\n      node: &n a.A\n      reason: r\nlint: {a: *n}\n", "", 0},
 	} {
 		f := source.NewFile("kiln.yaml", []byte(tc.in))
-		s, ok := DeleteAccept(f, 0)
+		s, ok := AcceptDeleter(f)(0)
 		if ok != (tc.want != "") {
 			t.Errorf("%s: ok is %v", tc.name, ok)
 			continue

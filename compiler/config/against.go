@@ -54,8 +54,6 @@ func (p *parser) accept(item *yaml.Node) Accept {
 	seen := map[string]bool{}
 	p.pairs(item, "an accepted break", known, func(key string, v *yaml.Node) {
 		switch {
-		case seen[key]:
-			p.bad(v, "%s is set twice", key)
 		case v.Kind != yaml.ScalarNode || null(v) || strings.TrimSpace(v.Value) == "":
 			p.bad(v, "%s must be text, and not blank", key)
 		case key == "break":

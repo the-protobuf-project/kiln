@@ -53,10 +53,14 @@ func reportBreaks(breaks []compat.Break, config string, out diag.Sink) {
 // nothing to out, with the edit that deletes each where that is known to be
 // right.
 func reportUnused(unused []compat.Unused, res *Result, out diag.Sink) {
+	if len(unused) == 0 {
+		return
+	}
+	remove := config.AcceptDeleter(res.Sources.Get(res.Config.Path))
 	for _, u := range unused {
 		d := u.Diagnostic
 		if u.Delete != diag.Unspecified {
-			s, ok := config.DeleteAccept(res.Sources.Get(res.Config.Path), u.Entry)
+			s, ok := remove(u.Entry)
 			if ok {
 				s.Applicability = max(s.Applicability, u.Delete)
 				d = d.WithSuggestion(s)
