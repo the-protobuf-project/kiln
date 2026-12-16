@@ -1,0 +1,89 @@
+// Package config reads kiln.yaml.
+//
+// The file is optional and holds only what convention cannot know. kiln
+// runs the same with no file as with an empty one. What it may hold today:
+//
+//	edition: 2026            # pin the edition of the derivation rules
+//	overlay:                 # set facts without editing the protos
+//	  - match: acme.library.v1.LibraryService.Get*
+//	    set:
+//	      aip.read_only: true
+//
+// Parsing is strict: a key the file may not hold is an error that names the
+// keys it may. Every value keeps the span it was written at, so a
+// diagnostic about a setting points at its line.
+package config
+
+import (
+	"errors"
+	"io/fs"
+	"os"
+
+	"github.com/the-protobuf-project/kiln/diag"
+	"github.com/the-protobuf-project/kiln/source"
+)
+
+// Name is the file kiln looks for in the working directory.
+const Name = "kiln.yaml"
+
+// Diagnostic codes this package reports.
+const (
+	// CodeRead is reported when the file cannot be read.
+	CodeRead = "kiln::config::read"
+	// CodeSyntax is reported when the file is not valid YAML.
+	CodeSyntax = "kiln::config::syntax"
+	// CodeUnknownKey is reported for a key the file may not hold.
+	CodeUnknownKey = "kiln::config::unknown-key"
+	// CodeBadValue is reported for a value of the wrong shape.
+	CodeBadValue = "kiln::config::bad-value"
+)
+
+// File is the content of one kiln.yaml. The zero File is what kiln uses
+// when there is none.
+type File struct {
+	// Path is where the file was read from, or "" when there is none.
+	Path string
+	// Edition pins the edition of the derivation rules. Zero means the
+	// newest the binary knows.
+	Edition int
+	// Overlay lists the overlay rules in the order written.
+	Overlay []Rule
+}
+
+// Rule sets facts on the nodes a selector matches.
+type Rule struct {
+	// Match is the selector: a glob over full names, or a resource type.
+	Match     string
+	MatchSpan source.Span
+	// Set lists the facts to set, in the order written.
+	Set []Setting
+}
+
+// Setting is one fact and the value to give it.
+type Setting struct {
+	Key string
+	// Value is a bool, an int, a float64 or a string.
+	Value any
+	// Span covers the value.
+	Span source.Span
+}
+
+// Load reads the file at path. An empty path means Name in the working
+// directory, and then a missing file is not an error: Load returns the zero
+// File. The file's text is added to sources so diagnostics can show it.
+// Problems are reported to out; if there is any, Load returns false.
+func Load(path string, sources *source.Set, out diag.Sink) (*File, bool) {
+	optional := path == ""
+	if optional {
+		path = Name
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		if optional && errors.Is(err, fs.ErrNotExist) {
+			return &File{}, true
+		}
+		out.Report(diag.New(CodeRead, diag.Error, source.Span{File: path}, "cannot read the configuration: %v", err))
+		return nil, false
+	}
+	return Parse(path, data, sources, out)
+}
