@@ -29,7 +29,7 @@ func (c *compiler) tagged(a, b *view) bool {
 
 // values returns the only values that n allows, or nil.
 func (c *compiler) values(n *node) map[string]bool {
-	_, last := c.strip(n)
+	last := c.end(n)
 	if last == nil {
 		return nil
 	}
@@ -62,7 +62,7 @@ func (c *compiler) branches(d *decl, u union) {
 // branchName names the field of a branch: after the schema that it refers to,
 // its title, the value that tells it apart, or else what type it has.
 func (c *compiler) branchName(b, tag *node) string {
-	_, last := c.strip(b)
+	last := c.end(b)
 	if name, ok := c.named[last]; ok && last != nil {
 		return snake(name.name)
 	}
@@ -109,13 +109,33 @@ func (c *compiler) several(n *node, v *view, at place) typ {
 		}
 		branch := []member{{key: "type", val: &node{kind: text, text: one.name, span: n.span}}}
 		for _, m := range n.keys {
-			if m.key != "type" && m.key != "title" && m.key != "description" {
-				branch = append(branch, m)
+			switch m.key {
+			case "type", "title", "description":
+				continue
+			case "enum", "const":
+				m = valuesOf(m, one.is) // 1 is no value of the branch of strings
 			}
+			branch = append(branch, m)
 		}
 		u.val.list = append(u.val.list, newObject(n.span, branch))
 	}
 	return c.message(n, &view{unions: []union{u}}, at)
+}
+
+// valuesOf returns the enum or the const m as an enum of the values that are
+// of the types is.
+func valuesOf(m member, is kinds) member {
+	all := m.val.list
+	if m.key == "const" {
+		all = []*node{m.val}
+	}
+	out := &node{kind: list, span: m.val.span}
+	for _, value := range all {
+		if kindOf(value)&is != 0 {
+			out.list = append(out.list, value)
+		}
+	}
+	return member{key: "enum", at: m.at, span: m.span, val: out}
 }
 
 // enum returns the enum of the strings in values.

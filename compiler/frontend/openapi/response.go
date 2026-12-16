@@ -79,6 +79,10 @@ func (c *compiler) base(d *doc, item, op *node) string {
 			}
 			c.unused(servers[0], "a server", serverKeys)
 			_, path := server(servers[0])
+			if strings.Contains(path, "{") {
+				c.rep.drop(servers[0].get("url").span, "a path of a server with a variable that has no default")
+				return ""
+			}
 			return path
 		}
 	}
@@ -101,9 +105,16 @@ func (c *compiler) host(d *doc) string {
 }
 
 // server splits the URL of a server into its host and its path. The path has
-// no slash at the end, since those of the operations start with one.
+// no slash at the end, since those of the operations start with one. A
+// variable is its default, which OpenAPI demands: in the HTTP rule it would be
+// taken for a field.
 func server(n *node) (host, path string) {
 	at := n.str("url")
+	for _, v := range n.get("variables").members() {
+		if value := v.val.get("default"); value != nil && value.kind != object && value.kind != list {
+			at = strings.ReplaceAll(at, "{"+v.key+"}", value.text)
+		}
+	}
 	if _, rest, absolute := strings.Cut(at, "://"); absolute {
 		host, path, _ = strings.Cut(rest, "/")
 		path = "/" + path

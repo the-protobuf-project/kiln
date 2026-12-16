@@ -112,8 +112,24 @@ func only(n *node) *node {
 	return found
 }
 
+// end returns what strip comes to from n. It is kept, so that a long chain of
+// schemas that each stand for the next is followed once and not once for each.
+func (c *compiler) end(n *node) *node {
+	if last, ok := c.ends[n]; ok {
+		return last
+	}
+	chain, last := c.strip(n)
+	for _, one := range chain {
+		c.ends[one] = last
+	}
+	return last
+}
+
 // typeOf returns the type of the schema n, which is written at the place at.
 func (c *compiler) typeOf(n *node, at place) typ {
+	if t, done := c.types[n]; done {
+		return t // also of every schema on the way to the one it stands for
+	}
 	chain, last := c.strip(n)
 	if last == nil {
 		return wellKnown(anyValue)
@@ -138,7 +154,7 @@ func (c *compiler) typeOf(n *node, at place) typ {
 // in a map, and in a oneof. A list or a map then gets a message around it. So
 // does a list that is being worked out, which is one that holds itself.
 func (c *compiler) single(n *node, at place) typ {
-	_, last := c.strip(n)
+	last := c.end(n)
 	if last == nil {
 		return wellKnown(anyValue)
 	}

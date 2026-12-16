@@ -1,6 +1,7 @@
 package openapi
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"unicode/utf8"
@@ -26,12 +27,17 @@ func readJSON(f *source.File, rep *report) *node {
 		rep.errorf(CodeSyntax, source.Span{File: f.Path}, "the file is not UTF-8 text")
 		return nil
 	}
+	// Editors on Windows often start a file with a byte order mark, which
+	// YAML allows and JSON may skip. Spans still count it.
+	if bytes.HasPrefix(f.Content, bom) {
+		r.i = len(bom)
+	}
 	var all json.RawMessage
-	if err := json.Unmarshal(f.Content, &all); err != nil {
+	if err := json.Unmarshal(f.Content[r.i:], &all); err != nil {
 		at := len(r.src)
 		var syntax *json.SyntaxError
 		if errors.As(err, &syntax) {
-			at = min(max(int(syntax.Offset)-1, 0), at)
+			at = min(max(r.i+int(syntax.Offset)-1, 0), at)
 		}
 		rep.errorf(CodeSyntax, r.span(at, min(at+1, len(r.src))), "this is not valid JSON: %v", err)
 		return nil
@@ -42,6 +48,9 @@ func readJSON(f *source.File, rep *report) *node {
 	}
 	return n
 }
+
+// bom is the byte order mark of UTF-8.
+var bom = []byte("\xef\xbb\xbf")
 
 // span returns the span between two offsets.
 func (r *jsonReader) span(from, to int) source.Span {
