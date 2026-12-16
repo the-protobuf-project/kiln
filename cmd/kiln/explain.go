@@ -5,46 +5,40 @@ import (
 	"io"
 	"strings"
 
-	"github.com/spf13/cobra"
-
 	"github.com/the-protobuf-project/kiln/driver"
 	"github.com/the-protobuf-project/kiln/fact"
 	"github.com/the-protobuf-project/kiln/ir"
 )
 
-// newExplain returns the "kiln explain" command group.
-func newExplain() *cobra.Command {
-	cmd := &cobra.Command{Use: "explain", Short: "Say why kiln decided what it did"}
-	cmd.AddCommand(newExplainFact())
-	return cmd
+// question is what --explain asks: a fact key and the node it is about.
+type question struct{ key, node string }
+
+// parseQuestion reads the --explain value, KEY@NODE. An empty value asks
+// nothing.
+func parseQuestion(v string) (question, error) {
+	if v == "" {
+		return question{}, nil
+	}
+	key, node, _ := strings.Cut(v, "@")
+	if key == "" || node == "" {
+		return question{}, fmt.Errorf("--explain takes KEY@NODE, such as aip.read_only@acme.library.v1.LibraryService.GetBook; --print=fact-keys lists the keys")
+	}
+	return question{key, node}, nil
 }
 
-// newExplainFact returns "kiln explain fact".
-func newExplainFact() *cobra.Command {
-	cmd := &cobra.Command{
-		Use:   "fact KEY NODE [paths...]",
-		Short: "Print a fact of a node, which step answered it, and what it read",
-		Long: "Print a fact of a node, which step answered it, and what it read.\n\n" +
-			"KEY is a fact key such as aip.read_only. NODE is the full name of a message,\n" +
-			"field, enum, service or method, a resource type, or the path of a file.",
-		Args: cobra.MinimumNArgs(2),
+// answer prints the fact q asks about. The node is the full name of a
+// declaration, a resource type, or the path of a file.
+func (q question) answer(w io.Writer, res *driver.Result) error {
+	r, ok := find(res.Module, q.node)
+	if !ok {
+		return fmt.Errorf("no node named %q", q.node)
 	}
-	includes := includeFlag(cmd)
-	cmd.RunE = func(cmd *cobra.Command, args []string) error {
-		return build(cmd, args[2:], *includes, func(res *driver.Result) error {
-			r, ok := find(res.Module, args[1])
-			if !ok {
-				return fmt.Errorf("no node named %q", args[1])
-			}
-			info, ok := res.Facts.Explain(args[0], r)
-			if !ok {
-				return fmt.Errorf("no fact key %q; the keys are: %s", args[0], strings.Join(res.Facts.Keys(), ", "))
-			}
-			explain(cmd.OutOrStdout(), res.Module, info)
-			return nil
-		})
+	info, ok := res.Facts.Explain(q.key, r)
+	if !ok {
+		return fmt.Errorf("no fact key %q; --print=fact-keys lists them", q.key)
 	}
-	return cmd
+	explain(w, res.Module, info)
+	return nil
 }
 
 // find looks name up as a declaration, then a resource type, then a file.

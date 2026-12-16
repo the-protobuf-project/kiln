@@ -1,0 +1,11 @@
+overlay:
+  - match: acme.library.v1.LibraryService.GetBook
+    set:
+      aip.read_only: false
+      aip.method_class: custom
+  - match: acme.library.v1.**
+    set:
+      aip.read_only: true
+  - match: acme.library.v1.Nothing
+    set:
+      aip.stored: true

@@ -1,0 +1,4 @@
+overlay:
+  - match: acme.library.v1.LibraryService.Get*
+    set:
+      aip.read_only: false

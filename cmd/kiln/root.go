@@ -5,17 +5,26 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strings"
 
 	"github.com/spf13/cobra"
 
-	"github.com/the-protobuf-project/kiln/diag"
-	"github.com/the-protobuf-project/kiln/diag/render"
 	"github.com/the-protobuf-project/kiln/driver"
-	"github.com/the-protobuf-project/kiln/source"
 )
 
-// version is what kiln version prints. Releases set it at link time.
+// version is what kiln --version prints. Releases set it at link time.
 var version = "0.0.0-dev"
+
+// options holds the values of the flags.
+type options struct {
+	includes []string
+	config   string
+	edition  int
+	emit     []string
+	deps     bool
+	explain  string
+	print    string
+}
 
 // run executes kiln with args and returns its exit code.
 func run(args []string, stdout, stderr io.Writer) int {
@@ -35,50 +44,47 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 }
 
-// newRoot returns the kiln command with every subcommand attached.
+// newRoot returns the kiln command. There are no subcommands: everything
+// that is one compile is a flag on it.
 func newRoot() *cobra.Command {
+	var o options
 	root := &cobra.Command{
-		Use:           "kiln",
-		Short:         "A compiler for protobuf APIs",
+		Use:   "kiln [flags] [paths...]",
+		Short: "A compiler for protobuf APIs",
+		Long: "kiln compiles the protos under the paths (default: the current directory)\n" +
+			"and prints what is wrong with them. Flags say what else to produce.",
+		Args:          cobra.ArbitraryArgs,
+		Version:       version,
 		SilenceUsage:  true,
 		SilenceErrors: true,
-	}
-	root.AddCommand(newIR(), newExplain(), &cobra.Command{
-		Use:   "version",
-		Short: "Print the version",
-		Args:  cobra.NoArgs,
-		Run: func(cmd *cobra.Command, _ []string) {
-			fmt.Fprintln(cmd.OutOrStdout(), "kiln", version)
+		RunE: func(cmd *cobra.Command, paths []string) error {
+			if o.print != "" {
+				return printInfo(cmd.OutOrStdout(), o.print)
+			}
+			return compile(cmd, paths, o)
 		},
-	})
+	}
+	root.SetVersionTemplate("kiln {{.Version}}\n")
+	f := root.Flags()
+	f.SortFlags = false
+	f.StringSliceVar(&o.emit, "emit", nil, "what to produce, as KIND or KIND=FILE (repeatable): "+strings.Join(emitKinds(), ", "))
+	f.BoolVar(&o.deps, "deps", false, "with --emit=ir, also print the files the inputs import")
+	f.StringVar(&o.explain, "explain", "", "explain a fact of a node, as KEY@NODE")
+	f.StringVar(&o.print, "print", "", "print information and compile nothing: fact-keys")
+	f.StringSliceVarP(&o.includes, "include", "I", nil, "directory to resolve imports against (repeatable)")
+	f.IntVar(&o.edition, "edition", 0, "edition of the derivation rules (default: kiln.yaml's, else the newest)")
+	f.StringVar(&o.config, "config", "", "configuration file (default: kiln.yaml in the current directory, if any)")
+	f.BoolP("version", "V", false, "print the version")
 	return root
 }
 
-// build loads the protos under paths, calls use with the result when the
-// build succeeded, and then prints every diagnostic, including the ones use
-// caused, to the command's stderr. With no paths it loads the current
-// directory.
-func build(cmd *cobra.Command, paths, includes []string, use func(*driver.Result) error) error {
-	if len(paths) == 0 {
-		paths = []string{"."}
+// printInfo answers --print.
+func printInfo(w io.Writer, what string) error {
+	if what != "fact-keys" {
+		return fmt.Errorf("--print does not know %q; it knows: fact-keys", what)
 	}
-	var found diag.Collector
-	res, err := driver.Load(cmd.Context(), driver.Options{Inputs: paths, ImportPaths: includes}, &found)
-	if err == nil {
-		err = use(res)
+	for _, key := range driver.FactKeys() {
+		fmt.Fprintln(w, key)
 	}
-	if rerr := report(cmd.ErrOrStderr(), res.Sources, found.All()); rerr != nil {
-		return rerr
-	}
-	return err
-}
-
-// includeFlag adds the -I flag to cmd and returns where its values land.
-func includeFlag(cmd *cobra.Command) *[]string {
-	return cmd.Flags().StringSliceP("include", "I", nil, "directory to resolve imports against (repeatable)")
-}
-
-// report renders ds to w, in colour when w is a terminal that wants it.
-func report(w io.Writer, set *source.Set, ds []diag.Diagnostic) error {
-	return render.Write(w, set, ds, render.Options{Color: render.UseColor(w)})
+	return nil
 }
