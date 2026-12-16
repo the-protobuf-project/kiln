@@ -15,6 +15,7 @@ import (
 //
 // A new package must be added here before it will pass.
 var layers = map[string]int{
+	"abi":                  0,  // the plugin contract and helpers, a module of its own; see abi.go
 	"internal":             0,  // helpers that depend on nothing else in the module
 	"compiler/source":      0,  // files, positions, spans
 	"compiler/diag":        1,  // diagnostics, suggestions, edits, sinks
@@ -65,6 +66,9 @@ func layerOf(dir string) (int, bool) {
 // importProblem returns why the package at from may not import the package
 // at to, or "" when it may.
 func importProblem(from, to string) string {
+	if msg := abiProblem(from, to); msg != "" {
+		return msg
+	}
 	lf, okFrom := layerOf(from)
 	lt, okTo := layerOf(to)
 	if !okFrom || !okTo {
