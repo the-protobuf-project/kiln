@@ -41,7 +41,7 @@ file api.yaml
     value COLOR_GREEN 362079172 json=green
     value COLOR_BLUE 518713268 json=blue
 ---
-api.yaml:22:5-22:10 note openapi::dropped: the API graph has no place for the name of a schema that is no object and no enum, so that its users hold what it stands for
+api.yaml:22:5-22:10 note openapi::dropped: the API graph has no place for the name of a schema that becomes no message and no enum, so that its users hold what it stands for
 api.yaml:24:7-24:12 warning openapi::unsupported: the branches of this anyOf cannot be told apart
   note: the API graph has any value here
 api.yaml:47:15-47:27 note openapi::dropped: the API graph has no place for null as something else than a value that is not there

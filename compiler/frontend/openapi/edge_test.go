@@ -59,6 +59,16 @@ func TestServerVariables(t *testing.T) {
 	}
 }
 
+// TestStructName checks what is said of the name of an object without
+// properties, which is a Struct: it is an object, so the note must not say
+// that it is none.
+func TestStructName(t *testing.T) {
+	_, diags, err := compileText(t, "api.yaml", "openapi: 3.1.0\ninfo: {title: T, version: '1'}\ncomponents: {schemas: {Bag: {type: object}}}\n")
+	if err != nil || len(diags) != 1 || !strings.Contains(diags[0].Message, "becomes no message and no enum") {
+		t.Errorf("%v %v", err, diags)
+	}
+}
+
 // TestLongChain compiles schemas that each stand for the next. Following the
 // chain anew from each of them took minutes.
 func TestLongChain(t *testing.T) {
