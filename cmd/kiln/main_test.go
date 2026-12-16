@@ -3,6 +3,8 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -14,8 +16,8 @@ func kiln(args ...string) (code int, stdout, stderr string) {
 	return code, out.String(), errs.String()
 }
 
-func TestIRDumpText(t *testing.T) {
-	code, out, errs := kiln("ir", "dump", "testdata/library")
+func TestEmitIRText(t *testing.T) {
+	code, out, errs := kiln("--emit=ir", "testdata/library")
 	if code != 0 {
 		t.Fatalf("exit %d, stderr:\n%s", code, errs)
 	}
@@ -36,7 +38,7 @@ func TestIRDumpText(t *testing.T) {
 	if strings.Contains(out, "file google/") {
 		t.Error("imported files are printed without --deps")
 	}
-	if _, all, _ := kiln("ir", "dump", "--deps", "testdata/library"); !strings.Contains(all, "file google/api/http.proto\n") {
+	if _, all, _ := kiln("--emit=ir", "--deps", "testdata/library"); !strings.Contains(all, "file google/api/http.proto\n") {
 		t.Error("--deps does not print imported files")
 	}
 	if t.Failed() {
@@ -44,8 +46,8 @@ func TestIRDumpText(t *testing.T) {
 	}
 }
 
-func TestIRDumpJSON(t *testing.T) {
-	code, out, errs := kiln("ir", "dump", "--format", "json", "testdata/library")
+func TestEmitIRJSON(t *testing.T) {
+	code, out, errs := kiln("--emit=ir-json", "testdata/library")
 	if code != 0 {
 		t.Fatalf("exit %d, stderr:\n%s", code, errs)
 	}
@@ -65,7 +67,7 @@ func TestIRDumpJSON(t *testing.T) {
 }
 
 func TestBrokenInput(t *testing.T) {
-	code, out, errs := kiln("ir", "dump", "testdata/broken")
+	code, out, errs := kiln("--emit=ir", "testdata/broken")
 	if code != 1 || out != "" {
 		t.Fatalf("exit %d, stdout %q", code, out)
 	}
@@ -76,9 +78,11 @@ func TestBrokenInput(t *testing.T) {
 
 func TestUsageErrors(t *testing.T) {
 	for _, args := range [][]string{
-		{"ir", "dump", "--format", "xml"},
-		{"ir", "dump", "--level", "l2"},
-		{"nonsense"},
+		{"--emit=llvm"},
+		{"--emit=ir="},
+		{"--print=nonsense"},
+		{"--explain=aip.read_only"},
+		{"--nonsense"},
 	} {
 		if code, _, errs := kiln(args...); code != 2 || !strings.HasPrefix(errs, "kiln: ") {
 			t.Errorf("%v: exit %d, stderr %q", args, code, errs)
@@ -87,7 +91,28 @@ func TestUsageErrors(t *testing.T) {
 }
 
 func TestVersion(t *testing.T) {
-	if code, out, _ := kiln("version"); code != 0 || out != "kiln "+version+"\n" {
+	if code, out, _ := kiln("--version"); code != 0 || out != "kiln "+version+"\n" {
 		t.Fatalf("exit %d, out %q", code, out)
+	}
+}
+
+func TestCheckIsQuiet(t *testing.T) {
+	if code, out, errs := kiln("testdata/library"); code != 0 || out != "" || errs != "" {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, out, errs)
+	}
+	if code, _, errs := kiln("testdata/missing"); code != 1 || !strings.Contains(errs, "error[proto::input]") {
+		t.Fatalf("a path that does not exist: exit %d, stderr %q", code, errs)
+	}
+}
+
+func TestEmitToFile(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "api.ir")
+	code, out, errs := kiln("--emit=ir="+path, "testdata/library")
+	if code != 0 || out != "" {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, out, errs)
+	}
+	_, want, _ := kiln("--emit=ir", "testdata/library")
+	if got, err := os.ReadFile(path); err != nil || string(got) != want {
+		t.Fatalf("the file differs from stdout: %v\n%s", err, got)
 	}
 }

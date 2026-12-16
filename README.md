@@ -9,10 +9,11 @@
   Many sources in, one intermediate representation, many targets out.
 </p>
 
-> **Status: milestone 1 of 7.** The front end, the level 1 IR and its text form
-> are written, and `kiln ir dump` prints the IR of a proto tree. Facts, lint,
-> plugins and everything else on this page are designed but not built, and
-> there is no release to install yet. To try it: `go run ./cmd/kiln ir dump <dir>`.
+> **Status: milestone 2 of 7, in progress.** `kiln` compiles protos, reports
+> syntax and link errors, prints the IR with `--emit=ir`, and explains facts with
+> `--explain`. Lint, `--fix`, plugins, `view` and everything else on this page
+> are designed but not built, and there is no release to install yet. To try
+> it: `go run ./cmd/kiln --emit=ir <dir>`.
 
 kiln is part of [The Protobuf Project](https://github.com/the-protobuf-project).
 The project's mark is one pill fanning out into three: one `.proto` becomes many
@@ -52,14 +53,18 @@ on its own schedule. kiln replaces that with one compiler.
 ## What you type
 
 ```console
-$ kiln lint                     # AIP lint, rustc-style output
-$ kiln lint --fix               # apply the fixes that are safe
-$ kiln build store mcp cli      # run plugins; no config file needed
-$ kiln explain fact aip.read_only acme.library.v1.LibraryService.GetBook
-$ kiln ir dump --format=json    # see exactly what kiln understood
-$ kiln view                     # the same thing as an interactive graph
-$ kiln breaking --against=main  # what this change breaks
+$ kiln                            # check: errors and AIP lint, rustc-style
+$ kiln --fix                      # apply the fixes that are safe
+$ kiln --emit=store,mcp,cli       # run plugins; no config file needed
+$ kiln --emit=ir                  # see exactly what kiln understood
+$ kiln --explain=aip.read_only@acme.library.v1.LibraryService.GetBook
+$ kiln --against=main             # what this change breaks
 ```
+
+It is one command, in the manner of `rustc`: protos go in, and flags say what
+comes out. Only what is not a compile gets a subcommand: `kiln view` (the IR as
+an interactive graph), `kiln serve` (a mock of the API), `kiln lsp` (the
+editor) and `kiln new` (scaffold a plugin or a runtime).
 
 kiln runs with zero configuration. It finds protos through `buf.yaml` or the
 working directory, reads Go paths from `go.mod`, and runs every lint rule at its
@@ -116,7 +121,7 @@ rpc GetBook(GetBookRequest) returns (Book) {
 }
 ```
 
-Every answer records where it came from. `kiln explain fact` prints the value,
+Every answer records where it came from. `kiln --explain` prints the value,
 the step that produced it, and the rule id.
 
 ## Lint that fixes
@@ -136,7 +141,7 @@ warning[kiln::redundant-annotation]: option restates what kiln derives
    |
    = note: aip.read_only = true by rule aip/read-only-from-class
 help: delete the option
-   = fix: machine-applicable. Run kiln lint --fix
+   = fix: machine-applicable. Run kiln --fix
 ```
 
 Each fix states how safe it is. Only the safe ones are applied automatically,
@@ -148,7 +153,7 @@ and no file is written until the result has been compiled again.
 
 | Applicability | Meaning | Applied by |
 | --- | --- | --- |
-| machine-applicable | Output is unchanged, or the edit has no side effect | `kiln lint --fix` |
+| machine-applicable | Output is unchanged, or the edit has no side effect | `kiln --fix` |
 | maybe-incorrect | Right for the rule, but changes a name someone may depend on | `--fix=unsafe`, or one click in the editor |
 | has-placeholders | A person must write part of it, such as a comment | The editor, as a template |
 
@@ -222,13 +227,13 @@ name has a doc comment.
 
 | | Delivers | You can run |
 | --- | --- | --- |
-| M1 | Sources, diagnostics, the API graph, the proto front end, text IR | `kiln ir dump` |
-| M2 | Facts, the AIP catalogue, optional config, overlay | `kiln explain fact`, `kiln view` |
-| M3 | Lint driver, the upstream AIP rules, native rules with fixes | `kiln lint --fix` |
-| M4 | Plugin SDK, protoc shim, caches; http and streams migrated; the CLI generator | `kiln build` |
-| M5 | Dialects; store, service and mcp migrated; breaking-change checks | `kiln breaking` |
+| M1 | Sources, diagnostics, the API graph, the proto front end, text IR | `kiln --emit=ir` |
+| M2 | Facts, the AIP catalogue, optional config, overlay | `kiln --explain`, `kiln view` |
+| M3 | Lint driver, the upstream AIP rules, native rules with fixes | `kiln --fix` |
+| M4 | Plugin SDK, protoc shim, caches; http and streams migrated; the CLI generator | `kiln --emit=http,streams,cli` |
+| M5 | Dialects; store, service and mcp migrated; breaking-change checks | `kiln --against` |
 | M6 | Intents (Dart, Swift, Kotlin), embedded C and C++, Rust and TypeScript SDKs | `kiln lsp` |
-| M7 | On-site deployment bundle, client SDKs, OpenAPI and GraphQL front ends | `kiln bundle` |
+| M7 | On-site deployment bundle, client SDKs, OpenAPI and GraphQL front ends | `kiln --emit=bundle` |
 
 ## License
 

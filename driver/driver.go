@@ -1,5 +1,6 @@
 // Package driver runs the compiler's stages in order: front end, then the
-// level 1 builder, then a fact table with the standard keys registered. It
+// level 1 builder, then a fact table with the standard keys registered and the
+// overlay rules of kiln.yaml applied. It
 // is the one place that knows the whole pipeline; the
 // command line, and later the language server and the viewer, call it
 // rather than the stages.
@@ -10,11 +11,13 @@ import (
 	"errors"
 
 	"github.com/the-protobuf-project/kiln/aip"
+	"github.com/the-protobuf-project/kiln/config"
 	"github.com/the-protobuf-project/kiln/diag"
 	"github.com/the-protobuf-project/kiln/fact"
 	"github.com/the-protobuf-project/kiln/frontend/proto"
 	"github.com/the-protobuf-project/kiln/ir"
 	"github.com/the-protobuf-project/kiln/ir/build"
+	"github.com/the-protobuf-project/kiln/overlay"
 	"github.com/the-protobuf-project/kiln/source"
 )
 
@@ -29,6 +32,12 @@ type Options struct {
 	// ImportPaths are the directories imports are resolved against. When
 	// empty, the directories of the inputs are used.
 	ImportPaths []string
+	// Config is the path of the configuration file. Empty means kiln.yaml
+	// in the working directory, if there is one.
+	Config string
+	// Edition selects the derivation rules. Zero means the configuration's
+	// edition, or the newest when that has none.
+	Edition int
 }
 
 // Result is what Load produced.
@@ -61,6 +70,10 @@ func Load(ctx context.Context, opts Options, out diag.Sink) (*Result, error) {
 	})
 	compiled, err := proto.Compile(ctx, proto.Options{Inputs: opts.Inputs, ImportPaths: opts.ImportPaths}, sink)
 	res := &Result{Sources: compiled.Sources}
+	cfg, ok := config.Load(opts.Config, res.Sources, sink)
+	if !ok {
+		return res, ErrFailed
+	}
 	if err != nil {
 		if errors.Is(err, proto.ErrFailed) {
 			return res, ErrFailed
@@ -72,12 +85,38 @@ func Load(ctx context.Context, opts Options, out diag.Sink) (*Result, error) {
 		return res, ErrFailed
 	}
 	res.Module = m
-	res.Facts = fact.NewTable(m, out, 0)
+	edition := cfg.Edition
+	if opts.Edition != 0 {
+		edition = opts.Edition
+	}
+	res.Facts = fact.NewTable(m, out, edition)
 	aip.Register(res.Facts)
+	overlay.Apply(res.Facts, rules(cfg), sink)
+	if failed {
+		return &Result{Sources: res.Sources}, ErrFailed
+	}
 	for _, f := range compiled.Files {
 		if r, ok := m.FileByPath(f.Path()); ok {
 			res.Roots = append(res.Roots, ir.FileID(r.Index))
 		}
 	}
 	return res, nil
+}
+
+// FactKeys returns the ids of the standard fact keys, sorted.
+func FactKeys() []string {
+	t := fact.NewTable(&ir.Module{}, nil, 0)
+	aip.Register(t)
+	return t.Keys()
+}
+
+// rules flattens the overlay section of cfg into one rule per fact.
+func rules(cfg *config.File) []overlay.Rule {
+	var out []overlay.Rule
+	for _, r := range cfg.Overlay {
+		for _, s := range r.Set {
+			out = append(out, overlay.Rule{Match: r.Match, MatchSpan: r.MatchSpan, Key: s.Key, Value: s.Value, Span: s.Span})
+		}
+	}
+	return out
 }
