@@ -10,18 +10,17 @@ import (
 	"bytes"
 	"encoding/json"
 
+	"github.com/the-protobuf-project/kiln/abi/go/irv1"
 	"github.com/the-protobuf-project/kiln/compiler/ir"
 )
 
 // Version names the format that JSON writes. Within one version, members are
 // only added; changing or removing one makes a new version.
-const Version = "kiln.ir.v1"
-
-// document is the whole output.
-type document struct {
-	Version string `json:"version"`
-	Files   []file `json:"files"`
-}
+//
+// The types of the format are in package irv1 of the abi module, which
+// plugins import, so kiln and its plugins share one definition. docs/ir.md
+// describes each member, and a test checks that it does.
+const Version = irv1.Version
 
 // JSON returns the files of m as JSON, in module order: those in files, or
 // all when files is nil. The same module gives the same bytes.
@@ -31,7 +30,7 @@ func JSON(m *ir.Module, files []ir.FileID) ([]byte, error) {
 		want[f] = true
 	}
 	w := writer{m: m}
-	doc := document{Version: Version, Files: []file{}}
+	doc := irv1.Document{Version: Version, Files: []irv1.File{}}
 	for i := range m.Files {
 		if files == nil || want[ir.FileID(i)] {
 			doc.Files = append(doc.Files, w.file(&m.Files[i]))
@@ -53,18 +52,18 @@ type writer struct {
 }
 
 // file returns f with everything declared in it.
-func (w writer) file(f *ir.File) file {
+func (w writer) file(f *ir.File) irv1.File {
 	w.in = f.File
-	out := file{node: w.node(&f.Node), Package: f.Package, Syntax: f.Syntax, Edition: f.Edition}
+	out := irv1.File{Node: w.node(&f.Node), Package: f.Package, Syntax: f.Syntax, Edition: f.Edition}
 	public := map[ir.FileID]bool{}
 	for _, id := range f.Public {
 		public[id] = true
 	}
 	for _, id := range f.Imports {
-		out.Imports = append(out.Imports, fileImport{Path: w.m.Files[id].Name, Public: public[id]})
+		out.Imports = append(out.Imports, irv1.FileImport{Path: w.m.Files[id].Name, Public: public[id]})
 	}
 	for _, id := range f.OptionImports {
-		out.Imports = append(out.Imports, fileImport{Path: w.m.Files[id].Name, Option: true})
+		out.Imports = append(out.Imports, irv1.FileImport{Path: w.m.Files[id].Name, Option: true})
 	}
 	out.Messages = each(f.Messages, w.message)
 	out.Enums = each(f.Enums, w.enum)

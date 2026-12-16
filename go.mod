@@ -8,6 +8,7 @@ require (
 	github.com/googleapis/api-linter/v2 v2.4.1
 	github.com/jhump/protoreflect/v2 v2.0.1
 	github.com/spf13/cobra v1.10.2
+	github.com/the-protobuf-project/kiln/abi/go v0.0.0
 	google.golang.org/genproto v0.0.0-20261214173527-5f09e1c32006
 	google.golang.org/genproto/googleapis/api v0.0.0-20261214173527-5f09e1c32006
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261214173527-5f09e1c32006
@@ -36,3 +37,7 @@ require (
 	golang.org/x/text v0.44.0 // indirect
 	google.golang.org/grpc v1.85.0 // indirect
 )
+
+// abi/go is in this repository. kiln is built with the copy here, so the two
+// always agree.
+replace github.com/the-protobuf-project/kiln/abi/go => ./abi/go

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/the-protobuf-project/kiln/abi/go/irv1"
 	"github.com/the-protobuf-project/kiln/compiler/diag"
 	"github.com/the-protobuf-project/kiln/compiler/ir"
 	"github.com/the-protobuf-project/kiln/compiler/ir/text"
@@ -82,7 +83,7 @@ func TestJSON(t *testing.T) {
 	if err != nil || string(got) != string(want) {
 		t.Errorf("%v, -update rewrites the file; got:\n%s", err, got)
 	}
-	var all document
+	var all irv1.Document
 	if data, err := JSON(m, nil); err != nil || json.Unmarshal(data, &all) != nil || len(all.Files) != 2 {
 		t.Errorf("without a list of files: %d files, %v", len(all.Files), err)
 	}
@@ -107,7 +108,8 @@ func TestDocumented(t *testing.T) {
 			return
 		}
 		seen[typ] = true
-		name := strings.ToUpper(typ.Name()[:1]) + typ.Name()[1:]
+		// docs/ir.md writes HttpRule where Go writes HTTPRule.
+		name := strings.Replace(typ.Name(), "HTTP", "Http", 1)
 		_, body, ok := strings.Cut(string(data), "\ninterface "+name+" ")
 		body, _, _ = strings.Cut(body, "\n}")
 		if !ok {
@@ -125,5 +127,5 @@ func TestDocumented(t *testing.T) {
 			}
 		}
 	}
-	visit(reflect.TypeFor[document]())
+	visit(reflect.TypeFor[irv1.Document]())
 }
