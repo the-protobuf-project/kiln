@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"io"
 
 	"github.com/spf13/cobra"
@@ -11,33 +12,54 @@ import (
 	"github.com/the-protobuf-project/kiln/compiler/source"
 )
 
-// compile loads the protos under paths, answers --explain, writes every
-// --emit, and prints the diagnostics to stderr. Nothing is emitted when
-// loading reported an error.
+// compile loads and lints the protos under paths, fixes them, answers --explain, writes every
+// --emit, and prints the diagnostics to stderr. Nothing is emitted when an
+// error was reported.
 func compile(cmd *cobra.Command, paths []string, o options) error {
 	outputs, err := parseEmits(o.emit, o.codegen)
 	if err != nil {
 		return err
 	}
+	if explainRule(cmd.OutOrStdout(), o.explain) {
+		return nil
+	}
 	question, err := parseQuestion(o.explain)
 	if err != nil {
 		return err
 	}
+	write, ok := formats[o.format]
+	if !ok {
+		return fmt.Errorf("--error-format does not know %q; it knows: human, json, sarif", o.format)
+	}
 	if len(paths) == 0 {
 		paths = []string{"."}
 	}
+	opts := driver.Options{Inputs: paths, ImportPaths: o.includes, Config: o.config, Edition: o.edition}
+	deny, strict := denied(o.deny)
+	if o.fix != "" {
+		if err := applyFixes(cmd, opts, deny, o); err != nil {
+			return err
+		}
+	}
 	var found diag.Collector
-	res, err := driver.Load(cmd.Context(), driver.Options{
-		Inputs: paths, ImportPaths: o.includes, Config: o.config, Edition: o.edition,
-	}, &found)
+	sink := diag.SinkFunc(func(d diag.Diagnostic) {
+		if strict && d.Severity == diag.Warning {
+			d.Severity = diag.Error
+		}
+		found.Report(d)
+	})
+	res, err := driver.Load(cmd.Context(), opts, sink)
+	if err == nil && question.key == "" {
+		err = driver.Lint(res, deny, sink)
+	}
 	if err == nil {
 		err = produceAll(cmd, res, question, outputs, o.deps, &found)
 	}
-	if rerr := report(cmd.ErrOrStderr(), res.Sources, found.All()); rerr != nil {
+	if rerr := write(cmd.ErrOrStderr(), res.Sources, found.All()); rerr != nil {
 		return rerr
 	}
 	if err == nil && found.HasErrors() {
-		return driver.ErrFailed // a fact reported an error while it was asked for
+		return driver.ErrFailed
 	}
 	return err
 }
@@ -59,12 +81,19 @@ func produceAll(cmd *cobra.Command, res *driver.Result, q question, outputs []ou
 		files = append(files, made...)
 	}
 	if found.HasErrors() {
-		return driver.ErrFailed // a fact reported an error while it was asked for
+		return driver.ErrFailed
 	}
 	return writeAll(cmd.OutOrStdout(), files)
 }
 
-// report renders ds to w, in colour when w is a terminal that wants it.
-func report(w io.Writer, set *source.Set, ds []diag.Diagnostic) error {
-	return render.Write(w, set, ds, render.Options{Color: render.UseColor(w)})
+// formats holds the ways to print diagnostics, by the name --error-format
+// takes.
+var formats = map[string]func(w io.Writer, set *source.Set, ds []diag.Diagnostic) error{
+	"human": func(w io.Writer, set *source.Set, ds []diag.Diagnostic) error {
+		return render.Write(w, set, ds, render.Options{Color: render.UseColor(w)})
+	},
+	"json": render.WriteJSON,
+	"sarif": func(w io.Writer, set *source.Set, ds []diag.Diagnostic) error {
+		return render.WriteSARIF(w, set, ds, version)
+	},
 }

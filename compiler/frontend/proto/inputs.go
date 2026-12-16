@@ -16,13 +16,15 @@ import (
 type inputs struct {
 	roots []string
 	files []string // sorted, unique, slash-separated
+	// replace holds text to use instead of what is on disk, by path.
+	replace map[string][]byte
 }
 
 // resolveInputs expands directories, picks the import roots and names every
 // requested file relative to a root. Problems are reported to rep under
 // CodeInput and the offending input is left out.
 func resolveInputs(opts Options, rep *report) inputs {
-	var in inputs
+	in := inputs{replace: opts.Replace}
 	var found []string // absolute paths of the requested files
 	implicit := len(opts.ImportPaths) == 0
 	for _, p := range opts.ImportPaths {

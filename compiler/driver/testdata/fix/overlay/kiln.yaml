@@ -1,0 +1,9 @@
+# The comment stays.
+overlay:
+  - match: acme.tidy.v1.Vault.password
+    set:
+      aip.sensitive: true # says it twice
+      aip.required: true
+  - match: acme.tidy.v1.Vault.note
+    set:
+      aip.sensitive: true

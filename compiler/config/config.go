@@ -8,6 +8,8 @@
 //	  - match: acme.library.v1.LibraryService.Get*
 //	    set:
 //	      aip.read_only: true
+//	lint:                    # raise the level of a lint rule
+//	  core::0192::has-comments: deny
 //
 // Parsing is strict: a key the file may not hold is an error that names the
 // keys it may. Every value keeps the span it was written at, so a
@@ -48,6 +50,8 @@ type File struct {
 	Edition int
 	// Overlay lists the overlay rules in the order written.
 	Overlay []Rule
+	// Lint lists the levels of lint rules in the order written.
+	Lint []LintLevel
 }
 
 // Rule sets facts on the nodes a selector matches.
@@ -68,11 +72,23 @@ type Setting struct {
 	Span source.Span
 }
 
+// LintLevel gives a level to a lint rule, or to every rule whose code starts
+// with a name.
+type LintLevel struct {
+	Rule  string
+	Level string
+	// Reason says why the rule is allowed, when it is.
+	Reason string
+	// Span covers the name of the rule.
+	Span source.Span
+}
+
 // Load reads the file at path. An empty path means Name in the working
 // directory, and then a missing file is not an error: Load returns the zero
-// File. The file's text is added to sources so diagnostics can show it.
+// File. The file's text is added to sources so diagnostics can show it. When
+// replace has an entry for the path, that is used as the text of the file.
 // Problems are reported to out; if there is any, Load returns false.
-func Load(path string, sources *source.Set, out diag.Sink) (*File, bool) {
+func Load(path string, replace map[string][]byte, sources *source.Set, out diag.Sink) (*File, bool) {
 	optional := path == ""
 	if optional {
 		path = Name
@@ -85,5 +101,10 @@ func Load(path string, sources *source.Set, out diag.Sink) (*File, bool) {
 		out.Report(diag.New(CodeRead, diag.Error, source.Span{File: path}, "cannot read the configuration: %v", err))
 		return nil, false
 	}
-	return Parse(path, data, sources, out)
+	if text, ok := replace[path]; ok {
+		data = text
+	}
+	f := source.NewFile(path, data)
+	f.Disk = path
+	return parse(f, sources, out)
 }

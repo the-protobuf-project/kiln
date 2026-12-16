@@ -27,20 +27,18 @@ const (
 type spanner struct {
 	b  *builder
 	id ir.FileID
-	// text is the file's content, or nil when the source set does not
-	// hold the file. Spans stay zero then; comments are still set.
-	text *source.File
-	// lines says, for each line of text looked at so far, whether its
-	// columns are plain bytes. See pos.
-	lines []uint8
+	// cols converts locations in the file's content. It is nil when the
+	// source set does not hold the file. Spans stay zero then; comments are
+	// still set.
+	cols *source.Columns
 }
 
 // spans sets the spans and comments of every node of file id.
 func (b *builder) spans(id ir.FileID, fd protoreflect.FileDescriptor) {
 	locs := fd.SourceLocations()
-	s := spanner{b: b, id: id, text: b.src.Get(fd.Path())}
-	if s.text != nil && locs.Len() > 0 {
-		s.lines = make([]uint8, s.text.LineCount())
+	s := spanner{b: b, id: id}
+	if text := b.src.Get(fd.Path()); text != nil && locs.Len() > 0 {
+		s.cols = source.NewColumns(text)
 	}
 	for i := range locs.Len() {
 		loc := locs.Get(i)

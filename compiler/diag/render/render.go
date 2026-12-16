@@ -46,7 +46,7 @@ type Options struct {
 // The output is built in memory and written with one call to w.Write, whose
 // error is returned.
 func Write(w io.Writer, set *source.Set, ds []diag.Diagnostic, opts Options) error {
-	p := &printer{set: set, color: opts.Color, tab: opts.TabWidth}
+	p := &printer{set: set, color: opts.Color, tab: opts.TabWidth, linked: map[string]bool{}}
 	if p.tab <= 0 {
 		p.tab = 4
 	}
@@ -89,6 +89,8 @@ type printer struct {
 	set   *source.Set
 	color bool
 	tab   int
+	// linked holds the URLs that were printed.
+	linked map[string]bool
 	// gutter is the width of the line-number column of the diagnostic
 	// being printed.
 	gutter int
@@ -113,6 +115,11 @@ func (p *printer) diagnostic(d diag.Diagnostic) {
 	}
 	if d.Help != "" {
 		p.trailer("help", d.Help)
+	}
+	if d.URL != "" && !p.linked[d.URL] {
+		// Once is enough: the same rule often reports many problems.
+		p.linked[d.URL] = true
+		p.trailer("help", "see "+d.URL)
 	}
 	for i, s := range d.Suggestions {
 		p.suggestion(s, plans[i], d.Span.File)

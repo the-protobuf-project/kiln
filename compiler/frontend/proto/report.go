@@ -2,6 +2,7 @@ package proto
 
 import (
 	"sort"
+	"strings"
 	"sync"
 
 	"github.com/bufbuild/protocompile/ast"
@@ -134,7 +135,11 @@ func (r *report) reporter(errCode func(error) string) reporter.Reporter {
 			return nil
 		},
 		func(err reporter.ErrorWithPos) {
-			r.add(diag.New(warningCode(err), diag.Warning, r.span(err), "%s", err.Unwrap().Error()))
+			d := diag.New(warningCode(err), diag.Warning, r.span(err), "%s", err.Unwrap().Error())
+			if f := r.set.Get(d.Span.File); d.Code == CodeUnusedImport && f != nil && strings.HasPrefix(f.Text(d.Span), "import") {
+				d = d.WithSuggestion(diag.Replace("delete it", f.Whole(d.Span), "", diag.MachineApplicable))
+			}
+			r.add(d)
 		},
 	)
 }

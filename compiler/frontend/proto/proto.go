@@ -35,6 +35,9 @@ type Options struct {
 	// against, in order. When empty, each input directory and the
 	// directory of each input file is a root.
 	ImportPaths []string
+	// Replace holds text to compile instead of what is on disk, keyed by
+	// the path of a file relative to an import root.
+	Replace map[string][]byte
 }
 
 // Result is what Compile produced.

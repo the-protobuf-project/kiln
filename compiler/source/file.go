@@ -10,6 +10,9 @@ type File struct {
 	// Path is the file's path as the compiler saw it, relative to an
 	// import root, for example "acme/booking/v1/booking.proto".
 	Path string
+	// Disk is where the file was read from, or "" when it was not read
+	// from disk.
+	Disk string
 	// Content is the file's bytes.
 	Content []byte
 	lines   []int // offset of the first byte of each line

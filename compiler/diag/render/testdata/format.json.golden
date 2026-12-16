@@ -1,0 +1,101 @@
+[
+  {
+    "file_path": "library/v1/book.proto",
+    "problems": [
+      {
+        "message": "field \"displayName\" should be lower_snake_case",
+        "suggestion": "display_name",
+        "location": {
+          "start_position": {
+            "line_number": 12,
+            "column_number": 10
+          },
+          "end_position": {
+            "line_number": 12,
+            "column_number": 20
+          },
+          "path": "library/v1/book.proto"
+        },
+        "rule_id": "core::0140::lower-snake",
+        "rule_doc_uri": "https://linter.aip.dev/140/lower-snake",
+        "severity": "warning",
+        "fixes": [
+          {
+            "message": "rename it",
+            "applicability": "machine-applicable",
+            "edits": [
+              {
+                "path": "library/v1/book.proto",
+                "start_offset": 211,
+                "end_offset": 222,
+                "text": "display_name"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "file_path": "library/v1/shelf.proto",
+    "problems": [
+      {
+        "message": "a column after <wide> characters",
+        "location": {
+          "start_position": {
+            "line_number": 5,
+            "column_number": 32
+          },
+          "end_position": {
+            "line_number": 5,
+            "column_number": 35
+          },
+          "path": "library/v1/shelf.proto"
+        },
+        "rule_id": "kiln::after-wide",
+        "rule_doc_uri": "",
+        "severity": "error",
+        "notes": [
+          "a note"
+        ],
+        "help": "some help",
+        "fixes": [
+          {
+            "message": "fill this in",
+            "applicability": "has-placeholders",
+            "edits": [
+              {
+                "path": "library/v1/shelf.proto",
+                "start_offset": 106,
+                "end_offset": 110,
+                "text": "TODO"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "file_path": "",
+    "problems": [
+      {
+        "message": "no input files",
+        "location": {
+          "start_position": {
+            "line_number": 0,
+            "column_number": 0
+          },
+          "end_position": {
+            "line_number": 0,
+            "column_number": 0
+          },
+          "path": ""
+        },
+        "rule_id": "kiln::nowhere",
+        "rule_doc_uri": "",
+        "severity": "error"
+      }
+    ]
+  }
+]
