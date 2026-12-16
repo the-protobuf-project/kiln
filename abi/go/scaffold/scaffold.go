@@ -71,7 +71,7 @@ func Files(o Options) (map[string][]byte, error) {
 	}
 	replace := ""
 	if o.ABIDir != "" {
-		replace = "\n// A local abi/go, for development. Remove this line to use a release.\nreplace " + Module + " => " + o.ABIDir + "\n"
+		replace = "\n// A local abi/go, for development. To use a release, delete the replace\n// line and run \"go get " + Module + "@VERSION\".\nreplace " + Module + " => " + o.ABIDir + "\n"
 	}
 	fill := strings.NewReplacer(
 		"@@NAME@@", o.Name, "@@MODULE@@", o.Module, "@@GO@@", GoVersion,
