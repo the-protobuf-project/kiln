@@ -15,7 +15,7 @@ func (c *compiler) alternatives(n *node, v *view, at place) typ {
 	own := v.shape()
 	if len(left) == 0 || own != objects && own != anything&^nulls {
 		for _, u := range left {
-			c.rep.drop(u.at, u.key+" that only narrows a schema")
+			c.rep.Drop(u.at, u.key+" that only narrows a schema")
 		}
 		v.unions = nil
 		return c.plain(n, v, at)
@@ -28,16 +28,16 @@ func (c *compiler) alternatives(n *node, v *view, at place) typ {
 	for _, u := range left {
 		if c.apart(u) {
 			if u.tag != nil {
-				c.rep.drop(u.tag.span, "a discriminator, which is a property of every branch")
+				c.rep.Drop(u.tag.span, "a discriminator, which is a property of every branch")
 			}
 			continue
 		}
 		v.unions = nil // what the message then holds is not all there can be
 		if len(v.props) == 0 {
-			c.rep.unsupported(u.at, "any value", "the branches of this %s cannot be told apart", u.key)
+			c.rep.Unsupported(u.at, "any value", "the branches of this %s cannot be told apart", u.key)
 			return wellKnown(anyValue)
 		}
-		c.rep.unsupported(u.at, "only the properties beside it", "the branches of this %s cannot be told apart", u.key)
+		c.rep.Unsupported(u.at, "only the properties beside it", "the branches of this %s cannot be told apart", u.key)
 	}
 	return c.message(n, v, at)
 }
@@ -50,7 +50,7 @@ func (c *compiler) live(u union) union {
 	demands := 0
 	for _, b := range u.val.list {
 		if c.kindsOf(b) == 0 {
-			c.rep.drop(b.span, notNull)
+			c.rep.Drop(b.span, notNull)
 			continue
 		}
 		if v := c.viewOf(b); v.shape() == anything&^nulls && len(v.required) > 0 && len(v.unions) == 0 {
@@ -59,7 +59,7 @@ func (c *compiler) live(u union) union {
 		out.list = append(out.list, b)
 	}
 	if demands > 0 && demands == len(out.list) {
-		c.rep.drop(u.at, u.key+" that only demands properties")
+		c.rep.Drop(u.at, u.key+" that only demands properties")
 		out.list = nil
 	}
 	u.val = out
@@ -95,10 +95,10 @@ func (c *compiler) alone(n *node, u union, at place) (typ, bool) {
 	case all == strings_ && closed:
 		return c.enum(n, values, at), true
 	case all == strings_:
-		c.rep.count(CodeUnsupported, u.at, "the branches of "+u.key+" cannot be told apart when all are strings, so the API graph has a string")
+		c.rep.Count(CodeUnsupported, u.at, "the branches of "+u.key+" cannot be told apart when all are strings, so the API graph has a string")
 		return scalar(ir.String), true
 	case all&^(numbers|whole) == 0:
-		c.rep.count(CodeUnsupported, u.at, "the branches of "+u.key+" cannot be told apart when all are numbers, so the API graph has a number")
+		c.rep.Count(CodeUnsupported, u.at, "the branches of "+u.key+" cannot be told apart when all are numbers, so the API graph has a number")
 		return c.number(&view{}, all == whole), true
 	}
 	return typ{}, false

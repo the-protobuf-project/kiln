@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/the-protobuf-project/kiln/compiler/frontend/lower"
 	"github.com/the-protobuf-project/kiln/compiler/ir"
 )
 
@@ -30,8 +31,8 @@ func (c *compiler) request(m *method, at member, item *node, op member) {
 	}
 	for _, name := range variables(at.key) {
 		if m.path[name] == nil {
-			c.rep.unsupported(at.at, "a string", "the path has {%s}, which is no parameter", name)
-			f := &field{typ: scalar(ir.String), name: snake(name), json: name, span: at.at, behavior: ir.Required}
+			c.rep.Unsupported(at.at, "a string", "the path has {%s}, which is no parameter", name)
+			f := &field{typ: scalar(ir.String), name: lower.Snake(name), json: name, span: at.at, behavior: ir.Required}
 			m.path[name] = f
 			d.fields = append(d.fields, f)
 		}
@@ -59,15 +60,15 @@ func (c *compiler) parameter(m *method, d *decl, p *node, name, in string) {
 	c.unused(p, "a parameter", parameterKeys)
 	places := []string{"path", "query", "header", "cookie"}
 	if name == "" || !slices.Contains(places, in) {
-		c.rep.errorf(CodeInvalid, p.span, "a parameter needs a name, and in, which is one of %s", strings.Join(places, ", "))
+		c.rep.Errorf(CodeInvalid, p.span, "a parameter needs a name, and in, which is one of %s", strings.Join(places, ", "))
 		return
 	}
 	if in == "header" && slices.Contains([]string{"accept", "content-type", "authorization"}, strings.ToLower(name)) {
-		c.rep.drop(p.span, "a header that OpenAPI has other words for")
+		c.rep.Drop(p.span, "a header that OpenAPI has other words for")
 		return
 	}
 	at, _ := p.find("name")
-	f := &field{name: snake(name), json: name, at: at.val.span, span: p.span}
+	f := &field{name: lower.Snake(name), json: name, at: at.val.span, span: p.span}
 	for _, other := range d.fields {
 		if other.name == f.name {
 			f.name += "_" + in // such as id in the path and in the query
@@ -79,10 +80,10 @@ func (c *compiler) parameter(m *method, d *decl, p *node, name, in string) {
 		schema = c.media(p)
 	}
 	if schema == nil {
-		c.rep.errorf(CodeInvalid, p.span, "the parameter %s has no schema", name)
+		c.rep.Errorf(CodeInvalid, p.span, "the parameter %s has no schema", name)
 		return
 	}
-	c.describe(f, schema, place{parent: d, name: camel(name), span: schema.span})
+	c.describe(f, schema, place{parent: d, name: lower.Camel(name), span: schema.span})
 	if note := strings.TrimSpace(p.str("description")); note != "" {
 		f.comment = note
 	}
@@ -97,7 +98,7 @@ func (c *compiler) parameter(m *method, d *decl, p *node, name, in string) {
 		m.path[name] = f
 	case "header", "cookie":
 		place, _ := p.find("in")
-		c.rep.drop(place.span, "the difference between a "+in+" and a query parameter")
+		c.rep.Drop(place.span, "the difference between a "+in+" and a query parameter")
 	}
 }
 
@@ -132,13 +133,13 @@ func (c *compiler) media(body *node) *node {
 	}
 	for _, m := range list {
 		if m.key != best.key {
-			c.rep.drop(m.at, "another media type of the same body, "+m.key)
+			c.rep.Drop(m.at, "another media type of the same body, "+m.key)
 		}
 	}
 	c.unused(best.val, "a media type", mediaKeys)
 	schema := best.val.get("schema")
 	if !isJSON(best.key) {
-		c.rep.count(CodeUnsupported, best.at, "a body that is "+best.key+" is in the API graph as if it were JSON")
+		c.rep.Count(CodeUnsupported, best.at, "a body that is "+best.key+" is in the API graph as if it were JSON")
 	}
 	if schema == nil && !isJSON(best.key) {
 		return bytesSchema(best)

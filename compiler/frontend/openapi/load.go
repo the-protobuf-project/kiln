@@ -1,12 +1,11 @@
 package openapi
 
 import (
-	"io/fs"
-	"os"
 	"path/filepath"
 	"sort"
 	"strings"
 
+	"github.com/the-protobuf-project/kiln/compiler/frontend/lower"
 	"github.com/the-protobuf-project/kiln/compiler/source"
 )
 
@@ -35,7 +34,7 @@ func (c *compiler) inputs() []*doc {
 	for _, p := range c.opts.Inputs {
 		abs, err := filepath.Abs(p)
 		if err != nil {
-			c.rep.errorf(CodeInput, source.Span{File: filepath.ToSlash(p)}, "cannot resolve path: %v", err)
+			c.rep.Errorf(CodeInput, source.Span{File: filepath.ToSlash(p)}, "cannot resolve path: %v", err)
 			continue
 		}
 		paths = append(paths, abs)
@@ -48,7 +47,7 @@ func (c *compiler) inputs() []*doc {
 		}
 	}
 	if len(roots) == 0 && len(paths) > 0 {
-		roots = []string{common(paths)}
+		roots = []string{lower.Common(paths)}
 	}
 	c.opts.Roots = roots
 	for _, p := range paths {
@@ -61,23 +60,6 @@ func (c *compiler) inputs() []*doc {
 		}
 	}
 	return out
-}
-
-// common returns the deepest directory that all paths are in.
-func common(paths []string) string {
-	dir := filepath.Dir(paths[0])
-	for _, p := range paths[1:] {
-		for dir != filepath.Dir(dir) && !within(dir, p) {
-			dir = filepath.Dir(dir)
-		}
-	}
-	return dir
-}
-
-// within reports whether path is in dir.
-func within(dir, path string) bool {
-	rel, err := filepath.Rel(dir, path)
-	return err == nil && filepath.IsLocal(rel)
 }
 
 // call returns the name of the file at abs: its path below the first root that
@@ -110,8 +92,8 @@ func (c *compiler) load(abs string, from *doc, at source.Span) *doc {
 	data, replaced := c.opts.Replace[name]
 	if !replaced {
 		var err error
-		if data, err = read(abs); err != nil {
-			c.rep.errorf(CodeInput, at, "cannot read %s: %v", name, err)
+		if data, err = lower.Read(abs); err != nil {
+			c.rep.Errorf(CodeInput, at, "cannot read %s: %v", name, err)
 			return nil
 		}
 	}
@@ -130,29 +112,6 @@ func (c *compiler) load(abs string, from *doc, at source.Span) *doc {
 	c.docs[abs], c.byName[name] = d, d
 	c.order = append(c.order, d)
 	return d
-}
-
-// read returns the content of a regular file. A document can name any path,
-// and reading a device might never end.
-func read(path string) ([]byte, error) {
-	info, err := os.Stat(path)
-	if err == nil && !info.Mode().IsRegular() {
-		err = fs.ErrInvalid
-	}
-	if err != nil {
-		return nil, unwrap(err)
-	}
-	data, err := os.ReadFile(path)
-	return data, unwrap(err)
-}
-
-// unwrap strips the operation and path from a file system error, since the
-// diagnostic already names the file.
-func unwrap(err error) error {
-	if pe, ok := err.(*fs.PathError); ok {
-		return pe.Err
-	}
-	return err
 }
 
 // own returns the names of the files that were asked for, sorted.

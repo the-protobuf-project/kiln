@@ -47,7 +47,7 @@ func (c *compiler) describe(f *field, n *node, at place) {
 		if f.fits(m.val) {
 			f.fallback = m.val
 		} else {
-			c.rep.drop(m.at, "the default of a schema that is no single string, number or boolean")
+			c.rep.Drop(m.at, "the default of a schema that is no single string, number or boolean")
 		}
 	}
 	c.bounds(f, v)

@@ -3,6 +3,8 @@ package openapi
 import (
 	"strings"
 	"testing"
+
+	"github.com/the-protobuf-project/kiln/compiler/frontend/lower"
 )
 
 func TestPackageOf(t *testing.T) {
@@ -20,25 +22,6 @@ func TestPackageOf(t *testing.T) {
 		if got := packageOf(tc.title, tc.version, "dir/api.yaml"); got != tc.want {
 			t.Errorf("packageOf(%q, %q) = %q, want %q", tc.title, tc.version, got, tc.want)
 		}
-	}
-}
-
-func TestNames(t *testing.T) {
-	for in, want := range map[string]string{
-		"createTime": "create_time", "userIDs": "user_ids", "HTTPServer": "http_server",
-		"X-Request-Id": "x_request_id", "-name": "minus_name", "2fa": "_2fa", "": "empty",
-	} {
-		if got := snake(in); got != want {
-			t.Errorf("snake(%q) = %q, want %q", in, got, want)
-		}
-	}
-	for in, want := range map[string]string{"pet store": "PetStore", "listPets": "ListPets", "my-API": "MyAPI"} {
-		if got := camel(in); got != want {
-			t.Errorf("camel(%q) = %q, want %q", in, got, want)
-		}
-	}
-	if got := valueName("Status", "in-progress"); got != "STATUS_IN_PROGRESS" {
-		t.Errorf("valueName = %q", got)
 	}
 }
 
@@ -68,13 +51,13 @@ func TestNumbersKeep(t *testing.T) {
 		if later[name] != n {
 			t.Errorf("%s was %d and is %d", name, n, later[name])
 		}
-		if n < 1 || n > lastNumber || n >= 19000 && n <= 19999 {
+		if n < 1 || n > lower.LastNumber || n >= 19000 && n <= 19999 {
 			t.Errorf("%s has the number %d, which protobuf does not allow", name, n)
 		}
 	}
 	taken := map[int32]bool{}
-	a := numberOf("a", taken)
-	if b := numberOf("a", taken); b == a {
+	a := lower.Number("a", taken)
+	if b := lower.Number("a", taken); b == a {
 		t.Error("a number that is taken was given again")
 	}
 }

@@ -34,7 +34,7 @@ type layout struct {
 
 // module makes the API graph, or returns nil after an error.
 func (c *compiler) module() *ir.Module {
-	if c.rep.failed {
+	if c.rep.Failed() {
 		return nil
 	}
 	c.names()

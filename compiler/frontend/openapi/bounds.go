@@ -57,7 +57,7 @@ func (c *compiler) bounds(f *field, v *view) {
 			}
 			n, whole := wholeNumber(m.val)
 			if !whole || n < 0 || !k.fits(f) {
-				c.rep.drop(m.at, key+" where it does not apply")
+				c.rep.Drop(m.at, key+" where it does not apply")
 				continue
 			}
 			rule := protowire.AppendTag(nil, k.least+protowire.Number(i), protowire.VarintType)
@@ -68,7 +68,7 @@ func (c *compiler) bounds(f *field, v *view) {
 		rules := numeric[f.scalar]
 		value, ok := encode(f.scalar, m.val)
 		if rules == 0 || f.card != ir.Optional || !ok {
-			c.rep.drop(m.at, m.key+" where it does not apply")
+			c.rep.Drop(m.at, m.key+" where it does not apply")
 			continue
 		}
 		number := map[string]protowire.Number{"exclusiveMaximum": 2, "maximum": 3, "exclusiveMinimum": 4, "minimum": 5}[m.key]

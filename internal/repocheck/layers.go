@@ -41,6 +41,9 @@ var layers = map[string]int{
 	// OpenAPI documents become L1 at once. What they use of protobuf is built
 	// from descriptors, so this is above ir/build.
 	"compiler/frontend/openapi": 6,
+	"compiler/frontend/graphql": 6,
+	// What the front ends above share that have no descriptors.
+	"compiler/frontend/lower": 5,
 }
 
 // layerOf returns the layer of the package at dir, a path from the module

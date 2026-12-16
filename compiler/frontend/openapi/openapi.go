@@ -9,7 +9,8 @@
 // into trees whose every node knows its place in the text (node.go, yaml.go,
 // json.go, load.go, ref.go). It lowers the trees to declarations that point at
 // each other (schema.go to operation.go). Then it names and numbers those and
-// lays them out as an ir.Module (name.go, emit.go).
+// lays them out as an ir.Module (naming.go, emit.go), with the names and
+// numbers of package lower.
 //
 // What the graph has no place for is reported, never lost in silence; see
 // report.go. Nothing is ever fetched: a $ref to a URL is an error.
@@ -110,7 +111,7 @@ func Compile(ctx context.Context, opts Options, sink diag.Sink) (*Result, error)
 		c.document(d)
 	}
 	m := c.module()
-	if c.rep.flush() {
+	if c.rep.Flush() {
 		return res, ErrFailed
 	}
 	res.Module, res.Files = m, c.own()
@@ -134,7 +135,7 @@ func (c *compiler) document(d *doc) {
 	for _, section := range []string{"parameters", "requestBodies", "responses"} {
 		for _, m := range parts.get(section).members() {
 			if !c.told[m.val] && m.val.get("$ref") == nil {
-				c.rep.drop(m.span, "a part of components that no operation uses")
+				c.rep.Drop(m.span, "a part of components that no operation uses")
 			}
 		}
 	}

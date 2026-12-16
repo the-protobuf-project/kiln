@@ -4,6 +4,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/the-protobuf-project/kiln/compiler/frontend/lower"
 	"github.com/the-protobuf-project/kiln/compiler/ir"
 )
 
@@ -12,13 +13,13 @@ import (
 // an error, when d cannot be used.
 func (c *compiler) head(d, from *doc) bool {
 	if old, ok := d.root.find("swagger"); ok {
-		c.rep.errorf(CodeVersion, old.span, "this is Swagger %s, and kiln reads OpenAPI 3.0 and 3.1: convert the document first", old.val.text)
+		c.rep.Errorf(CodeVersion, old.span, "this is Swagger %s, and kiln reads OpenAPI 3.0 and 3.1: convert the document first", old.val.text)
 		return false
 	}
 	version, ok := d.root.find("openapi")
 	if !ok {
 		if from == nil {
-			c.rep.errorf(CodeVersion, d.root.span, "this is not an OpenAPI document: it has no key openapi that says which version it is")
+			c.rep.Errorf(CodeVersion, d.root.span, "this is not an OpenAPI document: it has no key openapi that says which version it is")
 			return false
 		}
 		d.edition, d.pkg, d.scope = from.edition, from.pkg, from.scope
@@ -34,12 +35,12 @@ func (c *compiler) head(d, from *doc) bool {
 		}
 	}
 	if d.edition == "" {
-		c.rep.errorf(CodeVersion, version.span, "kiln reads OpenAPI 3.0 and 3.1, and not version %q", version.val.text)
+		c.rep.Errorf(CodeVersion, version.span, "kiln reads OpenAPI 3.0 and 3.1, and not version %q", version.val.text)
 		return false
 	}
 	info := d.root.get("info")
 	if info == nil {
-		c.rep.errorf(CodeInvalid, version.span, "the document has no info, whose title and version name the package")
+		c.rep.Errorf(CodeInvalid, version.span, "the document has no info, whose title and version name the package")
 		return false
 	}
 	if !c.expect(info, "info", object) {
@@ -47,7 +48,7 @@ func (c *compiler) head(d, from *doc) bool {
 	}
 	title := info.get("title")
 	if title == nil {
-		c.rep.errorf(CodeInvalid, info.span, "info has no title, which names the package")
+		c.rep.Errorf(CodeInvalid, info.span, "info has no title, which names the package")
 		return false
 	}
 	c.unused(info, "info", infoKeys)
@@ -94,9 +95,9 @@ var (
 // in 2024-06-20, pet_store.v20240620. A version that has no number in front is
 // left out. A title without a letter of ASCII gives way to the name of the file.
 func packageOf(title, version, file string) string {
-	name := snake(title)
-	if !legible(title) {
-		name = snake(stem(file))
+	name := lower.Snake(title)
+	if !lower.Legible(title) {
+		name = lower.Snake(stem(file))
 	}
 	if m := dateVersion.FindStringSubmatch(version); m != nil {
 		return name + ".v" + m[1] + m[2] + m[3]

@@ -36,9 +36,9 @@ func (c *compiler) response(m *method, op member) {
 		switch {
 		case one.key == best.key:
 		case success.MatchString(one.key):
-			c.rep.drop(one.at, "a second response that is a success")
+			c.rep.Drop(one.at, "a second response that is a success")
 		default:
-			c.rep.drop(one.at, "a response that is an error")
+			c.rep.Drop(one.at, "a response that is an error")
 		}
 	}
 	reply := c.deref(best.val)
@@ -75,12 +75,12 @@ func (c *compiler) base(d *doc, item, op *node) string {
 	for _, n := range []*node{op, item, d.root} {
 		if servers := n.get("servers").items(); len(servers) > 0 {
 			for _, other := range servers[1:] {
-				c.rep.drop(other.span, "a server after the first")
+				c.rep.Drop(other.span, "a server after the first")
 			}
 			c.unused(servers[0], "a server", serverKeys)
 			_, path := server(servers[0])
 			if strings.Contains(path, "{") {
-				c.rep.drop(servers[0].get("url").span, "a path of a server with a variable that has no default")
+				c.rep.Drop(servers[0].get("url").span, "a path of a server with a variable that has no default")
 				return ""
 			}
 			return path
@@ -98,7 +98,7 @@ func (c *compiler) host(d *doc) string {
 	}
 	host, _ := server(servers[0])
 	if strings.Contains(host, "{") {
-		c.rep.drop(servers[0].get("url").span, "a host with a variable in it")
+		c.rep.Drop(servers[0].get("url").span, "a host with a variable in it")
 		return ""
 	}
 	return host
