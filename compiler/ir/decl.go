@@ -1,12 +1,13 @@
 package ir
 
-// File is one source file: a proto, or a file of an OpenAPI document. Its
-// Node.Name is the import path and its Node.File is its own ID.
+// File is one source file: a proto, or a file of an OpenAPI document or of a
+// GraphQL schema. Its Node.Name is the import path and its Node.File is its
+// own ID.
 type File struct {
 	Node
 	// Package is the proto package.
 	Package string
-	// Syntax is "proto2", "proto3" or "editions", or "openapi".
+	// Syntax is "proto2", "proto3" or "editions", or "openapi" or "graphql".
 	Syntax string
 	// Edition is the edition, such as "2023", when Syntax is "editions", and
 	// the version, such as "3.1", when it is "openapi".

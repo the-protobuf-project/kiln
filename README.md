@@ -36,6 +36,7 @@ through one representation in the middle, and leave as targets on the right.
 - [Generating code](#generating-code)
 - [Editors](#editors)
 - [OpenAPI](#openapi)
+- [GraphQL](#graphql)
 - [Repository layout](#repository-layout)
 - [Roadmap](#roadmap)
 
@@ -331,6 +332,24 @@ name, and adding or reordering properties breaks nothing. Google's lint rules
 and `protoc` plugins need descriptors, which only protos have.
 [docs/openapi.md](docs/openapi.md) says what becomes what.
 
+## GraphQL
+
+A GraphQL schema is a third way in. Its files, ending in `.graphql`,
+`.graphqls` or `.gql`, are read together as one schema, and become the same API
+graph:
+
+```console
+$ kiln schema.graphql --emit=facts
+```
+
+Object types, interfaces and input types become messages, unions messages with
+a `oneof`, and each field of `Query`, `Mutation` and `Subscription` a method
+whose request holds its arguments. A query reads and a mutation does not, and
+the facts say so. Field numbers come from names, as for OpenAPI, so
+`--against` reports only what clients notice. kiln reads schemas and not
+queries, and what the graph has no place for is reported.
+[docs/graphql.md](docs/graphql.md) says what becomes what.
+
 ## Repository layout
 
 The compiler's stages are under `compiler/`. What sits beside it is for people
@@ -342,6 +361,8 @@ compiler/
   source/ diag/      files and positions; diagnostics and how they print
   frontend/proto/    .proto files to descriptors
   frontend/openapi/  OpenAPI documents to the API graph
+  frontend/graphql/  GraphQL schemas to the API graph
+  frontend/lower/    names and numbers that both of those derive
   ir/                the API graph; ir/build makes it, ir/text prints and parses it,
                      ir/export writes it as JSON
   fact/ aip/         typed facts; the standard AIP ones
@@ -375,7 +396,7 @@ name has a doc comment.
 | Done | proto2, proto3 and the editions 2023 and 2024 in one graph, with extensions, defaults and reserved numbers | `kiln --emit=ir` |
 | Done | Editor support, and caching for large APIs | `kiln lsp` |
 | Done | OpenAPI 3.0 and 3.1 documents as a second front end | `kiln api.yaml` |
-| Later | A GraphQL front end | |
+| Done | GraphQL schemas as a third front end | `kiln schema.graphql` |
 
 ## License
 

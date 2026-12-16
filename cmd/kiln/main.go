@@ -3,6 +3,7 @@
 //
 //	kiln [paths...]                       check the protos and print diagnostics
 //	kiln api.yaml                         the same for an OpenAPI document
+//	kiln schema.graphql                   the same for a GraphQL schema
 //	kiln --emit=ir [paths...]             also print the IR as text
 //	kiln --emit=ir-json=api.json [paths]  write the IR as JSON to a file
 //	kiln --emit=go=gen,go-grpc=gen        run protoc-gen-go and protoc-gen-go-grpc

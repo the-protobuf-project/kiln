@@ -67,8 +67,8 @@ func newRoot() *cobra.Command {
 		Use:   "kiln [flags] [paths...]",
 		Short: "A compiler for API definitions",
 		Long: "kiln compiles and lints the protos under the paths (default: the current\n" +
-			"directory), or the OpenAPI documents at them, and prints what is wrong\n" +
-			"with them. Flags say what else to do.\n" +
+			"directory), or the OpenAPI documents or the GraphQL schema at them, and\n" +
+			"prints what is wrong with them. Flags say what else to do.\n" +
 			"\"kiln lsp\" runs a language server for editors; see kiln lsp --help.",
 		Args:          cobra.ArbitraryArgs,
 		Version:       version,

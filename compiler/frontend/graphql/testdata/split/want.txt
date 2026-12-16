@@ -1,0 +1,79 @@
+file a.graphql
+  package split
+  syntax graphql
+  import b.graphqls
+  import c.gql
+  message split.BeesRequest
+    field first 142727236 int32 card=optional json=first default=10
+  message split.BeesResponse
+    field bees 22768362 .split.BeesResponse.Bees card=repeated json=bees
+    message split.BeesResponse.Bees
+      field items 444150673 .split.B card=repeated
+  message split.ViewerRequest
+  message split.A
+    field b 118238701 .split.B card=optional json=b
+    field kind 420733514 .split.Kind card=optional json=kind
+file b.graphqls
+  package split
+  syntax graphql
+  import a.graphql
+  doc "Two files and a third."
+  message split.B
+    field a 67905844 .split.A card=optional json=a
+    field matrix 365099245 .split.B.Matrix card=repeated json=matrix behavior=required
+      doc "Deep lists."
+    message split.B.Matrix
+      field items 444150673 .split.B.Matrix.Items card=repeated
+      message split.B.Matrix.Items
+        field items 444150673 int32 card=repeated
+  message split.TouchRequest
+    field id 389573346 string card=optional json=id behavior=required
+    field kinds 172822936 .split.Kind card=repeated json=kinds
+  enum split.Kind closed
+    value KIND_FIRST 177518891 json=FIRST
+    value KIND_SECOND 111190371 json=SECOND
+    value KIND_THIRD 305485068 json=THIRD
+  service split.RootMutationService
+    method Touch
+      input .split.TouchRequest
+      output .split.A
+file c.gql
+  package split
+  syntax graphql
+  import a.graphql
+  import b.graphqls
+  message split.RootQuery
+    field a 67905844 .split.A card=optional json=a
+    field kinds 172822936 .split.Kind card=repeated json=kinds behavior=required
+    field bees 22768362 .split.RootQuery.Bees card=repeated json=bees
+      doc "Every B."
+    field viewer 410349264 .split.RootQuery card=optional json=viewer behavior=required
+    message split.RootQuery.Bees
+      field items 444150673 .split.B card=repeated
+  message split.ARequest
+    field id 389573346 string card=optional json=id behavior=required
+  message split.KindsRequest
+  message split.KindsResponse
+    field kinds 172822936 .split.Kind card=repeated json=kinds behavior=required
+  service split.RootQueryService
+    method A
+      option idempotency_level 34 01
+      input .split.ARequest
+      output .split.A
+    method Kinds
+      option idempotency_level 34 01
+      input .split.KindsRequest
+      output .split.KindsResponse
+    method Bees
+      doc "Every B."
+      option idempotency_level 34 01
+      input .split.BeesRequest
+      output .split.BeesResponse
+    method Viewer
+      option idempotency_level 34 01
+      input .split.ViewerRequest
+      output .split.RootQuery
+---
+b.graphqls:20:15-20:33 note graphql::dropped: the API graph has no place for the directive @tag
+b.graphqls:22:12-22:15 note graphql::dropped: the API graph has no place for a directive that the schema defines
+b.graphqls:25:36-25:43 note graphql::dropped: the API graph has no place for a default that is a list or an object
