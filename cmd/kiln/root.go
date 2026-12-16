@@ -33,11 +33,17 @@ type options struct {
 }
 
 // run executes kiln with args and returns its exit code. "kiln lsp" is the
-// language server; a path called lsp is ./lsp.
+// language server, and "kiln plugin" the tools for plugins; a path called lsp
+// or plugin is ./lsp or ./plugin.
 func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	root := newRoot()
-	if len(args) > 0 && args[0] == "lsp" {
-		root, args = newLSP(), args[1:]
+	if len(args) > 0 {
+		switch args[0] {
+		case "lsp":
+			root, args = newLSP(), args[1:]
+		case "plugin":
+			root = newPlugin()
+		}
 	}
 	root.SetArgs(args)
 	root.SetIn(stdin)
@@ -59,8 +65,8 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 }
 
 // newRoot returns the kiln command. Everything that is one compile is a flag
-// on it; only the language server, which is not a compile, is a command of its
-// own, see newLSP.
+// on it; only what is not a compile is a command of its own: the language
+// server, see newLSP, and the tools for plugins, see newPlugin.
 func newRoot() *cobra.Command {
 	var o options
 	root := &cobra.Command{
@@ -69,7 +75,9 @@ func newRoot() *cobra.Command {
 		Long: "kiln compiles and lints the protos under the paths (default: the current\n" +
 			"directory), or the OpenAPI documents or the GraphQL schema at them, and\n" +
 			"prints what is wrong with them. Flags say what else to do.\n" +
-			"\"kiln lsp\" runs a language server for editors; see kiln lsp --help.",
+			"\"kiln lsp\" runs a language server for editors; see kiln lsp --help.\n" +
+			"\"kiln plugin new\" and \"kiln plugin test\" start and test a plugin; see\n" +
+			"kiln plugin --help.",
 		Args:          cobra.ArbitraryArgs,
 		Version:       version,
 		SilenceUsage:  true,

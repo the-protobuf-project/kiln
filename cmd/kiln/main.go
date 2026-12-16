@@ -10,6 +10,8 @@
 //	kiln --explain=KEY@NODE [paths...]    say what a fact is and why
 //	kiln --print=fact-keys                list the facts, compiling nothing
 //	kiln lsp [-I dir] [--config file]     a language server for editors
+//	kiln plugin new NAME [DIR]            start a Go plugin, protoc-gen-NAME
+//	kiln plugin test [--update] [DIR]     build a plugin and check its output
 //
 // It exits with 0 on success, 1 when an error was reported, and 2 when it
 // was called wrongly.
