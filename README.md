@@ -286,5 +286,11 @@ name has a doc comment.
 
 ## License
 
-Not yet chosen for this repository. The other repositories in The Protobuf
-Project use Apache-2.0.
+Copyright © 2026 Srikanth K. kiln is licensed under the
+[GNU Affero General Public License](LICENSE), version 3 or later
+(`AGPL-3.0-or-later`).
+
+Using kiln puts no license on your work: not on your protos, and not on what
+kiln writes about them or what a plugin generates from them. A plugin is a
+program of its own that kiln starts, and can have any license. A program that
+imports kiln's Go packages is built on kiln, and the AGPL covers it.
