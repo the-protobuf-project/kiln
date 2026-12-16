@@ -28,6 +28,7 @@ type options struct {
 	deny     []string
 	fix      string
 	format   string
+	against  string
 }
 
 // run executes kiln with args and returns its exit code.
@@ -75,6 +76,7 @@ func newRoot() *cobra.Command {
 	f.StringArrayVarP(&o.codegen, "codegen", "C", nil, "parameter for a plugin, as NAME.KEY=VALUE (repeatable)")
 	f.StringVar(&o.fix, "fix", "", "apply the fixes that are safe, or with --fix=unsafe also those that may change a name or a type")
 	f.Lookup("fix").NoOptDefVal = fixSafe
+	f.StringVar(&o.against, "against", "", "report what breaks for clients of an earlier version: a git revision, or a directory of protos")
 	f.StringSliceVarP(&o.deny, "deny", "D", nil, "make the problems of a lint rule errors: a rule, a group such as core::0131, or warnings (repeatable)")
 	f.StringVar(&o.format, "error-format", "human", "how to print problems: human, json (as api-linter does) or sarif")
 	f.BoolVar(&o.deps, "deps", false, "with --emit=ir, also print the files the inputs import")
