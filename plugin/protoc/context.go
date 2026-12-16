@@ -1,0 +1,67 @@
+package protoc
+
+import (
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/descriptorpb"
+
+	"github.com/the-protobuf-project/kiln/abi/go/factsv1"
+	"github.com/the-protobuf-project/kiln/abi/go/irv1"
+	"github.com/the-protobuf-project/kiln/abi/go/pluginv1"
+	"github.com/the-protobuf-project/kiln/compiler/fact"
+	factexport "github.com/the-protobuf-project/kiln/compiler/fact/export"
+	"github.com/the-protobuf-project/kiln/compiler/ir"
+	irexport "github.com/the-protobuf-project/kiln/compiler/ir/export"
+)
+
+// NewContext returns what kiln attaches to the request of a plugin: the API
+// graph and the facts of every file of facts' module, as --emit=ir-json and
+// --emit=facts write them with --deps. version is kiln's.
+func NewContext(version string, facts *fact.Table) (*pluginv1.Context, error) {
+	m := facts.Module()
+	graph, err := irexport.JSON(m, nil)
+	if err != nil {
+		return nil, err
+	}
+	answers, err := factexport.JSON(facts, nil)
+	if err != nil {
+		return nil, err
+	}
+	c := &pluginv1.Context{
+		KilnVersion: version,
+		IrFormat:    irv1.Version, Ir: graph,
+		FactsFormat: factsv1.Version, Facts: answers,
+	}
+	for i := range m.Files {
+		f := &m.Files[i]
+		c.Files = append(c.Files, &pluginv1.File{Path: f.Name, Edition: edition(f).Enum()})
+	}
+	return c, nil
+}
+
+// edition returns the edition of f as descriptors name it, or
+// EDITION_UNKNOWN for a file that is not a proto.
+func edition(f *ir.File) descriptorpb.Edition {
+	switch f.Syntax {
+	case "proto2":
+		return descriptorpb.Edition_EDITION_PROTO2
+	case "proto3":
+		return descriptorpb.Edition_EDITION_PROTO3
+	case "editions":
+		return descriptorpb.Edition(descriptorpb.Edition_value["EDITION_"+f.Edition])
+	}
+	return descriptorpb.Edition_EDITION_UNKNOWN
+}
+
+// attach returns req, encoded, with c after it in the field that
+// pluginv1.Attachment declares. A plugin that does not know kiln skips that
+// field.
+func attach(req []byte, c *pluginv1.Context) ([]byte, error) {
+	if c == nil {
+		return req, nil
+	}
+	more, err := proto.MarshalOptions{Deterministic: true}.Marshal(&pluginv1.Attachment{KilnContext: c})
+	if err != nil {
+		return nil, err
+	}
+	return append(req, more...), nil
+}

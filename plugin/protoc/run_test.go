@@ -10,8 +10,10 @@ import (
 	"testing"
 
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/descriptorpb"
 	"google.golang.org/protobuf/types/pluginpb"
 
+	"github.com/the-protobuf-project/kiln/abi/go/pluginv1"
 	"github.com/the-protobuf-project/kiln/plugin/protoc"
 )
 
@@ -63,6 +65,17 @@ func plugin(how string) {
 		resp.File = append(resp.File, file("a.txt", ""), file("a.txt", ""))
 	case "unnamed":
 		resp.File = append(resp.File, file("", "x"))
+	case "editions":
+		resp.SupportedFeatures = proto.Uint64(*resp.SupportedFeatures | uint64(pluginpb.CodeGeneratorResponse_FEATURE_SUPPORTS_EDITIONS))
+		resp.MinimumEdition = proto.Int32(int32(descriptorpb.Edition_EDITION_PROTO2))
+		resp.MaximumEdition = proto.Int32(int32(descriptorpb.Edition_EDITION_2023))
+	case "attached":
+		var a pluginv1.Attachment
+		if err := proto.Unmarshal(in, &a); err != nil {
+			panic(err)
+		}
+		c := a.GetKilnContext()
+		resp.File = append(resp.File, file("ctx.txt", fmt.Sprintf("%s %s %d", c.GetKilnVersion(), c.GetIrFormat(), len(c.GetFiles()))))
 	case "insert":
 		f := file("a.txt", "x")
 		f.InsertionPoint = proto.String("imports")
@@ -100,6 +113,7 @@ func TestRunProblems(t *testing.T) {
 	for _, c := range []struct{ how, src, want string }{
 		{"old", optional, "does not support proto3 optional fields, which a.proto uses"},
 		{"good", edition, "does not support editions, which a.proto uses"},
+		{"editions", "edition = \"2024\"; message M {}", "supports the editions from EDITION_PROTO2 to EDITION_2023, and a.proto is in EDITION_2024"},
 		{"error", optional, "protoc-gen-fake: no go_package"},
 		{"crash", optional, "did not finish: exit status 3"},
 		{"garbage", optional, "did not answer with a CodeGeneratorResponse"},

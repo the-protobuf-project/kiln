@@ -14,6 +14,8 @@ import (
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/types/descriptorpb"
 	"google.golang.org/protobuf/types/pluginpb"
+
+	"github.com/the-protobuf-project/kiln/abi/go/pluginv1"
 )
 
 // Generator is a protoc plugin to run.
@@ -24,6 +26,8 @@ type Generator struct {
 	Path string
 	// Param is the parameter string passed to the plugin.
 	Param string
+	// Context, when set, is attached to the request. See NewContext.
+	Context *pluginv1.Context
 }
 
 // File is one generated file.
@@ -54,7 +58,10 @@ func (g Generator) Run(ctx context.Context, roots []protoreflect.FileDescriptor,
 	if err != nil {
 		return nil, err
 	}
-	in, err := proto.Marshal(req)
+	in, err := proto.MarshalOptions{Deterministic: true}.Marshal(req)
+	if err == nil {
+		in, err = attach(in, g.Context)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -92,7 +99,7 @@ func supported(req *pluginpb.CodeGeneratorRequest, resp *pluginpb.CodeGeneratorR
 				return fmt.Errorf("does not support editions, which %s uses", f.GetName())
 			}
 			if e := int32(f.GetEdition()); e < resp.GetMinimumEdition() || e > resp.GetMaximumEdition() {
-				return fmt.Errorf("does not support %s, which %s uses", f.GetEdition(), f.GetName())
+				return fmt.Errorf("supports %s, and %s is in %s", editions(resp), f.GetName(), f.GetEdition())
 			}
 		}
 		if usesOptional(f.GetMessageType()) && !has(pluginpb.CodeGeneratorResponse_FEATURE_PROTO3_OPTIONAL) {
@@ -100,6 +107,16 @@ func supported(req *pluginpb.CodeGeneratorRequest, resp *pluginpb.CodeGeneratorR
 		}
 	}
 	return nil
+}
+
+// editions says which editions resp declares, such as "the editions from
+// EDITION_PROTO2 to EDITION_2023".
+func editions(resp *pluginpb.CodeGeneratorResponse) string {
+	lo, hi := descriptorpb.Edition(resp.GetMinimumEdition()), descriptorpb.Edition(resp.GetMaximumEdition())
+	if hi == descriptorpb.Edition_EDITION_UNKNOWN {
+		return "editions but does not say which"
+	}
+	return fmt.Sprintf("the editions from %s to %s", lo, hi)
 }
 
 // usesOptional reports whether any field in msgs is a proto3 optional.

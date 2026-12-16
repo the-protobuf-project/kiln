@@ -5,6 +5,8 @@ import (
 	"sort"
 	"strings"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/the-protobuf-project/kiln/compiler/driver"
 	"github.com/the-protobuf-project/kiln/compiler/fact/export"
 	irexport "github.com/the-protobuf-project/kiln/compiler/ir/export"
@@ -18,7 +20,8 @@ import (
 // "descriptors" is level 0, an encoded FileDescriptorSet. "ir" is the
 // canonical text form of level 1. "facts" is every fact as JSON, in the
 // versioned format of docs/facts.md. "ir-json" is the IR as JSON, in the
-// versioned format of docs/ir.md.
+// versioned format of docs/ir.md. "plugin-context" is what kiln sends a plugin,
+// an encoded kiln.plugin.v1.Context of every file; see docs/plugins.md.
 var emitters = map[string]func(res *driver.Result, deps bool) ([]byte, error){
 	"descriptors": func(res *driver.Result, _ bool) ([]byte, error) {
 		return protoc.DescriptorSet(res.Descriptors)
@@ -34,6 +37,13 @@ var emitters = map[string]func(res *driver.Result, deps bool) ([]byte, error){
 			return export.JSON(res.Facts, nil)
 		}
 		return export.JSON(res.Facts, res.Roots)
+	},
+	"plugin-context": func(res *driver.Result, _ bool) ([]byte, error) {
+		c, err := protoc.NewContext(version, res.Facts)
+		if err != nil {
+			return nil, err
+		}
+		return proto.MarshalOptions{Deterministic: true}.Marshal(c)
 	},
 	"ir-json": func(res *driver.Result, deps bool) ([]byte, error) {
 		if deps {
@@ -56,6 +66,9 @@ func emitKinds() []string {
 // needDescriptors returns an error when the flags ask for something that only
 // protos can give: level 0, which plugins read, or edits of the files.
 func needDescriptors(paths []string, outputs []output, fix bool) error {
+	if fix && !driver.HasSource(paths) {
+		return fmt.Errorf("--fix edits the text of protos, and a descriptor set has none; fix the protos it was made from")
+	}
 	if driver.HasDescriptors(paths) {
 		return nil
 	}
@@ -64,7 +77,7 @@ func needDescriptors(paths []string, outputs []output, fix bool) error {
 	}
 	for _, o := range outputs {
 		if o.gen != nil || o.kind == "descriptors" {
-			return fmt.Errorf("--emit=%s needs protobuf descriptors, which only protos have; facts, ir and ir-json can be written from any input", o.kind)
+			return fmt.Errorf("--emit=%s needs protobuf descriptors, which only protos and descriptor sets have; facts, ir and ir-json can be written from any input", o.kind)
 		}
 	}
 	return nil

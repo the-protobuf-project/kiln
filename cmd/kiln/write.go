@@ -8,9 +8,11 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/the-protobuf-project/kiln/abi/go/pluginv1"
 	"github.com/the-protobuf-project/kiln/compiler/diag"
 	"github.com/the-protobuf-project/kiln/compiler/driver"
 	"github.com/the-protobuf-project/kiln/compiler/source"
+	"github.com/the-protobuf-project/kiln/plugin/protoc"
 )
 
 // codeGenerator is reported when a protoc plugin fails.
@@ -39,6 +41,25 @@ func (o output) produce(cmd *cobra.Command, res *driver.Result, deps bool, out d
 		made = append(made, artifact{filepath.Join(o.path, filepath.FromSlash(f.Name)), f.Content})
 	}
 	return made, nil
+}
+
+// attachContext gives every plugin among outputs the Context of res, which
+// is made once.
+func attachContext(res *driver.Result, outputs []output) error {
+	var c *pluginv1.Context
+	for _, o := range outputs {
+		if o.gen == nil {
+			continue
+		}
+		if c == nil {
+			var err error
+			if c, err = protoc.NewContext(version, res.Facts); err != nil {
+				return err
+			}
+		}
+		o.gen.Context = c
+	}
+	return nil
 }
 
 // writeAll writes files to disk and to stdout. It is called once everything

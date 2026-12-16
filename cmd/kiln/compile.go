@@ -79,6 +79,9 @@ func produceAll(cmd *cobra.Command, res *driver.Result, q question, outputs []ou
 			return err
 		}
 	}
+	if err := attachContext(res, outputs); err != nil {
+		return err
+	}
 	var files []artifact
 	for _, o := range outputs {
 		made, err := o.produce(cmd, res, deps, found)
