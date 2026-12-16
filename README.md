@@ -222,8 +222,9 @@ removed. Uncommitted changes count.
 Reported are declarations that are removed, renamed or renumbered; other types,
 JSON names and oneofs of fields; fields that clients must now set or may no
 longer set; defaults, closed enums, extensions and `required` in proto2 and the
-editions; messages and enums that became local to their file; other requests, responses, HTTP routes and signatures of methods;
-and name patterns that a resource lost. Moving a declaration to another file of
+editions; messages and enums that became local to their file; other requests,
+responses, HTTP routes and signatures of methods; and name patterns that a
+resource lost. Moving a declaration to another file of
 its package is fine. In an alpha or a beta version, such as `v1beta1`, a
 breaking change is a warning.
 
@@ -239,8 +240,8 @@ $ kiln --emit=go=gen,go-grpc=gen -C go.paths=source_relative
 A plugin runs only when the protos have no errors, and files are written only
 when every plugin succeeded. A plugin lives in its own repository and has its
 own releases; kiln has no plugin SDK and no registry. A generator that wants
-answers instead of descriptors reads [`--emit=facts`](docs/facts.md). The whole
-API graph is in `--emit=ir-json`, whose shape can still change.
+answers instead of descriptors reads [`--emit=facts`](docs/facts.md) and the API
+graph in [`--emit=ir-json`](docs/ir.md). Both are JSON in a versioned format.
 
 ## Repository layout
 
@@ -252,7 +253,8 @@ cmd/kiln/            the command line
 compiler/
   source/ diag/      files and positions; diagnostics and how they print
   frontend/proto/    .proto files to descriptors
-  ir/                the API graph; ir/build makes it, ir/text prints and parses it
+  ir/                the API graph; ir/build makes it, ir/text prints and parses it,
+                     ir/export writes it as JSON
   fact/ aip/         typed facts; the standard AIP ones
   config/ overlay/   the optional kiln.yaml
   lint/              the AIP rules, kiln's own, and the edits that fix them
@@ -279,7 +281,7 @@ name has a doc comment.
 | Done | Google's AIP rules, kiln's own rules, checked fixes | `kiln --fix` |
 | Done | Breaking changes against git or a directory | `kiln --against` |
 | Done | Facts as versioned JSON for other programs | `kiln --emit=facts` |
-| Next | A versioned schema for the IR as JSON | `kiln --emit=ir-json` |
+| Done | The API graph as versioned JSON for other programs | `kiln --emit=ir-json` |
 | Done | proto2, proto3 and the editions 2023 and 2024 in one graph, with extensions, defaults and reserved numbers | `kiln --emit=ir` |
 | Later | Editor support, and caching for large APIs | `kiln lsp` |
 | Later | OpenAPI and GraphQL front ends | |

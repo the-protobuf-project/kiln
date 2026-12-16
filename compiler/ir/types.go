@@ -116,5 +116,32 @@ const (
 	Identifier
 )
 
+// behaviorNames names each bit of a Behavior, lowest bit first.
+var behaviorNames = [...]string{
+	"required", "output_only", "input_only", "immutable",
+	"optional", "unordered_list", "non_empty_default", "identifier",
+}
+
+// Names returns the names of the behaviours in b, such as "output_only".
+func (b Behavior) Names() []string {
+	var out []string
+	for i, name := range behaviorNames {
+		if b&(1<<i) != 0 {
+			out = append(out, name)
+		}
+	}
+	return out
+}
+
+// BehaviorOf returns the behaviour called name, or 0 when there is none.
+func BehaviorOf(name string) Behavior {
+	for i, n := range behaviorNames {
+		if n == name {
+			return 1 << i
+		}
+	}
+	return 0
+}
+
 // Has reports whether b includes every behaviour in want.
 func (b Behavior) Has(want Behavior) bool { return b&want == want }

@@ -52,17 +52,20 @@ func TestEmitIRJSON(t *testing.T) {
 		t.Fatalf("exit %d, stderr:\n%s", code, errs)
 	}
 	var got struct {
-		Messages []struct{ Name string }
+		Version string
+		Files   []struct {
+			Name     string
+			Messages []struct{ Name string }
+		}
 	}
 	if err := json.Unmarshal([]byte(out), &got); err != nil {
 		t.Fatalf("output is not JSON: %v", err)
 	}
-	names := map[string]bool{}
-	for _, m := range got.Messages {
-		names[m.Name] = true
+	if got.Version != "kiln.ir.v1" || len(got.Files) != 1 || !strings.Contains(out, `"name": "acme.library.v1.Book"`) {
+		t.Fatalf("version %q, %d files", got.Version, len(got.Files))
 	}
-	if !names["acme.library.v1.Book"] || !names["google.api.HttpRule"] {
-		t.Fatalf("json lacks the input's messages or its imports': %+v", got.Messages)
+	if _, all, _ := kiln("--emit=ir-json", "--deps", "testdata/library"); !strings.Contains(all, `"name": "google.api.HttpRule"`) {
+		t.Error("--deps does not write imported files")
 	}
 }
 

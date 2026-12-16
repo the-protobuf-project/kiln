@@ -62,7 +62,7 @@ func (p *printer) fieldWords(f *ir.Field, place string) []string {
 	return []string{
 		strconv.Itoa(int(f.Number)), p.typ(f), kv("card", card), place, kv("json", f.JSONName),
 		kv("wire", encodingText(f.Encoding)), defaultText(f),
-		kv("behavior", behaviorText(f.Behavior)),
+		kv("behavior", strings.Join(f.Behavior.Names(), ",")),
 		kv("ref", f.Reference.Type), kv("child_ref", f.Reference.ChildType),
 	}
 }
@@ -78,17 +78,6 @@ func (p *printer) typ(f *ir.Field) string {
 		return "map<" + f.MapKey.String() + "," + t + ">"
 	}
 	return t
-}
-
-// behaviorText returns the names of the bits set in b, joined by commas.
-func behaviorText(b ir.Behavior) string {
-	var names []string
-	for i, name := range behaviors {
-		if b&(1<<i) != 0 {
-			names = append(names, name)
-		}
-	}
-	return strings.Join(names, ",")
 }
 
 // enum writes one enum and its values.
