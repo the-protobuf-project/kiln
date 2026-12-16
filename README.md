@@ -9,12 +9,12 @@
   Many sources in, one intermediate representation, many targets out.
 </p>
 
-> **Status: milestone 2 of 7 is built.** `kiln` compiles protos, reports
-> syntax and link errors, prints the IR with `--emit=ir`, explains facts with
-> `--explain`, and runs `protoc` plugins with `--emit=go=gen`. Lint, `--fix`,
-> kiln's own plugins and everything else on this page are designed but
-> not built, and there is no release to install yet. To try it:
-> `go run ./cmd/kiln --emit=ir <dir>`.
+> **Status: milestone 3 of 7 is built.** `kiln` compiles protos, reports
+> syntax and link errors, lints against Google's AIP rules, fixes with `--fix`,
+> prints the IR with `--emit=ir`, explains facts with `--explain`, and runs
+> `protoc` plugins with `--emit=go=gen`. kiln's own plugins and everything
+> else on this page are designed but not built, and there is no release to
+> install yet. To try it: `go run ./cmd/kiln <dir>`.
 
 kiln is part of [The Protobuf Project](https://github.com/the-protobuf-project).
 The project's mark is one pill fanning out into three: one `.proto` becomes many
@@ -129,25 +129,49 @@ the step that produced it, and the rule id.
 ## Lint that fixes
 
 The AIP rules run inside the compiler and report in the style of rustc: the
-line, what is wrong, why, and the edit that fixes it.
+line, what is wrong, and the edit that fixes it.
 
 ```text
-warning[kiln::redundant-annotation]: option restates what kiln derives
-  --> acme/library/v1/library.proto:31:5
+warning[core::0123::resource-singular]: Resources should declare singular: "book"
+  --> acme/library/v1/library.proto:19:3
    |
-29 |   rpc GetBook(GetBookRequest) returns (Book) {
-   |       ------- classified as a standard Get (AIP-131)
-30 |     option (google.api.http) = { get: "/v1/{name=shelves/*/books/*}" };
-31 |     option (mcp.v1.tool) = { read_only: true, idempotent: true };
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ same as derived
+19 |   option (google.api.resource) = {
+   |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ and 3 more lines
+   = help: see https://linter.aip.dev/123/resource-singular
+help: declare it
    |
-   = note: aip.read_only = true by rule aip/read-only-from-class
-help: delete the option
-   = fix: machine-applicable. Run kiln --fix
+22 |     singular: "book"
+   | ~~~~~~~~~~~~~~~~~~~~
+23 |   };
 ```
 
+The rules are the ones of [Google's API linter](https://github.com/googleapis/api-linter),
+unmodified, so updating that module is how kiln follows the AIPs. kiln adds the
+levels, the fixes, and rules that need facts: an option or a line of `kiln.yaml`
+that says what kiln derives anyway, and a field that is named like a secret but
+not marked `debug_redact`. `kiln --print=lints` lists them all, and
+`kiln --explain=core::0123::resource-singular` describes one.
+
+Every problem is a warning. `-D RULE` makes one an error, `-D warnings` all of
+them, and so does `kiln.yaml`:
+
+```yaml
+lint:
+  core::0192: deny       # a rule, or every rule of an AIP
+  core::0215::foreign-type-reference:
+    level: allow
+    reason: The schema belongs to another team.
+```
+
+That last rule is the only one that can be allowed, there or by a comment in the
+proto. A comment that disables any other rule has no effect, and kiln says so.
+
+For programs, `--error-format=json` prints the linter's own JSON and
+`--error-format=sarif` what code scanning reads, both to stderr.
+
 Each fix states how safe it is. Only the safe ones are applied automatically,
-and no file is written until the result has been compiled again.
+and no file is written until the result has been compiled and linted again. A
+fix that makes anything worse is taken back, and kiln says why.
 
 <p align="center">
   <img src="docs/assets/fix.svg" alt="The checked fix loop: collect safe edits, apply in memory, recompile, then write." width="900">
@@ -155,8 +179,8 @@ and no file is written until the result has been compiled again.
 
 | Applicability | Meaning | Applied by |
 | --- | --- | --- |
-| machine-applicable | Output is unchanged, or the edit has no side effect | `kiln --fix` |
-| maybe-incorrect | Right for the rule, but changes a name someone may depend on | `--fix=unsafe`, or one click in the editor |
+| machine-applicable | No name in the API or the generated code changes | `kiln --fix` |
+| maybe-incorrect | Right for the rule, but changes a name or a type someone may depend on | `--fix=unsafe`, or one click in the editor |
 | has-placeholders | A person must write part of it, such as a comment | The editor, as a template |
 
 ## Writing a plugin
@@ -218,15 +242,17 @@ compiler/
   ir/                the API graph; ir/build makes it, ir/text prints and parses it
   fact/ aip/         typed facts; the standard AIP ones
   config/ overlay/   the optional kiln.yaml
+  lint/              the AIP rules, kiln's own, and the edits that fix them
+  fix/               applies fixes, checked
   driver/            runs the stages in order
 plugin/protoc/       runs protoc-gen-* programs
 internal/repocheck/  the rules below, as a test
 ```
 
 Packages are layered, and a package imports only from layers below it. The order
-is in `internal/repocheck/layers.go`. Still to come: `compiler/lint`,
-`compiler/fix`, `compiler/dialect`, `lang` (one description per language) and
-the root package, which holds the few names a plugin author needs.
+is in `internal/repocheck/layers.go`. Still to come: `compiler/dialect`,
+`lang` (one description per language) and the root package, which holds the few
+names a plugin author needs.
 
 Three rules are enforced by a test, not by review: no Go file is longer than
 200 lines, no directory is more than three levels deep, and every exported
