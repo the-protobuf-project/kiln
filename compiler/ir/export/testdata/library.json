@@ -153,6 +153,12 @@
                   "verb": "GET",
                   "path": "/v1/{name=books/*}"
                 }
+              ],
+              "signatures": [
+                [],
+                [
+                  "name"
+                ]
               ]
             }
           ]
