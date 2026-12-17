@@ -3,13 +3,16 @@ matrix:
   bazel: ["9.x"]
 tasks:
   verify_targets:
-    name: Build the contract and the Go and Rust helpers
+    name: Build the contract, the Go and Rust helpers and the C library
     platform: ${{ platform }}
     bazel: ${{ bazel }}
     build_targets:
       - "@tpp_kiln.abi//go/..."
       - "@tpp_kiln.abi//rust:kiln_abi"
       - "@tpp_kiln.abi//proto/..."
+      - "@tpp_kiln.abi//c:kiln_abi"
+      - "@tpp_kiln.abi//c:kiln_abi_headers"
+      - "@tpp_kiln.abi//c:kiln_abi_shared"
 # abi/e2e: a module that depends on tpp_kiln.abi as a user would.
 bcr_test_module:
   module_path: "e2e"

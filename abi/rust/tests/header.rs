@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! The header is byte for byte that of abi/go, on the cases of
-//! abi/testdata/header.json, which the Go tests read too.
+//! abi/testdata/header.json, which the Go and C tests read too.
 
 mod common;
 
@@ -12,7 +12,8 @@ use serde_json::Value;
 #[test]
 fn shared_cases() {
     let text = std::fs::read_to_string(common::testdata("header.json")).unwrap();
-    let cases: Vec<Value> = serde_json::from_str(&text).unwrap();
+    let doc: Value = serde_json::from_str(&text).unwrap();
+    let cases = doc["cases"].as_array().unwrap();
     assert!(!cases.is_empty());
     for c in cases {
         let s = |v: &Value| v.as_str().unwrap_or_default().to_owned();

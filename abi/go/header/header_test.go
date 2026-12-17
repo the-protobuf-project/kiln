@@ -18,7 +18,8 @@ func use(t *testing.T, name, credit string) {
 }
 
 // headerCase is one case of abi/testdata/header.json, which the tests of
-// abi/rust read too, so the two write the same header byte for byte.
+// abi/rust and abi/c read too, so the three write the same header byte for
+// byte.
 type headerCase struct {
 	Name, Tool, Project, Prefix, Want string
 	Info                              struct {
@@ -38,11 +39,14 @@ func TestRender(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var cases []headerCase
-	if err := json.Unmarshal(data, &cases); err != nil {
+	var doc struct{ Cases []headerCase }
+	if err := json.Unmarshal(data, &doc); err != nil {
 		t.Fatal(err)
 	}
-	for _, c := range cases {
+	if len(doc.Cases) == 0 {
+		t.Fatal("no cases")
+	}
+	for _, c := range doc.Cases {
 		use(t, c.Tool, c.Project)
 		got := Render(c.Prefix, Info(c.Info))
 		if got != c.Want {

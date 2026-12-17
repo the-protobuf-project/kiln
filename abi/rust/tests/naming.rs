@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! The naming helpers give what those of abi/go give, on the cases of
-//! abi/testdata/naming.json, which the Go tests read too.
+//! abi/testdata/naming.json, which the Go and C tests read too.
 
 mod common;
 
@@ -38,10 +38,11 @@ fn conversions() {
         ("rust_ident", naming::rust_ident),
     ];
     for (name, f) in funcs {
-        let cases = s[name].as_object().unwrap_or_else(|| panic!("no cases for {name}"));
+        let cases = s[name].as_array().unwrap_or_else(|| panic!("no cases for {name}"));
         assert!(!cases.is_empty(), "no cases for {name}");
-        for (input, want) in cases {
-            assert_eq!(f(input), want.as_str().unwrap(), "{name}({input:?})");
+        for pair in cases {
+            let (input, want) = (pair[0].as_str().unwrap(), pair[1].as_str().unwrap());
+            assert_eq!(f(input), want, "{name}({input:?})");
         }
     }
 }
@@ -60,11 +61,11 @@ fn go_file_and_unique() {
             );
         }
     }
-    for c in s["unique"].as_array().unwrap() {
-        let mut used: HashSet<String> =
-            c["used"].as_array().unwrap().iter().map(|u| u.as_str().unwrap().to_owned()).collect();
-        for (base, want) in c["calls"].as_array().unwrap().iter().zip(c["want"].as_array().unwrap()) {
-            assert_eq!(naming::unique(base.as_str().unwrap(), &mut used), want.as_str().unwrap());
+    for run in s["unique"].as_array().unwrap() {
+        let mut used = HashSet::new();
+        for c in run.as_array().unwrap() {
+            let base = c["base"].as_str().unwrap();
+            assert_eq!(naming::unique(base, &mut used), c["want"].as_str().unwrap(), "unique({base:?})");
         }
     }
 }
@@ -72,12 +73,17 @@ fn go_file_and_unique() {
 #[test]
 fn keywords() {
     let s = shared();
-    let funcs: [Keywords; 3] = [("go", naming::go_keyword), ("rust", naming::rust_keyword), ("ts", naming::ts_keyword)];
-    for (lang, is) in funcs {
-        for (list, want) in [("yes", true), ("no", false)] {
-            for w in s["keywords"][lang][list].as_array().unwrap() {
-                assert_eq!(is(w.as_str().unwrap()), want, "{lang} keyword {w}");
-            }
+    let funcs: [Keywords; 3] = [
+        ("go_keyword", naming::go_keyword),
+        ("rust_keyword", naming::rust_keyword),
+        ("ts_keyword", naming::ts_keyword),
+    ];
+    for (name, is) in funcs {
+        let cases = s[name].as_array().unwrap_or_else(|| panic!("no cases for {name}"));
+        assert!(!cases.is_empty(), "no cases for {name}");
+        for pair in cases {
+            let (word, want) = (pair[0].as_str().unwrap(), pair[1].as_bool().unwrap());
+            assert_eq!(is(word), want, "{name}({word:?})");
         }
     }
 }

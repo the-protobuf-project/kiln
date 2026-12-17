@@ -1,0 +1,11 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
+
+Name: kiln_abi
+Description: The C library of kiln's plugin contract
+URL: https://github.com/the-protobuf-project/kiln
+Version: @PROJECT_VERSION@
+@KILN_ABI_PC_REQUIRES@
+Libs: -L${libdir} -lkiln_abi
+Cflags: -I${includedir}

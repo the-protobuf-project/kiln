@@ -1,0 +1,140 @@
+# The C library of kiln's plugin contract. See include/kiln/abi.h.
+load("@protobuf//bazel:upb_c_proto_library.bzl", "upb_c_proto_library")
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_cc//cc:cc_shared_library.bzl", "cc_shared_library")
+load("@rules_cc//cc:cc_test.bzl", "cc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+exports_files(["include/kiln/abi.h"])
+
+# The header alone, for code that only declares against it, such as a
+# binding generator.
+cc_library(
+    name = "kiln_abi_headers",
+    hdrs = ["include/kiln/abi.h"],
+    strip_include_prefix = "include",
+)
+
+# The library: link it statically, as a plugin built with Bazel does.
+cc_library(
+    name = "kiln_abi",
+    srcs = glob(["src/*.c"]) + ["src/internal.h"],
+    hdrs = ["include/kiln/abi.h"],
+    copts = select({
+        "@platforms//os:windows": [],
+        "//conditions:default": ["-fvisibility=hidden"],
+    }),
+    strip_include_prefix = "include",
+    deps = [
+        ":compiler_plugin_upb",
+        ":plugin_upb",
+        "@protobuf//upb/mem",
+        "@protobuf//upb/wire",
+    ],
+)
+
+# The library as a shared object, which exports only the kiln_ functions.
+cc_shared_library(
+    name = "kiln_abi_shared",
+    shared_lib_name = select({
+        "@platforms//os:macos": "libkiln_abi.dylib",
+        "@platforms//os:windows": "kiln_abi.dll",
+        "//conditions:default": "libkiln_abi.so",
+    }),
+    deps = [":kiln_abi"],
+)
+
+# The upb code of the contract and of protoc's plugin.proto. CMake builds
+# use a copy of it in gen/; regenerate.sh makes that copy from these.
+upb_c_proto_library(
+    name = "plugin_upb",
+    visibility = ["//visibility:private"],
+    deps = ["//proto/kiln/plugin/v1:plugin_proto"],
+)
+
+upb_c_proto_library(
+    name = "compiler_plugin_upb",
+    visibility = ["//visibility:private"],
+    deps = ["@protobuf//:compiler_plugin_proto"],
+)
+
+# The tests. CMake runs the same ones (cmake/tests.cmake).
+cc_library(
+    name = "test_request",
+    testonly = True,
+    srcs = ["tests/request.c"],
+    hdrs = ["tests/request.h"],
+    visibility = ["//visibility:private"],
+    deps = [
+        ":compiler_plugin_upb",
+        ":plugin_upb",
+    ],
+)
+
+cc_test(
+    name = "kiln_abi_test",
+    size = "small",
+    srcs = glob(
+        ["tests/*_test.c"],
+    ) + [
+        "tests/check.h",
+        "tests/main.c",
+    ],
+    args = ["testdata"],
+    data = [
+        "//testdata:header.json",
+        "//testdata:naming.json",
+    ],
+    deps = [
+        ":kiln_abi",
+        ":test_request",
+        "//c/examples:json",
+    ],
+)
+
+# The header from C++, against the shared library.
+cc_test(
+    name = "cxx_test",
+    size = "small",
+    srcs = ["tests/cxx_test.cc"],
+    dynamic_deps = [":kiln_abi_shared"],
+    deps = [":kiln_abi"],
+)
+
+# The fuzz target, run without libFuzzer on the test requests, their
+# prefixes and changed bytes. CMake builds it for libFuzzer
+# (-DKILN_ABI_FUZZ=ON), which CI runs.
+cc_test(
+    name = "fuzz_smoke_test",
+    size = "small",
+    srcs = [
+        "tests/fuzz_main.c",
+        "tests/fuzz_request.c",
+    ],
+    deps = [
+        ":kiln_abi",
+        ":test_request",
+    ],
+)
+
+# The C and C++ echo plugins write what the Go one does.
+[cc_test(
+    name = name.replace("protoc-gen-", "") + "_test",
+    size = "small",
+    srcs = ["tests/plugin_run.c"],
+    args = [
+        "$(rootpath //c/examples:%s)" % name,
+        "$(rootpath tests/testdata/echo.request.binpb)",
+        "$(rootpath tests/testdata/echo.txt)",
+    ],
+    data = [
+        "tests/testdata/echo.request.binpb",
+        "tests/testdata/echo.txt",
+        "//c/examples:" + name,
+    ],
+    deps = [":compiler_plugin_upb"],
+) for name in [
+    "protoc-gen-echo",
+    "protoc-gen-echo-cc",
+]]

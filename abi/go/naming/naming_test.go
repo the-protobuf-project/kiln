@@ -9,23 +9,35 @@ import (
 	"testing"
 )
 
-// shared is abi/testdata/naming.json. The tests of abi/rust read the same
-// file, so the two give the same names.
+// shared is abi/testdata/naming.json. The tests of abi/rust and abi/c read
+// the same file, so the three give the same names.
 type shared struct {
-	GoName      map[string]string                      `json:"go_name"`
-	Camel       map[string]string                      `json:"camel"`
-	LowerFirst  map[string]string                      `json:"lower_first"`
-	Snake       map[string]string                      `json:"snake"`
-	UpperSnake  map[string]string                      `json:"upper_snake"`
-	GoPackage   map[string]string                      `json:"go_package"`
-	Ident       map[string]string                      `json:"ident"`
-	SnakePlural map[string]string                      `json:"snake_plural"`
-	Plural      map[string]string                      `json:"plural"`
-	GoDoc       map[string]string                      `json:"go_doc"`
-	RustIdent   map[string]string                      `json:"rust_ident"`
+	GoName      [][2]string                            `json:"go_name"`
+	Camel       [][2]string                            `json:"camel"`
+	LowerFirst  [][2]string                            `json:"lower_first"`
+	Snake       [][2]string                            `json:"snake"`
+	UpperSnake  [][2]string                            `json:"upper_snake"`
+	GoPackage   [][2]string                            `json:"go_package"`
+	Ident       [][2]string                            `json:"ident"`
+	Plural      [][2]string                            `json:"plural"`
+	SnakePlural [][2]string                            `json:"snake_plural"`
+	GoDoc       [][2]string                            `json:"go_doc"`
+	RustIdent   [][2]string                            `json:"rust_ident"`
+	GoKeyword   []keywordCase                          `json:"go_keyword"`
+	RustKeyword []keywordCase                          `json:"rust_keyword"`
+	TSKeyword   []keywordCase                          `json:"ts_keyword"`
 	GoFile      [][]struct{ Name, Guard, Want string } `json:"go_file"`
-	Unique      []struct{ Used, Calls, Want []string } `json:"unique"`
-	Keywords    map[string]struct{ Yes, No []string }  `json:"keywords"`
+	Unique      [][]struct{ Base, Want string }        `json:"unique"`
+}
+
+// keywordCase is a word and whether it is reserved: ["type", true].
+type keywordCase struct {
+	Word     string
+	Reserved bool
+}
+
+func (k *keywordCase) UnmarshalJSON(data []byte) error {
+	return json.Unmarshal(data, &[]any{&k.Word, &k.Reserved})
 }
 
 // load reads the shared cases.
@@ -46,19 +58,36 @@ func TestConversions(t *testing.T) {
 	s := load(t)
 	for name, c := range map[string]struct {
 		f     func(string) string
-		cases map[string]string
+		pairs [][2]string
 	}{
 		"GoName": {GoName, s.GoName}, "Camel": {Camel, s.Camel}, "LowerFirst": {LowerFirst, s.LowerFirst},
 		"Snake": {Snake, s.Snake}, "UpperSnake": {UpperSnake, s.UpperSnake}, "GoPackage": {GoPackage, s.GoPackage},
-		"Ident": {Ident, s.Ident}, "SnakePlural": {SnakePlural, s.SnakePlural}, "Plural": {Plural, s.Plural},
+		"Ident": {Ident, s.Ident}, "Plural": {Plural, s.Plural}, "SnakePlural": {SnakePlural, s.SnakePlural},
 		"GoDoc": {GoDoc, s.GoDoc}, "RustIdent": {RustIdent, s.RustIdent},
 	} {
+		if len(c.pairs) == 0 {
+			t.Errorf("no cases for %s", name)
+		}
+		for _, p := range c.pairs {
+			if got := c.f(p[0]); got != p[1] {
+				t.Errorf("%s(%q) = %q, want %q", name, p[0], got, p[1])
+			}
+		}
+	}
+}
+
+func TestKeywords(t *testing.T) {
+	s := load(t)
+	for name, c := range map[string]struct {
+		is    func(string) bool
+		cases []keywordCase
+	}{"GoKeyword": {GoKeyword, s.GoKeyword}, "RustKeyword": {RustKeyword, s.RustKeyword}, "TSKeyword": {TSKeyword, s.TSKeyword}} {
 		if len(c.cases) == 0 {
 			t.Errorf("no cases for %s", name)
 		}
-		for in, want := range c.cases {
-			if got := c.f(in); got != want {
-				t.Errorf("%s(%q) = %q, want %q", name, in, got, want)
+		for _, k := range c.cases {
+			if got := c.is(k.Word); got != k.Reserved {
+				t.Errorf("%s(%q) = %v, want %v", name, k.Word, got, k.Reserved)
 			}
 		}
 	}
@@ -74,30 +103,11 @@ func TestGoFileAndUnique(t *testing.T) {
 			}
 		}
 	}
-	for _, c := range s.Unique {
+	for _, run := range s.Unique {
 		used := map[string]bool{}
-		for _, u := range c.Used {
-			used[u] = true
-		}
-		for i, base := range c.Calls {
-			if got := Unique(base, used); got != c.Want[i] {
-				t.Errorf("Unique(%q) call %d = %q, want %q", base, i, got, c.Want[i])
-			}
-		}
-	}
-}
-
-func TestKeywords(t *testing.T) {
-	s := load(t)
-	for lang, is := range map[string]func(string) bool{"go": GoKeyword, "rust": RustKeyword, "ts": TSKeyword} {
-		for _, w := range s.Keywords[lang].Yes {
-			if !is(w) {
-				t.Errorf("%s keyword %q: false, want true", lang, w)
-			}
-		}
-		for _, w := range s.Keywords[lang].No {
-			if is(w) {
-				t.Errorf("%s keyword %q: true, want false", lang, w)
+		for _, c := range run {
+			if got := Unique(c.Base, used); got != c.Want {
+				t.Errorf("Unique(%q) = %q, want %q", c.Base, got, c.Want)
 			}
 		}
 	}

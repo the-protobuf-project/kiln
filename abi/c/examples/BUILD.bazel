@@ -1,0 +1,40 @@
+# Example plugins on the C library, and the small JSON reader they share.
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+
+package(default_visibility = ["//c:__subpackages__"])
+
+# Not part of the library, which hands JSON over as bytes.
+cc_library(
+    name = "json",
+    srcs = ["json/json.c"],
+    hdrs = ["json/json.h"],
+)
+
+cc_library(
+    name = "quote",
+    srcs = ["echo/quote.c"],
+    hdrs = ["echo/quote.h"],
+)
+
+# protoc-gen-echo in C: the same output as kiln's Go protoc-gen-echo.
+cc_binary(
+    name = "protoc-gen-echo",
+    srcs = ["echo/echo.c"],
+    deps = [
+        ":json",
+        ":quote",
+        "//c:kiln_abi",
+    ],
+)
+
+# The same in C++, on the C header.
+cc_binary(
+    name = "protoc-gen-echo-cc",
+    srcs = ["echo_cc/echo.cc"],
+    deps = [
+        ":json",
+        ":quote",
+        "//c:kiln_abi",
+    ],
+)
