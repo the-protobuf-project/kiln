@@ -81,6 +81,7 @@ through one representation in the middle, and leave as targets on the right.
 - [OpenAPI](#openapi)
 - [GraphQL](#graphql)
 - [Repository layout](#repository-layout)
+- [Claude Code](#claude-code)
 - [Roadmap](#roadmap)
 
 ## Why
@@ -531,6 +532,23 @@ kiln; the same test holds it to that, and to the rules below.
 Three rules are enforced by a test, not by review: no Go file is longer than
 200 lines, no directory is more than three levels deep, and every exported
 name has a doc comment.
+
+## Claude Code
+
+kiln has a plugin for [Claude Code](https://code.claude.com): a reference
+skill and five agents that run kiln and check what it says. One designs APIs
+that pass lint, one handles breaking changes, one writes plugins, one moves a
+project to kiln, and one makes kiln fast. None turns off a lint rule or edits
+generated code.
+
+```text
+/plugin marketplace add the-protobuf-project/claude-plugins
+/plugin install kiln@the-protobuf-project
+```
+
+The plugin lives in the project's private marketplace,
+`the-protobuf-project/claude-plugins`, with the project's other plugins; you
+need read access to it. See [docs/claude.md](docs/claude.md).
 
 ## Roadmap
 
