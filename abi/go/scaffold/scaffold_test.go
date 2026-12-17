@@ -54,12 +54,57 @@ func TestReplace(t *testing.T) {
 	}
 }
 
+func TestRust(t *testing.T) {
+	files, err := Files(Options{Name: "docs", Lang: Rust, ABIVersion: "v1.2.3", KilnVersion: "v1.2.3"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{
+		"Cargo.toml", "src/main.rs", "src/generate.rs", "src/tests.rs", "README.md", ".gitignore", ".gitattributes",
+		".github/workflows/ci.yaml", "testdata/library/params", "testdata/library/proto/shelf.proto",
+		"testdata/library/golden/library.txt",
+	} {
+		if files[name] == nil {
+			t.Errorf("no %s", name)
+		}
+	}
+	for name, data := range files {
+		if strings.Contains(string(data), "@@") || strings.HasSuffix(name, ".tmpl") || strings.HasSuffix(name, ".go") || name == "go.mod" {
+			t.Errorf("%s does not belong to a Rust plugin, or keeps a placeholder", name)
+		}
+	}
+	if manifest := string(files["Cargo.toml"]); !strings.Contains(manifest, "name = \"protoc-gen-docs\"\n") || !strings.Contains(manifest, "\nkiln-abi = \"1.2.3\"\n") {
+		t.Errorf("Cargo.toml:\n%s", manifest)
+	}
+	if !strings.Contains(string(files["src/main.rs"]), `header::set_tool("protoc-gen-docs")`) {
+		t.Error("main.rs does not name the plugin in the header")
+	}
+	// The test cases are those of a Go plugin.
+	goFiles, err := Files(Options{Name: "docs", ABIVersion: "v1.2.3", KilnVersion: "v1.2.3"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, data := range goFiles {
+		if strings.HasPrefix(name, "testdata/") && string(files[name]) != string(data) {
+			t.Errorf("%s differs between Go and Rust", name)
+		}
+	}
+	local, err := Files(Options{Name: "docs", Lang: Rust, ABIDir: "/src/kiln/abi/rust"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if manifest := string(local["Cargo.toml"]); !strings.Contains(manifest, `kiln-abi = { path = "/src/kiln/abi/rust" }`) {
+		t.Errorf("Cargo.toml with a local abi/rust:\n%s", manifest)
+	}
+}
+
 func TestBadOptions(t *testing.T) {
 	for _, o := range []Options{
 		{Name: "", ABIVersion: "v1.0.0"},
 		{Name: "Docs", ABIVersion: "v1.0.0"},
 		{Name: "a/b", ABIVersion: "v1.0.0"},
 		{Name: "docs"},
+		{Name: "docs", ABIVersion: "v1.0.0", Lang: "cobol"},
 	} {
 		if _, err := Files(o); err == nil {
 			t.Errorf("%+v: no error", o)

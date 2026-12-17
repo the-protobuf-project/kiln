@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      # The kiln that the tests run: a tag such as v0.4.0, or a branch.
+      KILN_REF: @@KILN@@
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Get kiln
+        run: git clone --depth 1 --branch "$KILN_REF" https://github.com/the-protobuf-project/kiln "$RUNNER_TEMP/kiln"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: ${{ runner.temp }}/kiln/go.mod
+      - name: Install kiln
+        run: |
+          (cd "$RUNNER_TEMP/kiln" && go build -o "$RUNNER_TEMP/bin/kiln" ./cmd/kiln)
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
+          components: rustfmt, clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+      - run: kiln plugin test

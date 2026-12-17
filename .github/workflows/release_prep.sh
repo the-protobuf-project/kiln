@@ -42,6 +42,8 @@ cat <<EOF
 
 Go: \`go get github.com/$REPO/abi/go@$TAG\`
 
+Rust: \`cargo add kiln-abi@$VERSION\` (the crate kiln-abi on crates.io, once published)
+
 Bazel: \`tpp_kiln.abi\` on the Bazel Central Registry.
 
 \`\`\`starlark

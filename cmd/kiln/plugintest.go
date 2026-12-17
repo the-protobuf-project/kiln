@@ -21,12 +21,13 @@ func newPluginTest() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "test [DIR]",
 		Short: "Build the plugin in DIR (default: .) and check its output on its test cases",
-		Long: "kiln plugin test builds the Go plugin in DIR and runs it through kiln on\n" +
-			"each case in DIR/testdata: NAME/proto holds the protos, NAME/params the\n" +
-			"parameter (optional), NAME/golden the files the plugin should write. It\n" +
-			"fails when the output differs from them, when two runs differ, or when the\n" +
-			"output under protoc, where the plugin runs kiln itself, differs from the\n" +
-			"output under kiln. With --update it rewrites the golden files instead.",
+		Long: "kiln plugin test builds the plugin in DIR, with go, or with cargo when DIR\n" +
+			"has a Cargo.toml and no go.mod, and runs it through kiln on each case in\n" +
+			"DIR/testdata: NAME/proto holds the protos, NAME/params the parameter\n" +
+			"(optional), NAME/golden the files the plugin should write. It fails when the\n" +
+			"output differs from them, when two runs differ, or when the output under\n" +
+			"protoc, where the plugin runs kiln itself, differs from the output under\n" +
+			"kiln. With --update it rewrites the golden files instead.",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			dir := "."
@@ -109,9 +110,13 @@ func pluginCases(dir string) ([]testCase, error) {
 	return cases, nil
 }
 
-// buildPlugin builds the Go program in dir into a new temporary directory,
-// and returns it as a generator that runs in dir.
+// buildPlugin builds the program in dir into a new temporary directory, and
+// returns it as a generator that runs in dir. A directory with a Cargo.toml
+// and no go.mod holds a Rust plugin.
 func buildPlugin(dir string) (protoc.Generator, error) {
+	if fileExists(filepath.Join(dir, "Cargo.toml")) && !fileExists(filepath.Join(dir, "go.mod")) {
+		return buildRust(dir)
+	}
 	name := filepath.Base(modulePath(dir))
 	if name == "." || name == "/" {
 		abs, _ := filepath.Abs(dir)

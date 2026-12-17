@@ -1,7 +1,7 @@
 # Releasing kiln
 
-Stamp the version into the Bazel modules, commit, then push a tag `vX.Y.Z` on
-`main`:
+Stamp the version into the Bazel modules and the Rust crate, commit, then push
+a tag `vX.Y.Z` on `main`:
 
 ```console
 $ scripts/set-version.sh 0.1.0
@@ -10,7 +10,9 @@ $ git tag v0.1.0 && git push origin HEAD v0.1.0
 ```
 
 The Bazel Central Registry takes the version from `abi/MODULE.bazel` at the
-tag, so it must be stamped before tagging. The release workflow checks it and
+tag, and crates.io from `abi/rust/Cargo.toml` (and `Cargo.lock`, which
+`cargo publish --locked` needs to agree), so they must be stamped before
+tagging. The release workflow checks it and
 stops when it is not.
 
 The workflow `.github/workflows/release.yaml` then:
@@ -31,7 +33,10 @@ The workflow `.github/workflows/release.yaml` then:
    `BCR_PUBLISH_TOKEN` is not set;
 6. publishes the draft;
 7. as walle, commits the cask to the-protobuf-project/homebrew-tap, so
-   `brew install --cask the-protobuf-project/tap/kiln` installs it.
+   `brew install --cask the-protobuf-project/tap/kiln` installs it;
+8. publishes the crate `kiln-abi` (`abi/rust`) to crates.io with Trusted
+   Publishing; skipped until the variable `CRATES_IO_PUBLISH` is `true`, and
+   when the version is on crates.io already.
 
 A tag with a hyphen, such as `v0.2.0-rc.1`, is a pre-release: it is published
 on GitHub and to the registry, but the cask keeps the last full release.
@@ -72,6 +77,37 @@ The kiln repository must be public: Homebrew downloads the release archives
 without signing in, and the registry downloads `kiln-abi-X.Y.Z.tar.gz` and the
 attestations the same way.
 
+## crates.io: Trusted Publishing
+
+The crate is published with no stored token: crates.io trusts the release
+workflow, and the job `publish-crate` trades its GitHub OIDC token for a
+crates.io token that lasts 30 minutes (`rust-lang/crates-io-auth-action`).
+The owner sets it up once:
+
+1. Publish the first version by hand. crates.io allows Trusted Publishing
+   only for a crate that exists. With a crates.io API token of the account
+   that will own the crate, from a clean checkout of the release tag:
+
+   ```console
+   $ cd abi/rust
+   $ cargo publish --locked --dry-run
+   $ cargo publish --locked
+   ```
+
+   Then add the organisation as an owner, so the crate does not hang on one
+   person (`cargo owner --add github:the-protobuf-project:OWNERS`, for a
+   team of that name), and revoke the API token.
+2. On crates.io, in the crate's Settings, under Trusted Publishing, add a
+   GitHub publisher: owner `the-protobuf-project`, repository `kiln`,
+   workflow `release.yaml`, and no environment. In the same settings, allow
+   only Trusted Publishing for the crate, so no token can publish it.
+3. Set the repository variable `CRATES_IO_PUBLISH` to `true`. From then on
+   each release publishes the crate.
+
+The crate goes out after the GitHub release is published, since a version on
+crates.io cannot be taken back. If the job fails, re-run it: it skips a version
+that is there already.
+
 ## Trying it
 
 To try the build without publishing:
@@ -79,4 +115,5 @@ To try the build without publishing:
 ```console
 $ goreleaser release --snapshot --clean --skip=publish
 $ .github/workflows/release_prep.sh v0.0.0   # the abi archive and the notes
+$ (cd abi/rust && cargo publish --locked --dry-run)
 ```

@@ -1,5 +1,6 @@
 load("@protobuf//bazel:proto_library.bzl", "proto_library")
 load("@rules_go//go:def.bzl", "go_test")
+load("@rules_rust//rust:defs.bzl", "rust_test")
 
 # A proto that imports the contract as "kiln/plugin/v1/plugin.proto".
 proto_library(
@@ -18,4 +19,12 @@ go_test(
         "@tpp_kiln.abi//go/plugin",
         "@tpp_kiln.abi//go/pluginv1",
     ],
+)
+
+# Rust code that uses the kiln-abi crate.
+rust_test(
+    name = "e2e_rust_test",
+    srcs = ["e2e_test.rs"],
+    edition = "2024",
+    deps = ["@tpp_kiln.abi//rust:kiln_abi"],
 )

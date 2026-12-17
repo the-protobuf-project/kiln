@@ -1,4 +1,4 @@
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "irv1",
@@ -8,4 +8,11 @@ go_library(
     ],
     importpath = "github.com/the-protobuf-project/kiln/abi/go/irv1",
     visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "irv1_test",
+    srcs = ["irv1_test.go"],
+    data = ["//testdata"],  # keep: the cases it shares with abi/rust
+    embed = [":irv1"],
 )

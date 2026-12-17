@@ -10,6 +10,15 @@ updates:
       go:
         patterns: ["*"]
         exclude-patterns: ["github.com/googleapis/api-linter*"]
+  # The kiln-abi crate. Its Bazel build pins the same crates in
+  # abi/rust/bazel; repin it after an update (see abi/MODULE.bazel).
+  - package-ecosystem: cargo
+    directory: /abi/rust
+    schedule:
+      interval: weekly
+    groups:
+      cargo:
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

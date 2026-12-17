@@ -14,10 +14,7 @@ go_library(
 
 go_test(
     name = "naming_test",
-    srcs = [
-        "case_test.go",
-        "gofile_test.go",
-        "keyword_test.go",
-    ],
+    srcs = ["naming_test.go"],
+    data = ["//testdata"],  # keep: the cases it shares with abi/rust
     embed = [":naming"],
 )

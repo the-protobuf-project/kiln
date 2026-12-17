@@ -11,6 +11,7 @@ go_library(
         "main.go",
         "plugin.go",
         "plugincase.go",
+        "pluginrust.go",
         "plugintest.go",
         "root.go",
         "write.go",
@@ -51,6 +52,7 @@ go_test(
         "emit_test.go",
         "explain_test.go",
         "facts_test.go",
+        "formats_test.go",
         "graphql_test.go",
         "lint_test.go",
         "lsp_test.go",
@@ -58,6 +60,7 @@ go_test(
         "openapi_test.go",
         "plugin_test.go",
         "pluginnew_test.go",
+        "pluginrust_test.go",
     ],
     # keep: a test checks docs/facts.md
     data = glob(["testdata/**"]) + ["//docs:facts.md"],  # keep

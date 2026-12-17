@@ -1,0 +1,16 @@
+# Regenerates src/pb, the Rust code of descriptor.proto and
+# compiler/plugin.proto, from the protoc on PATH. It is a package of its own,
+# outside the crate, so the crate does not depend on prost-build.
+#
+#   cargo run --manifest-path tools/gen/Cargo.toml
+[package]
+name = "kiln-abi-gen"
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[workspace]
+
+[dependencies]
+prost-build = "=0.14.6"

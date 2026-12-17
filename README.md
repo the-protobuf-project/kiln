@@ -41,6 +41,7 @@ bazel_dep(name = "tpp_kiln.abi", version = "0.1.1")
 
 ```console
 $ go get github.com/the-protobuf-project/kiln/abi/go@v0.1.1
+$ cargo add kiln-abi    # once the crate is on crates.io
 ```
 
 ## Stability
@@ -331,7 +332,8 @@ and the graph and the facts are in [docs/ir.md](docs/ir.md) and
 [docs/facts.md](docs/facts.md).
 
 In Go, the module `github.com/the-protobuf-project/kiln/abi/go` does the
-reading and writing:
+reading and writing, and in Rust the crate `kiln-abi`
+([abi/rust](abi/rust)), which behaves the same:
 
 ```go
 func main() {
@@ -348,6 +350,19 @@ func main() {
 }
 ```
 
+```rust
+fn main() {
+    kiln_abi::plugin::run(|g| {
+        let graph = g.ir()?;
+        for fd in g.files_to_generate() {
+            let f = graph.file(fd.name()).ok_or("no graph")?;
+            g.write(format!("{}.txt", fd.name()), f.package.clone());
+        }
+        Ok(())
+    });
+}
+```
+
 Under kiln the graph comes with the request. Under `protoc` or `buf` the
 helper runs `kiln` on the request's descriptors to get the same graph, so kiln
 must be installed there. The helper declares editions support, from proto2 to
@@ -357,6 +372,7 @@ Two commands start and test a plugin:
 
 ```console
 $ kiln plugin new docs        # write protoc-gen-docs: a Go plugin, its test cases and CI
+$ kiln plugin new docs --lang=rust   # the same in Rust
 $ cd protoc-gen-docs
 $ kiln plugin test            # build it, run each case, compare with the golden files
 $ kiln plugin test --update   # rewrite the golden files from the output
@@ -394,6 +410,7 @@ bazel_dep(name = "tpp_kiln.abi", version = "X.Y.Z")  # the version of kiln
 | `@tpp_kiln.abi//proto/kiln/plugin/v1:plugin_proto` | `proto_library` of `kiln/plugin/v1/plugin.proto` |
 | `@tpp_kiln.abi//go/pluginv1` | its Go code, `go_library` |
 | `@tpp_kiln.abi//go/plugin` | the entry point of a Go plugin; also `go/plugintest`, `go/golden`, `go/naming`, `go/header`, `go/templates`, `go/irv1`, `go/factsv1`, `go/scaffold` |
+| `@tpp_kiln.abi//rust:kiln_abi` | the `kiln-abi` crate, `rust_library`, used as `kiln_abi` as with Cargo |
 
 A `.proto` file imports the contract as `kiln/plugin/v1/plugin.proto`, and
 Go code as `github.com/the-protobuf-project/kiln/abi/go/...`, as with the go
@@ -549,10 +566,10 @@ Copyright © 2026 Srikanth K. kiln is licensed under the
 | Part | License |
 | --- | --- |
 | `cmd/`, `compiler/`, `plugin/`, `internal/` | AGPL-3.0-or-later |
-| `abi/`: the plugin contract and the Go module `abi/go` | [Apache-2.0](abi/LICENSE) |
+| `abi/`: the plugin contract, the Go module `abi/go` and the Rust crate `kiln-abi` | [Apache-2.0](abi/LICENSE) |
 
 Using kiln puts no license on your work: not on your protos, and not on what
 kiln writes about them or what a plugin generates from them. A plugin is a
 program of its own that kiln starts, and can have any license. A program that
 imports kiln's Go packages is built on kiln, and the AGPL covers it; a plugin
-imports only `abi/go`, which is Apache-2.0.
+imports only `abi/go`, or uses only the `kiln-abi` crate, which are Apache-2.0.

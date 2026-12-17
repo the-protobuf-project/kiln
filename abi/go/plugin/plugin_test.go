@@ -61,7 +61,11 @@ func canned(version string) *pluginv1.Context {
 	}}})
 	return &pluginv1.Context{
 		KilnVersion: version, IrFormat: irv1.Version, Ir: graph, FactsFormat: factsv1.Version, Facts: facts,
-		Files: []*pluginv1.File{{Path: "a.proto", Edition: descriptorpb.Edition_EDITION_2024.Enum()}},
+		Files: []*pluginv1.File{
+			{Path: "a.proto", Edition: descriptorpb.Edition_EDITION_2024.Enum()},
+			// Not a proto: the edition is set and zero, which a reader must keep.
+			{Path: "a.yaml", Edition: descriptorpb.Edition_EDITION_UNKNOWN.Enum()},
+		},
 	}
 }
 

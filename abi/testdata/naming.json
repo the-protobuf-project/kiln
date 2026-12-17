@@ -1,0 +1,209 @@
+{
+  "_about": "Cases for the naming helpers of abi/go and abi/rust. Both test suites read this file. A map is input to wanted output.",
+  "go_name": {
+    "author_id": "AuthorID",
+    "isbn": "ISBN",
+    "display_name": "DisplayName",
+    "api_url": "APIURL",
+    "uuid": "UUID",
+    "pololu_12": "Pololu12",
+    "name": "Name"
+  },
+  "camel": {
+    "author_id": "authorID",
+    "display_name": "displayName",
+    "published_year": "publishedYear",
+    "tag_ids": "tagIDs",
+    "name": "name"
+  },
+  "lower_first": {
+    "Author": "author",
+    "BookAuthor": "bookAuthor",
+    "": ""
+  },
+  "snake": {
+    "Book": "book",
+    "BookAuthor": "book_author",
+    "AuthorID": "author_id",
+    "HTTPServer": "http_server",
+    "ISBN": "isbn",
+    "DisplayName": "display_name",
+    "shelves": "shelves"
+  },
+  "upper_snake": {
+    "FICTION": "FICTION",
+    "FOCUS_TIME": "FOCUS_TIME",
+    "focusTime": "FOCUS_TIME",
+    "FocusTime": "FOCUS_TIME",
+    "9S": "9S",
+    "out_of_office": "OUT_OF_OFFICE",
+    "a__b": "A_B"
+  },
+  "go_package": {
+    "bookstore_v1": "bookstorev1",
+    "inventory": "inventory"
+  },
+  "ident": {
+    "FICTION": "FICTION",
+    "9S": "_9S",
+    "_9S": "_9S",
+    "": "_"
+  },
+  "snake_plural": {
+    "Book": "books",
+    "BookAuthor": "book_authors",
+    "CancellationPolicy": "cancellation_policies",
+    "MembershipSummary": "membership_summaries",
+    "BufferSettings": "buffer_settings",
+    "StayConstraints": "stay_constraints",
+    "Box": "boxes",
+    "Dish": "dishes",
+    "Gateway": "gateways",
+    "Shelf": "shelfs"
+  },
+  "plural": {
+    "": "",
+    "book": "books",
+    "book_author": "book_authors",
+    "match": "matches"
+  },
+  "go_doc": {
+    "": "",
+    "   \n\t ": "",
+    "Human-readable name.": "\t// Human-readable name.\n",
+    "line one\nline two": "\t// line one\n\t// line two\n",
+    "trailing space   \nkept trimmed  ": "\t// trailing space\n\t// kept trimmed\n"
+  },
+  "rust_ident": {
+    "name": "name",
+    "type": "r#type",
+    "match": "r#match",
+    "gen": "r#gen",
+    "self": "self_",
+    "Self": "Self_",
+    "crate": "crate_",
+    "super": "super_"
+  },
+  "_go_file": "Each list is a run of calls that share the names used so far.",
+  "go_file": [
+    [
+      {
+        "name": "VenueKind",
+        "guard": "enum",
+        "want": "venue_kind.go"
+      },
+      {
+        "name": "Kind",
+        "guard": "enum",
+        "want": "kind.go"
+      },
+      {
+        "name": "PropertyUnits",
+        "guard": "schema",
+        "want": "property_units.go"
+      },
+      {
+        "name": "FooWindows",
+        "guard": "enum",
+        "want": "foo_windows_enum.go"
+      },
+      {
+        "name": "Test",
+        "guard": "schema",
+        "want": "test_schema.go"
+      },
+      {
+        "name": "BarLinux",
+        "guard": "",
+        "want": "bar_linux.go"
+      }
+    ],
+    [
+      {
+        "name": "Order",
+        "guard": "schema",
+        "want": "order.go"
+      },
+      {
+        "name": "Order",
+        "guard": "schema",
+        "want": "order2.go"
+      }
+    ]
+  ],
+  "unique": [
+    {
+      "used": [],
+      "calls": [
+        "name",
+        "name",
+        "name"
+      ],
+      "want": [
+        "name",
+        "name2",
+        "name3"
+      ]
+    },
+    {
+      "used": [
+        "x"
+      ],
+      "calls": [
+        "x"
+      ],
+      "want": [
+        "x2"
+      ]
+    }
+  ],
+  "keywords": {
+    "go": {
+      "yes": [
+        "type",
+        "range",
+        "map",
+        "func",
+        "go"
+      ],
+      "no": [
+        "typ",
+        "author",
+        "id",
+        "",
+        "int"
+      ]
+    },
+    "rust": {
+      "yes": [
+        "fn",
+        "impl",
+        "self",
+        "Self",
+        "gen",
+        "try"
+      ],
+      "no": [
+        "func",
+        "id",
+        "",
+        "string"
+      ]
+    },
+    "ts": {
+      "yes": [
+        "typeof",
+        "delete",
+        "interface",
+        "undefined",
+        "await"
+      ],
+      "no": [
+        "type",
+        "id",
+        "",
+        "string"
+      ]
+    }
+  }
+}
