@@ -4,6 +4,16 @@ load("@rules_cc//cc:cc_library.bzl", "cc_library")
 
 package(default_visibility = ["//c:__subpackages__"])
 
+# A new C plugin gets a copy of the JSON reader; a test of go/scaffold keeps
+# the copy the same.
+exports_files(
+    [
+        "json/json.c",
+        "json/json.h",
+    ],
+    visibility = ["//go/scaffold:__pkg__"],
+)
+
 # Not part of the library, which hands JSON over as bytes.
 cc_library(
     name = "json",

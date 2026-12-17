@@ -83,7 +83,7 @@ descriptors:
    that `kiln.yaml` there applies as it does under kiln.
 3. Decode `OUT` as a `Context`.
 
-The Go and Rust helpers do this (see below). They find kiln in the `KILN`
+The Go, Rust and C helpers do this (see below). They find kiln in the `KILN`
 environment variable, or else on `PATH`. When kiln is not installed, it fails with a
 message that says how to install it. Running kiln does not put kiln's licence
 on the plugin; importing kiln's Go packages would.
@@ -128,7 +128,7 @@ A plugin that does not claim editions support cannot run on a file in an
 edition, and one that does not claim `FEATURE_PROTO3_OPTIONAL` cannot run on a
 file with a proto3 `optional` field.
 
-The Go and Rust helpers claim both, and the editions from proto2 to 2024
+The Go, Rust and C helpers claim both, and the editions from proto2 to 2024
 unless the plugin says otherwise. So a plugin built on it runs on edition files under
 `protoc` and `buf` too. The Context says the edition of each file, and so does
 the graph (`syntax` and `edition` of a file), so a plugin can choose by edition
@@ -239,10 +239,73 @@ by hand with prost's derive, following the edition 2023 rules: a field with
 implicit presence is a plain value, one with explicit presence an `Option`.
 The shared tests prove the encoding is the same as Go's.
 
+## Writing a plugin in C
+
+`abi/c` is the contract as a C library, `kiln_abi`, with one header,
+[`kiln/abi.h`](../abi/c/include/kiln/abi.h). It works from C11 and C++, and
+does what `abi/go/plugin` does: it reads the request, gives the files to
+generate, the parameters, the edition of each file and the raw descriptors,
+and collects the files the plugin writes into the response. Under `protoc` or
+`buf` it runs kiln to get the Context, as the Go helper does, and says the
+same when that fails. It also has the header of a generated file and the
+naming helpers of `abi/go`, which give the same bytes; both are tested on the
+same vectors, in `abi/testdata`.
+
+```c
+#include "kiln/abi.h"
+
+static int generate(kiln_plugin *p, void *user_data) {
+  const uint8_t *graph;
+  size_t len;
+  if (kiln_ir(p, &graph, &len) != KILN_OK) return 1; /* the reason is in the response */
+  for (size_t i = 0; i < kiln_file_to_generate_count(p); i++) {
+    /* read the graph with your JSON parser, then: */
+    kiln_write(p, "out.txt", (const uint8_t *)"...", 3);
+  }
+  return 0;
+}
+
+int main(void) { return kiln_run(generate, NULL); }
+```
+
+The graph and the facts come as JSON bytes, as kiln wrote them. The library
+has no JSON parser, so a plugin uses the one its project already has; a new
+plugin gets a small one, `src/json.c`. The descriptors come as serialized
+`FileDescriptorProto`s, for any protobuf runtime to parse.
+
+The promise of the ABI, in the header: within major version 1, functions and
+enum values are only added, never removed or changed, so a plugin built
+against 1.x runs with any later 1.y library. No struct is part of the
+interface; the handles are opaque. Every symbol starts with `kiln_` or
+`KILN_`, and the shared library exports nothing else. `KILN_ABI_VERSION` is
+the version of the header and `kiln_abi_version()` that of the library. A
+pointer that a function returns belongs to its handle, unless the function
+says the caller frees it with `kiln_free`. A function that fails returns a
+`kiln_status`, and `kiln_last_error` says why.
+
+It is built on upb, protobuf's C runtime, at the version of protobuf that
+kiln uses (37.0):
+
+- With Bazel: `bazel_dep(name = "tpp_kiln.abi", version = ...)` and
+  `deps = ["@tpp_kiln.abi//c:kiln_abi"]`. `//c:kiln_abi_headers` is the
+  header alone, and `//c:kiln_abi_shared` the shared library.
+- With CMake: `add_subdirectory` or `FetchContent` of `abi/c` (the release's
+  `kiln-abi-X.Y.Z.tar.gz`, `SOURCE_SUBDIR c`), then link `kiln_abi`. It uses
+  an installed protobuf 37.0 when it finds one, or else builds upb from
+  protobuf's source; `-DKILN_ABI_UPB=SYSTEM` or `FETCH` chooses. It installs
+  a static and a shared library, the header and `kiln_abi.pc` for
+  pkg-config.
+
+On Windows the library cannot yet run kiln itself (and is not yet tested
+there): under
+`protoc` there, `kiln_ir` and `kiln_facts` return `KILN_ERR_UNSUPPORTED`.
+Under kiln they work everywhere.
+
 ## Starting a plugin
 
 `kiln plugin new NAME [DIR]` writes a plugin `protoc-gen-NAME` into `DIR`
-(by default `protoc-gen-NAME`): in Go, or with `--lang=rust` in Rust. For Go
+(by default `protoc-gen-NAME`): in Go, with `--lang=rust` in Rust, or with
+`--lang=c` in C. For Go
 it runs `go mod tidy` there. It builds and passes `kiln plugin test` at
 once:
 
@@ -287,6 +350,21 @@ it as the version of `protoc`; its own version is the Context's
 version, so in golden files the line is `protoc (unknown)` under kiln and
 `protoc` alike, and it does not change with kiln's version.
 
+A C plugin has the same test case, on the C library:
+
+```text
+src/main.c, src/generate.c   the entry point and an example generator
+src/json.c                   a small JSON reader, for the graph and the facts
+tests/generate_test.c        a test of the generator
+testdata/library/            the same test case as a Go plugin's
+CMakeLists.txt               fetches the C library of kiln's release
+MODULE.bazel, BUILD.bazel    the same with Bazel, on tpp_kiln.abi
+README.md, .github/workflows/ci.yaml, .bazelversion, .gitignore, .gitattributes
+```
+
+With `--abi=DIR`, the CMake and Bazel files use the `abi` of that checkout
+instead of the release.
+
 The files come from the `scaffold` package of `abi/go`, so they are under the
 Apache License, and the plugin can have any licence. The plugin requires the
 `abi/go` or the `kiln-abi` crate of the same version as kiln. A kiln built
@@ -296,9 +374,12 @@ and `Cargo.toml` a path dependency.
 
 ## Testing a plugin
 
-`kiln plugin test [DIR]` builds the plugin in `DIR` (by default `.`), with
-`go build`, or with `cargo build` when `DIR` has a `Cargo.toml` and no
-`go.mod`, and runs it on each test case in `DIR/testdata`:
+`kiln plugin test [DIR]` builds the plugin in `DIR` (by default `.`) and
+runs it on each test case in `DIR/testdata`. It builds with the first that
+`DIR` has: a `go.mod` (the go command), a `Cargo.toml` (`cargo build`), a
+`CMakeLists.txt` with `add_executable(protoc-gen-NAME ...)` (CMake), a
+`BUILD.bazel` with a `cc_binary` named `protoc-gen-NAME` (Bazel). A
+directory with none of them is a package of a Go module, built with go:
 
 ```text
 testdata/
@@ -406,8 +487,9 @@ needs a new major version, as Cargo reads versions.
 
 With Bazel, the same release is the module `tpp_kiln.abi` at `0.4.0` in the
 Bazel Central Registry: `bazel_dep(name = "tpp_kiln.abi", version = "0.4.0")`.
-It holds `abi/`, so it has the proto, the Go packages and the Rust crate
-(`@tpp_kiln.abi//rust:kiln_abi`); Bazel builds kiln
+It holds `abi/`, so it has the proto, the Go packages, the Rust crate
+(`@tpp_kiln.abi//rust:kiln_abi`) and the C library
+(`@tpp_kiln.abi//c:kiln_abi`); Bazel builds kiln
 with the copy beside it, through `local_path_override`.
 
 kiln's own `go.mod` points to `./abi/go` with a `replace` directive, so kiln

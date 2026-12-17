@@ -2,7 +2,10 @@ load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "scaffold",
-    srcs = ["scaffold.go"],
+    srcs = [
+        "c.go",
+        "scaffold.go",
+    ],
     embedsrcs = [
         "skel/README.md.tmpl",
         "skel/dot-gitattributes.tmpl",
@@ -22,6 +25,19 @@ go_library(
         "skel/testdata/library/proto/book.proto.tmpl",
         "skel/testdata/library/proto/library.proto.tmpl",
         "skel/testdata/library/proto/shelf.proto.tmpl",
+        "cskel/BUILD.bazel.tmpl",
+        "cskel/CMakeLists.txt.tmpl",
+        "cskel/MODULE.bazel.tmpl",
+        "cskel/README.md.tmpl",
+        "cskel/dot-bazelversion.tmpl",
+        "cskel/dot-github/workflows/ci.yaml.tmpl",
+        "cskel/dot-gitignore.tmpl",
+        "cskel/src/generate.c.tmpl",
+        "cskel/src/generate.h.tmpl",
+        "cskel/src/json.c.tmpl",
+        "cskel/src/json.h.tmpl",
+        "cskel/src/main.c.tmpl",
+        "cskel/tests/generate_test.c.tmpl",
         "rustskel/Cargo.toml.tmpl",
         "rustskel/README.md.tmpl",
         "rustskel/dot-gitattributes.tmpl",
@@ -38,6 +54,12 @@ go_library(
 go_test(
     name = "scaffold_test",
     srcs = ["scaffold_test.go"],
-    data = ["//go:go.mod"],  # keep: the test reads ../go.mod
+    # keep: the test reads ../go.mod, abi's .bazelversion and the JSON reader of abi/c
+    data = [
+        "//:.bazelversion",
+        "//c/examples:json/json.c",
+        "//c/examples:json/json.h",
+        "//go:go.mod",
+    ],
     embed = [":scaffold"],
 )

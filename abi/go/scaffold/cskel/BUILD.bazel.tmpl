@@ -1,0 +1,30 @@
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_cc//cc:cc_test.bzl", "cc_test")
+
+cc_library(
+    name = "generate",
+    srcs = [
+        "src/generate.c",
+        "src/json.c",
+    ],
+    hdrs = [
+        "src/generate.h",
+        "src/json.h",
+    ],
+    strip_include_prefix = "src",
+    deps = ["@tpp_kiln.abi//c:kiln_abi"],
+)
+
+cc_binary(
+    name = "protoc-gen-@@NAME@@",
+    srcs = ["src/main.c"],
+    deps = [":generate"],
+)
+
+cc_test(
+    name = "generate_test",
+    size = "small",
+    srcs = ["tests/generate_test.c"],
+    deps = [":generate"],
+)

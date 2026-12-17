@@ -1,0 +1,50 @@
+# protoc-gen-@@NAME@@
+
+A plugin for [kiln](https://github.com/the-protobuf-project/kiln), in C. It
+is an ordinary `protoc` plugin, so kiln, `protoc` and `buf generate` all
+run it:
+
+```console
+$ kiln --emit=@@NAME@@=gen
+$ protoc --@@NAME@@_out=gen api.proto
+```
+
+It reads kiln's API graph and facts. kiln sends them with the request. Under
+`protoc` and `buf` the plugin runs kiln to get them, so kiln must be
+installed there, or `KILN` must name it.
+
+It uses kiln's C library, `kiln/abi.h`, which hands the graph and the facts
+over as JSON bytes. `src/json.c` is a small JSON reader for them; use
+another if you like.
+
+## Layout
+
+```text
+src/main.c            the entry point
+src/generate.c        the generator: what each file says
+src/json.c            a small JSON reader
+tests/                a test of the generator
+testdata/NAME/        a case: proto/ the protos, params the parameter, golden/ the output
+CMakeLists.txt        the CMake build, which fetches kiln's C library
+MODULE.bazel, BUILD.bazel   the Bazel build, on tpp_kiln.abi
+```
+
+The case `library` has a file in proto2, one in proto3, one in edition 2023
+and one in edition 2024.
+
+## Building and testing
+
+```console
+$ cmake -S . -B build && cmake --build build && ctest --test-dir build
+$ bazel test //...
+$ kiln plugin test            # build, run each case, compare with golden/
+$ kiln plugin test --update   # rewrite golden/ from the output
+```
+
+`kiln plugin test` also runs each case twice and fails when the two runs
+differ, and runs it as `protoc` would, where the plugin runs kiln itself, and
+fails when that output differs. Under `protoc` the graph has no spans, the
+facts have no `at`, and files that are only imported have no comments, so the
+output must not depend on them.
+
+See [the plugin contract](https://github.com/the-protobuf-project/kiln/blob/main/docs/plugins.md).

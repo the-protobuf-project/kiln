@@ -1,0 +1,22 @@
+#ifndef PROTOC_GEN_GENERATE_H
+#define PROTOC_GEN_GENERATE_H
+
+#include "json.h"
+#include "kiln/abi.h"
+
+/* The plugin's version, written in the header of each file. */
+#define PLUGIN_VERSION "v0.1.0"
+
+/* generate is the example generator: for each proto to generate it writes a
+ * text file that lists its messages and methods, with what kiln knows of
+ * them. The parameter comments=true adds the comments. Replace it with your
+ * own. */
+int generate(kiln_plugin *plugin, void *user_data);
+
+/* render_file returns the text of one file of kiln's graph: file is the
+ * file, facts the facts, edition the name of its edition, compiler what
+ * kiln_compiler returns. The caller frees the result with free. */
+char *render_file(const json_value *file, const json_value *facts, const char *edition, const char *compiler,
+                  int comments);
+
+#endif

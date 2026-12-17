@@ -4,6 +4,7 @@ go_library(
     name = "repocheck",
     srcs = [
         "abi.go",
+        "cfile.go",
         "cratespec.go",
         "docs.go",
         "gofile.go",

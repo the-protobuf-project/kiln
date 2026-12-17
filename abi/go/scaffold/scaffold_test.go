@@ -123,3 +123,72 @@ func TestGoVersion(t *testing.T) {
 		t.Errorf("GoVersion is %s, and abi/go's go.mod says:\n%s", GoVersion, data)
 	}
 }
+
+func TestCFiles(t *testing.T) {
+	files, err := CFiles(Options{Name: "docs", ABIVersion: "v1.2.3", KilnVersion: "v1.2.3"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{
+		"CMakeLists.txt", "MODULE.bazel", "BUILD.bazel", ".bazelversion", "src/main.c", "src/generate.c",
+		"src/generate.h", "src/json.c", "src/json.h", "tests/generate_test.c", "README.md", ".gitignore",
+		".gitattributes", ".github/workflows/ci.yaml", "testdata/library/params", "testdata/library/proto/shelf.proto",
+		"testdata/library/golden/library.txt",
+	} {
+		if files[name] == nil {
+			t.Errorf("no %s", name)
+		}
+	}
+	for name, data := range files {
+		if strings.Contains(string(data), "@@") {
+			t.Errorf("%s keeps a placeholder", name)
+		}
+		if strings.HasSuffix(name, ".tmpl") || strings.HasSuffix(name, ".go") || name == "go.mod" {
+			t.Errorf("%s is not a file of a C plugin", name)
+		}
+	}
+	if !strings.Contains(string(files["CMakeLists.txt"]), "download/v1.2.3/kiln-abi-1.2.3.tar.gz") {
+		t.Errorf("CMakeLists.txt fetches no release:\n%s", files["CMakeLists.txt"])
+	}
+	if !strings.Contains(string(files["MODULE.bazel"]), `bazel_dep(name = "tpp_kiln.abi", version = "1.2.3")`) {
+		t.Errorf("MODULE.bazel:\n%s", files["MODULE.bazel"])
+	}
+	local, err := CFiles(Options{Name: "docs", ABIVersion: "v0.0.0", ABIDir: "/src/kiln/abi/go"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(local["CMakeLists.txt"]), `"/src/kiln/abi/c"`) ||
+		!strings.Contains(string(local["MODULE.bazel"]), `path = "/src/kiln/abi"`) {
+		t.Errorf("a local abi is not used:\n%s\n%s", local["CMakeLists.txt"], local["MODULE.bazel"])
+	}
+}
+
+// TestCFilesJSON keeps the JSON reader of a new C plugin the same as the one
+// of abi/c's examples, which abi/c's tests run.
+func TestCFilesJSON(t *testing.T) {
+	files, err := CFiles(Options{Name: "docs", ABIVersion: "v1.2.3"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"json.c", "json.h"} {
+		want, err := os.ReadFile("../../c/examples/json/" + name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(files["src/"+name]) != string(want) {
+			t.Errorf("src/%s differs from abi/c/examples/json/%s; copy it", name, name)
+		}
+	}
+}
+
+// TestBazelVersion keeps the Bazel of a new C plugin at the one of abi.
+func TestBazelVersion(t *testing.T) {
+	want, err := os.ReadFile("../../.bazelversion")
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, _ := CFiles(Options{Name: "docs", ABIVersion: "v1.2.3"})
+	if string(files[".bazelversion"]) != string(want) {
+		t.Errorf(".bazelversion is %q, abi's is %q", files[".bazelversion"], want)
+	}
+}

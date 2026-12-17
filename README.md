@@ -331,9 +331,13 @@ need not work out from descriptors what a resource or a standard method is.
 and the graph and the facts are in [docs/ir.md](docs/ir.md) and
 [docs/facts.md](docs/facts.md).
 
-In Go, the module `github.com/the-protobuf-project/kiln/abi/go` does the
-reading and writing, and in Rust the crate `kiln-abi`
-([abi/rust](abi/rust)), which behaves the same:
+Helpers do the reading and writing, and behave the same in each language:
+
+- Go: the module `github.com/the-protobuf-project/kiln/abi/go`
+  ([abi/go](abi/go)).
+- Rust: the crate `kiln-abi` ([abi/rust](abi/rust)).
+- C and C++: the library `kiln_abi` ([abi/c](abi/c)), one header
+  `kiln/abi.h` with a stable ABI, built with Bazel or CMake.
 
 ```go
 func main() {
@@ -350,29 +354,18 @@ func main() {
 }
 ```
 
-```rust
-fn main() {
-    kiln_abi::plugin::run(|g| {
-        let graph = g.ir()?;
-        for fd in g.files_to_generate() {
-            let f = graph.file(fd.name()).ok_or("no graph")?;
-            g.write(format!("{}.txt", fd.name()), f.package.clone());
-        }
-        Ok(())
-    });
-}
-```
-
 Under kiln the graph comes with the request. Under `protoc` or `buf` the
 helper runs `kiln` on the request's descriptors to get the same graph, so kiln
-must be installed there. The helper declares editions support, from proto2 to
-2024 unless the plugin says otherwise.
+must be installed there. The helpers declare editions support, from proto2 to
+2024 unless the plugin says otherwise. See
+[docs/plugins.md](docs/plugins.md#writing-a-plugin-in-go) for each language.
 
 Two commands start and test a plugin:
 
 ```console
 $ kiln plugin new docs        # write protoc-gen-docs: a Go plugin, its test cases and CI
 $ kiln plugin new docs --lang=rust   # the same in Rust
+$ kiln plugin new docs --lang=c      # the same in C, with CMake and Bazel files
 $ cd protoc-gen-docs
 $ kiln plugin test            # build it, run each case, compare with the golden files
 $ kiln plugin test --update   # rewrite the golden files from the output

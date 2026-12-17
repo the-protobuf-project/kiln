@@ -8,7 +8,8 @@
 //   - every exported name has a doc comment;
 //   - a package imports only packages in a lower layer (see layers.go);
 //   - nothing under abi imports or requires the kiln module (see abi.go);
-//   - the rules for Rust (see rust.go).
+//   - the rules for Rust (see rust.go);
+//   - the C of abi/c follows like rules (see cfile.go).
 //
 // abi/go is a Go module of its own, and is checked with the rest, as is the
 // Rust crate in abi/rust.
@@ -126,6 +127,8 @@ func (c *checker) visit(path string, d fs.DirEntry, err error) error {
 		return c.rustFile(path, filepath.ToSlash(rel))
 	case name == "Cargo.toml":
 		return c.cargoManifest(path, filepath.ToSlash(rel))
+	case isC(name):
+		return c.cFile(path, filepath.ToSlash(rel)) // see cfile.go
 	}
 	return nil
 }

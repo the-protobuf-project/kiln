@@ -37,15 +37,15 @@ cc_library(
 # The library as a shared object, which exports only the kiln_ functions.
 cc_shared_library(
     name = "kiln_abi_shared",
+    additional_linker_inputs = [
+        "cmake/exports.map",
+        "cmake/exports.txt",
+    ],
     shared_lib_name = select({
         "@platforms//os:macos": "libkiln_abi.dylib",
         "@platforms//os:windows": "kiln_abi.dll",
         "//conditions:default": "libkiln_abi.so",
     }),
-    additional_linker_inputs = [
-        "cmake/exports.map",
-        "cmake/exports.txt",
-    ],
     user_link_flags = select({
         "@platforms//os:macos": ["-Wl,-exported_symbols_list,$(location cmake/exports.txt)"],
         "@platforms//os:linux": ["-Wl,--version-script=$(location cmake/exports.map)"],

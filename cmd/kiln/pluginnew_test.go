@@ -139,7 +139,7 @@ func TestPluginNewErrors(t *testing.T) {
 	if code, _, errs := kiln("plugin", "new", "demo", filepath.Join(dir, "r"), "--lang=rust", "--abi="+abi); code != 2 || !strings.Contains(errs, "no Cargo.toml of abi/rust") {
 		t.Errorf("--lang=rust with an abi/go: exit %d, stderr %q", code, errs)
 	}
-	if code, _, errs := kiln("plugin", "new", "demo", filepath.Join(dir, "c"), "--lang=cobol", "--abi="+abi); code != 2 || !strings.Contains(errs, "go or rust") {
+	if code, _, errs := kiln("plugin", "new", "demo", filepath.Join(dir, "c"), "--lang=cobol", "--abi="+abi); code != 2 || !strings.Contains(errs, "go, rust or c") {
 		t.Errorf("--lang=cobol: exit %d, stderr %q", code, errs)
 	}
 	if code, _, errs := kiln("plugin", "new", "demo", filepath.Join(dir, "s"), "--lang=rust"); code != 2 || !strings.Contains(errs, "abi/rust directory") {

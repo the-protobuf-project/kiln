@@ -1,7 +1,7 @@
 # abi
 
-The contract between kiln and its plugins, and the Go module and the Rust
-crate that plugins use. Everything here is under the [Apache License 2.0](LICENSE); the rest of
+The contract between kiln and its plugins, and the Go module, the Rust crate
+and the C library that plugins use. Everything here is under the [Apache License 2.0](LICENSE); the rest of
 kiln is under the AGPL. Nothing here imports the rest of kiln.
 
 ```text
@@ -13,7 +13,7 @@ go/                                github.com/the-protobuf-project/kiln/abi/go
   plugintest/ golden/              running a generator in a Go test, golden files
   naming/ header/ templates/       identifiers, file headers, embedded templates
   scaffold/                        the files that "kiln plugin new" writes,
-                                   in Go (skel/) and Rust (rustskel/)
+                                   in Go (skel/), Rust (rustskel/) and C (cskel/)
 rust/                              the crate kiln-abi, the same for Rust
   src/plugin/                      the entry point of a plugin: plugin::run
   src/irv1/ src/factsv1.rs         kiln.ir.v1 and kiln.facts.v1 as serde types
@@ -22,7 +22,13 @@ rust/                              the crate kiln-abi, the same for Rust
   src/plugintest.rs src/golden.rs  running a generator in a Rust test, golden files
   src/naming/ src/header.rs        identifiers, file headers
   tools/gen/                       regenerates src/pb
-testdata/                          cases that the Go and the Rust tests share
+c/                                 the C library, kiln_abi, on upb
+  include/kiln/abi.h               its one header, with the ABI promise
+  src/                             the library
+  gen/                             the upb code of plugin.proto, generated
+  examples/                        the echo plugin in C and C++
+  tests/                           C tests, a fuzz target, and the echo's golden file
+testdata/                          cases that the Go, Rust and C tests share
 ```
 
 It is also the Bazel module `tpp_kiln.abi`, published to the Bazel Central
@@ -34,8 +40,9 @@ user's would.
 `vX.Y.Z` tags this module `abi/go/vX.Y.Z` on the same commit, and publishes
 the crate `kiln-abi` at `X.Y.Z` to crates.io; see its section "Versions".
 
-The Go and the Rust code behave the same, and their tests share the cases in
-`testdata/`: naming and header cases, the request and response that the Go
+The Go, Rust and C code behave the same, and their tests share the cases in
+`testdata/`: naming and header cases (`naming.json`, `header.json`, which
+all three read), the request and response that the Go
 code writes for the Rust code to read and match byte for byte (`plugin/`), and
 kiln's own output in `kiln.ir.v1` and `kiln.facts.v1` (`formats/`). To
 rewrite them after a deliberate change, run `go test ./plugin -update` in
@@ -70,4 +77,28 @@ the runtime that plugins get. From `abi/go`:
 $ go build -o /tmp/protoc-gen-go google.golang.org/protobuf/cmd/protoc-gen-go
 $ protoc -I ../proto --plugin=protoc-gen-go=/tmp/protoc-gen-go --go_out=. \
     --go_opt=module=github.com/the-protobuf-project/kiln/abi/go kiln/plugin/v1/plugin.proto
+```
+
+## Regenerating the upb code of abi/c
+
+`abi/c/gen` is made by Bazel's upb rules, at the protobuf version of
+`MODULE.bazel`, and checked in for builds without Bazel. CI checks that it is
+current. From `abi`:
+
+```console
+$ c/regenerate.sh           # rewrite c/gen
+$ c/regenerate.sh --check   # fail when c/gen is not current
+```
+
+The upb code fits one version of upb. When protobuf's version changes in
+`MODULE.bazel`, change it in `c/cmake/upb.cmake` too, with its hash, and
+regenerate.
+
+## Testing abi/c
+
+```console
+$ bazel test //c/...                     # from abi
+$ bazel test //c/... --config=asan       # with ASan and UBSan
+$ cmake -S c -B build && cmake --build build && ctest --test-dir build
+$ cmake -S c -B build -DKILN_ABI_FUZZ=ON -DCMAKE_C_COMPILER=clang   # adds fuzz_request
 ```

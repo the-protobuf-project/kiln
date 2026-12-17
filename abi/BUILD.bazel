@@ -10,4 +10,8 @@ load("@gazelle//:def.bzl", "gazelle")
 # gazelle:go_generate_proto false
 gazelle(name = "gazelle")
 
-exports_files(["LICENSE"])
+exports_files([
+    "LICENSE",
+    # A test of go/scaffold keeps the Bazel of a new C plugin at this one.
+    ".bazelversion",
+])

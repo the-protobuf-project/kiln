@@ -6,7 +6,13 @@
 # kiln/abi.h, and kiln_abi.pc for pkg-config. upb comes from an installed
 # protobuf 37.0, or else from protobuf's source, fetched; see cmake/upb.cmake.
 cmake_minimum_required(VERSION 3.20)
-project(kiln_abi VERSION 1.0.0 LANGUAGES C)
+
+# The version is the ABI's, which kiln/abi.h defines.
+foreach(part MAJOR MINOR PATCH)
+  file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/include/kiln/abi.h" line REGEX "^#define KILN_ABI_VERSION_${part} ")
+  string(REGEX REPLACE "^#define KILN_ABI_VERSION_${part} +([0-9]+).*" "\\1" kiln_abi_${part} "${line}")
+endforeach()
+project(kiln_abi VERSION ${kiln_abi_MAJOR}.${kiln_abi_MINOR}.${kiln_abi_PATCH} LANGUAGES C)
 
 include(GNUInstallDirs)
 

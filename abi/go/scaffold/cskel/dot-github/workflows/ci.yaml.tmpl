@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      # The kiln that the tests run: a tag such as v0.4.0, or a branch.
+      KILN_REF: @@KILN@@
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+      - name: Install kiln
+        run: |
+          git clone --depth 1 --branch "$KILN_REF" https://github.com/the-protobuf-project/kiln "$RUNNER_TEMP/kiln"
+          (cd "$RUNNER_TEMP/kiln" && go build -o "$RUNNER_TEMP/bin/kiln" ./cmd/kiln)
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Build and test
+        run: |
+          cmake -S . -B build
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+      - run: kiln plugin test

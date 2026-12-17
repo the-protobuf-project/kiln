@@ -22,8 +22,8 @@ func newPlugin() *cobra.Command {
 	top.CompletionOptions.DisableDefaultCmd = true
 	cmd := &cobra.Command{
 		Use:   "plugin",
-		Short: "Start a plugin in Go or Rust, or test one",
-		Long: "kiln plugin new writes a new Go or Rust plugin that uses kiln's API graph and facts;\n" +
+		Short: "Start a plugin in Go, Rust or C, or test one",
+		Long: "kiln plugin new writes a new Go, Rust or C plugin that uses kiln's API graph and facts;\n" +
 			"kiln plugin test builds a plugin and checks its output. See docs/plugins.md.\n" +
 			"A directory called plugin is ./plugin.",
 		Args: cobra.ArbitraryArgs,
@@ -45,12 +45,12 @@ func newPluginNew() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "new NAME [DIR]",
 		Short: "Write a new plugin, protoc-gen-NAME, into DIR (default: protoc-gen-NAME)",
-		Long: "kiln plugin new writes a plugin protoc-gen-NAME, in Go or with --lang=rust in\n" +
-			"Rust, that builds and passes \"kiln plugin test\" at once: a main, an example\n" +
-			"generator, its test, test protos in proto2, proto3 and editions 2023 and 2024\n" +
-			"with their output, a go.mod or a Cargo.toml, CI and a README. For Go it then\n" +
-			"runs \"go mod tidy\" there. The files come from kiln's abi/ and are under the\n" +
-			"Apache License.",
+		Long: "kiln plugin new writes a plugin protoc-gen-NAME, in Go, Rust (--lang=rust) or\n" +
+			"C (--lang=c), that builds and passes \"kiln plugin test\" at once: a main, an\n" +
+			"example generator, its test, test protos in proto2, proto3 and editions 2023\n" +
+			"and 2024 with their output, a go.mod, a Cargo.toml or CMake and Bazel files,\n" +
+			"CI and a README. For Go it then runs \"go mod tidy\" there. The files come\n" +
+			"from kiln's abi/ and are under the Apache License.",
 		Args: cobra.RangeArgs(1, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			o.Name = strings.TrimPrefix(args[0], "protoc-gen-")
@@ -62,9 +62,9 @@ func newPluginNew() *cobra.Command {
 		},
 	}
 	f := cmd.Flags()
-	f.StringVar(&o.Lang, "lang", scaffold.Go, "the language of the plugin: go or rust")
+	f.StringVar(&o.Lang, "lang", scaffold.Go, "the language of the plugin: go, rust or c (CMake and Bazel, on kiln's C library)")
 	f.StringVar(&o.Module, "module", "", "the plugin's module path, or a Rust plugin's repository, which the header names (default: example.com/protoc-gen-NAME)")
-	f.StringVar(&o.ABIDir, "abi", "", "use the abi/go or abi/rust in this directory, such as a checkout of kiln's")
+	f.StringVar(&o.ABIDir, "abi", "", "use the abi/go (go, c) or abi/rust (rust) in this directory, such as a checkout of kiln's")
 	return cmd
 }
 
@@ -102,13 +102,14 @@ func newPluginFiles(cmd *cobra.Command, dir string, o scaffold.Options) error {
 	return nil
 }
 
-// abiOptions says which abi/go or kiln-abi crate the plugin requires, and
-// which kiln its CI installs. A release of kiln asks for the abi/go or the
-// crate of the same version. A kiln built from source knows no version, and
-// needs --abi.
+// abiOptions says which abi/go, kiln-abi crate or C library the plugin
+// requires, and which kiln its CI installs. A release of kiln asks for the
+// abi of the same version. A kiln built from source knows no version, and
+// needs --abi. A C plugin's --abi is the abi/go of a checkout, as a Go
+// plugin's is; the C library is beside it.
 func abiOptions(o *scaffold.Options) error {
-	if o.Lang != scaffold.Go && o.Lang != scaffold.Rust {
-		return fmt.Errorf("--lang=%s: a plugin is written in go or rust", o.Lang)
+	if o.Lang != scaffold.Go && o.Lang != scaffold.Rust && o.Lang != scaffold.C {
+		return fmt.Errorf("--lang=%s: a plugin is written in go, rust or c", o.Lang)
 	}
 	release := !strings.Contains(version, "-")
 	o.KilnVersion = "main"

@@ -47,13 +47,14 @@ const Crate = "kiln-abi"
 const (
 	Go   = "go"
 	Rust = "rust"
+	C    = "c" // see CFiles
 )
 
 // Options says what the new plugin is called and which abi/go it uses.
 type Options struct {
 	// Name is the plugin's name without protoc-gen-, such as "docs".
 	Name string
-	// Lang is Go or Rust; "" is Go.
+	// Lang is Go, Rust or C; "" is Go.
 	Lang string
 	// Module is the plugin's module path, which the header names; a Rust
 	// plugin names its repository here. It defaults to
@@ -83,8 +84,11 @@ func Files(o Options) (map[string][]byte, error) {
 	if o.Lang == "" {
 		o.Lang = Go
 	}
+	if o.Lang == C {
+		return CFiles(o)
+	}
 	if o.Lang != Go && o.Lang != Rust {
-		return nil, fmt.Errorf("a plugin is written in %s or %s, not %q", Go, Rust, o.Lang)
+		return nil, fmt.Errorf("a plugin is written in %s, %s or %s, not %q", Go, Rust, C, o.Lang)
 	}
 	if o.ABIVersion == "" && o.ABIDir == "" {
 		return nil, fmt.Errorf("say which version of %s or %s the plugin requires", Module, Crate)
