@@ -65,6 +65,7 @@ go_test(
         "pluginc_test.go",
         "pluginnew_test.go",
         "pluginrust_test.go",
+        "signature_test.go",
     ],
     # keep: a test checks docs/facts.md
     data = glob(["testdata/**"]) + ["//docs:facts.md"],  # keep

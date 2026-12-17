@@ -53,6 +53,8 @@ file a.proto
       input .a.Book
       output .a.Book
       http GET /v1/{name=books/*}
+      signature ""
+      signature name
 `
 
 // load returns the module of library and the file a.proto.

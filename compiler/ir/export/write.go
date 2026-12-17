@@ -113,13 +113,30 @@ func (w writer) method(i uint32) irv1.Method {
 	m := &w.m.Methods[i]
 	out := irv1.Method{
 		Node: w.node(&m.Node), Input: w.name(m.Input), Output: w.name(m.Output),
-		ClientStreaming: m.ClientStreaming, ServerStreaming: m.ServerStreaming, Signatures: m.Signatures,
+		ClientStreaming: m.ClientStreaming, ServerStreaming: m.ServerStreaming, Signatures: signatures(m.Signatures),
 	}
 	for _, h := range m.HTTP {
 		out.HTTP = append(out.HTTP, irv1.HTTPRule(h))
 	}
 	if m.LongRunning != nil {
 		out.LongRunning = &irv1.LongRunning{ResponseType: m.LongRunning.ResponseType, MetadataType: m.LongRunning.MetadataType}
+	}
+	return out
+}
+
+// signatures returns the signatures of a method for JSON. An empty signature,
+// method_signature = "", is a signature with no fields: [] in JSON, never
+// null, which a reader that expects a list of strings cannot decode.
+func signatures(in [][]string) [][]string {
+	if in == nil {
+		return nil
+	}
+	out := make([][]string, len(in))
+	for i, s := range in {
+		out[i] = s
+		if s == nil {
+			out[i] = []string{}
+		}
 	}
 	return out
 }
