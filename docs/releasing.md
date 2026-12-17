@@ -24,34 +24,49 @@ The workflow `.github/workflows/release.yaml` then:
    creates the GitHub release as a draft with the archive and the notes;
 4. builds kiln for Linux and macOS (amd64 and arm64) and Windows (amd64) with
    GoReleaser (`.goreleaser.yaml`), adds the binaries and `SHA256SUMS` to the
-   draft, and writes the cask `Casks/kiln.rb` in
-   the-protobuf-project/homebrew-tap, so
-   `brew install --cask the-protobuf-project/tap/kiln` installs it;
+   draft, and writes the cask `Casks/kiln.rb`;
 5. opens a pull request that adds `tpp_kiln.abi` at this version to the Bazel
    Central Registry, from the fork the-protobuf-project/bazel-central-registry
-   (`.bcr/` holds the templates); skipped when `BCR_PUBLISH_TOKEN` is not
-   set;
-6. publishes the draft.
+   (`.bcr/` holds the templates), as walle's machine account; skipped when
+   `BCR_PUBLISH_TOKEN` is not set;
+6. publishes the draft;
+7. as walle, commits the cask to the-protobuf-project/homebrew-tap, so
+   `brew install --cask the-protobuf-project/tap/kiln` installs it.
 
 A tag with a hyphen, such as `v0.2.0-rc.1`, is a pre-release: it is published
 on GitHub and to the registry, but the cask keeps the last full release.
 
-The cask is written in step 4, while the release is still a draft, and its
-downloads work once step 6 has published it. If step 5 fails, step 6 does not
-run: publish the draft by hand with
-`gh release edit vX.Y.Z --draft=false`.
+The cask is committed only after the release is published, so brew never
+points at a draft. If step 5 fails, steps 6 and 7 do not run: publish the
+draft by hand with `gh release edit vX.Y.Z --draft=false`, then re-run the
+failed jobs.
 
-## Secrets
+## Who publishes: walle
 
-The workflow needs these secrets in this repository:
+No person's token or name is used. walle, the organisation's steward, does it:
 
-- `HOMEBREW_TAP_GITHUB_TOKEN`: a token that may push to
-  the-protobuf-project/homebrew-tap.
-- `BCR_PUBLISH_TOKEN`: a classic token with the `repo` and `workflow`
-  scopes, of a user who may push to the registry fork. Without it, nothing is
-  published to the registry and the rest of the release goes on.
+- The walle GitHub App (`tpp-walle[bot]`) commits the cask. It needs the
+  variable `WALLE_CLIENT_ID` and the secret `WALLE_PRIVATE_KEY` (the same as
+  walle's own workflow; set them for the organisation), and the app installed
+  on homebrew-tap with write access to its contents.
+- The Bazel Central Registry pull request must come from a user account: a
+  GitHub App cannot open pull requests on bazelbuild/bazel-central-registry.
+  So walle's machine account opens it, as bazel-contrib-bot does for
+  bazel-contrib. It needs:
+  - `BCR_PUBLISH_TOKEN`: a classic token of that account with the `repo` and
+    `workflow` scopes; it pushes to the registry fork and opens the pull
+    request. Without it, nothing is published to the registry and the rest of
+    the release goes on.
+  - the variables `WALLE_BOT_NAME` and `WALLE_BOT_EMAIL`: that account's name
+    and its noreply address, used as author and committer.
+  - Google's CLA, signed by that account: the registry checks it for the
+    author and the committer.
 
 The variable `BCR_FORK` names another fork of the registry, if one is needed.
+
+The registry's `metadata.json` (`.bcr/abi/metadata.template.json`) still names
+a person as maintainer: the registry notifies maintainers and lets them approve
+new versions, which an account cannot do for its own pull request.
 
 The kiln repository must be public: Homebrew downloads the release archives
 without signing in, and the registry downloads `kiln-abi-X.Y.Z.tar.gz` and the
@@ -62,6 +77,6 @@ attestations the same way.
 To try the build without publishing:
 
 ```console
-$ HOMEBREW_TAP_GITHUB_TOKEN=x goreleaser release --snapshot --clean --skip=publish
+$ goreleaser release --snapshot --clean --skip=publish
 $ .github/workflows/release_prep.sh v0.0.0   # the abi archive and the notes
 ```

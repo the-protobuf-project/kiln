@@ -61,17 +61,13 @@ homebrew_casks:
     repository:
       owner: the-protobuf-project
       name: homebrew-tap
-      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
     directory: Casks
     homepage: https://github.com/the-protobuf-project/kiln
     description: A compiler for API definitions, with lint, fixes and breaking-change checks
     license: AGPL-3.0-or-later
-    commit_author:
-      name: the-protobuf-project-bot
-      email: bot@the-protobuf-project.invalid
-    commit_msg_template: "kiln {{ .Tag }}"
-    # A pre-release does not replace what brew installs.
-    skip_upload: auto
+    # Only written to dist/homebrew; walle commits it after the release is
+    # published (the cask job in .github/workflows/release.yaml).
+    skip_upload: true
     hooks:
       post:
         # kiln is not signed, so macOS would refuse to start it.
