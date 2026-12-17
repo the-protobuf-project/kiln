@@ -11,8 +11,8 @@ recipe, and five agents that use it:
 - `perf-tuner`: speed, measured before and after.
 
 ```text
-/plugin marketplace add the-protobuf-project/kiln
-/plugin install kiln@kiln
+/plugin marketplace add the-protobuf-project/claude-plugins
+/plugin install kiln@the-protobuf-project
 ```
 
 See [docs/claude.md](../docs/claude.md). This directory is under the Apache

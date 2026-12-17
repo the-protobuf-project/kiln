@@ -86,7 +86,6 @@ jobs:
         env:
           CLAUDE_CODE_VERSION: 2.1.351
         run: |
-          npx --yes "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION" plugin validate --strict .
           npx --yes "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION" plugin validate --strict --profile directory claude
 
   test:

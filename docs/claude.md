@@ -6,19 +6,25 @@ agents run kiln and check its output. They do not guess.
 
 ## Install
 
-In Claude Code:
+The plugin is in the project's private marketplace,
+`the-protobuf-project/claude-plugins`. Claude Code fetches it with your own
+git login, so you need read access to that repository. In Claude Code:
 
 ```text
-/plugin marketplace add the-protobuf-project/kiln
-/plugin install kiln@kiln
+/plugin marketplace add the-protobuf-project/claude-plugins
+/plugin install kiln@the-protobuf-project
 ```
 
 Or from a shell:
 
 ```console
-$ claude plugin marketplace add the-protobuf-project/kiln
-$ claude plugin install kiln@kiln
+$ claude plugin marketplace add the-protobuf-project/claude-plugins
+$ claude plugin install kiln@the-protobuf-project
 ```
+
+The marketplace reads the plugin from `claude/` of this repository at
+`main`. To try a change before it is merged, load it for one session:
+`claude --plugin-dir ./claude`.
 
 Restart Claude Code, or run `/reload-plugins`. kiln itself must be installed
 too: `brew install --cask the-protobuf-project/tap/kiln`.

@@ -543,12 +543,14 @@ project to kiln, and one makes kiln fast. None turns off a lint rule or edits
 generated code.
 
 ```text
-/plugin marketplace add the-protobuf-project/kiln
-/plugin install kiln@kiln
+/plugin marketplace add the-protobuf-project/claude-plugins
+/plugin install kiln@the-protobuf-project
 ```
 
-See [docs/claude.md](docs/claude.md). The plugin is in [claude](claude), and a
-test keeps its reference true to kiln's flags and codes.
+The marketplace is private to the project; you need read access to
+`the-protobuf-project/claude-plugins`. See [docs/claude.md](docs/claude.md).
+The plugin is in [claude](claude), and a test keeps its reference true to
+kiln's flags and codes.
 
 ## Roadmap
 
