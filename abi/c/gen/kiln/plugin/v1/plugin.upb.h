@@ -27,6 +27,10 @@ typedef struct kiln_plugin_v1_File {
   upb_Message UPB_PRIVATE(base);
 } kiln_plugin_v1_File;
 
+typedef struct kiln_plugin_v1_Range {
+  upb_Message UPB_PRIVATE(base);
+} kiln_plugin_v1_Range;
+
 typedef struct kiln_plugin_v1_Attachment {
   upb_Message UPB_PRIVATE(base);
 } kiln_plugin_v1_Attachment;
@@ -289,40 +293,231 @@ UPB_INLINE char* kiln_plugin_v1_File_serialize_ex(const kiln_plugin_v1_File* msg
   return ptr;
 }
 UPB_INLINE void kiln_plugin_v1_File_clear_path(kiln_plugin_v1_File* msg) {
-  const upb_MiniTableField field = {1, 16, 0, kUpb_NoSub, 9, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_StringView << kUpb_FieldRep_Shift)};
+  const upb_MiniTableField field = {1, UPB_SIZE(24, 16), 0, kUpb_NoSub, 9, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_StringView << kUpb_FieldRep_Shift)};
   upb_Message_ClearBaseField(UPB_UPCAST(msg), &field);
 }
 UPB_INLINE upb_StringView kiln_plugin_v1_File_path(const kiln_plugin_v1_File* msg) {
   upb_StringView default_val = upb_StringView_FromString("");
   upb_StringView ret;
-  const upb_MiniTableField field = {1, 16, 0, kUpb_NoSub, 9, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_StringView << kUpb_FieldRep_Shift)};
+  const upb_MiniTableField field = {1, UPB_SIZE(24, 16), 0, kUpb_NoSub, 9, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_StringView << kUpb_FieldRep_Shift)};
   _upb_Message_GetNonExtensionField(UPB_UPCAST(msg), &field,
                                     &default_val, &ret);
   return ret;
 }
 UPB_INLINE void kiln_plugin_v1_File_clear_edition(kiln_plugin_v1_File* msg) {
-  const upb_MiniTableField field = {2, 12, 64, 3, 14, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_4Byte << kUpb_FieldRep_Shift)};
+  const upb_MiniTableField field = {2, 12, 64, 9, 14, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_4Byte << kUpb_FieldRep_Shift)};
   upb_Message_ClearBaseField(UPB_UPCAST(msg), &field);
 }
 UPB_INLINE int32_t kiln_plugin_v1_File_edition(const kiln_plugin_v1_File* msg) {
   int32_t default_val = 0;
   int32_t ret;
-  const upb_MiniTableField field = {2, 12, 64, 3, 14, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_4Byte << kUpb_FieldRep_Shift)};
+  const upb_MiniTableField field = {2, 12, 64, 9, 14, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_4Byte << kUpb_FieldRep_Shift)};
   _upb_Message_GetNonExtensionField(UPB_UPCAST(msg), &field,
                                     &default_val, &ret);
   return ret;
 }
 UPB_INLINE bool kiln_plugin_v1_File_has_edition(const kiln_plugin_v1_File* msg) {
-  const upb_MiniTableField field = {2, 12, 64, 3, 14, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_4Byte << kUpb_FieldRep_Shift)};
+  const upb_MiniTableField field = {2, 12, 64, 9, 14, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_4Byte << kUpb_FieldRep_Shift)};
   return upb_Message_HasBaseField(UPB_UPCAST(msg), &field);
+}
+UPB_INLINE void kiln_plugin_v1_File_clear_ir(kiln_plugin_v1_File* msg) {
+  const upb_MiniTableField field = {3, UPB_SIZE(16, 32), 65, UPB_SIZE(7, 8), 11, (int)kUpb_FieldMode_Scalar | ((int)UPB_SIZE(kUpb_FieldRep_4Byte, kUpb_FieldRep_8Byte) << kUpb_FieldRep_Shift)};
+  upb_Message_ClearBaseField(UPB_UPCAST(msg), &field);
+}
+UPB_INLINE const kiln_plugin_v1_Range* kiln_plugin_v1_File_ir(const kiln_plugin_v1_File* msg) {
+  const kiln_plugin_v1_Range* default_val = NULL;
+  const kiln_plugin_v1_Range* ret;
+  const upb_MiniTableField field = {3, UPB_SIZE(16, 32), 65, UPB_SIZE(7, 8), 11, (int)kUpb_FieldMode_Scalar | ((int)UPB_SIZE(kUpb_FieldRep_4Byte, kUpb_FieldRep_8Byte) << kUpb_FieldRep_Shift)};
+  UPB_PRIVATE(_upb_MiniTable_StrongReference)(&kiln__plugin__v1__Range_msg_init);
+  _upb_Message_GetNonExtensionField(UPB_UPCAST(msg), &field,
+                                    &default_val, &ret);
+  return ret;
+}
+UPB_INLINE bool kiln_plugin_v1_File_has_ir(const kiln_plugin_v1_File* msg) {
+  const upb_MiniTableField field = {3, UPB_SIZE(16, 32), 65, UPB_SIZE(7, 8), 11, (int)kUpb_FieldMode_Scalar | ((int)UPB_SIZE(kUpb_FieldRep_4Byte, kUpb_FieldRep_8Byte) << kUpb_FieldRep_Shift)};
+  return upb_Message_HasBaseField(UPB_UPCAST(msg), &field);
+}
+UPB_INLINE void kiln_plugin_v1_File_clear_facts(kiln_plugin_v1_File* msg) {
+  const upb_MiniTableField field = {4, UPB_SIZE(20, 40), 0, UPB_SIZE(5, 7), 11, (int)kUpb_FieldMode_Array | ((int)UPB_SIZE(kUpb_FieldRep_4Byte, kUpb_FieldRep_8Byte) << kUpb_FieldRep_Shift)};
+  upb_Message_ClearBaseField(UPB_UPCAST(msg), &field);
+}
+UPB_INLINE const kiln_plugin_v1_Range* const* kiln_plugin_v1_File_facts(const kiln_plugin_v1_File* msg,
+                                                  size_t* size) {
+  const upb_MiniTableField field = {4, UPB_SIZE(20, 40), 0, UPB_SIZE(5, 7), 11, (int)kUpb_FieldMode_Array | ((int)UPB_SIZE(kUpb_FieldRep_4Byte, kUpb_FieldRep_8Byte) << kUpb_FieldRep_Shift)};
+  UPB_PRIVATE(_upb_MiniTable_StrongReference)(&kiln__plugin__v1__Range_msg_init);
+  const upb_Array* arr = upb_Message_GetArray(UPB_UPCAST(msg), &field);
+  if (arr) {
+    if (size) *size = arr->UPB_PRIVATE(size);
+    return (const kiln_plugin_v1_Range* const*)upb_Array_DataPtr(arr);
+  } else {
+    if (size) *size = 0;
+    return NULL;
+  }
+}
+
+//
+UPB_INLINE const upb_Array* _kiln_plugin_v1_File_facts_upb_array(
+    const kiln_plugin_v1_File* msg, size_t* size) {
+  const upb_MiniTableField field = {4, UPB_SIZE(20, 40), 0, UPB_SIZE(5, 7), 11, (int)kUpb_FieldMode_Array | ((int)UPB_SIZE(kUpb_FieldRep_4Byte, kUpb_FieldRep_8Byte) << kUpb_FieldRep_Shift)};
+  UPB_PRIVATE(_upb_MiniTable_StrongReference)(&kiln__plugin__v1__Range_msg_init);
+  const upb_Array* arr = upb_Message_GetArray(UPB_UPCAST(msg), &field);
+  if (size) {
+    *size = arr ? arr->UPB_PRIVATE(size) : 0;
+  }
+  return arr;
+}
+
+UPB_INLINE upb_Array* _kiln_plugin_v1_File_facts_mutable_upb_array(
+    kiln_plugin_v1_File* msg, size_t* size, upb_Arena* arena) {
+  const upb_MiniTableField field = {4, UPB_SIZE(20, 40), 0, UPB_SIZE(5, 7), 11, (int)kUpb_FieldMode_Array | ((int)UPB_SIZE(kUpb_FieldRep_4Byte, kUpb_FieldRep_8Byte) << kUpb_FieldRep_Shift)};
+  UPB_PRIVATE(_upb_MiniTable_StrongReference)(&kiln__plugin__v1__Range_msg_init);
+  upb_Array* arr = upb_Message_GetOrCreateMutableArray(UPB_UPCAST(msg),
+                                                       &field, arena);
+  if (size) {
+    *size = arr ? arr->UPB_PRIVATE(size) : 0;
+  }
+  return arr;
 }
 
 UPB_INLINE void kiln_plugin_v1_File_set_path(kiln_plugin_v1_File* msg, upb_StringView value) {
-  const upb_MiniTableField field = {1, 16, 0, kUpb_NoSub, 9, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_StringView << kUpb_FieldRep_Shift)};
+  const upb_MiniTableField field = {1, UPB_SIZE(24, 16), 0, kUpb_NoSub, 9, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_StringView << kUpb_FieldRep_Shift)};
   upb_Message_SetBaseField((upb_Message*)msg, &field, &value);
 }
 UPB_INLINE void kiln_plugin_v1_File_set_edition(kiln_plugin_v1_File* msg, int32_t value) {
-  const upb_MiniTableField field = {2, 12, 64, 3, 14, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_4Byte << kUpb_FieldRep_Shift)};
+  const upb_MiniTableField field = {2, 12, 64, 9, 14, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_4Byte << kUpb_FieldRep_Shift)};
+  upb_Message_SetBaseField((upb_Message*)msg, &field, &value);
+}
+UPB_INLINE void kiln_plugin_v1_File_set_ir(kiln_plugin_v1_File* msg, kiln_plugin_v1_Range* value) {
+  const upb_MiniTableField field = {3, UPB_SIZE(16, 32), 65, UPB_SIZE(7, 8), 11, (int)kUpb_FieldMode_Scalar | ((int)UPB_SIZE(kUpb_FieldRep_4Byte, kUpb_FieldRep_8Byte) << kUpb_FieldRep_Shift)};
+  UPB_PRIVATE(_upb_MiniTable_StrongReference)(&kiln__plugin__v1__Range_msg_init);
+  upb_Message_SetBaseField((upb_Message*)msg, &field, &value);
+}
+UPB_INLINE struct kiln_plugin_v1_Range* kiln_plugin_v1_File_mutable_ir(
+    kiln_plugin_v1_File* msg, upb_Arena* arena) {
+  struct kiln_plugin_v1_Range* sub = (struct kiln_plugin_v1_Range*)kiln_plugin_v1_File_ir(msg);
+  if (sub == NULL) {
+    sub = (struct kiln_plugin_v1_Range*)_upb_Message_New(&kiln__plugin__v1__Range_msg_init, arena);
+    if (sub) kiln_plugin_v1_File_set_ir(msg, sub);
+  }
+  return sub;
+}
+UPB_INLINE kiln_plugin_v1_Range** kiln_plugin_v1_File_mutable_facts(kiln_plugin_v1_File* msg,
+                                              size_t* size) {
+  upb_MiniTableField field = {4, UPB_SIZE(20, 40), 0, UPB_SIZE(5, 7), 11, (int)kUpb_FieldMode_Array | ((int)UPB_SIZE(kUpb_FieldRep_4Byte, kUpb_FieldRep_8Byte) << kUpb_FieldRep_Shift)};
+  UPB_PRIVATE(_upb_MiniTable_StrongReference)(&kiln__plugin__v1__Range_msg_init);
+  upb_Array* arr = upb_Message_GetMutableArray(UPB_UPCAST(msg), &field);
+  if (arr) {
+    if (size) *size = arr->UPB_PRIVATE(size);
+    return (kiln_plugin_v1_Range**)upb_Array_MutableDataPtr(arr);
+  } else {
+    if (size) *size = 0;
+    return NULL;
+  }
+}
+
+UPB_INLINE kiln_plugin_v1_Range** kiln_plugin_v1_File_resize_facts(kiln_plugin_v1_File* msg,
+                                             size_t size,
+                                             upb_Arena* arena) {
+  upb_MiniTableField field = {4, UPB_SIZE(20, 40), 0, UPB_SIZE(5, 7), 11, (int)kUpb_FieldMode_Array | ((int)UPB_SIZE(kUpb_FieldRep_4Byte, kUpb_FieldRep_8Byte) << kUpb_FieldRep_Shift)};
+  UPB_PRIVATE(_upb_MiniTable_StrongReference)(&kiln__plugin__v1__Range_msg_init);
+  return (kiln_plugin_v1_Range**)upb_Message_ResizeArrayUninitialized(
+      UPB_UPCAST(msg), &field, size, arena);
+}
+UPB_INLINE struct kiln_plugin_v1_Range* kiln_plugin_v1_File_add_facts(
+    kiln_plugin_v1_File* msg, upb_Arena* arena) {
+  upb_MiniTableField field = {4, UPB_SIZE(20, 40), 0, UPB_SIZE(5, 7), 11, (int)kUpb_FieldMode_Array | ((int)UPB_SIZE(kUpb_FieldRep_4Byte, kUpb_FieldRep_8Byte) << kUpb_FieldRep_Shift)};
+  UPB_PRIVATE(_upb_MiniTable_StrongReference)(&kiln__plugin__v1__Range_msg_init);
+  upb_Array* arr = upb_Message_GetOrCreateMutableArray(
+      UPB_UPCAST(msg), &field, arena);
+  if (!arr || !UPB_PRIVATE(_upb_Array_ResizeUninitialized)(
+                  arr, arr->UPB_PRIVATE(size) + 1, arena)) {
+    return NULL;
+  }
+  struct kiln_plugin_v1_Range* sub =
+      (struct kiln_plugin_v1_Range*)_upb_Message_New(&kiln__plugin__v1__Range_msg_init, arena);
+  if (!arr || !sub) return NULL;
+  UPB_PRIVATE(_upb_Array_Set)
+  (arr, arr->UPB_PRIVATE(size) - 1, &sub, sizeof(sub));
+  return sub;
+}
+
+/* kiln.plugin.v1.Range */
+UPB_INLINE kiln_plugin_v1_Range* kiln_plugin_v1_Range_new(upb_Arena* arena) {
+  return (kiln_plugin_v1_Range*)_upb_Message_New(&kiln__plugin__v1__Range_msg_init, arena);
+}
+UPB_INLINE kiln_plugin_v1_Range* kiln_plugin_v1_Range_parse(const char* buf, size_t size,
+                                        upb_Arena* arena) {
+  kiln_plugin_v1_Range* ret = kiln_plugin_v1_Range_new(arena);
+  if (!ret) return NULL;
+  if (upb_Decode(buf, size, UPB_UPCAST(ret), &kiln__plugin__v1__Range_msg_init, NULL, 0,
+                 arena) != kUpb_DecodeStatus_Ok) {
+    return NULL;
+  }
+  return ret;
+}
+UPB_INLINE kiln_plugin_v1_Range* kiln_plugin_v1_Range_parse_ex(
+    const char* buf, size_t size, const upb_ExtensionRegistry* extreg,
+    int options, upb_Arena* arena) {
+  kiln_plugin_v1_Range* ret = kiln_plugin_v1_Range_new(arena);
+  if (!ret) return NULL;
+  if (upb_Decode(buf, size, UPB_UPCAST(ret), &kiln__plugin__v1__Range_msg_init, extreg,
+                 options, arena) != kUpb_DecodeStatus_Ok) {
+    return NULL;
+  }
+  return ret;
+}
+UPB_INLINE char* kiln_plugin_v1_Range_serialize(const kiln_plugin_v1_Range* msg,
+                                      upb_Arena* arena, size_t* len) {
+  char* ptr;
+  upb_EncodeStatus status =
+      upb_Encode(UPB_UPCAST(msg), &kiln__plugin__v1__Range_msg_init, 0, arena, &ptr, len);
+  if (status != kUpb_EncodeStatus_Ok) {
+    return NULL;
+  }
+  return ptr;
+}
+UPB_INLINE char* kiln_plugin_v1_Range_serialize_ex(const kiln_plugin_v1_Range* msg,
+                                         int options, upb_Arena* arena,
+                                         size_t* len) {
+  char* ptr;
+  upb_EncodeStatus status = upb_Encode(UPB_UPCAST(msg), &kiln__plugin__v1__Range_msg_init,
+                                       options, arena, &ptr, len);
+  if (status != kUpb_EncodeStatus_Ok) {
+    return NULL;
+  }
+  return ptr;
+}
+UPB_INLINE void kiln_plugin_v1_Range_clear_offset(kiln_plugin_v1_Range* msg) {
+  const upb_MiniTableField field = {1, 8, 0, kUpb_NoSub, 4, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_8Byte << kUpb_FieldRep_Shift)};
+  upb_Message_ClearBaseField(UPB_UPCAST(msg), &field);
+}
+UPB_INLINE uint64_t kiln_plugin_v1_Range_offset(const kiln_plugin_v1_Range* msg) {
+  uint64_t default_val = (uint64_t)0ull;
+  uint64_t ret;
+  const upb_MiniTableField field = {1, 8, 0, kUpb_NoSub, 4, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_8Byte << kUpb_FieldRep_Shift)};
+  _upb_Message_GetNonExtensionField(UPB_UPCAST(msg), &field,
+                                    &default_val, &ret);
+  return ret;
+}
+UPB_INLINE void kiln_plugin_v1_Range_clear_length(kiln_plugin_v1_Range* msg) {
+  const upb_MiniTableField field = {2, 16, 0, kUpb_NoSub, 4, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_8Byte << kUpb_FieldRep_Shift)};
+  upb_Message_ClearBaseField(UPB_UPCAST(msg), &field);
+}
+UPB_INLINE uint64_t kiln_plugin_v1_Range_length(const kiln_plugin_v1_Range* msg) {
+  uint64_t default_val = (uint64_t)0ull;
+  uint64_t ret;
+  const upb_MiniTableField field = {2, 16, 0, kUpb_NoSub, 4, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_8Byte << kUpb_FieldRep_Shift)};
+  _upb_Message_GetNonExtensionField(UPB_UPCAST(msg), &field,
+                                    &default_val, &ret);
+  return ret;
+}
+
+UPB_INLINE void kiln_plugin_v1_Range_set_offset(kiln_plugin_v1_Range* msg, uint64_t value) {
+  const upb_MiniTableField field = {1, 8, 0, kUpb_NoSub, 4, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_8Byte << kUpb_FieldRep_Shift)};
+  upb_Message_SetBaseField((upb_Message*)msg, &field, &value);
+}
+UPB_INLINE void kiln_plugin_v1_Range_set_length(kiln_plugin_v1_Range* msg, uint64_t value) {
+  const upb_MiniTableField field = {2, 16, 0, kUpb_NoSub, 4, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_8Byte << kUpb_FieldRep_Shift)};
   upb_Message_SetBaseField((upb_Message*)msg, &field, &value);
 }
 

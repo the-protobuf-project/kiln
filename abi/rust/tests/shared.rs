@@ -30,6 +30,26 @@ fn request_and_attachment_encode_as_in_go() {
     assert_eq!(c.files[0].edition(), Edition::Edition2024);
     // An edition that is set and zero is kept: the field has explicit presence.
     assert_eq!(c.files[1].edition, Some(Edition::Unknown as i32));
+    assert!(c.files[0].ir.is_some() && !c.files[0].facts.is_empty(), "the Context says where each file is");
+}
+
+#[test]
+fn a_file_decodes_alone_as_whole() {
+    let _lock = common::env_lock();
+    common::set_env("KILN", "no-kiln-is-run");
+    let mut indexed = read("request.binpb");
+    indexed.extend(read("attachment.binpb"));
+    for input in [indexed, common::request(Some(&common::canned("plain")))] {
+        serve(&Options::default(), &input, |g| {
+            let f = g.ir_file("a.proto")?;
+            assert_eq!(f, g.ir()?.file("a.proto"));
+            assert_eq!(g.ir_file("b.proto")?, None);
+            let facts = g.facts_file("a.proto")?;
+            assert_eq!(serde_json::to_string(facts).unwrap(), serde_json::to_string(g.facts()?).unwrap());
+            assert!(g.facts_file("b.proto")?.nodes.is_empty());
+            Ok(())
+        });
+    }
 }
 
 #[test]

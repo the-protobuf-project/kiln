@@ -38,7 +38,11 @@ func compile(cmd *cobra.Command, paths []string, o options) error {
 	if err := needDescriptors(paths, outputs, o.fix != ""); err != nil {
 		return err
 	}
-	opts := driver.Options{Inputs: paths, ImportPaths: o.includes, Config: o.config, Edition: o.edition}
+	replace, err := readStdin(cmd.InOrStdin(), paths)
+	if err != nil {
+		return err
+	}
+	opts := driver.Options{Inputs: paths, ImportPaths: o.includes, Config: o.config, Edition: o.edition, Replace: replace}
 	deny, strict := denied(o.deny)
 	if o.fix != "" {
 		if err := applyFixes(cmd, opts, deny, o); err != nil {

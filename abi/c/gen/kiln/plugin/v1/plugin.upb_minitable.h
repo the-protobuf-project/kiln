@@ -20,6 +20,7 @@ extern "C" {
 
 extern const upb_MiniTable kiln__plugin__v1__Context_msg_init;
 extern const upb_MiniTable kiln__plugin__v1__File_msg_init;
+extern const upb_MiniTable kiln__plugin__v1__Range_msg_init;
 extern const upb_MiniTable kiln__plugin__v1__Attachment_msg_init;
 
 extern const upb_MiniTableFile kiln_plugin_v1_plugin_proto_upb_file_layout;

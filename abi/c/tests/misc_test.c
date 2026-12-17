@@ -10,7 +10,7 @@
 
 void test_misc(void) {
   CHECK(kiln_abi_version() == KILN_ABI_VERSION);
-  CHECK(KILN_ABI_VERSION == 10000);
+  CHECK(KILN_ABI_VERSION == 10100);
   CHECK_STR(kiln_status_name(KILN_ERR_PARSE), "KILN_ERR_PARSE");
   CHECK_STR(kiln_status_name((kiln_status)77), "KILN_ERR_UNKNOWN");
   CHECK_STR(kiln_edition_name(KILN_EDITION_2024), "EDITION_2024");

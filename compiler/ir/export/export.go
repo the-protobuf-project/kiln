@@ -7,9 +7,6 @@
 package export
 
 import (
-	"bytes"
-	"encoding/json"
-
 	"github.com/the-protobuf-project/kiln/abi/go/irv1"
 	"github.com/the-protobuf-project/kiln/compiler/ir"
 )
@@ -25,6 +22,13 @@ const Version = irv1.Version
 // JSON returns the files of m as JSON, in module order: those in files, or
 // all when files is nil. The same module gives the same bytes.
 func JSON(m *ir.Module, files []ir.FileID) ([]byte, error) {
+	data, _, err := Indexed(m, files)
+	return data, err
+}
+
+// Indexed is JSON, and also returns where each file is in it, in the same
+// order.
+func Indexed(m *ir.Module, files []ir.FileID) ([]byte, []Span, error) {
 	want := map[ir.FileID]bool{}
 	for _, f := range files {
 		want[f] = true
@@ -36,12 +40,7 @@ func JSON(m *ir.Module, files []ir.FileID) ([]byte, error) {
 			doc.Files = append(doc.Files, w.file(&m.Files[i]))
 		}
 	}
-	var out bytes.Buffer
-	enc := json.NewEncoder(&out)
-	enc.SetEscapeHTML(false) // "map<string" stays readable
-	enc.SetIndent("", "  ")
-	err := enc.Encode(doc)
-	return out.Bytes(), err
+	return List(doc.Version, "files", doc.Files) // "map<string" stays readable
 }
 
 // writer turns the nodes of m into what is written.

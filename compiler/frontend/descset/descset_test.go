@@ -50,7 +50,7 @@ func codes(c *diag.Collector) []string {
 func TestCompile(t *testing.T) {
 	var found diag.Collector
 	a, b := writeSet(t, "a.binpb", file("z.proto"), file("a.proto", "z.proto")), writeSet(t, "b.pb", file("z.proto"), file("b.proto"))
-	res, err := Compile(context.Background(), []string{a, b}, &found)
+	res, err := Compile(context.Background(), []string{a, b}, nil, &found)
 	if err != nil {
 		t.Fatal(err, found.All())
 	}
@@ -73,7 +73,7 @@ func TestRootsByPackage(t *testing.T) {
 	b.Package = a.Package
 	b.MessageType[0].Name = proto.String("N")
 	var found diag.Collector
-	res, err := Compile(context.Background(), []string{writeSet(t, "a.binpb", file("z.proto"), b, a)}, &found)
+	res, err := Compile(context.Background(), []string{writeSet(t, "a.binpb", file("z.proto"), b, a)}, nil, &found)
 	if err != nil {
 		t.Fatal(err, found.All())
 	}
@@ -99,7 +99,7 @@ func TestProblems(t *testing.T) {
 		CodeLink:     {writeSet(t, "a.binpb", twice)},
 	} {
 		var found diag.Collector
-		if _, err := Compile(context.Background(), inputs, &found); err != ErrFailed || !slices.Equal(codes(&found), []string{want}) {
+		if _, err := Compile(context.Background(), inputs, nil, &found); err != ErrFailed || !slices.Equal(codes(&found), []string{want}) {
 			t.Errorf("%s: %v, %v", want, err, found.All())
 		}
 	}

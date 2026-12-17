@@ -31,12 +31,16 @@
 //! The response says the plugin supports editions, and which. [`Options`]
 //! sets the range; by default it is proto2 to edition 2024.
 
+mod cache;
 mod compiler;
+mod decode;
 mod error;
 mod kiln;
 mod link;
 mod run;
+mod spawn;
 
+pub use cache::{CACHE_ENV, CACHE_LIMIT};
 pub use error::{Error, GenResult, NO_KILN};
 pub use kiln::{KILN_ENV, find_kiln};
 pub use run::{DEFAULT_MAXIMUM_EDITION, DEFAULT_MINIMUM_EDITION, Options, run};
@@ -59,8 +63,14 @@ pub struct Gen {
     context: OnceCell<Result<Context, Error>>,
     ir: OnceCell<Result<irv1::Document, Error>>,
     facts: OnceCell<Result<factsv1::Document, Error>>,
+    parts: OnceCell<Parts>,
+    no_facts: factsv1::Document,
     out: RefCell<Output>,
 }
+
+/// The graph and the facts of each file of the Context, decoded when asked
+/// for.
+type Parts = Vec<(OnceCell<Result<irv1::File, Error>>, OnceCell<Result<factsv1::Document, Error>>)>;
 
 /// What a plugin wrote.
 #[derive(Default)]
@@ -90,6 +100,8 @@ impl Gen {
             context: OnceCell::new(),
             ir: OnceCell::new(),
             facts: OnceCell::new(),
+            parts: OnceCell::new(),
+            no_facts: factsv1::Document { version: factsv1::VERSION.into(), nodes: Vec::new() },
             out: RefCell::default(),
         })
     }

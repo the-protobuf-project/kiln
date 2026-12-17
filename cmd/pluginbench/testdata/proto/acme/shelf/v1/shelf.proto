@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package acme.shelf.v1;
+
+import "acme/library/v1/book.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/struct.proto";
+import "google/type/interval.proto";
+
+option go_package = "example.com/acme/shelf/v1;shelfv1";
+
+// A shelf of books in a reading room.
+message Shelf {
+  option (google.api.resource) = {
+    type: "shelf.acme.example/Shelf"
+    pattern: "rooms/{room}/shelves/{shelf}"
+    singular: "shelf"
+    plural: "shelves"
+  };
+
+  // The resource name of the shelf.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // The theme of the shelf.
+  string theme = 2;
+  // The books on the shelf.
+  repeated acme.library.v1.Book books = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // When the shelf is open.
+  google.type.Interval open = 4;
+  // Anything else about the shelf.
+  google.protobuf.Struct attributes = 5;
+}
+
+// A reading room.
+message Room {
+  option (google.api.resource) = {
+    type: "shelf.acme.example/Room"
+    pattern: "rooms/{room}"
+    singular: "room"
+    plural: "rooms"
+  };
+
+  // The resource name of the room.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+}

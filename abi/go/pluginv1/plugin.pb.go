@@ -48,7 +48,8 @@ const (
 //
 // It covers every file of the request's proto_file, not only those in
 // file_to_generate, so a plugin can follow a type into a file that is only
-// imported.
+// imported. Each File says where its part of ir and facts is, so a plugin
+// can decode the files it reads and skip the rest.
 type Context struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The version of kiln that made it, such as "0.4.0".
@@ -151,7 +152,16 @@ type File struct {
 	// EDITION_PROTO2, EDITION_PROTO3, EDITION_2023, EDITION_2024 and so on.
 	// EDITION_UNKNOWN for a file that is not a proto, such as an OpenAPI
 	// document. The enum is closed, so the field has explicit presence.
-	Edition       *descriptorpb.Edition `protobuf:"varint,2,opt,name=edition,enum=google.protobuf.Edition" json:"edition,omitempty"`
+	Edition *descriptorpb.Edition `protobuf:"varint,2,opt,name=edition,enum=google.protobuf.Edition" json:"edition,omitempty"`
+	// Where the graph of the file is in Context.ir: the bytes of its object in
+	// "files", which decode alone as a File of kiln.ir.v1. Unset when the kiln
+	// that made the Context is older than this field; then decode ir whole.
+	Ir *Range `protobuf:"bytes,3,opt,name=ir" json:"ir,omitempty"`
+	// Where the facts of the nodes declared in the file are in Context.facts,
+	// in the order of facts. Each Range holds whole objects of "nodes" with the
+	// commas between them, so "[" + bytes + "]" decodes as a JSON array of
+	// kiln.facts.v1 nodes. Empty when ir is unset.
+	Facts         []*Range `protobuf:"bytes,4,rep,name=facts" json:"facts,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -200,6 +210,75 @@ func (x *File) GetEdition() descriptorpb.Edition {
 	return descriptorpb.Edition(0)
 }
 
+func (x *File) GetIr() *Range {
+	if x != nil {
+		return x.Ir
+	}
+	return nil
+}
+
+func (x *File) GetFacts() []*Range {
+	if x != nil {
+		return x.Facts
+	}
+	return nil
+}
+
+// Range is a run of bytes in a field of the Context.
+type Range struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The first byte, counted from 0.
+	Offset uint64 `protobuf:"varint,1,opt,name=offset" json:"offset,omitempty"`
+	// How many bytes.
+	Length        uint64 `protobuf:"varint,2,opt,name=length" json:"length,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Range) Reset() {
+	*x = Range{}
+	mi := &file_kiln_plugin_v1_plugin_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Range) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Range) ProtoMessage() {}
+
+func (x *Range) ProtoReflect() protoreflect.Message {
+	mi := &file_kiln_plugin_v1_plugin_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Range.ProtoReflect.Descriptor instead.
+func (*Range) Descriptor() ([]byte, []int) {
+	return file_kiln_plugin_v1_plugin_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *Range) GetOffset() uint64 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+func (x *Range) GetLength() uint64 {
+	if x != nil {
+		return x.Length
+	}
+	return 0
+}
+
 // Attachment is how the Context travels in a CodeGeneratorRequest.
 //
 // An encoded message is a list of fields, so kiln writes the request and then
@@ -217,7 +296,7 @@ type Attachment struct {
 
 func (x *Attachment) Reset() {
 	*x = Attachment{}
-	mi := &file_kiln_plugin_v1_plugin_proto_msgTypes[2]
+	mi := &file_kiln_plugin_v1_plugin_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -229,7 +308,7 @@ func (x *Attachment) String() string {
 func (*Attachment) ProtoMessage() {}
 
 func (x *Attachment) ProtoReflect() protoreflect.Message {
-	mi := &file_kiln_plugin_v1_plugin_proto_msgTypes[2]
+	mi := &file_kiln_plugin_v1_plugin_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -242,7 +321,7 @@ func (x *Attachment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Attachment.ProtoReflect.Descriptor instead.
 func (*Attachment) Descriptor() ([]byte, []int) {
-	return file_kiln_plugin_v1_plugin_proto_rawDescGZIP(), []int{2}
+	return file_kiln_plugin_v1_plugin_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *Attachment) GetKilnContext() *Context {
@@ -263,10 +342,15 @@ const file_kiln_plugin_v1_plugin_proto_rawDesc = "" +
 	"\x02ir\x18\x03 \x01(\fR\x02ir\x12!\n" +
 	"\ffacts_format\x18\x04 \x01(\tR\vfactsFormat\x12\x14\n" +
 	"\x05facts\x18\x05 \x01(\fR\x05facts\x12*\n" +
-	"\x05files\x18\x06 \x03(\v2\x14.kiln.plugin.v1.FileR\x05files\"U\n" +
+	"\x05files\x18\x06 \x03(\v2\x14.kiln.plugin.v1.FileR\x05files\"\xa9\x01\n" +
 	"\x04File\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x129\n" +
-	"\aedition\x18\x02 \x01(\x0e2\x18.google.protobuf.EditionB\x05\xaa\x01\x02\b\x01R\aedition\"L\n" +
+	"\aedition\x18\x02 \x01(\x0e2\x18.google.protobuf.EditionB\x05\xaa\x01\x02\b\x01R\aedition\x12%\n" +
+	"\x02ir\x18\x03 \x01(\v2\x15.kiln.plugin.v1.RangeR\x02ir\x12+\n" +
+	"\x05facts\x18\x04 \x03(\v2\x15.kiln.plugin.v1.RangeR\x05facts\"7\n" +
+	"\x05Range\x12\x16\n" +
+	"\x06offset\x18\x01 \x01(\x04R\x06offset\x12\x16\n" +
+	"\x06length\x18\x02 \x01(\x04R\x06length\"L\n" +
 	"\n" +
 	"Attachment\x12>\n" +
 	"\fkiln_context\x18\xff\xff\xff\xff\x01 \x01(\v2\x17.kiln.plugin.v1.ContextR\vkilnContextBDZ=github.com/the-protobuf-project/kiln/abi/go/pluginv1;pluginv1\x92\x03\x02\b\x02b\beditionsp\xe8\a"
@@ -283,22 +367,25 @@ func file_kiln_plugin_v1_plugin_proto_rawDescGZIP() []byte {
 	return file_kiln_plugin_v1_plugin_proto_rawDescData
 }
 
-var file_kiln_plugin_v1_plugin_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_kiln_plugin_v1_plugin_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_kiln_plugin_v1_plugin_proto_goTypes = []any{
 	(*Context)(nil),           // 0: kiln.plugin.v1.Context
 	(*File)(nil),              // 1: kiln.plugin.v1.File
-	(*Attachment)(nil),        // 2: kiln.plugin.v1.Attachment
-	(descriptorpb.Edition)(0), // 3: google.protobuf.Edition
+	(*Range)(nil),             // 2: kiln.plugin.v1.Range
+	(*Attachment)(nil),        // 3: kiln.plugin.v1.Attachment
+	(descriptorpb.Edition)(0), // 4: google.protobuf.Edition
 }
 var file_kiln_plugin_v1_plugin_proto_depIdxs = []int32{
 	1, // 0: kiln.plugin.v1.Context.files:type_name -> kiln.plugin.v1.File
-	3, // 1: kiln.plugin.v1.File.edition:type_name -> google.protobuf.Edition
-	0, // 2: kiln.plugin.v1.Attachment.kiln_context:type_name -> kiln.plugin.v1.Context
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	4, // 1: kiln.plugin.v1.File.edition:type_name -> google.protobuf.Edition
+	2, // 2: kiln.plugin.v1.File.ir:type_name -> kiln.plugin.v1.Range
+	2, // 3: kiln.plugin.v1.File.facts:type_name -> kiln.plugin.v1.Range
+	0, // 4: kiln.plugin.v1.Attachment.kiln_context:type_name -> kiln.plugin.v1.Context
+	5, // [5:5] is the sub-list for method output_type
+	5, // [5:5] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_kiln_plugin_v1_plugin_proto_init() }
@@ -312,7 +399,7 @@ func file_kiln_plugin_v1_plugin_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_kiln_plugin_v1_plugin_proto_rawDesc), len(file_kiln_plugin_v1_plugin_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

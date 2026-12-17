@@ -16,14 +16,15 @@ import (
 
 // NewContext returns what kiln attaches to the request of a plugin: the API
 // graph and the facts of every file of facts' module, as --emit=ir-json and
-// --emit=facts write them with --deps. version is kiln's.
+// --emit=facts write them with --deps, and where each file's part of them is.
+// version is kiln's.
 func NewContext(version string, facts *fact.Table) (*pluginv1.Context, error) {
 	m := facts.Module()
-	graph, err := irexport.JSON(m, nil)
+	graph, files, err := irexport.Indexed(m, nil)
 	if err != nil {
 		return nil, err
 	}
-	answers, err := factexport.JSON(facts, nil)
+	answers, nodes, of, err := factexport.Indexed(facts, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -34,9 +35,22 @@ func NewContext(version string, facts *fact.Table) (*pluginv1.Context, error) {
 	}
 	for i := range m.Files {
 		f := &m.Files[i]
-		c.Files = append(c.Files, &pluginv1.File{Path: f.Name, Edition: edition(f).Enum()})
+		c.Files = append(c.Files, &pluginv1.File{Path: f.Name, Edition: edition(f).Enum(), Ir: toRange(files[i])})
+	}
+	for i, span := range nodes {
+		f := c.Files[of[i]]
+		if last := len(f.Facts) - 1; i > 0 && of[i-1] == of[i] && last >= 0 {
+			f.Facts[last].Length = uint64(span.Offset+span.Length) - f.Facts[last].Offset
+			continue
+		}
+		f.Facts = append(f.Facts, toRange(span))
 	}
 	return c, nil
+}
+
+// toRange returns s as the Context writes it.
+func toRange(s irexport.Span) *pluginv1.Range {
+	return &pluginv1.Range{Offset: uint64(s.Offset), Length: uint64(s.Length)}
 }
 
 // edition returns the edition of f as descriptors name it, or

@@ -12,6 +12,8 @@ filegroup(
 
 exports_files(
     [
+        "cache/entry.bin",
+        "cache/name.txt",
         "header.json",
         "naming.json",
     ],

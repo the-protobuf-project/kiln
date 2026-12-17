@@ -11,6 +11,7 @@ go_library(
     deps = [
         "//compiler/fact",
         "//compiler/ir",
+        "//compiler/ir/export",
         "//compiler/source",
         "@tpp_kiln.abi//go/factsv1",
     ],

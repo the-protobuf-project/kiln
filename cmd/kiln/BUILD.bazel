@@ -16,6 +16,7 @@ go_library(
         "pluginrust.go",
         "plugintest.go",
         "root.go",
+        "stdin.go",
         "write.go",
     ],
     importpath = "github.com/the-protobuf-project/kiln/cmd/kiln",
@@ -26,6 +27,7 @@ go_library(
         "//compiler/driver",
         "//compiler/fact",
         "//compiler/fact/export",
+        "//compiler/frontend/descset",
         "//compiler/ir",
         "//compiler/ir/export",
         "//compiler/ir/text",
@@ -71,6 +73,7 @@ go_test(
         "pluginnew_test.go",
         "pluginrust_test.go",
         "signature_test.go",
+        "stdin_test.go",
     ],
     # keep: a test checks docs/facts.md
     data = glob(["testdata/**"]) + ["//docs:facts.md"],  # keep

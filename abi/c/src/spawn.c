@@ -1,9 +1,10 @@
 /* Copyright 2026 Srikanth K.
  * SPDX-License-Identifier: Apache-2.0
  *
- * Running kiln under protoc and buf: find the program, write the request's
- * files as a descriptor set, run "kiln --emit=plugin-context=OUT IN.binpb",
- * and read OUT. The messages are those of abi/go/plugin.
+ * Finding kiln, and running a kiln that cannot read stdin: write the
+ * request's files as a descriptor set, run
+ * "kiln --emit=plugin-context=OUT IN.binpb", and read OUT. pipe.c runs a
+ * newer kiln. The messages are those of abi/go/plugin.
  */
 /* POSIX: posix_spawn, mkdtemp, setenv, popen. */
 #if defined(__APPLE__)
@@ -13,16 +14,7 @@
 #endif
 #include "internal.h"
 
-#ifdef _WIN32
-
-kiln_status kiln_run_kiln(kiln_plugin *p, uint8_t **out, size_t *out_len) {
-  (void)out;
-  (void)out_len;
-  return kiln_set_error(p, KILN_ERR_UNSUPPORTED,
-                        "the C library cannot run kiln on Windows yet: run the plugin under kiln, which sends the graph");
-}
-
-#else
+#ifndef _WIN32
 
 #include <errno.h>
 #include <fcntl.h>
@@ -66,8 +58,7 @@ static char *look_path(const char *name) {
   return NULL;
 }
 
-/* find_kiln returns the kiln to run: the one KILN names, or kiln on PATH. */
-static kiln_status find_kiln(kiln_plugin *p, char **out) {
+kiln_status kiln_find_kiln(kiln_plugin *p, char **out) {
   const char *env = getenv("KILN");
   if (env && *env) {
     *out = look_path(env);
@@ -120,17 +111,26 @@ static int spawn(char *const argv[], const char *said) {
   return status;
 }
 
-/* run writes the files and runs kiln in dir. */
-static kiln_status run(kiln_plugin *p, const char *kiln, const char *dir, uint8_t **out, size_t *out_len) {
+kiln_status kiln_failed(kiln_plugin *p, const char *kiln, int status, const char *said, size_t len) {
+  while (len && (said[len - 1] == '\n' || said[len - 1] == ' ')) len--;
+  char why[64];
+  if (status < 0) snprintf(why, sizeof why, "it did not start");
+  else if (WIFEXITED(status)) snprintf(why, sizeof why, "exit status %d", WEXITSTATUS(status));
+  else snprintf(why, sizeof why, "signal: %d", WIFSIGNALED(status) ? WTERMSIG(status) : 0);
+  return kiln_set_error(p, KILN_ERR_KILN_FAILED, "%s could not compile the request's files (%s):\n%.*s", kiln, why, (int)len,
+                        said ? said : "");
+}
+
+/* run writes the set and runs kiln in dir. */
+static kiln_status run(kiln_plugin *p, const char *kiln, const char *dir, const uint8_t *set, size_t set_len, uint8_t **out,
+                       size_t *out_len) {
   char *in = join(dir, "request.binpb"), *ctx = join(dir, "context.binpb"), *said = join(dir, "said.txt");
   kiln_buf fb = {0};
   kiln_buf_adds(&fb, "--emit=plugin-context=");
   kiln_buf_adds(&fb, ctx ? ctx : "");
   char *flag = kiln_buf_finish(&fb);
-  size_t set_len;
-  uint8_t *set = kiln_descriptor_set(p, &set_len);
   kiln_status s = KILN_OK;
-  if (!in || !ctx || !said || !flag || !set) {
+  if (!in || !ctx || !said || !flag) {
     s = kiln_set_error(p, KILN_ERR_NO_MEMORY, "out of memory");
   } else if (!write_file(in, set, set_len)) {
     s = kiln_set_error(p, KILN_ERR_IO, "writing %s: %s", in, strerror(errno));
@@ -141,13 +141,7 @@ static kiln_status run(kiln_plugin *p, const char *kiln, const char *dir, uint8_
       uint8_t *text = NULL;
       size_t text_len = 0;
       read_file(said, &text, &text_len);
-      while (text_len && (text[text_len - 1] == '\n' || text[text_len - 1] == ' ')) text_len--;
-      char why[64];
-      if (status < 0) snprintf(why, sizeof why, "it did not start");
-      else if (WIFEXITED(status)) snprintf(why, sizeof why, "exit status %d", WEXITSTATUS(status));
-      else snprintf(why, sizeof why, "signal: %d", WIFSIGNALED(status) ? WTERMSIG(status) : 0);
-      s = kiln_set_error(p, KILN_ERR_KILN_FAILED, "%s could not compile the request's files (%s):\n%.*s", kiln, why,
-                         (int)text_len, text ? (const char *)text : "");
+      s = kiln_failed(p, kiln, status, (const char *)text, text_len);
       free(text);
     } else if (read_file(ctx, out, out_len) != KILN_OK) {
       s = kiln_set_error(p, KILN_ERR_KILN_FAILED, "%s wrote no Context; it may be too old for this plugin", kiln);
@@ -156,25 +150,25 @@ static kiln_status run(kiln_plugin *p, const char *kiln, const char *dir, uint8_
   if (in) unlink(in);
   if (ctx) unlink(ctx);
   if (said) unlink(said);
-  free(in), free(ctx), free(said), free(flag), free(set);
+  free(in), free(ctx), free(said), free(flag);
   return s;
 }
 
-kiln_status kiln_run_kiln(kiln_plugin *p, uint8_t **out, size_t *out_len) {
-  char *kiln;
-  kiln_status s = find_kiln(p, &kiln);
-  if (s != KILN_OK) return s;
+kiln_status kiln_run_files(kiln_plugin *p, const char *kiln, const uint8_t *set, size_t set_len, uint8_t **out,
+                           size_t *out_len) {
+  kiln_status s;
   const char *tmp = getenv("TMPDIR");
   char *dir = join(tmp && *tmp ? tmp : "/tmp", "kiln-plugin-XXXXXX");
   if (!dir || !mkdtemp(dir)) {
     s = kiln_set_error(p, KILN_ERR_IO, "making a temporary directory: %s", strerror(errno));
   } else {
-    s = run(p, kiln, dir, out, out_len);
+    s = run(p, kiln, dir, set, set_len, out, out_len);
     rmdir(dir);
   }
   free(dir);
-  free(kiln);
   return s;
 }
 
+#else
+typedef int kiln_spawn_empty; /* ISO C wants something in a file. */
 #endif

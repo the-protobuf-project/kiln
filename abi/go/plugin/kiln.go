@@ -4,14 +4,10 @@
 package plugin
 
 import (
-	"bytes"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
 	"os/exec"
-	"path/filepath"
-	"strings"
 
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/descriptorpb"
@@ -33,7 +29,8 @@ var ErrNoKiln = errors.New(`this plugin reads the API graph and facts from kiln,
 
 // Context returns what kiln knows about the request's files. kiln sends it
 // with the request; under protoc or buf it is made by running kiln on the
-// request's descriptors, once. See KilnEnv.
+// request's descriptors, once, or read from the cache of an earlier run (see
+// CacheEnv). See KilnEnv.
 func (g *Gen) Context() (*pluginv1.Context, error) {
 	if !g.loaded {
 		g.loaded = true
@@ -46,38 +43,6 @@ func (g *Gen) Context() (*pluginv1.Context, error) {
 // whether kiln runs the plugin.
 func (g *Gen) Attached() bool {
 	return g.sent() != nil
-}
-
-// IR returns kiln's API graph of every file of the request.
-func (g *Gen) IR() (*irv1.Document, error) {
-	if g.ir == nil {
-		c, err := g.Context()
-		if err != nil {
-			return nil, err
-		}
-		var doc irv1.Document
-		if err := json.Unmarshal(c.GetIr(), &doc); err != nil {
-			return nil, fmt.Errorf("kiln sent an API graph that does not decode: %w", err)
-		}
-		g.ir = &doc
-	}
-	return g.ir, nil
-}
-
-// Facts returns kiln's facts about every file of the request.
-func (g *Gen) Facts() (*factsv1.Document, error) {
-	if g.facts == nil {
-		c, err := g.Context()
-		if err != nil {
-			return nil, err
-		}
-		var doc factsv1.Document
-		if err := json.Unmarshal(c.GetFacts(), &doc); err != nil {
-			return nil, fmt.Errorf("kiln sent facts that do not decode: %w", err)
-		}
-		g.facts = &doc
-	}
-	return g.facts, nil
 }
 
 // FindKiln returns the kiln program to run: the one KILN names, or else the
@@ -117,40 +82,34 @@ func (g *Gen) load() (*pluginv1.Context, error) {
 	return c, nil
 }
 
-// runKiln writes the files of req as a descriptor set and has kiln make the
-// Context of it.
+// runKiln has kiln make the Context of the files of req, or reads it from
+// the cache when kiln made it before for the same files, kiln and kiln.yaml.
 func runKiln(req *pluginpb.CodeGeneratorRequest) (*pluginv1.Context, error) {
 	path, err := FindKiln()
 	if err != nil {
 		return nil, err
 	}
-	dir, err := os.MkdirTemp("", "kiln-plugin-")
-	if err != nil {
-		return nil, err
-	}
-	defer os.RemoveAll(dir)
 	set, err := proto.MarshalOptions{Deterministic: true}.Marshal(descriptorSet(req))
 	if err != nil {
 		return nil, err
 	}
-	in, out := filepath.Join(dir, "request.binpb"), filepath.Join(dir, "context.binpb")
-	if err := os.WriteFile(in, set, 0o600); err != nil {
-		return nil, err
+	cache := openCache(path, set)
+	if data := cache.get(); data != nil {
+		c := &pluginv1.Context{}
+		if proto.Unmarshal(data, c) == nil {
+			return c, nil
+		}
+		cache.drop()
 	}
-	var said bytes.Buffer
-	cmd := exec.Command(path, "--emit=plugin-context="+out, in)
-	cmd.Stdout, cmd.Stderr = &said, &said
-	if err := cmd.Run(); err != nil {
-		return nil, fmt.Errorf("%s could not compile the request's files (%v):\n%s", path, err, strings.TrimSpace(said.String()))
-	}
-	data, err := os.ReadFile(out)
+	data, err := askKiln(path, set)
 	if err != nil {
-		return nil, fmt.Errorf("%s wrote no Context; it may be too old for this plugin: %w", path, err)
+		return nil, err
 	}
 	c := &pluginv1.Context{}
 	if err := proto.Unmarshal(data, c); err != nil {
 		return nil, fmt.Errorf("%s wrote a Context that does not decode: %w", path, err)
 	}
+	cache.put(data)
 	return c, nil
 }
 

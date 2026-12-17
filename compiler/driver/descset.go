@@ -13,7 +13,7 @@ import (
 // compileDescriptorSets is the front end for descriptor sets. There is no
 // text, so the graph has no spans; comments come from the source code info.
 func compileDescriptorSets(ctx context.Context, opts Options, _ *Result, out diag.Sink) (*compiled, error) {
-	got, err := descset.Compile(ctx, opts.Inputs, out)
+	got, err := descset.Compile(ctx, opts.Inputs, opts.Replace, out)
 	res := &compiled{sources: source.NewSet(), descriptors: got.Files}
 	if errors.Is(err, descset.ErrFailed) {
 		return res, ErrFailed

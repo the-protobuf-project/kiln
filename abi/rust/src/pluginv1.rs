@@ -17,7 +17,8 @@ use crate::google::protobuf::Edition;
 ///
 /// It covers every file of the request's `proto_file`, not only those in
 /// `file_to_generate`, so a plugin can follow a type into a file that is only
-/// imported.
+/// imported. Each [`File`] says where its part of `ir` and `facts` is, so a
+/// plugin can decode the files it reads and skip the rest.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Context {
     /// The version of kiln that made it, such as "0.4.0".
@@ -54,6 +55,29 @@ pub struct File {
     /// closed, so the field has explicit presence.
     #[prost(enumeration = "Edition", optional, tag = "2")]
     pub edition: Option<i32>,
+    /// Where the graph of the file is in `Context.ir`: the bytes of its
+    /// object in "files", which decode alone as a `kiln.ir.v1` File. `None`
+    /// when the kiln that made the Context is older than this field; then
+    /// decode `ir` whole.
+    #[prost(message, optional, tag = "3")]
+    pub ir: Option<Range>,
+    /// Where the facts of the nodes declared in the file are in
+    /// `Context.facts`, in the order of facts. Each range holds whole objects
+    /// of "nodes" with the commas between them, so "[" + bytes + "]" decodes as
+    /// a JSON array of `kiln.facts.v1` nodes. Empty when `ir` is `None`.
+    #[prost(message, repeated, tag = "4")]
+    pub facts: Vec<Range>,
+}
+
+/// A run of bytes in a field of the Context.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct Range {
+    /// The first byte, counted from 0.
+    #[prost(uint64, tag = "1")]
+    pub offset: u64,
+    /// How many bytes.
+    #[prost(uint64, tag = "2")]
+    pub length: u64,
 }
 
 /// How the Context travels in a `CodeGeneratorRequest`.

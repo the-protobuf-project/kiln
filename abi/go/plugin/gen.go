@@ -37,9 +37,13 @@ type Gen struct {
 	sentRead    bool
 	ir          *irv1.Document
 	facts       *factsv1.Document
-	out         []*pluginpb.CodeGeneratorResponse_File
-	written     map[string]bool
-	err         error
+	// files holds the Context's files by path, once indexed is called.
+	files     map[string]*pluginv1.File
+	irFiles   map[string]*irv1.File
+	factFiles map[string]*factsv1.Document
+	out       []*pluginpb.CodeGeneratorResponse_File
+	written   map[string]bool
+	err       error
 }
 
 // newGen reads an encoded request.
@@ -52,7 +56,7 @@ func newGen(data []byte) (*Gen, error) {
 	if err != nil {
 		return nil, fmt.Errorf("the request's files do not link: %w", err)
 	}
-	g := &Gen{Request: req, Files: files, raw: data, written: map[string]bool{}}
+	g := &Gen{Request: req, Files: files, raw: data, written: map[string]bool{}, irFiles: map[string]*irv1.File{}, factFiles: map[string]*factsv1.Document{}}
 	for _, name := range req.GetFileToGenerate() {
 		fd, err := files.FindFileByPath(name)
 		if err != nil {

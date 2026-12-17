@@ -3,6 +3,8 @@
 
 //! The Context: attached by kiln, or made by running kiln.
 
+use super::cache::Cache;
+use super::spawn::ask_kiln;
 use super::{Error, Gen};
 use crate::factsv1;
 use crate::irv1;
@@ -11,7 +13,6 @@ use crate::{sys, wire};
 use prost::Message;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 /// The environment variable that says which kiln program to run when the
 /// request came from protoc or buf. When it is empty, kiln is looked for on
@@ -21,27 +22,10 @@ pub const KILN_ENV: &str = "KILN";
 impl Gen {
     /// Returns what kiln knows about the request's files. kiln sends it with
     /// the request; under protoc or buf it is made by running kiln on the
-    /// request's descriptors, once. See [`KILN_ENV`].
+    /// request's descriptors, once, or read from the cache of an earlier run
+    /// (see [`CACHE_ENV`](super::CACHE_ENV)). See [`KILN_ENV`].
     pub fn context(&self) -> Result<&Context, Error> {
         self.context.get_or_init(|| self.load()).as_ref().map_err(Clone::clone)
-    }
-
-    /// Returns kiln's API graph of every file of the request.
-    pub fn ir(&self) -> Result<&irv1::Document, Error> {
-        let doc = self.ir.get_or_init(|| {
-            serde_json::from_slice(&self.context()?.ir)
-                .map_err(|e| Error::msg(format!("kiln sent an API graph that does not decode: {e}")))
-        });
-        doc.as_ref().map_err(Clone::clone)
-    }
-
-    /// Returns kiln's facts about every file of the request.
-    pub fn facts(&self) -> Result<&factsv1::Document, Error> {
-        let doc = self.facts.get_or_init(|| {
-            serde_json::from_slice(&self.context()?.facts)
-                .map_err(|e| Error::msg(format!("kiln sent facts that do not decode: {e}")))
-        });
-        doc.as_ref().map_err(Clone::clone)
     }
 
     /// Returns the attached Context, or runs kiln for one.
@@ -80,29 +64,25 @@ pub fn find_kiln() -> Result<PathBuf, Error> {
     }
 }
 
-/// Writes the files of the request as a descriptor set and has kiln make the
-/// Context of it.
+/// Has kiln make the Context of the files of the request, or reads it from
+/// the cache when kiln made it before for the same files, kiln and kiln.yaml.
 fn run_kiln(raw: &[u8]) -> Result<Context, Error> {
     let path = find_kiln()?;
-    let dir = sys::TempDir::new("kiln-plugin-").map_err(|e| Error::msg(e.to_string()))?;
-    let (input, output) = (dir.path().join("request.binpb"), dir.path().join("context.binpb"));
-    std::fs::write(&input, descriptor_set(raw)?).map_err(|e| Error::msg(e.to_string()))?;
-    let mut cmd = Command::new(&path);
-    cmd.arg(format!("--emit=plugin-context={}", output.display())).arg(&input);
-    let (status, said) = sys::run_merged(cmd);
-    let failed = |why: String| {
-        Error::msg(format!("{} could not compile the request's files ({why}):\n{}", path.display(), said.trim()))
-    };
-    match status {
-        Err(e) => return Err(failed(e.to_string())),
-        Ok(s) if !s.success() => return Err(failed(sys::exit_text(s))),
-        Ok(_) => {}
+    let set = descriptor_set(raw)?;
+    let cache = Cache::open(&path, &set);
+    if let Some(data) = cache.as_ref().and_then(Cache::get) {
+        match Context::decode(data.as_slice()) {
+            Ok(c) => return Ok(c),
+            Err(_) => cache.as_ref().map_or((), Cache::drop_entry),
+        }
     }
-    let data = std::fs::read(&output).map_err(|e| {
-        Error::msg(format!("{} wrote no Context; it may be too old for this plugin: {e}", path.display()))
-    })?;
-    Context::decode(data.as_slice())
-        .map_err(|e| Error::msg(format!("{} wrote a Context that does not decode: {e}", path.display())))
+    let data = ask_kiln(&path, &set)?;
+    let c = Context::decode(data.as_slice())
+        .map_err(|e| Error::msg(format!("{} wrote a Context that does not decode: {e}", path.display())))?;
+    if let Some(cache) = &cache {
+        cache.put(&data);
+    }
+    Ok(c)
 }
 
 /// Returns the files of the request as an encoded `FileDescriptorSet`. A file

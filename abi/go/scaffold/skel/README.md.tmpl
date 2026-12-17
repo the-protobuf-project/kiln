@@ -12,6 +12,22 @@ It reads kiln's API graph and facts. kiln sends them with the request. Under
 `protoc` and `buf` the plugin runs kiln to get them, so kiln must be
 installed there, or `KILN` must name it.
 
+### Under protoc and buf
+
+There each run of the plugin runs kiln once more, on the request's files: it
+compiles and lints them again to make the graph and the facts, which takes
+tens of milliseconds even for a small API, and `buf generate` with
+`strategy: directory` runs the plugin once for each directory.
+`kiln --emit=@@NAME@@=gen` compiles once and sends the graph with the request, so
+it has no such cost.
+
+The plugin keeps what kiln made in a cache, `kiln/plugin-context` in the
+user's cache directory (`~/.cache` or `~/Library/Caches`), under the
+request's files, the kiln program and `kiln.yaml`, so a run on the same files
+does not run kiln again. The cache holds at most 256 MiB; the entries used
+longest ago go first. `KILN_PLUGIN_CACHE=off` turns it off, and
+`KILN_PLUGIN_CACHE=DIR` keeps it in DIR.
+
 ## Layout
 
 ```text

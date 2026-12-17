@@ -38,6 +38,13 @@ message Context {
 message File {
   string path = 1;
   google.protobuf.Edition edition = 2;  // EDITION_PROTO2, EDITION_PROTO3, EDITION_2023, ...
+  Range ir = 3;                         // where the file's graph is in ir
+  repeated Range facts = 4;             // where the facts of its nodes are in facts
+}
+
+message Range {
+  uint64 offset = 1;
+  uint64 length = 2;
 }
 ```
 
@@ -45,6 +52,18 @@ The graph and the facts cover every file of the request's `proto_file`, not
 only those of `file_to_generate`, so a plugin can follow a type into a file
 that is only imported. A plugin that does not know a format named in
 `ir_format` or `facts_format` should stop with an error and not guess.
+
+Most plugins read only the files they generate, and the files they import are
+most of the bytes: for two small API packages that import googleapis, 89% of
+the graph. So each `File` says where its part is. `ir` is the bytes of the
+file's object in the graph's `"files"`, which decode alone as a `File` of
+`kiln.ir.v1`. Each range of `facts` holds whole objects of the facts'
+`"nodes"`, with the commas between them, so `"[" + bytes + "]"` decodes as
+the facts of the nodes declared in the file. The helpers decode a file at a
+time this way (`IRFile` and `FactsFile` in Go, `ir_file` and `facts_file`
+in Rust, `kiln_ir_file` and `kiln_facts_file` in C). A Context from a kiln
+older than these fields has no ranges; the Go and Rust helpers then decode
+the whole graph and facts and give the same result.
 
 ### Where the Context travels
 
@@ -76,17 +95,59 @@ and as an `Attachment`. When `kiln_context` is set, kiln runs the plugin.
 Nothing is attached. A plugin that wants the graph runs kiln on the request's
 descriptors:
 
-1. Write the request's `proto_file` as a `FileDescriptorSet`, with each file
-   of `source_file_descriptors` in place of the one of the same name, to a
-   file ending in `.binpb`.
-2. Run `kiln --emit=plugin-context=OUT IN.binpb` in the working directory, so
-   that `kiln.yaml` there applies as it does under kiln.
-3. Decode `OUT` as a `Context`.
+1. Encode the request's `proto_file` as a `FileDescriptorSet`, with each
+   file of `source_file_descriptors` in place of the one of the same name.
+2. Run `kiln --emit=plugin-context -` in the working directory, so that
+   `kiln.yaml` there applies as it does under kiln, with the set on stdin.
+   kiln writes the Context to stdout and its problems to stderr.
+3. Decode stdout as a `Context`.
+
+No file is written. A kiln older than stdin input takes `-` for a proto
+that is not there: it fails with `error[proto::input]` at `-` and writes
+nothing to stdout. The helpers then write the set to a temporary file ending
+in `.binpb`, run `kiln --emit=plugin-context=OUT IN.binpb` and read `OUT`,
+as they did before.
 
 The Go, Rust and C helpers do this (see below). They find kiln in the `KILN`
 environment variable, or else on `PATH`. When kiln is not installed, it fails with a
 message that says how to install it. Running kiln does not put kiln's licence
 on the plugin; importing kiln's Go packages would.
+
+### What it costs, and the cache
+
+Under protoc and buf, every run of the plugin runs kiln once more, which
+compiles and lints the request's files again and makes the graph and the
+facts. For two small API packages that import googleapis (29 files, a
+descriptor set of 240 KB) that is about 35 ms, and `buf generate` with
+`strategy: directory` runs the plugin once for each directory.
+`kiln --emit=NAME=DIR` compiles once and sends the Context with the request,
+so it has no such cost. `go run ./cmd/pluginbench` measures each way on
+those packages (see `cmd/pluginbench`).
+
+So the helpers keep each Context that kiln makes in a cache, and a run on the
+same files reads it instead of running kiln:
+
+- It is `kiln/plugin-context` in the user's cache directory: `~/Library/Caches`
+  on macOS, `$XDG_CACHE_HOME` or `~/.cache` elsewhere.
+  `KILN_PLUGIN_CACHE=DIR` keeps it in DIR, and `KILN_PLUGIN_CACHE=off` turns
+  it off.
+- An entry is kept under everything the Context depends on: the descriptor
+  set, the kiln program (its path, size and time of change, so a new kiln
+  misses), and the bytes of `kiln.yaml` in the working directory. The file is
+  named by the FNV-1a hash of that key and holds the whole key, so an entry
+  whose key differs is never used.
+- An entry is written to a temporary file in the directory and renamed into
+  place, so a reader, such as another plugin that `buf` runs at the same
+  time, sees a whole entry or none. Each ends in a hash of its bytes; an entry
+  that does not match it, or a Context that does not decode, is removed and
+  kiln runs again.
+- It holds at most 256 MiB. After a write, the entries used longest ago are
+  removed until it fits, and so are temporary files older than an hour.
+- A failure of the cache, such as a directory that cannot be written, is never
+  an error of the plugin. A run where kiln fails is not kept.
+
+The Go, Rust and C helpers read and write the same entries, byte for byte
+(`abi/testdata/cache`), so plugins in all three share one cache.
 
 The graph is the same as under kiln, with three gaps, because a descriptor set
 has no source text: there are no spans, facts have no `at`, and the comments of
@@ -98,10 +159,12 @@ both does not use them for its output.
 
 Any file that ends in `.binpb` or `.pb` is read as an encoded
 `FileDescriptorSet`, such as `kiln --emit=descriptors`, `buf build -o` and
-`protoc --include_imports --descriptor_set_out` write:
+`protoc --include_imports --descriptor_set_out` write. The input `-` is one
+read from stdin, once; a problem in it names `<stdin>`:
 
 ```console
 $ kiln api.binpb --emit=ir
+$ buf build -o - | kiln - --emit=ir
 ```
 
 Nothing is parsed. The descriptors become the same graph and facts as the
@@ -154,6 +217,11 @@ The Go module `github.com/the-protobuf-project/kiln/abi/go` has:
 | `scaffold` | The files that `kiln plugin new` writes |
 
 It never imports the rest of kiln; a test of the repository holds it to that.
+It needs Go 1.27 or later, as it decodes the graph and the facts with
+`encoding/json/v2`, which is about twice as fast as `encoding/json` for them.
+Building with `GOEXPERIMENT=nojsonv2` leaves that package out, so it is not
+supported. With Bazel, register a Go SDK of 1.27 or later (`go_sdk` of
+rules_go), as `abi/e2e/MODULE.bazel` does.
 
 ```go
 package main
@@ -185,6 +253,11 @@ func main() {
 the parameters (`Param`, `Params`), the edition of a file (`Edition`), and
 whether kiln attached the Context (`Attached`). The graph and the facts are
 read only when asked for, so a plugin that does not ask needs no kiln.
+`IRFile` and `FactsFile` decode one file's graph and facts alone, from the
+ranges of the Context, which costs a fraction of `IR` and `Facts` when the
+files to generate import much more than they are; `kiln plugin new` writes a
+generator that uses them. What they and `IR` and `Facts` return may share
+memory, so a plugin does not change it.
 `plugin.Options{MaximumEdition: ...}.Run` narrows the editions.
 
 ## Writing a plugin in Rust
@@ -219,7 +292,10 @@ the two to that: they share the cases in `abi/testdata` (naming, headers,
 kiln's output in `kiln.ir.v1` and `kiln.facts.v1`), and the Rust code reads
 the request that the Go code encodes and writes the same response, byte for
 byte. `Gen` has `request`, `files`, `files_to_generate`, `param`,
-`params`, `edition`, `compiler` and `attached`;
+`params`, `edition`, `compiler` and `attached`, and `ir_file` and
+`facts_file`, which decode one file as `IRFile` and `FactsFile` do in Go.
+A `File` of `pluginv1` built in Rust code needs `..Default::default()`, as
+the message grows fields within v1;
 `plugin::Options { maximum_edition: ..., ..Default::default() }.run` narrows
 the editions.
 
@@ -271,7 +347,11 @@ int main(void) { return kiln_run(generate, NULL); }
 The graph and the facts come as JSON bytes, as kiln wrote them. The library
 has no JSON parser, so a plugin uses the one its project already has; a new
 plugin gets a small one, `src/json.c`. The descriptors come as serialized
-`FileDescriptorProto`s, for any protobuf runtime to parse.
+`FileDescriptorProto`s, for any protobuf runtime to parse. `kiln_ir_file`
+and `kiln_facts_file` (since 1.1) give one file's part as JSON of the same
+formats; as the library cannot cut JSON without the ranges, they return
+`KILN_ERR_UNSUPPORTED` for a Context of a kiln older than them, where the
+plugin reads `kiln_ir` and `kiln_facts` instead.
 
 The promise of the ABI, in the header: within major version 1, functions and
 enum values are only added, never removed or changed, so a plugin built

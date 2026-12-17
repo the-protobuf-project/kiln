@@ -35,7 +35,7 @@ var skel embed.FS
 
 // GoVersion is the go line of the new plugin's go.mod. It is the one of
 // abi/go's go.mod, which the plugin requires.
-const GoVersion = "1.26.0"
+const GoVersion = "1.27.0"
 
 // Module is the module path of abi/go.
 const Module = "github.com/the-protobuf-project/kiln/abi/go"

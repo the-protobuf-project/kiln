@@ -1,0 +1,28 @@
+load("@rules_go//go:def.bzl", "go_binary", "go_library")
+
+go_library(
+    name = "pluginbench_lib",
+    srcs = [
+        "cases.go",
+        "decode.go",
+        "main.go",
+        "run.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/cmd/pluginbench",
+    visibility = ["//visibility:private"],
+    deps = [
+        "@org_golang_google_protobuf//proto",
+        "@org_golang_google_protobuf//types/descriptorpb",
+        "@org_golang_google_protobuf//types/pluginpb",
+        "@tpp_kiln.abi//go/factsv1",
+        "@tpp_kiln.abi//go/irv1",
+        "@tpp_kiln.abi//go/plugin",
+        "@tpp_kiln.abi//go/pluginv1",
+    ],
+)
+
+go_binary(
+    name = "pluginbench",
+    embed = [":pluginbench_lib"],
+    visibility = ["//visibility:public"],
+)

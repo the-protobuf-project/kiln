@@ -32,7 +32,8 @@ option go_package = "github.com/the-protobuf-project/kiln/abi/go/pluginv1;plugin
 //
 // It covers every file of the request's proto_file, not only those in
 // file_to_generate, so a plugin can follow a type into a file that is only
-// imported.
+// imported. Each File says where its part of ir and facts is, so a plugin
+// can decode the files it reads and skip the rest.
 message Context {
   // The version of kiln that made it, such as "0.4.0".
   string kiln_version = 1;
@@ -66,6 +67,26 @@ message File {
   // EDITION_UNKNOWN for a file that is not a proto, such as an OpenAPI
   // document. The enum is closed, so the field has explicit presence.
   google.protobuf.Edition edition = 2 [features.field_presence = EXPLICIT];
+
+  // Where the graph of the file is in Context.ir: the bytes of its object in
+  // "files", which decode alone as a File of kiln.ir.v1. Unset when the kiln
+  // that made the Context is older than this field; then decode ir whole.
+  Range ir = 3;
+
+  // Where the facts of the nodes declared in the file are in Context.facts,
+  // in the order of facts. Each Range holds whole objects of "nodes" with the
+  // commas between them, so "[" + bytes + "]" decodes as a JSON array of
+  // kiln.facts.v1 nodes. Empty when ir is unset.
+  repeated Range facts = 4;
+}
+
+// Range is a run of bytes in a field of the Context.
+message Range {
+  // The first byte, counted from 0.
+  uint64 offset = 1;
+
+  // How many bytes.
+  uint64 length = 2;
 }
 
 // Attachment is how the Context travels in a CodeGeneratorRequest.

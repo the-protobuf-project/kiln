@@ -11,14 +11,14 @@ use std::fmt::Write;
 
 /// Writes a text file for each proto to generate.
 pub fn generate(g: &Gen) -> GenResult {
-    let graph = g.ir()?;
-    let facts = g.facts()?;
-    let index = facts.index();
     let with_comments = g.params().get("comments").is_some_and(|v| v == "true");
     for fd in g.files_to_generate() {
-        let f = graph
-            .file(fd.name())
+        // ir_file and facts_file decode this file alone, not the files it
+        // imports; g.ir() and g.facts() decode every file.
+        let f = g
+            .ir_file(fd.name())?
             .ok_or_else(|| format!("kiln sent no graph of {}", fd.name()))?;
+        let index = g.facts_file(fd.name())?.index();
         let name = &f.node.name;
         let info = Info {
             plugin_version: crate::VERSION.into(),

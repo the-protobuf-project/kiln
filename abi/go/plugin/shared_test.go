@@ -20,13 +20,13 @@ var update = flag.Bool("update", false, "rewrite abi/testdata/plugin")
 // shared is where the tests of abi/rust read what this Go code encodes: a
 // request, the Attachment kiln sends after it, and the response that the
 // plugin summary gives for the two. The Rust plugin helpers must read the
-// same and answer with the same bytes.
+// same and answer with the same bytes. The Context says where each file is.
 const shared = "../../testdata/plugin"
 
 func TestShared(t *testing.T) {
 	t.Setenv(KilnEnv, "no-kiln-is-run")
 	req := request(t, nil)
-	attachment, err := proto.MarshalOptions{Deterministic: true}.Marshal(&pluginv1.Attachment{KilnContext: canned("attached")})
+	attachment, err := proto.MarshalOptions{Deterministic: true}.Marshal(&pluginv1.Attachment{KilnContext: indexed(t, canned("attached"))})
 	if err != nil {
 		t.Fatal(err)
 	}
