@@ -7,6 +7,8 @@
 // declaration, and a problem that can be fixed carries the fix. See fixes
 // in fix.go.
 //
+// A problem that no change to the API could fix is dropped: see outOfScope.
+//
 // The linter lets a comment such as "api-linter: core::0131=disabled" switch
 // a rule off. kiln does not: a rule is followed or the API is changed. The
 // one exception is Exempt.
@@ -122,7 +124,7 @@ func ask(name upstream.RuleName, rule upstream.ProtoRule, fd protoreflect.FileDe
 		}
 		return answers[0].Problems
 	}
-	a.problems = run(name == Exempt)
+	a.problems = slices.DeleteFunc(run(name == Exempt), outOfScope)
 	if len(a.problems) > 0 && name != Exempt {
 		for _, q := range run(true) {
 			a.obeyed = append(a.obeyed, identity(q))

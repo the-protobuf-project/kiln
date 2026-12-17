@@ -6,6 +6,7 @@ go_library(
         "apilinter.go",
         "convert.go",
         "fix.go",
+        "scope.go",
         "suggest.go",
     ],
     importpath = "github.com/the-protobuf-project/kiln/compiler/lint/apilinter",
