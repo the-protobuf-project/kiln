@@ -25,6 +25,9 @@ cc_library(
         "@platforms//os:windows": [],
         "//conditions:default": ["-fvisibility=hidden"],
     }),
+    # No shared object of its own: on Linux it would be libkiln_abi.so, the
+    # same file as kiln_abi_shared below.
+    linkstatic = True,
     strip_include_prefix = "include",
     deps = [
         ":compiler_plugin_upb",
