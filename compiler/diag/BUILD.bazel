@@ -1,0 +1,19 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "diag",
+    srcs = [
+        "diag.go",
+        "sink.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/compiler/diag",
+    visibility = ["//visibility:public"],
+    deps = ["//compiler/source"],
+)
+
+go_test(
+    name = "diag_test",
+    srcs = ["diag_test.go"],
+    embed = [":diag"],
+    deps = ["//compiler/source"],
+)

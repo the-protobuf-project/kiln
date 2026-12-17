@@ -1,0 +1,11 @@
+load("@gazelle//:def.bzl", "gazelle")
+
+# gazelle:prefix github.com/the-protobuf-project/kiln
+# gazelle:exclude abi
+# A test builds this plugin with the go command.
+# gazelle:exclude cmd/kiln/testdata/protoc-gen-echo
+# The .proto files here are test data, not libraries.
+# gazelle:proto disable
+# abi/go is the module tpp_kiln.abi.
+# gazelle:resolve_regexp go github.com/the-protobuf-project/kiln/abi/go/(.*) @tpp_kiln.abi//go/$1
+gazelle(name = "gazelle")

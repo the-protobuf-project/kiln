@@ -1,0 +1,23 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "naming",
+    srcs = [
+        "case.go",
+        "gofile.go",
+        "keyword.go",
+        "plural.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/abi/go/naming",
+    visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "naming_test",
+    srcs = [
+        "case_test.go",
+        "gofile_test.go",
+        "keyword_test.go",
+    ],
+    embed = [":naming"],
+)

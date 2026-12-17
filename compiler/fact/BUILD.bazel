@@ -1,0 +1,38 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "fact",
+    srcs = [
+        "decode.go",
+        "fact.go",
+        "format.go",
+        "redundant.go",
+        "resolve.go",
+        "settle.go",
+        "table.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/compiler/fact",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/ir",
+        "//compiler/source",
+    ],
+)
+
+go_test(
+    name = "fact_test",
+    srcs = [
+        "cycle_test.go",
+        "fact_test.go",
+        "redundant_test.go",
+        "settle_test.go",
+    ],
+    embed = [":fact"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/ir",
+        "//compiler/ir/text",
+        "//compiler/source",
+    ],
+)

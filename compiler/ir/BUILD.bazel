@@ -1,0 +1,36 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "ir",
+    srcs = [
+        "api.go",
+        "decl.go",
+        "ir.go",
+        "module.go",
+        "node.go",
+        "resource.go",
+        "syntax.go",
+        "types.go",
+        "verify.go",
+        "verify_decl.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/compiler/ir",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/source",
+    ],
+)
+
+go_test(
+    name = "ir_test",
+    srcs = [
+        "ir_test.go",
+        "resource_test.go",
+    ],
+    embed = [":ir"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/source",
+    ],
+)

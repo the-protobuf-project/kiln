@@ -1,0 +1,14 @@
+// Copyright 2026 Srikanth K.
+// SPDX-License-Identifier: Apache-2.0
+
+// A message that holds a kiln Context, so that building it proves the
+// contract can be imported.
+edition = "2023";
+
+package kiln.e2e;
+
+import "kiln/plugin/v1/plugin.proto";
+
+message Saved {
+  kiln.plugin.v1.Context context = 1;
+}

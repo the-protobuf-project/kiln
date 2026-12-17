@@ -1,0 +1,52 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "protoc",
+    srcs = [
+        "context.go",
+        "protoc.go",
+        "run.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/plugin/protoc",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//compiler/fact",
+        "//compiler/fact/export",
+        "//compiler/ir",
+        "//compiler/ir/export",
+        "@com_github_bufbuild_protocompile//options",
+        "@com_github_bufbuild_protocompile//protoutil",
+        "@org_golang_google_protobuf//proto",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@org_golang_google_protobuf//types/descriptorpb",
+        "@org_golang_google_protobuf//types/pluginpb",
+        "@tpp_kiln.abi//go/factsv1",
+        "@tpp_kiln.abi//go/irv1",
+        "@tpp_kiln.abi//go/pluginv1",
+    ],
+)
+
+go_test(
+    name = "protoc_test",
+    srcs = [
+        "context_test.go",
+        "edition_test.go",
+        "protoc_test.go",
+        "run_test.go",
+    ],
+    deps = [
+        ":protoc",
+        "//compiler/aip",
+        "//compiler/diag",
+        "//compiler/fact",
+        "//compiler/frontend/proto",
+        "//compiler/ir/build",
+        "@org_golang_google_protobuf//proto",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@org_golang_google_protobuf//types/descriptorpb",
+        "@org_golang_google_protobuf//types/pluginpb",
+        "@tpp_kiln.abi//go/factsv1",
+        "@tpp_kiln.abi//go/irv1",
+        "@tpp_kiln.abi//go/pluginv1",
+    ],
+)

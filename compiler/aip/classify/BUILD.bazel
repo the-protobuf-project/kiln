@@ -1,0 +1,30 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "classify",
+    srcs = [
+        "batch.go",
+        "classify.go",
+        "shape.go",
+        "standard.go",
+        "verb.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/compiler/aip/classify",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//compiler/aip/pattern",
+        "//compiler/ir",
+    ],
+)
+
+go_test(
+    name = "classify_test",
+    srcs = ["classify_test.go"],
+    data = glob(["testdata/**"]),
+    embed = [":classify"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/ir",
+        "//compiler/ir/text",
+    ],
+)

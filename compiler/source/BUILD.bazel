@@ -1,0 +1,21 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "source",
+    srcs = [
+        "column.go",
+        "file.go",
+        "source.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/compiler/source",
+    visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "source_test",
+    srcs = [
+        "column_test.go",
+        "source_test.go",
+    ],
+    embed = [":source"],
+)

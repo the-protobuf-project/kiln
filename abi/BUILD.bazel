@@ -1,0 +1,13 @@
+load("@gazelle//:def.bzl", "gazelle")
+
+# gazelle:prefix github.com/the-protobuf-project/kiln/abi
+# gazelle:proto file
+# plugin.proto is imported as "kiln/plugin/v1/plugin.proto".
+# gazelle:proto_strip_import_prefix /proto
+# The Go code of plugin.proto is checked in (go/pluginv1), so no
+# go_proto_library is made for it: plugins built with go and with Bazel get
+# the same code.
+# gazelle:go_generate_proto false
+gazelle(name = "gazelle")
+
+exports_files(["LICENSE"])

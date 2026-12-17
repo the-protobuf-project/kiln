@@ -48,6 +48,12 @@ changelog:
 release:
   # A tag with a hyphen, such as v0.2.0-rc.1, is a pre-release.
   prerelease: auto
+  # The release workflow first makes the release as a draft, with the abi
+  # archive and its notes (release_prep.sh). GoReleaser adds the binaries to
+  # that draft and keeps its notes; the workflow publishes it at the end.
+  draft: true
+  use_existing_draft: true
+  mode: keep-existing
 
 homebrew_casks:
   - name: kiln

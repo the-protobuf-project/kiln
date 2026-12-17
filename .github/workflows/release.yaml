@@ -1,8 +1,23 @@
 name: Release
 
-# Publishes kiln when a tag vX.Y.Z is pushed: the binaries for every platform,
-# the GitHub release, the cask in the-protobuf-project/homebrew-tap, and the tag
-# abi/go/vX.Y.Z, which the Go module of the plugin helpers needs.
+# Publishes kiln when a tag vX.Y.Z is pushed:
+#
+#   abi/go     the tag abi/go/vX.Y.Z, which the Go module of the plugin helpers
+#              needs (a module in a directory is versioned by tags prefixed
+#              with its directory)
+#   abi        the source archive of the Bazel module tpp_kiln.abi, built by
+#              bazel-contrib's release_ruleset (release_prep.sh) with SLSA
+#              provenance, attached to the release and published to the Bazel
+#              Central Registry, attestations included, when a
+#              BCR_PUBLISH_TOKEN secret is set (see .bcr/)
+#   kiln       the binaries for every platform, built by GoReleaser, and the
+#              cask in the-protobuf-project/homebrew-tap
+#
+# The release stays a draft until the BCR publish has uploaded its
+# attestations to it, then finalize publishes it.
+#
+# Stamp the version before tagging (scripts/set-version.sh): the BCR needs
+# abi/MODULE.bazel at the tag to name the version being published.
 on:
   push:
     tags: ["v*"]
@@ -19,8 +34,20 @@ jobs:
     # A broken tag is never published: the tests run again on the tag itself.
     name: Verify
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: v
+        name: The tag names a version, and the Bazel modules are stamped with it
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::release tag must look like v1.2.3 or v1.2.3-rc.1, got '$GITHUB_REF_NAME'"
+            exit 1
+          fi
+          scripts/set-version.sh --check "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
@@ -29,12 +56,57 @@ jobs:
           go test ./...
           cd abi/go && go test ./...
 
-  release:
-    name: Publish
+  tag-abi-go:
+    name: Tag abi/go
     needs: verify
     runs-on: ubuntu-latest
     permissions:
-      # Creates the release and the abi/go tag, and nothing else.
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Tag abi/go
+        # Plugins require github.com/the-protobuf-project/kiln/abi/go at the
+        # same version as kiln. Go finds a module in a directory by the tag
+        # abi/go/vX.Y.Z.
+        run: |
+          set -euo pipefail
+          tag="abi/go/${GITHUB_REF_NAME}"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "$tag already exists"
+          else
+            git tag "$tag" "$GITHUB_SHA"
+            git push origin "$tag"
+          fi
+
+  # The BCR accepts a source archive's attestation only from this workflow: it
+  # runs the Bazel tests of abi/, then .github/workflows/release_prep.sh,
+  # attests what that writes and creates the release (a draft) with the
+  # archive and the notes release_prep.sh prints.
+  release-abi:
+    name: Release abi (bazel-contrib release_ruleset)
+    needs: verify
+    uses: bazel-contrib/.github/.github/workflows/release_ruleset.yaml@1d798ff015ed0696433e01e2c3ccbb2abefadad7 # v7.7.0
+    with:
+      tag_name: ${{ github.ref_name }}
+      release_files: |
+        kiln-abi-*.tar.gz
+        kiln-abi-*.tar.gz.sha256
+      bazel_test_command: cd abi && bazel test //... && cd e2e && bazel test //...
+      draft: true
+      prerelease: ${{ contains(needs.verify.outputs.version, '-') }}
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+  binaries:
+    # Adds the binaries to the draft that release-abi made, and writes the cask.
+    name: Binaries and cask (GoReleaser)
+    needs: [tag-abi-go, release-abi]
+    runs-on: ubuntu-latest
+    permissions:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -43,15 +115,6 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      - name: Tag abi/go
-        # Plugins require github.com/the-protobuf-project/kiln/abi/go at the
-        # same version as kiln. Go finds a module in a directory by the tag
-        # abi/go/vX.Y.Z.
-        run: |
-          set -euo pipefail
-          tag="abi/go/${GITHUB_REF_NAME}"
-          git tag "$tag" "$GITHUB_SHA"
-          git push origin "$tag"
       - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           distribution: goreleaser
@@ -61,3 +124,72 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # A token that may push to the-protobuf-project/homebrew-tap.
           HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
+
+  # tpp_kiln.abi to the Bazel Central Registry: a pull request from a fork of
+  # bazelbuild/bazel-central-registry, made with the BCR_PUBLISH_TOKEN secret
+  # (a classic token with repo and workflow scopes). Skipped until that secret
+  # is set.
+  bcr-enabled:
+    name: Check BCR publishing
+    needs: binaries
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - id: check
+        env:
+          TOKEN: ${{ secrets.BCR_PUBLISH_TOKEN }}
+        run: |
+          if [[ -n "$TOKEN" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::BCR_PUBLISH_TOKEN is not set; not publishing to the BCR"
+          fi
+
+  publish-bcr:
+    name: Publish abi to the Bazel Central Registry
+    needs: bcr-enabled
+    if: ${{ needs.bcr-enabled.outputs.enabled == 'true' }}
+    uses: bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml@1ae09341a6014e9bea052879c42392ac6b8b632c # v1.7.0
+    with:
+      tag_name: ${{ github.ref_name }}
+      # The fork the pull request comes from; set the BCR_FORK variable to use another.
+      registry_fork: ${{ vars.BCR_FORK || 'the-protobuf-project/bazel-central-registry' }}
+      # Attests the generated MODULE.bazel and source.json, uploads those
+      # attestations to the draft release, and adds attestations.json to the
+      # entry, which the registry shows on the version's Attestations tab.
+      attest: true
+      # Open the pull request ready for review, not as a draft: the BCR's
+      # reviewer skips drafts.
+      draft: false
+      # Google's CLA check on BCR pull requests covers the committer as well
+      # as the author, and the default committer (the Actions bot) cannot
+      # sign it.
+      committer_name: oh-tarnished
+      committer_email: 104291599+oh-tarnished@users.noreply.github.com
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    secrets:
+      publish_token: ${{ secrets.BCR_PUBLISH_TOKEN }}
+
+  # Publishes the draft, once the BCR publish (if it ran) has attached its
+  # attestations: the URLs in the BCR entry's attestations.json, and the
+  # cask's download URLs, resolve only for a published release.
+  finalize:
+    name: Publish the GitHub release
+    needs: [verify, binaries, publish-bcr]
+    if: >-
+      ${{ always() && needs.binaries.result == 'success' &&
+      contains(fromJSON('["success", "skipped"]'), needs.publish-bcr.result) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --draft=false --latest=${{ !contains(needs.verify.outputs.version, '-') }}

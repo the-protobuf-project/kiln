@@ -1,0 +1,3 @@
+# Publishes the plugin contract, the Bazel module in abi/, to the Bazel Central
+# Registry as tpp_kiln.abi (bazel-contrib/publish-to-bcr, run by release.yaml).
+moduleRoots: ["abi"]

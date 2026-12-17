@@ -1,0 +1,32 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "text",
+    srcs = [
+        "build.go",
+        "build_decl.go",
+        "parse.go",
+        "print.go",
+        "print_decl.go",
+        "resolve.go",
+        "syntax.go",
+        "text.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/compiler/ir/text",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/ir",
+        "//compiler/source",
+    ],
+)
+
+go_test(
+    name = "text_test",
+    srcs = ["text_test.go"],
+    embed = [":text"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/ir",
+    ],
+)

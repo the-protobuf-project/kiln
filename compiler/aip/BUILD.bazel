@@ -1,0 +1,49 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "aip",
+    srcs = [
+        "aip.go",
+        "bounds.go",
+        "describe.go",
+        "effect.go",
+        "field.go",
+        "message.go",
+        "method.go",
+        "resource.go",
+        "sensitive.go",
+        "validate.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/compiler/aip",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//compiler/aip/classify",
+        "//compiler/aip/pattern",
+        "//compiler/fact",
+        "//compiler/ir",
+        "//compiler/source",
+        "@org_golang_google_protobuf//encoding/protowire",
+    ],
+)
+
+go_test(
+    name = "aip_test",
+    srcs = [
+        "fixture_test.go",
+        "json_test.go",
+        "method_test.go",
+        "node_test.go",
+        "option_test.go",
+        "versions_test.go",
+    ],
+    data = glob(["testdata/**"]),
+    embed = [":aip"],
+    deps = [
+        "//compiler/aip/classify",
+        "//compiler/diag",
+        "//compiler/fact",
+        "//compiler/ir",
+        "//compiler/ir/text",
+        "@org_golang_google_protobuf//encoding/protowire",
+    ],
+)

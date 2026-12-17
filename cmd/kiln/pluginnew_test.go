@@ -17,6 +17,7 @@ import (
 // abi/go of this repository. It returns the plugin's directory.
 func newDemo(t *testing.T) string {
 	t.Helper()
+	needGo(t)
 	bin := t.TempDir()
 	if out, err := exec.Command("go", "build", "-o", filepath.Join(bin, "kiln"), ".").CombinedOutput(); err != nil {
 		t.Fatalf("go build: %v\n%s", err, out)
@@ -32,6 +33,15 @@ func newDemo(t *testing.T) string {
 		t.Fatalf("exit %d, stdout %q, stderr:\n%s", code, out, errs)
 	}
 	return dir
+}
+
+// needGo skips a test that runs the go command when Bazel runs it: Bazel
+// gives a test no go command and no module cache. go test runs it.
+func needGo(t *testing.T) {
+	t.Helper()
+	if os.Getenv("TEST_SRCDIR") != "" {
+		t.Skip("runs the go command, which a test under Bazel does not have")
+	}
 }
 
 // goIn runs the go command in dir.
@@ -105,16 +115,21 @@ func TestPluginNewAndTest(t *testing.T) {
 
 func TestPluginNewErrors(t *testing.T) {
 	dir := t.TempDir()
+	// An abi/go of its own, as the test may run where the repository is not.
+	abi := t.TempDir()
+	if err := os.WriteFile(filepath.Join(abi, "go.mod"), []byte("module github.com/the-protobuf-project/kiln/abi/go\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	if code, _, errs := kiln("plugin", "new", "demo", filepath.Join(dir, "x")); code != 2 || !strings.Contains(errs, "--abi") {
 		t.Errorf("a kiln built from source, without --abi: exit %d, stderr %q", code, errs)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "f"), nil, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if code, _, errs := kiln("plugin", "new", "demo", dir, "--abi=../../abi/go"); code != 2 || !strings.Contains(errs, "not empty") {
+	if code, _, errs := kiln("plugin", "new", "demo", dir, "--abi="+abi); code != 2 || !strings.Contains(errs, "not empty") {
 		t.Errorf("a directory that is not empty: exit %d, stderr %q", code, errs)
 	}
-	if code, _, errs := kiln("plugin", "new", "Demo!", filepath.Join(dir, "y"), "--abi=../../abi/go"); code != 2 || !strings.Contains(errs, "not a plugin name") {
+	if code, _, errs := kiln("plugin", "new", "Demo!", filepath.Join(dir, "y"), "--abi="+abi); code != 2 || !strings.Contains(errs, "not a plugin name") {
 		t.Errorf("a bad name: exit %d, stderr %q", code, errs)
 	}
 	if code, _, errs := kiln("plugin", "new", "demo", filepath.Join(dir, "z"), "--abi="+dir); code != 2 || !strings.Contains(errs, "no go.mod") {

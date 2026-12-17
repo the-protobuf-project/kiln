@@ -1,0 +1,41 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "plugin",
+    srcs = [
+        "compiler.go",
+        "gen.go",
+        "kiln.go",
+        "run.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/abi/go/plugin",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//go/factsv1",
+        "//go/irv1",
+        "//go/pluginv1",
+        "@org_golang_google_protobuf//proto",
+        "@org_golang_google_protobuf//reflect/protodesc",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@org_golang_google_protobuf//reflect/protoregistry",
+        "@org_golang_google_protobuf//types/descriptorpb",
+        "@org_golang_google_protobuf//types/pluginpb",
+    ],
+)
+
+go_test(
+    name = "plugin_test",
+    srcs = [
+        "compiler_test.go",
+        "plugin_test.go",
+    ],
+    embed = [":plugin"],
+    deps = [
+        "//go/factsv1",
+        "//go/irv1",
+        "//go/pluginv1",
+        "@org_golang_google_protobuf//proto",
+        "@org_golang_google_protobuf//types/descriptorpb",
+        "@org_golang_google_protobuf//types/pluginpb",
+    ],
+)

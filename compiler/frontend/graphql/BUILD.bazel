@@ -1,0 +1,60 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "graphql",
+    srcs = [
+        "ast.go",
+        "check.go",
+        "decl.go",
+        "directive.go",
+        "emit.go",
+        "graphql.go",
+        "lex.go",
+        "lex_string.go",
+        "load.go",
+        "naming.go",
+        "parse.go",
+        "parse_body.go",
+        "parse_value.go",
+        "prelude.go",
+        "report.go",
+        "roots.go",
+        "schema.go",
+        "service.go",
+        "slot.go",
+        "store.go",
+        "value.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/compiler/frontend/graphql",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/frontend/lower",
+        "//compiler/ir",
+        "//compiler/source",
+    ],
+)
+
+go_test(
+    name = "graphql_test",
+    srcs = [
+        "edge_test.go",
+        "errors_test.go",
+        "fuzz_test.go",
+        "golden_test.go",
+        "imports_test.go",
+        "large_test.go",
+        "lex_test.go",
+        "spans_test.go",
+    ],
+    data = glob(["testdata/**"]),
+    embed = [":graphql"],
+    deps = [
+        "//compiler/aip",
+        "//compiler/diag",
+        "//compiler/fact",
+        "//compiler/ir",
+        "//compiler/ir/text",
+        "//compiler/source",
+    ],
+)

@@ -1,0 +1,11 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "irv1",
+    srcs = [
+        "decl.go",
+        "irv1.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/abi/go/irv1",
+    visibility = ["//visibility:public"],
+)

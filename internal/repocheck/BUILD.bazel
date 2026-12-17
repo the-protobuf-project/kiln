@@ -1,0 +1,23 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "repocheck",
+    srcs = [
+        "abi.go",
+        "docs.go",
+        "gofile.go",
+        "layers.go",
+        "repocheck.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/internal/repocheck",
+    visibility = ["//:__subpackages__"],
+)
+
+go_test(
+    name = "repocheck_test",
+    srcs = ["repocheck_test.go"],
+    embed = [":repocheck"],
+    # TestRepository reads the whole repository, which a Bazel test cannot
+    # see. go test ./internal/repocheck runs it, in CI too.
+    tags = ["manual"],
+)

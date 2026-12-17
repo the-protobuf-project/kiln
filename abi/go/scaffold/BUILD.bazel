@@ -1,0 +1,35 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "scaffold",
+    srcs = ["scaffold.go"],
+    embedsrcs = [
+        "skel/README.md.tmpl",
+        "skel/dot-gitattributes.tmpl",
+        "skel/dot-github/workflows/ci.yaml.tmpl",
+        "skel/dot-gitignore.tmpl",
+        "skel/generate.go.tmpl",
+        "skel/generate_test.go.tmpl",
+        "skel/go.mod.tmpl",
+        "skel/main.go.tmpl",
+        "skel/templates/file.txt.tpl.tmpl",
+        "skel/testdata/library/golden/author.txt.tmpl",
+        "skel/testdata/library/golden/book.txt.tmpl",
+        "skel/testdata/library/golden/library.txt.tmpl",
+        "skel/testdata/library/golden/shelf.txt.tmpl",
+        "skel/testdata/library/params.tmpl",
+        "skel/testdata/library/proto/author.proto.tmpl",
+        "skel/testdata/library/proto/book.proto.tmpl",
+        "skel/testdata/library/proto/library.proto.tmpl",
+        "skel/testdata/library/proto/shelf.proto.tmpl",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/abi/go/scaffold",
+    visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "scaffold_test",
+    srcs = ["scaffold_test.go"],
+    data = ["//go:go.mod"],  # keep: the test reads ../go.mod
+    embed = [":scaffold"],
+)

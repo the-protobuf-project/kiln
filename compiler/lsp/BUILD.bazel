@@ -1,0 +1,48 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "lsp",
+    srcs = [
+        "actions.go",
+        "compile.go",
+        "document.go",
+        "find.go",
+        "frame.go",
+        "hover.go",
+        "lsp.go",
+        "outbox.go",
+        "position.go",
+        "publish.go",
+        "request.go",
+        "server.go",
+        "symbols.go",
+        "types.go",
+        "view.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/compiler/lsp",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//compiler/config",
+        "//compiler/diag",
+        "//compiler/driver",
+        "//compiler/fact",
+        "//compiler/ir",
+        "//compiler/source",
+    ],
+)
+
+go_test(
+    name = "lsp_test",
+    srcs = [
+        "client_test.go",
+        "diagnostics_test.go",
+        "features_test.go",
+        "order_test.go",
+        "position_test.go",
+        "protocol_test.go",
+        "recover_test.go",
+        "session_test.go",
+        "stale_test.go",
+    ],
+    embed = [":lsp"],
+)

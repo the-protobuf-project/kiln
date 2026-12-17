@@ -1,0 +1,5 @@
+{
+  "integrity": "",
+  "strip_prefix": "kiln-abi-{VERSION}",
+  "url": "https://github.com/{OWNER}/{REPO}/releases/download/{TAG}/kiln-abi-{VERSION}.tar.gz"
+}

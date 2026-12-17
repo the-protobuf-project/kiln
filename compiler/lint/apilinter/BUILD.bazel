@@ -1,0 +1,35 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "apilinter",
+    srcs = [
+        "apilinter.go",
+        "convert.go",
+        "fix.go",
+        "suggest.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/compiler/lint/apilinter",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/lint",
+        "//compiler/lint/patch",
+        "//compiler/source",
+        "@com_github_googleapis_api_linter_v2//lint",
+        "@com_github_googleapis_api_linter_v2//rules",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+    ],
+)
+
+go_test(
+    name = "apilinter_test",
+    srcs = ["apilinter_test.go"],
+    embed = [":apilinter"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/lint",
+        "@com_github_googleapis_api_linter_v2//lint",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@org_golang_google_protobuf//types/known/timestamppb",
+    ],
+)

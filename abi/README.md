@@ -15,6 +15,11 @@ go/                                github.com/the-protobuf-project/kiln/abi/go
   scaffold/                        the files that "kiln plugin new" writes
 ```
 
+It is also the Bazel module `tpp_kiln.abi`, published to the Bazel Central
+Registry with each release; see the README's section
+[Bazel](../README.md#bazel). `e2e/` is a module that depends on it, as a
+user's would.
+
 [docs/plugins.md](../docs/plugins.md) describes the contract. A release of kiln
 `vX.Y.Z` tags this module `abi/go/vX.Y.Z` on the same commit; see its
 section "Versions".
