@@ -1,0 +1,63 @@
+name: Release
+
+# Publishes kiln when a tag vX.Y.Z is pushed: the binaries for every platform,
+# the GitHub release, the cask in the-protobuf-project/homebrew-tap, and the tag
+# abi/go/vX.Y.Z, which the Go module of the plugin helpers needs.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    # A broken tag is never published: the tests run again on the tag itself.
+    name: Verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Test
+        run: |
+          go test ./...
+          cd abi/go && go test ./...
+
+  release:
+    name: Publish
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      # Creates the release and the abi/go tag, and nothing else.
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Tag abi/go
+        # Plugins require github.com/the-protobuf-project/kiln/abi/go at the
+        # same version as kiln. Go finds a module in a directory by the tag
+        # abi/go/vX.Y.Z.
+        run: |
+          set -euo pipefail
+          tag="abi/go/${GITHUB_REF_NAME}"
+          git tag "$tag" "$GITHUB_SHA"
+          git push origin "$tag"
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: "~> v2.20"
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # A token that may push to the-protobuf-project/homebrew-tap.
+          HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}

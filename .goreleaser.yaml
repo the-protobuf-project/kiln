@@ -1,0 +1,75 @@
+# GoReleaser builds kiln for every platform when a tag vX.Y.Z is pushed,
+# publishes the GitHub release, and updates the cask in
+# the-protobuf-project/homebrew-tap. See .github/workflows/release.yaml.
+version: 2
+
+project_name: kiln
+
+before:
+  hooks:
+    - go mod download
+
+builds:
+  - id: kiln
+    main: ./cmd/kiln
+    binary: kiln
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    ignore:
+      - goos: windows
+        goarch: arm64
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - id: kiln
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: "kiln-{{ .Tag }}-{{ .Os }}-{{ .Arch }}"
+    files:
+      - LICENSE
+      - NOTICE
+      - README.md
+
+checksum:
+  name_template: SHA256SUMS
+
+changelog:
+  use: github
+  sort: asc
+
+release:
+  # A tag with a hyphen, such as v0.2.0-rc.1, is a pre-release.
+  prerelease: auto
+
+homebrew_casks:
+  - name: kiln
+    ids: [kiln]
+    repository:
+      owner: the-protobuf-project
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    directory: Casks
+    homepage: https://github.com/the-protobuf-project/kiln
+    description: A compiler for API definitions, with lint, fixes and breaking-change checks
+    license: AGPL-3.0-or-later
+    commit_author:
+      name: the-protobuf-project-bot
+      email: bot@the-protobuf-project.invalid
+    commit_msg_template: "kiln {{ .Tag }}"
+    # A pre-release does not replace what brew installs.
+    skip_upload: auto
+    hooks:
+      post:
+        # kiln is not signed, so macOS would refuse to start it.
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "kiln"], chdir: "."
+          end
