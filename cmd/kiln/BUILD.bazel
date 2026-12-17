@@ -61,6 +61,7 @@ go_test(
         "formats_test.go",
         "graphql_test.go",
         "lint_test.go",
+        "lintscope_test.go",
         "lsp_test.go",
         "main_test.go",
         "openapi_test.go",

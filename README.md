@@ -227,6 +227,13 @@ lint:
 That last rule is the only one that can be allowed, there or by a comment in the
 proto. A comment that disables any other rule has no effect, and kiln says so.
 
+Two problems are never reported, because no change to the protos could fix them:
+`core::0192::has-comments` on the field of a proto2 group, whose comment protoc
+keeps on the group's message (which the rule checks), and
+`core::0191::proto-version` on a file that defines editions features, which
+protoc does not allow to be proto3. An API written in an edition is still
+reported, as AIP-191 asks for proto3.
+
 For programs, `--error-format=json` prints the linter's own JSON and
 `--error-format=sarif` what code scanning reads, both to stderr.
 
