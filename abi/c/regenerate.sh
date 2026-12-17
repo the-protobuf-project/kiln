@@ -17,7 +17,9 @@ if [[ "${1:-}" == "--check" ]]; then
   check=true
 fi
 
-bazel build //c:plugin_upb //c:compiler_plugin_upb >&2
+# --remote_download_all: with a disk or remote cache, Bazel otherwise leaves
+# the .upb_minitable files, which are not top-level outputs, in the cache.
+bazel build --remote_download_all //c:plugin_upb //c:compiler_plugin_upb >&2
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 
