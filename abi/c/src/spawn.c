@@ -5,6 +5,12 @@
  * files as a descriptor set, run "kiln --emit=plugin-context=OUT IN.binpb",
  * and read OUT. The messages are those of abi/go/plugin.
  */
+/* POSIX: posix_spawn, mkdtemp, setenv, popen. */
+#if defined(__APPLE__)
+#define _DARWIN_C_SOURCE
+#elif !defined(_WIN32)
+#define _XOPEN_SOURCE 700
+#endif
 #include "internal.h"
 
 #ifdef _WIN32

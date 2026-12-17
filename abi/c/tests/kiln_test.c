@@ -4,6 +4,12 @@
  * Under protoc and buf the library runs kiln for the Context. These tests
  * run fake kiln programs, shell scripts, in a temporary directory.
  */
+/* POSIX: posix_spawn, mkdtemp, setenv, popen. */
+#if defined(__APPLE__)
+#define _DARWIN_C_SOURCE
+#elif !defined(_WIN32)
+#define _XOPEN_SOURCE 700
+#endif
 #include "check.h"
 
 #ifdef _WIN32

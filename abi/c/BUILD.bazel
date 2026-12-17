@@ -42,6 +42,15 @@ cc_shared_library(
         "@platforms//os:windows": "kiln_abi.dll",
         "//conditions:default": "libkiln_abi.so",
     }),
+    additional_linker_inputs = [
+        "cmake/exports.map",
+        "cmake/exports.txt",
+    ],
+    user_link_flags = select({
+        "@platforms//os:macos": ["-Wl,-exported_symbols_list,$(location cmake/exports.txt)"],
+        "@platforms//os:linux": ["-Wl,--version-script=$(location cmake/exports.map)"],
+        "//conditions:default": [],
+    }),
     deps = [":kiln_abi"],
 )
 

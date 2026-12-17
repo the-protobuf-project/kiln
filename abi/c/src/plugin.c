@@ -3,12 +3,19 @@
  *
  * Making, reading and freeing a plugin, and kiln_run.
  */
+/* POSIX: posix_spawn, mkdtemp, setenv, popen. */
+#if defined(__APPLE__)
+#define _DARWIN_C_SOURCE
+#elif !defined(_WIN32)
+#define _XOPEN_SOURCE 700
+#endif
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #ifdef _WIN32
+#include <fcntl.h>
 #include <io.h>
 #define read _read
 #else
@@ -103,6 +110,9 @@ kiln_status kiln_plugin_read_stdin(kiln_plugin *p) {
   if (!p) return KILN_ERR_INVALID_ARGUMENT;
   uint8_t *data;
   size_t len;
+#ifdef _WIN32
+  _setmode(0, _O_BINARY);
+#endif
   kiln_status s = kiln_read_fd(0, &data, &len);
   if (s == KILN_ERR_IO) return kiln_set_error(p, s, "reading stdin: %s", strerror(errno));
   if (s != KILN_OK) return kiln_set_error(p, s, "out of memory");

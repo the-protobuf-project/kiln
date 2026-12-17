@@ -48,6 +48,14 @@ foreach(lib kiln_abi kiln_abi_shared)
     target_link_libraries(${lib} PUBLIC $<BUILD_INTERFACE:kiln_abi_upb>)
   endif()
 endforeach()
+# Only the kiln_ functions are exported, also on systems where a symbol that
+# the linker makes (upb's __start_ and __stop_ sections) would be.
+if(APPLE)
+  target_link_options(kiln_abi_shared PRIVATE
+    "LINKER:-exported_symbols_list,${CMAKE_CURRENT_SOURCE_DIR}/cmake/exports.txt")
+elseif(UNIX)
+  target_link_options(kiln_abi_shared PRIVATE "LINKER:--version-script=${CMAKE_CURRENT_SOURCE_DIR}/cmake/exports.map")
+endif()
 set_target_properties(kiln_abi_shared PROPERTIES
   OUTPUT_NAME kiln_abi
   VERSION ${PROJECT_VERSION}

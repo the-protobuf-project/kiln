@@ -8,6 +8,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
+
 #include "google/protobuf/compiler/plugin.upb.h"
 #include "internal.h"
 
@@ -106,6 +111,9 @@ kiln_status kiln_response_write_stdout(kiln_plugin *p) {
   size_t len;
   kiln_status s = kiln_response(p, &data, &len);
   if (s != KILN_OK) return s;
+#ifdef _WIN32
+  _setmode(_fileno(stdout), _O_BINARY);
+#endif
   if (fwrite(data, 1, len, stdout) != len || fflush(stdout) != 0) {
     return kiln_set_error(p, KILN_ERR_IO, "writing stdout: %s", strerror(errno));
   }

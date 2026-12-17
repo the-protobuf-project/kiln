@@ -67,7 +67,7 @@ static kiln_status index_params(kiln_plugin *p) {
   p->parameter_len = param.size;
   if (!p->parameter) return KILN_ERR_NO_MEMORY;
   size_t cap = 0, start = 0;
-  for (size_t i = 0; i <= param.size; i++) {
+  for (size_t i = 0; param.size && i <= param.size; i++) {
     if (i == param.size || param.data[i] == ',') {
       if (add_param(p, param.data + start, i - start, &cap) != KILN_OK) return KILN_ERR_NO_MEMORY;
       start = i + 1;

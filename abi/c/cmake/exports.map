@@ -1,0 +1,8 @@
+/* The symbols the shared library exports on ELF systems: the kiln_
+ * functions and nothing else, not even upb's. */
+{
+  global:
+    kiln_*;
+  local:
+    *;
+};
