@@ -10,17 +10,12 @@ import (
 	"github.com/the-protobuf-project/kiln/compiler/driver"
 )
 
-// claudeLintRules is the generated list of every lint rule in the plugin's
-// reference.
-const claudeLintRules = claudeRef + "lint-rules.md"
-
-// TestClaudeLintRules keeps claude/skills/kiln/references/lint-rules.md the
-// list of this kiln's lint rules. With -update it rewrites the file;
-// scripts/claude-reference.sh does that.
+// TestClaudeLintRules keeps skills/kiln/references/lint-rules.md of the
+// plugin the list of this kiln's lint rules. With -update it rewrites the
+// file; scripts/claude-reference.sh does that.
 func TestClaudeLintRules(t *testing.T) {
-	if os.Getenv("TEST_SRCDIR") != "" {
-		t.Skip("writes claude/, which a Bazel test does not see")
-	}
+	_, claudeRef := claudePlugin(t)
+	claudeLintRules := claudeRef + "lint-rules.md"
 	want := lintRulesDoc()
 	if *update {
 		if err := os.WriteFile(claudeLintRules, want, 0o644); err != nil {

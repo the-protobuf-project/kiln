@@ -1,7 +1,0 @@
-kiln claude
-Copyright 2026 Srikanth K.
-
-The claude directory of kiln, the Claude Code plugin with its agents and its
-skill, is licensed under the Apache License, version 2.0. See LICENSE in this
-directory. The rest of kiln is under the GNU AGPL, version 3 or later, except
-the abi directory, which is also under the Apache License.

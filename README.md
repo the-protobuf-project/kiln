@@ -523,7 +523,6 @@ abi/                 the plugin contract and the Go module for plugins; Apache-2
                      kiln plugin new writes), naming, header, templates
   e2e/               a Bazel module that depends on tpp_kiln.abi, as a user's would
 .bcr/                how tpp_kiln.abi is published to the Bazel Central Registry
-claude/              the Claude Code plugin: agents and the kiln skill; Apache-2.0
 ```
 
 Packages are layered, and a package imports only from layers below it. The order
@@ -547,10 +546,9 @@ generated code.
 /plugin install kiln@the-protobuf-project
 ```
 
-The marketplace is private to the project; you need read access to
-`the-protobuf-project/claude-plugins`. See [docs/claude.md](docs/claude.md).
-The plugin is in [claude](claude), and a test keeps its reference true to
-kiln's flags and codes.
+The plugin lives in the project's private marketplace,
+`the-protobuf-project/claude-plugins`, with the project's other plugins; you
+need read access to it. See [docs/claude.md](docs/claude.md).
 
 ## Roadmap
 
@@ -575,13 +573,12 @@ kiln's flags and codes.
 
 Copyright © 2026 Srikanth K. kiln is licensed under the
 [GNU Affero General Public License](LICENSE), version 3 or later
-(`AGPL-3.0-or-later`), except for the `abi/` and `claude/` directories.
+(`AGPL-3.0-or-later`), except for the `abi/` directory.
 
 | Part | License |
 | --- | --- |
 | `cmd/`, `compiler/`, `plugin/`, `internal/` | AGPL-3.0-or-later |
 | `abi/`: the plugin contract, the Go module `abi/go` and the Rust crate `kiln-abi` | [Apache-2.0](abi/LICENSE) |
-| `claude/`: the Claude Code plugin, its agents and its skill | [Apache-2.0](claude/LICENSE) |
 
 Using kiln puts no license on your work: not on your protos, and not on what
 kiln writes about them or what a plugin generates from them. A plugin is a

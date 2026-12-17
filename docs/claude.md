@@ -22,9 +22,9 @@ $ claude plugin marketplace add the-protobuf-project/claude-plugins
 $ claude plugin install kiln@the-protobuf-project
 ```
 
-The marketplace reads the plugin from `claude/` of this repository at
-`main`. To try a change before it is merged, load it for one session:
-`claude --plugin-dir ./claude`.
+The plugin's source is `plugins/kiln` of that repository. To try a change
+before it is merged, load it for one session:
+`claude --plugin-dir path/to/claude-plugins/plugins/kiln`.
 
 Restart Claude Code, or run `/reload-plugins`. kiln itself must be installed
 too: `brew install --cask the-protobuf-project/tap/kiln`.
@@ -59,8 +59,15 @@ only the part a task needs.
 
 ## Keeping it current
 
-The plugin lives in `claude/` and is Apache-2.0. A test,
-`go test ./cmd/kiln -run TestClaude`, fails when the reference names a flag,
-subcommand, output kind, diagnostic code or fact key that kiln does not have,
-or misses one that kiln has. `scripts/claude-reference.sh` regenerates the
-list of lint rules.
+The plugin is Apache-2.0 and lives in `the-protobuf-project/claude-plugins`.
+Two tests here check it against this kiln when `KILN_CLAUDE_PLUGIN` names
+its directory; that repository's CI runs them against kiln's `main`:
+
+```console
+$ KILN_CLAUDE_PLUGIN=../claude-plugins/plugins/kiln go test ./cmd/kiln -run TestClaude
+$ scripts/claude-reference.sh ../claude-plugins/plugins/kiln   # regenerate the lint rule list
+```
+
+`TestClaudeReference` fails when the reference names a flag, subcommand,
+output kind, diagnostic code or fact key that kiln does not have, or misses
+one that kiln has.

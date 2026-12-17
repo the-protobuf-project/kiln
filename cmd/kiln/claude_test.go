@@ -8,24 +8,36 @@ import (
 	"testing"
 )
 
-// The Claude Code plugin in claude/ teaches people to use kiln: a skill with a
-// reference, and agents that run kiln. TestClaudeReference keeps it true to
-// this kiln. It fails when the plugin names a flag, a subcommand, a value, a
-// diagnostic code or a fact key that kiln does not have, and when kiln has
-// one that the reference does not mention. TestClaudeLintRules keeps the
-// generated list of lint rules current; scripts/claude-reference.sh rewrites
-// it.
-const (
-	claudeDir = "../../claude"
-	claudeRef = claudeDir + "/skills/kiln/references/"
-	claudeDoc = "../../docs/claude.md"
-)
+// The kiln plugin for Claude Code, in the-protobuf-project/claude-plugins,
+// teaches people to use kiln: a skill with a reference, and agents that run
+// kiln. TestClaudeReference keeps it true to this kiln. It fails when the
+// plugin names a flag, a subcommand, a value, a diagnostic code or a fact key
+// that kiln does not have, and when kiln has one that the reference does not
+// mention. TestClaudeLintRules keeps the generated list of lint rules current;
+// scripts/claude-reference.sh rewrites it. Both run when KILN_CLAUDE_PLUGIN
+// names the plugin's directory, as the CI of that repository does, and skip
+// otherwise.
+
+// claudeDoc is kiln's own page about the plugin, which is checked with it.
+const claudeDoc = "../../docs/claude.md"
+
+// claudePlugin returns the directory of the plugin and of its reference, or
+// skips the test when KILN_CLAUDE_PLUGIN does not name it.
+func claudePlugin(t *testing.T) (dir, ref string) {
+	t.Helper()
+	dir = os.Getenv("KILN_CLAUDE_PLUGIN")
+	if dir == "" {
+		t.Skip("KILN_CLAUDE_PLUGIN does not name the directory of the kiln plugin for Claude Code")
+	}
+	return dir, filepath.Join(dir, "skills", "kiln", "references") + "/"
+}
 
 func TestClaudeReference(t *testing.T) {
 	if os.Getenv("TEST_SRCDIR") != "" {
-		t.Skip("reads claude/ and the Go sources, which a Bazel test does not see")
+		t.Skip("reads the Go sources, which a Bazel test does not see")
 	}
-	docs := claudeDocs(t)
+	claudeDir, claudeRef := claudePlugin(t)
+	docs := claudeDocs(t, claudeDir, claudeRef)
 	k := knownNames(t)
 	t.Run("commands", func(t *testing.T) {
 		for path, text := range docs {
@@ -101,7 +113,7 @@ func mentions(text, word string) bool {
 
 // claudeDocs returns the text of every Markdown file of the plugin, and of
 // docs/claude.md, by path.
-func claudeDocs(t *testing.T) map[string]string {
+func claudeDocs(t *testing.T, claudeDir, claudeRef string) map[string]string {
 	t.Helper()
 	docs := map[string]string{}
 	paths := []string{claudeDoc}

@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# Stamps a release version into the Bazel modules, the kiln-abi crate and the
-# Claude Code plugin, before the release is tagged. The Bazel Central Registry
-# takes the version from abi/MODULE.bazel at the tag, crates.io from
-# abi/rust/Cargo.toml, and Claude Code from claude/.claude-plugin/plugin.json,
-# so they must name the version being released.
+# Stamps a release version into the Bazel modules and the kiln-abi crate,
+# before the release is tagged. The Bazel Central Registry takes the version
+# from abi/MODULE.bazel at the tag, and crates.io from abi/rust/Cargo.toml, so
+# they must name the version being released.
 #
 #   scripts/set-version.sh 0.2.0           stamp it
 #   scripts/set-version.sh --check v0.2.0  fail unless it is stamped
@@ -39,7 +38,6 @@ lines=(
   'abi/MODULE.bazel'    '^(    version = )"[^"]*"'
   'abi/rust/Cargo.toml' '^(version = )"[^"]*"'
   'abi/rust/Cargo.lock' '^(name = "kiln-abi"\nversion = )"[^"]*"'
-  'claude/.claude-plugin/plugin.json' '^(  "version": )"[^"]*"'
 )
 
 status=0
@@ -59,6 +57,6 @@ for ((i = 0; i < ${#lines[@]}; i += 2)); do
   fi
 done
 if ! $check; then
-  echo "set the Bazel modules, the kiln-abi crate and the Claude Code plugin to $version"
+  echo "set the Bazel modules and the kiln-abi crate to $version"
 fi
 exit $status
