@@ -1,7 +1,7 @@
 // This module only keeps e2e out of the kiln module; Bazel builds it.
 module github.com/the-protobuf-project/kiln/abi/e2e
 
-go 1.26.0
+go 1.27.0
 
 require github.com/the-protobuf-project/kiln/abi/go v0.0.0
 

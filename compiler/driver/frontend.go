@@ -10,6 +10,7 @@ import (
 	"google.golang.org/protobuf/reflect/protoreflect"
 
 	"github.com/the-protobuf-project/kiln/compiler/diag"
+	"github.com/the-protobuf-project/kiln/compiler/frontend/descset"
 	"github.com/the-protobuf-project/kiln/compiler/frontend/graphql"
 	"github.com/the-protobuf-project/kiln/compiler/frontend/openapi"
 	"github.com/the-protobuf-project/kiln/compiler/frontend/proto"
@@ -78,6 +79,9 @@ var frontEnds = []frontEnd{
 
 // frontEndOf returns the front end that a path is for.
 func frontEndOf(path string) frontEnd {
+	if path == descset.Stdin {
+		return frontEnds[slices.IndexFunc(frontEnds, func(f frontEnd) bool { return f.name == "descriptor sets" })]
+	}
 	for _, f := range frontEnds {
 		if slices.ContainsFunc(f.ends, func(end string) bool { return strings.HasSuffix(strings.ToLower(path), end) }) && !isDir(path) {
 			return f

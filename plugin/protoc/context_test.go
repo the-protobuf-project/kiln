@@ -62,6 +62,7 @@ func TestNewContext(t *testing.T) {
 	if n := facts.Index()[factsv1.Name{Kind: "message", Name: "p.Two", File: "two.proto"}]; n == nil || n.Facts["aip.stored"].Source == "" {
 		t.Errorf("the facts lack p.Two: %+v", n)
 	}
+	checkRanges(t, c, graph, facts)
 }
 
 // TestAttach checks that a plugin that knows kiln finds the Context, and one

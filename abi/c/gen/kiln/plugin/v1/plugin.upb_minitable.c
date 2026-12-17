@@ -51,28 +51,59 @@ const upb_MiniTable kiln__plugin__v1__Context_msg_init = {
 };
 
 typedef struct {
-  upb_MiniTableField fields[2];
-  upb_MiniTableSubInternal subs[1];
+  upb_MiniTableField fields[4];
+  upb_MiniTableSubInternal subs[3];
 } kiln__plugin__v1__File_msg_init_Fields;
 
 static const kiln__plugin__v1__File_msg_init_Fields kiln_plugin_v1_File__fields = {{
-  {1, 16, 0, kUpb_NoSub, 9, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_StringView << kUpb_FieldRep_Shift)},
-  {2, 12, 64, 3, 14, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_4Byte << kUpb_FieldRep_Shift)},
+  {1, UPB_SIZE(24, 16), 0, kUpb_NoSub, 9, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_StringView << kUpb_FieldRep_Shift)},
+  {2, 12, 64, 9, 14, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_4Byte << kUpb_FieldRep_Shift)},
+  {3, UPB_SIZE(16, 32), 65, UPB_SIZE(7, 8), 11, (int)kUpb_FieldMode_Scalar | ((int)UPB_SIZE(kUpb_FieldRep_4Byte, kUpb_FieldRep_8Byte) << kUpb_FieldRep_Shift)},
+  {4, UPB_SIZE(20, 40), 0, UPB_SIZE(5, 7), 11, (int)kUpb_FieldMode_Array | ((int)UPB_SIZE(kUpb_FieldRep_4Byte, kUpb_FieldRep_8Byte) << kUpb_FieldRep_Shift)},
  },
   {
   {.UPB_PRIVATE(subenum) = &google__protobuf__Edition_enum_init},
+  {.UPB_PRIVATE(submsg) = &kiln__plugin__v1__Range_msg_init},
+  {.UPB_PRIVATE(submsg) = &kiln__plugin__v1__Range_msg_init},
 }};
 
 const upb_MiniTable kiln__plugin__v1__File_msg_init = {
   &kiln_plugin_v1_File__fields.fields[0],
-  UPB_SIZE(24, 32), 2, kUpb_ExtMode_NonExtendable, 2, UPB_FASTTABLE_MASK(24), 0,
+  UPB_SIZE(32, 48), 4, kUpb_ExtMode_NonExtendable, 4, UPB_FASTTABLE_MASK(56), 0,
 #ifdef UPB_TRACING_ENABLED
   "kiln.plugin.v1.File",
 #endif
   UPB_FASTTABLE_INIT({
     {0x0000000000000000, &_upb_FastDecoder_DecodeUnknown},
     {0x001000003f00000a, &upb_DecodeFast_String_Scalar_Tag1Byte},
-    {0x000c000000030010, &upb_DecodeFast_ClosedEnum_Scalar_Tag1Byte},
+    {0x000c000000060010, &upb_DecodeFast_ClosedEnum_Scalar_Tag1Byte},
+    {0x002000000107001a, &upb_DecodeFast_Message_Scalar_Tag1Byte},
+    {0x002800003f080022, &upb_DecodeFast_Message_Repeated_Tag1Byte},
+    {0x0000000000000000, &_upb_FastDecoder_DecodeUnknown},
+    {0x0000000000000000, &_upb_FastDecoder_DecodeUnknown},
+    {0x0000000000000000, &_upb_FastDecoder_DecodeUnknown},
+  })
+};
+
+typedef struct {
+  upb_MiniTableField fields[2];
+} kiln__plugin__v1__Range_msg_init_Fields;
+
+static const kiln__plugin__v1__Range_msg_init_Fields kiln_plugin_v1_Range__fields = {{
+  {1, 8, 0, kUpb_NoSub, 4, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_8Byte << kUpb_FieldRep_Shift)},
+  {2, 16, 0, kUpb_NoSub, 4, (int)kUpb_FieldMode_Scalar | ((int)kUpb_FieldRep_8Byte << kUpb_FieldRep_Shift)},
+}};
+
+const upb_MiniTable kiln__plugin__v1__Range_msg_init = {
+  &kiln_plugin_v1_Range__fields.fields[0],
+  24, 2, kUpb_ExtMode_NonExtendable, 2, UPB_FASTTABLE_MASK(24), 0,
+#ifdef UPB_TRACING_ENABLED
+  "kiln.plugin.v1.Range",
+#endif
+  UPB_FASTTABLE_INIT({
+    {0x0000000000000000, &_upb_FastDecoder_DecodeUnknown},
+    {0x000800003f000008, &upb_DecodeFast_Varint64_Scalar_Tag1Byte},
+    {0x001000003f000010, &upb_DecodeFast_Varint64_Scalar_Tag1Byte},
     {0x0000000000000000, &_upb_FastDecoder_DecodeUnknown},
   })
 };
@@ -97,9 +128,10 @@ const upb_MiniTable kiln__plugin__v1__Attachment_msg_init = {
 #endif
 };
 
-static const upb_MiniTable *messages_layout_kiln_plugin_v1_plugin_proto_upb_file_layout[3] = {
+static const upb_MiniTable *messages_layout_kiln_plugin_v1_plugin_proto_upb_file_layout[4] = {
   &kiln__plugin__v1__Context_msg_init,
   &kiln__plugin__v1__File_msg_init,
+  &kiln__plugin__v1__Range_msg_init,
   &kiln__plugin__v1__Attachment_msg_init,
 };
 
@@ -107,7 +139,7 @@ const upb_MiniTableFile kiln_plugin_v1_plugin_proto_upb_file_layout = {
   messages_layout_kiln_plugin_v1_plugin_proto_upb_file_layout,
   NULL,
   NULL,
-  3,
+  4,
   0,
   0,
 };

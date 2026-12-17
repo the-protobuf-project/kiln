@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+package acme.library.v1;
+
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/timestamp.proto";
+import "google/type/date.proto";
+import "google/type/money.proto";
+
+option go_package = "example.com/acme/library/v1;libraryv1";
+
+// A book in a library.
+message Book {
+  option (google.api.resource) = {
+    type: "library.acme.example/Book"
+    pattern: "publishers/{publisher}/books/{book}"
+    singular: "book"
+    plural: "books"
+  };
+
+  // The format a book is printed in.
+  enum Format {
+    // The format is not known.
+    FORMAT_UNSPECIFIED = 0;
+    // A hardback.
+    HARDBACK = 1;
+    // A paperback.
+    PAPERBACK = 2;
+    // An electronic book.
+    EBOOK = 3;
+  }
+
+  // The resource name of the book.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // The title of the book.
+  string title = 2 [(google.api.field_behavior) = REQUIRED];
+  // The authors of the book.
+  repeated string authors = 3 [(google.api.resource_reference).type = "library.acme.example/Author"];
+  // The format of the book.
+  Format format = 4;
+  // When the book was published.
+  google.type.Date publish_date = 5;
+  // What the book costs.
+  google.type.Money price = 6;
+  // The number of pages.
+  int32 page_count = 7;
+  // Labels for the book.
+  map<string, string> labels = 8;
+  // When the book was added.
+  google.protobuf.Timestamp create_time = 9 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // When the book was last changed.
+  google.protobuf.Timestamp update_time = 10 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // A checksum of the book, for optimistic concurrency.
+  string etag = 11;
+}
+
+// A publisher of books.
+message Publisher {
+  option (google.api.resource) = {
+    type: "library.acme.example/Publisher"
+    pattern: "publishers/{publisher}"
+    singular: "publisher"
+    plural: "publishers"
+  };
+
+  // The resource name of the publisher.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+  // The name people see.
+  string display_name = 2 [(google.api.field_behavior) = REQUIRED];
+}

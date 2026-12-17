@@ -50,6 +50,10 @@ typedef struct kiln_context {
   size_t file_count;
   const char **file_paths;
   kiln_edition *file_editions;
+  /* file_msgs are the Context's files, which say where each file's part of
+   * ir and facts is; indexed is set when they do. */
+  const struct kiln_plugin_v1_File *const *file_msgs;
+  bool indexed;
 } kiln_context;
 
 struct kiln_plugin {
@@ -110,5 +114,30 @@ uint8_t *kiln_descriptor_set(const kiln_plugin *p, size_t *len);
 kiln_status kiln_run_kiln(kiln_plugin *p, uint8_t **out, size_t *out_len);
 /* kiln_read_all reads a whole stream into a malloc'd buffer. */
 kiln_status kiln_read_fd(int fd, uint8_t **out, size_t *len);
+
+#ifndef _WIN32
+/* kiln_find_kiln returns, in *out, the kiln to run, which the caller
+ * frees: the one KILN names, or kiln on PATH. */
+kiln_status kiln_find_kiln(kiln_plugin *p, char **out);
+/* kiln_failed records that kiln failed, with its wait status (-1 when it
+ * did not start) and what it said. */
+kiln_status kiln_failed(kiln_plugin *p, const char *kiln, int status, const char *said, size_t said_len);
+/* kiln_run_files runs a kiln that cannot read stdin, on the descriptor set
+ * written to a temporary file. */
+kiln_status kiln_run_files(kiln_plugin *p, const char *kiln, const uint8_t *set, size_t set_len, uint8_t **out,
+                           size_t *out_len);
+
+/* kiln_cache is the cache entry of one key; see cache.c. */
+typedef struct kiln_cache kiln_cache;
+/* kiln_cache_open returns the entry for set as kiln makes it, or NULL when
+ * the cache is off or the key cannot be known. */
+kiln_cache *kiln_cache_open(const char *kiln, const uint8_t *set, size_t set_len);
+/* kiln_cache_get returns the value of the entry in *out (freed by the
+ * caller), or false. */
+bool kiln_cache_get(kiln_cache *c, uint8_t **out, size_t *len);
+void kiln_cache_put(kiln_cache *c, const uint8_t *value, size_t len);
+void kiln_cache_drop(kiln_cache *c);
+void kiln_cache_free(kiln_cache *c);
+#endif
 
 #endif

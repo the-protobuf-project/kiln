@@ -55,8 +55,8 @@ pub fn canned(version: &str) -> Context {
         facts_format: factsv1::VERSION.into(),
         facts: facts.into(),
         files: vec![
-            File { path: "a.proto".into(), edition: Some(Edition::Edition2024 as i32) },
-            File { path: "a.yaml".into(), edition: Some(Edition::Unknown as i32) },
+            File { path: "a.proto".into(), edition: Some(Edition::Edition2024 as i32), ..Default::default() },
+            File { path: "a.yaml".into(), edition: Some(Edition::Unknown as i32), ..Default::default() },
         ],
     }
 }

@@ -5,9 +5,9 @@
 //! a temporary directory. The standard library has no such helpers, and the
 //! crate takes no dependency for them.
 
-use std::io::{self, Read};
+use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Command, ExitStatus};
+use std::process::{Command, ExitStatus, Stdio};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -68,6 +68,51 @@ pub(crate) fn run_merged(mut cmd: Command) -> (io::Result<ExitStatus>, String) {
         child.wait()
     })();
     (status, String::from_utf8_lossy(&said).into_owned())
+}
+
+/// Runs cmd with input on its stdin, and returns how it ended, its stdout
+/// and its stderr.
+pub(crate) fn run_piped(mut cmd: Command, input: &[u8]) -> io::Result<(ExitStatus, Vec<u8>, Vec<u8>)> {
+    cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
+    let mut child = cmd.spawn()?;
+    let mut stdin = child.stdin.take().expect("stdin is piped");
+    // A thread writes stdin while this one reads the output, so neither side
+    // waits for the other to drain a pipe. kiln may stop reading early.
+    let out = std::thread::scope(|s| {
+        s.spawn(move || {
+            let _ = stdin.write_all(input);
+        });
+        child.wait_with_output()
+    })?;
+    Ok((out.status, out.stdout, out.stderr))
+}
+
+/// Returns the user's cache directory, as Go's os.UserCacheDir does.
+pub(crate) fn user_cache_dir() -> Option<PathBuf> {
+    let var = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
+    if cfg!(windows) {
+        return var("LocalAppData");
+    }
+    if cfg!(target_os = "macos") {
+        return var("HOME").map(|h| h.join("Library").join("Caches"));
+    }
+    var("XDG_CACHE_HOME").or_else(|| var("HOME").map(|h| h.join(".cache")))
+}
+
+/// Creates a new file in dir whose name starts with prefix, and returns it
+/// with its path.
+pub(crate) fn create_temp(dir: &Path, prefix: &str) -> io::Result<(std::fs::File, PathBuf)> {
+    static COUNT: AtomicU32 = AtomicU32::new(0);
+    let nanos = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.subsec_nanos());
+    loop {
+        let n = COUNT.fetch_add(1, Ordering::Relaxed);
+        let path = dir.join(format!("{prefix}{}-{nanos}-{n}", std::process::id()));
+        match std::fs::File::options().write(true).create_new(true).open(&path) {
+            Ok(f) => return Ok((f, path)),
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(e),
+        }
+    }
 }
 
 /// Says how a program ended, as Go does: "exit status 1".

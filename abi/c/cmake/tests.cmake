@@ -13,7 +13,8 @@ add_library(kiln_abi_examples STATIC examples/json/json.c examples/echo/quote.c)
 
 add_executable(kiln_abi_test
   tests/main.c tests/request.c tests/misc_test.c tests/request_test.c tests/context_test.c
-  tests/kiln_test.c tests/response_test.c tests/header_test.c tests/naming_test.c)
+  tests/kiln_test.c tests/response_test.c tests/header_test.c tests/naming_test.c tests/cache_test.c
+  tests/parts_test.c)
 target_link_libraries(kiln_abi_test PRIVATE kiln_abi kiln_abi_test_upb kiln_abi_examples)
 add_test(NAME kiln_abi_test COMMAND kiln_abi_test ${CMAKE_CURRENT_SOURCE_DIR}/../testdata)
 

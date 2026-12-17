@@ -19,7 +19,10 @@ cc_library(
 # The library: link it statically, as a plugin built with Bazel does.
 cc_library(
     name = "kiln_abi",
-    srcs = glob(["src/*.c"]) + ["src/internal.h"],
+    srcs = glob(["src/*.c"]) + [
+        "src/cache.h",
+        "src/internal.h",
+    ],
     hdrs = ["include/kiln/abi.h"],
     copts = select({
         "@platforms//os:windows": [],
@@ -90,11 +93,14 @@ cc_test(
     srcs = glob(
         ["tests/*_test.c"],
     ) + [
+        "src/cache.h",
         "tests/check.h",
         "tests/main.c",
     ],
     args = ["testdata"],
     data = [
+        "//testdata:cache/entry.bin",
+        "//testdata:cache/name.txt",
         "//testdata:header.json",
         "//testdata:naming.json",
     ],

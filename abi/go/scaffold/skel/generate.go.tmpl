@@ -26,21 +26,22 @@ var files = templates.MustParse(templateFiles, "templates/*.tpl")
 //
 // Work out names and values here, in Go, and keep the templates to layout.
 func generate(g *plugin.Gen) error {
-	graph, err := g.IR()
-	if err != nil {
-		return err
-	}
-	facts, err := g.Facts()
-	if err != nil {
-		return err
-	}
-	index := facts.Index()
 	withComments := g.Params()["comments"] == "true"
 	for _, fd := range g.Generate {
-		f := graph.File(fd.Path())
+		// IRFile and FactsFile decode this file alone, not the files it
+		// imports; g.IR() and g.Facts() decode every file.
+		f, err := g.IRFile(fd.Path())
+		if err != nil {
+			return err
+		}
 		if f == nil {
 			return fmt.Errorf("kiln sent no graph of %s", fd.Path())
 		}
+		facts, err := g.FactsFile(fd.Path())
+		if err != nil {
+			return err
+		}
+		index := facts.Index()
 		data := fileData{
 			Header:  header.Render("#", header.Info{PluginVersion: version, Compiler: g.Compiler(), Source: f.Name}),
 			Name:    f.Name,

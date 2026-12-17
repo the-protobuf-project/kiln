@@ -28,6 +28,9 @@ void test_kiln(void) {}
 
 static char dir[512];
 
+/* test_cache tests the cache with the fake kiln at kiln; see cache_test.c. */
+void test_cache(const char *dir, const char *kiln);
+
 static void put(const char *name, const void *data, size_t len, int mode) {
   char path[1024];
   snprintf(path, sizeof path, "%s/%s", dir, name);
@@ -72,8 +75,11 @@ void test_kiln(void) {
   uint8_t *ctx = make_context(&clen, "kiln.ir.v1");
   put("context.binpb", ctx, clen, 0644);
   free(ctx);
-  script("good", "case \"$1\" in --emit=plugin-context=*) ;; *) exit 9 ;; esac\n"
-                 "cp \"$2\" \"$D/set.binpb\" && cp \"$D/context.binpb\" \"${1#--emit=plugin-context=}\"");
+  setenv("KILN_PLUGIN_CACHE", "off", 1);
+  script("good", "case \"$1 $2\" in '--emit=plugin-context -') cat > \"$D/set.binpb\" && cat \"$D/context.binpb\"; exit ;; esac\n"
+                 "exit 9");
+  script("old", "case \"$1\" in --emit=plugin-context=*) ;; *) printf 'error[proto::input]: cannot read input\\n --> -\\n' >&2; exit 1 ;; esac\n"
+                "cp \"$2\" \"$D/set.binpb\" && cp \"$D/context.binpb\" \"${1#--emit=plugin-context=}\"");
   script("broken", "echo 'api.proto:1:1: broken' >&2\nexit 3");
   script("silent", "exit 0");
 
@@ -105,13 +111,20 @@ void test_kiln(void) {
   upb_Arena_Free(a);
   free(set);
 
+  /* An older kiln, which takes - for a proto, is run on files. */
+  unlink(path_of("runs"));
+  CHECK(run(path_of("old"), &p) == KILN_OK);
+  CHECK(kiln_ir(p, &data, &n) == KILN_OK && n == strlen("{\"ir\":1}"));
+  kiln_plugin_free(p);
+  struct stat st;
+  CHECK(stat(path_of("runs"), &st) == 0 && st.st_size == 8);
+
   /* kiln fails: its output is in the error, and it runs only once. */
   unlink(path_of("runs"));
   CHECK(run(path_of("broken"), &p) == KILN_ERR_KILN_FAILED);
   CHECK(strstr(kiln_last_error(p), "could not compile the request's files (exit status 3):\napi.proto:1:1: broken") != NULL);
   CHECK(kiln_ir(p, &data, &n) == KILN_ERR_KILN_FAILED && data == NULL);
   kiln_plugin_free(p);
-  struct stat st;
   CHECK(stat(path_of("runs"), &st) == 0 && st.st_size == 4);
 
   CHECK(run(path_of("silent"), &p) == KILN_ERR_KILN_FAILED);
@@ -139,7 +152,8 @@ void test_kiln(void) {
   if (old_path) setenv("PATH", old_path, 1);
   free(old_path);
   unsetenv("KILN");
-  const char *names[] = {"kiln", "broken", "silent", "context.binpb", "set.binpb", "runs"};
+  test_cache(dir, path_of("kiln"));
+  const char *names[] = {"kiln", "old", "broken", "silent", "context.binpb", "set.binpb", "runs"};
   for (size_t i = 0; i < sizeof names / sizeof names[0]; i++) unlink(path_of(names[i]));
   rmdir(dir);
 }

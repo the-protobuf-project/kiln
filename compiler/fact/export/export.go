@@ -15,6 +15,7 @@ import (
 	"github.com/the-protobuf-project/kiln/abi/go/factsv1"
 	"github.com/the-protobuf-project/kiln/compiler/fact"
 	"github.com/the-protobuf-project/kiln/compiler/ir"
+	irexport "github.com/the-protobuf-project/kiln/compiler/ir/export"
 	"github.com/the-protobuf-project/kiln/compiler/source"
 )
 
@@ -27,11 +28,19 @@ const Version = factsv1.Version
 // Every registered key that applies to a node is there, unless it is a
 // required one that nothing answers.
 func JSON(t *fact.Table, files []ir.FileID) ([]byte, error) {
-	doc, err := document(t, files)
+	data, _, _, err := Indexed(t, files)
+	return data, err
+}
+
+// Indexed is JSON, and also returns where each node is in it and the file it
+// is declared in, in the same order.
+func Indexed(t *fact.Table, files []ir.FileID) ([]byte, []irexport.Span, []ir.FileID, error) {
+	doc, in, err := document(t, files)
 	if err != nil {
-		return nil, err
+		return nil, nil, nil, err
 	}
-	return encode(doc, "  ")
+	data, spans, err := irexport.List(doc.Version, "nodes", doc.Nodes)
+	return data, spans, in, err
 }
 
 // encode writes v as JSON with < and > as they are, indented by indent, or
@@ -45,27 +54,29 @@ func encode(v any, indent string) ([]byte, error) {
 	return buf.Bytes(), err
 }
 
-// document gathers what JSON writes.
-func document(t *fact.Table, files []ir.FileID) (factsv1.Document, error) {
+// document gathers what JSON writes, and the file of each node.
+func document(t *fact.Table, files []ir.FileID) (factsv1.Document, []ir.FileID, error) {
 	m := t.Module()
 	in := map[ir.FileID]bool{}
 	for _, f := range files {
 		in[f] = true
 	}
 	doc := factsv1.Document{Version: Version, Nodes: []factsv1.Node{}}
+	var of []ir.FileID
 	for _, k := range ir.Kinds() {
 		for i := range m.Count(k) {
 			r := ir.Ref{Kind: k, Index: uint32(i)}
-			if files == nil || in[m.Node(r).File] {
+			if file := m.Node(r).File; files == nil || in[file] {
 				f, err := facts(t, r)
 				if err != nil {
-					return doc, err
+					return doc, nil, err
 				}
 				doc.Nodes = append(doc.Nodes, factsv1.Node{Name: nameOf(m, r), Facts: f})
+				of = append(of, file)
 			}
 		}
 	}
-	return doc, nil
+	return doc, of, nil
 }
 
 // nameOf returns the Name of the node at r, which exists.

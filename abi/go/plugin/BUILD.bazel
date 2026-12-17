@@ -3,10 +3,14 @@ load("@rules_go//go:def.bzl", "go_library", "go_test")
 go_library(
     name = "plugin",
     srcs = [
+        "cache.go",
+        "cacheentry.go",
         "compiler.go",
+        "decode.go",
         "gen.go",
         "kiln.go",
         "run.go",
+        "spawn.go",
     ],
     importpath = "github.com/the-protobuf-project/kiln/abi/go/plugin",
     visibility = ["//visibility:public"],
@@ -26,7 +30,10 @@ go_library(
 go_test(
     name = "plugin_test",
     srcs = [
+        "cache_test.go",
         "compiler_test.go",
+        "decode_test.go",
+        "kiln_test.go",
         "plugin_test.go",
         "shared_test.go",
     ],

@@ -70,6 +70,8 @@ static kiln_status keep(kiln_plugin *p, const kiln_plugin_v1_Context *c) {
     if (!k->file_paths[i]) return kiln_set_error(p, KILN_ERR_NO_MEMORY, "out of memory");
   }
   k->file_count = n;
+  k->file_msgs = files;
+  k->indexed = n > 0 && kiln_plugin_v1_File_has_ir(files[0]);
   return KILN_OK;
 }
 

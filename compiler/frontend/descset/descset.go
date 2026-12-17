@@ -1,7 +1,7 @@
 // Package descset is the front end for descriptor sets: files that hold an
 // encoded google.protobuf.FileDescriptorSet, as "kiln --emit=descriptors",
 // "buf build" and "protoc --include_imports --descriptor_set_out" write them.
-// Their names end in .binpb or .pb.
+// Their names end in .binpb or .pb; the input "-" is a set read from stdin.
 //
 // Nothing is parsed. The descriptors are linked as they are, and the API graph
 // is built from them as it is from protos. A set has no source text, so the
@@ -55,11 +55,20 @@ type Result struct {
 	Files []protoreflect.FileDescriptor
 }
 
-// Compile reads and links the descriptor sets at inputs. The Result is never
-// nil. The error is nil, ErrFailed, or the context's.
-func Compile(ctx context.Context, inputs []string, out diag.Sink) (*Result, error) {
+// Stdin is the input that stands for stdin: its set is given to Compile in
+// replace, as the command line read it.
+const Stdin = "-"
+
+// stdinName is what a problem with stdin names as its place.
+const stdinName = "<stdin>"
+
+// Compile reads and links the descriptor sets at inputs. A set in replace,
+// by its input, is used instead of reading the file; that is how Stdin is
+// given. The Result is never nil. The error is nil, ErrFailed, or the
+// context's.
+func Compile(ctx context.Context, inputs []string, replace map[string][]byte, out diag.Sink) (*Result, error) {
 	res := &Result{}
-	set, ok := read(inputs, out)
+	set, ok := read(inputs, replace, out)
 	if err := ctx.Err(); err != nil {
 		return res, err
 	}
@@ -68,7 +77,7 @@ func Compile(ctx context.Context, inputs []string, out diag.Sink) (*Result, erro
 	}
 	files, err := protodesc.NewFiles(set)
 	if err != nil {
-		out.Report(diag.New(CodeLink, diag.Error, source.Span{File: inputs[0]}, "the descriptors do not link: %v", err))
+		out.Report(diag.New(CodeLink, diag.Error, source.Span{File: display(inputs[0])}, "the descriptors do not link: %v", err))
 		return res, ErrFailed
 	}
 	for _, name := range roots(set) {
@@ -81,13 +90,26 @@ func Compile(ctx context.Context, inputs []string, out diag.Sink) (*Result, erro
 	return res, nil
 }
 
+// display returns how a problem names the input path.
+func display(path string) string {
+	if path == Stdin {
+		return stdinName
+	}
+	return path
+}
+
 // read returns the files of every input, each path once.
-func read(inputs []string, out diag.Sink) (*descriptorpb.FileDescriptorSet, bool) {
+func read(inputs []string, replace map[string][]byte, out diag.Sink) (*descriptorpb.FileDescriptorSet, bool) {
 	all := &descriptorpb.FileDescriptorSet{}
 	from := map[string]int{}
 	ok := true
-	for _, path := range inputs {
-		data, err := os.ReadFile(path)
+	for _, input := range inputs {
+		path := display(input)
+		data, given := replace[input]
+		var err error
+		if !given {
+			data, err = os.ReadFile(input)
+		}
 		if err != nil {
 			out.Report(diag.New(CodeRead, diag.Error, source.Span{File: path}, "%v", err))
 			ok = false

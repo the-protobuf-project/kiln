@@ -40,6 +40,11 @@ user's would.
 `vX.Y.Z` tags this module `abi/go/vX.Y.Z` on the same commit, and publishes
 the crate `kiln-abi` at `X.Y.Z` to crates.io; see its section "Versions".
 
+The Go module needs Go 1.27 or later: it decodes with `encoding/json/v2`, so
+`GOEXPERIMENT=nojsonv2` is not supported, and Bazel needs a Go SDK of 1.27 or
+later (`abi/MODULE.bazel` registers one only for its own tests; see
+`e2e/MODULE.bazel`).
+
 The Go, Rust and C code behave the same, and their tests share the cases in
 `testdata/`: naming and header cases (`naming.json`, `header.json`, which
 all three read), the request and response that the Go

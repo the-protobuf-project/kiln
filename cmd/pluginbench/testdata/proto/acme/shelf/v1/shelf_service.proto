@@ -1,0 +1,140 @@
+syntax = "proto3";
+
+package acme.shelf.v1;
+
+import "acme/shelf/v1/shelf.proto";
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/httpbody.proto";
+import "google/api/resource.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/rpc/error_details.proto";
+import "google/type/expr.proto";
+
+option go_package = "example.com/acme/shelf/v1;shelfv1";
+
+// Manages the shelves of reading rooms.
+service ShelfService {
+  option (google.api.default_host) = "shelf.acme.example";
+  option (google.api.oauth_scopes) = "https://www.googleapis.com/auth/cloud-platform";
+
+  // Gets a shelf.
+  rpc GetShelf(GetShelfRequest) returns (Shelf) {
+    option (google.api.http) = {get: "/v1/{name=rooms/*/shelves/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists shelfs.
+  rpc ListShelfs(ListShelfsRequest) returns (ListShelfsResponse) {
+    option (google.api.http) = {get: "/v1/{parent=rooms/*}/shelves"};
+    option (google.api.method_signature) = "parent";
+  }
+
+  // Creates a shelf.
+  rpc CreateShelf(CreateShelfRequest) returns (Shelf) {
+    option (google.api.http) = {
+      post: "/v1/{parent=rooms/*}/shelves"
+      body: "shelf"
+    };
+    option (google.api.method_signature) = "parent,shelf,shelf_id";
+  }
+
+  // Updates a shelf.
+  rpc UpdateShelf(UpdateShelfRequest) returns (Shelf) {
+    option (google.api.http) = {
+      patch: "/v1/{shelf.name=rooms/*/shelves/*}"
+      body: "shelf"
+    };
+    option (google.api.method_signature) = "shelf,update_mask";
+  }
+
+  // Deletes a shelf.
+  rpc DeleteShelf(DeleteShelfRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {delete: "/v1/{name=rooms/*/shelves/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Exports a shelf as a file.
+  rpc ExportShelf(ExportShelfRequest) returns (google.api.HttpBody) {
+    option (google.api.http) = {get: "/v1/{name=rooms/*/shelves/*}:export"};
+  }
+}
+
+// The request of GetShelf.
+message GetShelfRequest {
+  // The name of the shelf to get.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "shelf.acme.example/Shelf"
+  ];
+}
+
+// The request of ListShelfs.
+message ListShelfsRequest {
+  // The parent of the shelfs.
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "shelf.acme.example/Room"
+  ];
+  // The most shelfs to return.
+  int32 page_size = 2 [(google.api.field_behavior) = OPTIONAL];
+  // A page token from an earlier call.
+  string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// The response of ListShelfs.
+message ListShelfsResponse {
+  // The shelfs.
+  repeated Shelf shelfs = 1;
+  // A token for the next page, or empty when there is none.
+  string next_page_token = 2;
+}
+
+// The request of CreateShelf.
+message CreateShelfRequest {
+  // The parent of the shelf.
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "shelf.acme.example/Room"
+  ];
+  // The shelf to create.
+  Shelf shelf = 2 [(google.api.field_behavior) = REQUIRED];
+  // The ID to give the shelf.
+  string shelf_id = 3 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// The request of UpdateShelf.
+message UpdateShelfRequest {
+  // The shelf to update.
+  Shelf shelf = 1 [(google.api.field_behavior) = REQUIRED];
+  // The fields to update.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// The request of DeleteShelf.
+message DeleteShelfRequest {
+  // The name of the shelf to delete.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "shelf.acme.example/Shelf"
+  ];
+}
+
+// The request of ExportShelf.
+message ExportShelfRequest {
+  // The shelf to export.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "shelf.acme.example/Shelf"
+  ];
+  // Which books to export.
+  google.type.Expr filter = 2;
+}
+
+// Why a shelf could not be exported.
+message ExportProblem {
+  // The details.
+  google.rpc.BadRequest details = 1;
+}

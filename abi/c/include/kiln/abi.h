@@ -60,7 +60,7 @@
 /* The version of this header: major, minor and patch, and the three as one
  * number, 10000 * major + 100 * minor + patch. */
 #define KILN_ABI_VERSION_MAJOR 1
-#define KILN_ABI_VERSION_MINOR 0
+#define KILN_ABI_VERSION_MINOR 1
 #define KILN_ABI_VERSION_PATCH 0
 #define KILN_ABI_VERSION \
   (KILN_ABI_VERSION_MAJOR * 10000 + KILN_ABI_VERSION_MINOR * 100 + KILN_ABI_VERSION_PATCH)
@@ -233,8 +233,10 @@ KILN_API int kiln_attached(const kiln_plugin *plugin);
 /* kiln_context_load gets kiln's Context: the one kiln attached, or, under
  * protoc and buf, the one that the kiln program makes from the request's
  * descriptors. That program is the one the KILN environment variable names,
- * or else kiln on PATH. It runs once; later calls return the same result.
- * The functions below call it, so a plugin need not. */
+ * or else kiln on PATH. The Context it makes is kept in a cache, which the
+ * KILN_PLUGIN_CACHE environment variable places or turns off ("off"), as
+ * the Go and Rust helpers do. It runs once; later calls return the same
+ * result. The functions below call it, so a plugin need not. */
 KILN_API kiln_status kiln_context_load(kiln_plugin *plugin);
 
 /* kiln_ir returns the API graph, as the JSON of kiln.ir.v1 that
@@ -244,6 +246,21 @@ KILN_API kiln_status kiln_ir(kiln_plugin *plugin, const uint8_t **data, size_t *
 /* kiln_facts returns the facts, as the JSON of kiln.facts.v1 that
  * "kiln --emit=facts --deps" writes, in *data and *len. */
 KILN_API kiln_status kiln_facts(kiln_plugin *plugin, const uint8_t **data, size_t *len);
+
+/* kiln_ir_file returns the graph of the file at path, the JSON object of a
+ * File of kiln.ir.v1 as kiln_ir holds it, in *data and *len, so a plugin
+ * parses only the files it reads; NULL and 0 when the Context has no such
+ * file. A Context from an older kiln does not say where each file is: then
+ * it returns KILN_ERR_UNSUPPORTED, and the plugin reads kiln_ir whole.
+ * Added in 1.1. */
+KILN_API kiln_status kiln_ir_file(kiln_plugin *plugin, const char *path, const uint8_t **data, size_t *len);
+
+/* kiln_facts_file returns the facts of the nodes declared in the file at
+ * path, as a JSON document of kiln.facts.v1 that holds only them, in the
+ * order of kiln_facts, in *data and *len; a document with no nodes when the
+ * Context has no such file. Like kiln_ir_file, it returns
+ * KILN_ERR_UNSUPPORTED for a Context from an older kiln. Added in 1.1. */
+KILN_API kiln_status kiln_facts_file(kiln_plugin *plugin, const char *path, const uint8_t **data, size_t *len);
 
 /* kiln_context_kiln_version returns the version of kiln that made the
  * Context, such as "0.4.0", into *version. */

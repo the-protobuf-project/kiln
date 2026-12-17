@@ -1,6 +1,6 @@
 module github.com/the-protobuf-project/kiln
 
-go 1.26.0
+go 1.27.0
 
 require (
 	cloud.google.com/go/longrunning v1.5.0

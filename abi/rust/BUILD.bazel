@@ -26,6 +26,10 @@ exports_files([
 # The tests inside the crate.
 rust_test(
     name = "unit_test",
+    compile_data = [
+        "//testdata:cache/entry.bin",
+        "//testdata:cache/name.txt",
+    ],
     crate = ":kiln_abi",
 )
 

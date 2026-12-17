@@ -4,6 +4,7 @@ go_library(
     name = "export",
     srcs = [
         "export.go",
+        "list.go",
         "write.go",
     ],
     importpath = "github.com/the-protobuf-project/kiln/compiler/ir/export",
