@@ -1,0 +1,13 @@
+/* protoc-gen-@@NAME@@ is a kiln plugin. It is an ordinary protoc plugin, so
+ * kiln, protoc and buf all run it:
+ *
+ *   kiln --emit=@@NAME@@=gen
+ *   protoc --@@NAME@@_out=gen api.proto
+ *
+ * Under kiln the API graph and the facts come with the request. Under protoc
+ * and buf the plugin runs kiln to get them, so kiln must be installed.
+ */
+#include "generate.h"
+#include "kiln/abi.h"
+
+int main(void) { return kiln_run(generate, NULL); }

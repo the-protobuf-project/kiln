@@ -21,10 +21,13 @@ func newPluginTest() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "test [DIR]",
 		Short: "Build the plugin in DIR (default: .) and check its output on its test cases",
-		Long: "kiln plugin test builds the Go plugin in DIR and runs it through kiln on\n" +
-			"each case in DIR/testdata: NAME/proto holds the protos, NAME/params the\n" +
-			"parameter (optional), NAME/golden the files the plugin should write. It\n" +
-			"fails when the output differs from them, when two runs differ, or when the\n" +
+		Long: "kiln plugin test builds the plugin in DIR and runs it through kiln on each\n" +
+			"case in DIR/testdata: NAME/proto holds the protos, NAME/params the parameter\n" +
+			"(optional), NAME/golden the files the plugin should write. It builds with go\n" +
+			"when DIR has a go.mod, else with cargo when it has a Cargo.toml, else with\n" +
+			"CMake when its CMakeLists.txt adds a protoc-gen-NAME, else with Bazel when\n" +
+			"its BUILD.bazel has a cc_binary protoc-gen-NAME, else with go. It fails when\n" +
+			"the output differs from the golden files, when two runs differ, or when the\n" +
 			"output under protoc, where the plugin runs kiln itself, differs from the\n" +
 			"output under kiln. With --update it rewrites the golden files instead.",
 		Args: cobra.MaximumNArgs(1),
@@ -109,9 +112,13 @@ func pluginCases(dir string) ([]testCase, error) {
 	return cases, nil
 }
 
-// buildPlugin builds the Go program in dir into a new temporary directory,
-// and returns it as a generator that runs in dir.
+// buildPlugin builds the program in dir into a new temporary directory, and
+// returns it as a generator that runs in dir. pluginBuild says how.
 func buildPlugin(dir string) (protoc.Generator, error) {
+	how := pluginBuild(dir)
+	if how == buildCargo {
+		return buildRust(dir)
+	}
 	name := filepath.Base(modulePath(dir))
 	if name == "." || name == "/" {
 		abs, _ := filepath.Abs(dir)
@@ -120,6 +127,13 @@ func buildPlugin(dir string) (protoc.Generator, error) {
 	tmp, err := os.MkdirTemp("", "kiln-plugin-test-")
 	if err != nil {
 		return protoc.Generator{}, err
+	}
+	if how == buildCMake || how == buildBazel {
+		gen, err := buildCPlugin(dir, tmp, how) // see pluginc.go
+		if err != nil {
+			os.RemoveAll(tmp)
+		}
+		return gen, err
 	}
 	bin := filepath.Join(tmp, name)
 	build := exec.Command("go", "build", "-o", bin, ".")

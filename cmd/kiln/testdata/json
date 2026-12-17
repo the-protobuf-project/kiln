@@ -1,0 +1,52 @@
+file acme/library/v1/library.proto
+  package acme.library.v1
+  syntax proto3
+  import google/api/annotations.proto
+  import google/api/client.proto
+  import google/api/field_behavior.proto
+  import google/api/resource.proto
+  option java_package 1 636f6d2e61636d652e6c6962726172792e7631
+  option java_outer_classname 8 4c69627261727950726f746f
+  option java_multiple_files 10 01
+  message acme.library.v1.Book
+    doc "A book on a shelf."
+    resource library.acme.com/Book
+      pattern shelves/{shelf}/books/{book}
+      singular book
+      plural books
+    field name 1 string json=name behavior=identifier
+      doc "The name of the book."
+    field title 2 string json=title behavior=required
+      doc "What is on the cover."
+  message acme.library.v1.GetBookRequest
+    doc "What GetBook takes."
+    field name 1 string json=name behavior=required ref=library.acme.com/Book
+      doc "The name of the book to retrieve."
+  message acme.library.v1.ListBooksRequest
+    doc "What ListBooks takes."
+    field parent 1 string json=parent behavior=required child_ref=library.acme.com/Book
+      doc "The shelf whose books to list."
+    field page_size 2 int32 json=pageSize behavior=optional
+      doc "How many books to return at most."
+    field page_token 3 string json=pageToken behavior=optional
+      doc "The next_page_token of the call before."
+  message acme.library.v1.ListBooksResponse
+    doc "What ListBooks returns."
+    field books 1 .acme.library.v1.Book card=repeated json=books
+      doc "The books."
+    field next_page_token 2 string json=nextPageToken
+      doc "What to send to get the next page. Empty on the last one."
+  service acme.library.v1.LibraryService
+    doc "Lends books."
+    method GetBook
+      doc "Retrieves one book."
+      input .acme.library.v1.GetBookRequest
+      output .acme.library.v1.Book
+      http GET /v1/{name=shelves/*/books/*}
+      signature name
+    method ListBooks
+      doc "Lists the books of a shelf."
+      input .acme.library.v1.ListBooksRequest
+      output .acme.library.v1.ListBooksResponse
+      http GET /v1/{parent=shelves/*}/books
+      signature parent

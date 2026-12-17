@@ -1,0 +1,59 @@
+load("@rules_rust//rust:defs.bzl", "rust_doc_test", "rust_library", "rust_test")
+
+# The crates of Cargo.toml's [dependencies], from abi/MODULE.bazel.
+DEPS = [
+    "@kiln_abi_crates//:prost",
+    "@kiln_abi_crates//:serde",
+    "@kiln_abi_crates//:serde_json",
+]
+
+# The kiln-abi crate, as Cargo builds it: depend on @tpp_kiln.abi//rust:kiln_abi
+# and write "use kiln_abi::..." as with Cargo.
+rust_library(
+    name = "kiln_abi",
+    srcs = glob(["src/**/*.rs"]),
+    crate_name = "kiln_abi",
+    edition = "2024",
+    visibility = ["//visibility:public"],
+    deps = DEPS,
+)
+
+exports_files([
+    "Cargo.toml",
+    "Cargo.lock",
+])
+
+# The tests inside the crate.
+rust_test(
+    name = "unit_test",
+    crate = ":kiln_abi",
+)
+
+rust_doc_test(
+    name = "doc_test",
+    crate = ":kiln_abi",
+    deps = DEPS,
+)
+
+# The tests in tests/, each a crate of its own as with Cargo. They read
+# abi/testdata, which the Go tests read too.
+[rust_test(
+    name = test + "_test",
+    srcs = [
+        "tests/common/mod.rs",
+        "tests/%s.rs" % test,
+    ],
+    crate_root = "tests/%s.rs" % test,
+    data = ["//testdata"],
+    edition = "2024",
+    env = {"KILN_ABI_TESTDATA": "testdata"},
+    deps = [":kiln_abi"] + DEPS,
+) for test in [
+    "fallback",
+    "formats",
+    "golden",
+    "header",
+    "naming",
+    "plugin",
+    "shared",
+]]

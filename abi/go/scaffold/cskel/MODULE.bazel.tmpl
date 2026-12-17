@@ -1,0 +1,7 @@
+"""protoc-gen-@@NAME@@, a kiln plugin in C."""
+
+module(name = "protoc-gen-@@NAME@@")
+
+bazel_dep(name = "tpp_kiln.abi", version = "@@ABINUM@@")
+bazel_dep(name = "rules_cc", version = "0.2.26")
+@@BAZELOVERRIDE@@

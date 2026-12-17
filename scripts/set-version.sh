@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Stamps a release version into the Bazel modules, before the release is
-# tagged. The Bazel Central Registry takes the version from abi/MODULE.bazel at
-# the tag, so it must name the version being released.
+# Stamps a release version into the Bazel modules and the kiln-abi crate,
+# before the release is tagged. The Bazel Central Registry takes the version
+# from abi/MODULE.bazel at the tag, and crates.io from abi/rust/Cargo.toml, so
+# they must name the version being released.
 #
 #   scripts/set-version.sh 0.2.0           stamp it
 #   scripts/set-version.sh --check v0.2.0  fail unless it is stamped
@@ -28,30 +29,34 @@ if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
 fi
 
 # Each line that holds the version: a file, and a Perl pattern whose first
-# group is the text before the version.
+# group is the text before the version. Only the first match in the file
+# counts. A pattern may span lines, as in Cargo.lock, which "cargo publish
+# --locked" needs to be current.
 lines=(
-  'MODULE.bazel'     '^(    version = )"[^"]*"'
-  'MODULE.bazel'     '^(bazel_dep\(name = "tpp_kiln\.abi", version = )"[^"]*"'
-  'abi/MODULE.bazel' '^(    version = )"[^"]*"'
+  'MODULE.bazel'        '^(    version = )"[^"]*"'
+  'MODULE.bazel'        '^(bazel_dep\(name = "tpp_kiln\.abi", version = )"[^"]*"'
+  'abi/MODULE.bazel'    '^(    version = )"[^"]*"'
+  'abi/rust/Cargo.toml' '^(version = )"[^"]*"'
+  'abi/rust/Cargo.lock' '^(name = "kiln-abi"\nversion = )"[^"]*"'
 )
 
 status=0
 for ((i = 0; i < ${#lines[@]}; i += 2)); do
   file="${lines[i]}" pattern="${lines[i+1]}"
-  if ! perl -ne "\$found = 1 if /$pattern/; END { exit !\$found }" "$file"; then
+  if ! perl -0ne "exit !/$pattern/m" "$file"; then
     echo "$file: no line matches $pattern" >&2
     exit 1
   fi
   if $check; then
-    if ! perl -ne "\$found = 1 if /$pattern/ && /\"\Q$version\E\"/; END { exit !\$found }" "$file"; then
+    if ! perl -0ne "/$pattern/m; exit \$& !~ /\"\Q$version\E\"\\z/" "$file"; then
       echo "$file does not name version $version" >&2
       status=1
     fi
   else
-    perl -pi -e "s/$pattern/\${1}\"$version\"/" "$file"
+    perl -0pi -e "s/$pattern/\${1}\"$version\"/m" "$file"
   fi
 done
 if ! $check; then
-  echo "set the Bazel modules to $version"
+  echo "set the Bazel modules and the kiln-abi crate to $version"
 fi
 exit $status

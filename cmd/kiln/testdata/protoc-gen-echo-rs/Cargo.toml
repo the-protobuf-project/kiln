@@ -1,0 +1,10 @@
+# The Rust twin of protoc-gen-echo, for tests: it must write the same.
+# pluginrust_test.go builds it with the abi/rust of this repository.
+[package]
+name = "protoc-gen-echors"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+kiln-abi = { path = "../../../../abi/rust" }

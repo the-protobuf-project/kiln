@@ -1,8 +1,15 @@
-load("@rules_go//go:def.bzl", "go_library")
+load("@rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "factsv1",
     srcs = ["factsv1.go"],
     importpath = "github.com/the-protobuf-project/kiln/abi/go/factsv1",
     visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "factsv1_test",
+    srcs = ["factsv1_test.go"],
+    data = ["//testdata"],  # keep: the cases it shares with abi/rust
+    embed = [":factsv1"],
 )

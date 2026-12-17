@@ -1,0 +1,701 @@
+{
+  "version": "kiln.facts.v1",
+  "nodes": [
+    {
+      "kind": "file",
+      "name": "author.proto",
+      "file": "author.proto",
+      "facts": {
+        "aip.description": {
+          "value": "",
+          "source": "default"
+        },
+        "aip.summary": {
+          "value": "",
+          "source": "default"
+        }
+      }
+    },
+    {
+      "kind": "file",
+      "name": "shelf.proto",
+      "file": "shelf.proto",
+      "facts": {
+        "aip.description": {
+          "value": "",
+          "source": "default"
+        },
+        "aip.summary": {
+          "value": "",
+          "source": "default"
+        }
+      }
+    },
+    {
+      "kind": "file",
+      "name": "book.proto",
+      "file": "book.proto",
+      "facts": {
+        "aip.description": {
+          "value": "",
+          "source": "default"
+        },
+        "aip.summary": {
+          "value": "",
+          "source": "default"
+        }
+      }
+    },
+    {
+      "kind": "file",
+      "name": "library.proto",
+      "file": "library.proto",
+      "facts": {
+        "aip.description": {
+          "value": "",
+          "source": "default"
+        },
+        "aip.summary": {
+          "value": "",
+          "source": "default"
+        }
+      }
+    },
+    {
+      "kind": "message",
+      "name": "example.library.v1.Author",
+      "file": "author.proto",
+      "facts": {
+        "aip.description": {
+          "value": "A person who writes books.",
+          "source": "derived",
+          "rule": "aip/description-from-comment"
+        },
+        "aip.holds_sensitive": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/holds-sensitive-from-fields"
+        },
+        "aip.primary_key": {
+          "value": null,
+          "source": "default"
+        },
+        "aip.soft_delete": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/soft-delete-from-delete-time"
+        },
+        "aip.stored": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/stored-from-resource"
+        },
+        "aip.summary": {
+          "value": "A person who writes books.",
+          "source": "derived",
+          "rule": "aip/summary-from-description"
+        },
+        "aip.timestamps": {
+          "value": [],
+          "source": "derived",
+          "rule": "aip/timestamps-from-fields"
+        }
+      }
+    },
+    {
+      "kind": "message",
+      "name": "example.library.v1.Shelf",
+      "file": "shelf.proto",
+      "facts": {
+        "aip.description": {
+          "value": "A shelf of books.",
+          "source": "derived",
+          "rule": "aip/description-from-comment"
+        },
+        "aip.holds_sensitive": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/holds-sensitive-from-fields"
+        },
+        "aip.primary_key": {
+          "value": null,
+          "source": "default"
+        },
+        "aip.soft_delete": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/soft-delete-from-delete-time"
+        },
+        "aip.stored": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/stored-from-resource"
+        },
+        "aip.summary": {
+          "value": "A shelf of books.",
+          "source": "derived",
+          "rule": "aip/summary-from-description"
+        },
+        "aip.timestamps": {
+          "value": [],
+          "source": "derived",
+          "rule": "aip/timestamps-from-fields"
+        }
+      }
+    },
+    {
+      "kind": "message",
+      "name": "example.library.v1.Book",
+      "file": "book.proto",
+      "facts": {
+        "aip.description": {
+          "value": "A book in the library.",
+          "source": "derived",
+          "rule": "aip/description-from-comment"
+        },
+        "aip.holds_sensitive": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/holds-sensitive-from-fields"
+        },
+        "aip.primary_key": {
+          "value": {
+            "kind": "field",
+            "name": "example.library.v1.Book.name",
+            "file": "book.proto"
+          },
+          "source": "derived",
+          "rule": "aip/primary-key-from-name"
+        },
+        "aip.soft_delete": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/soft-delete-from-delete-time"
+        },
+        "aip.stored": {
+          "value": true,
+          "source": "derived",
+          "rule": "aip/stored-from-resource"
+        },
+        "aip.summary": {
+          "value": "A book in the library.",
+          "source": "derived",
+          "rule": "aip/summary-from-description"
+        },
+        "aip.timestamps": {
+          "value": [],
+          "source": "derived",
+          "rule": "aip/timestamps-from-fields"
+        }
+      }
+    },
+    {
+      "kind": "message",
+      "name": "example.library.v1.GetBookRequest",
+      "file": "library.proto",
+      "facts": {
+        "aip.description": {
+          "value": "The request of GetBook.",
+          "source": "derived",
+          "rule": "aip/description-from-comment"
+        },
+        "aip.holds_sensitive": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/holds-sensitive-from-fields"
+        },
+        "aip.primary_key": {
+          "value": null,
+          "source": "default"
+        },
+        "aip.soft_delete": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/soft-delete-from-delete-time"
+        },
+        "aip.stored": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/stored-from-resource"
+        },
+        "aip.summary": {
+          "value": "The request of GetBook.",
+          "source": "derived",
+          "rule": "aip/summary-from-description"
+        },
+        "aip.timestamps": {
+          "value": [],
+          "source": "derived",
+          "rule": "aip/timestamps-from-fields"
+        }
+      }
+    },
+    {
+      "kind": "field",
+      "name": "example.library.v1.Author.name",
+      "file": "author.proto",
+      "facts": {
+        "aip.bounds": {
+          "value": {},
+          "source": "default"
+        },
+        "aip.description": {
+          "value": "The resource name of the author, such as \"authors/42\".",
+          "source": "derived",
+          "rule": "aip/description-from-comment"
+        },
+        "aip.immutable": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/immutable-from-behavior"
+        },
+        "aip.output_only": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/output-only-from-behavior"
+        },
+        "aip.references": {
+          "value": null,
+          "source": "default"
+        },
+        "aip.required": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/required-from-behavior"
+        },
+        "aip.sensitive": {
+          "value": false,
+          "source": "default"
+        },
+        "aip.summary": {
+          "value": "The resource name of the author, such as \"authors/42\".",
+          "source": "derived",
+          "rule": "aip/summary-from-description"
+        }
+      }
+    },
+    {
+      "kind": "field",
+      "name": "example.library.v1.Author.display_name",
+      "file": "author.proto",
+      "facts": {
+        "aip.bounds": {
+          "value": {},
+          "source": "default"
+        },
+        "aip.description": {
+          "value": "The name to show for the author.",
+          "source": "derived",
+          "rule": "aip/description-from-comment"
+        },
+        "aip.immutable": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/immutable-from-behavior"
+        },
+        "aip.output_only": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/output-only-from-behavior"
+        },
+        "aip.references": {
+          "value": null,
+          "source": "default"
+        },
+        "aip.required": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/required-from-behavior"
+        },
+        "aip.sensitive": {
+          "value": false,
+          "source": "default"
+        },
+        "aip.summary": {
+          "value": "The name to show for the author.",
+          "source": "derived",
+          "rule": "aip/summary-from-description"
+        }
+      }
+    },
+    {
+      "kind": "field",
+      "name": "example.library.v1.Shelf.books",
+      "file": "shelf.proto",
+      "facts": {
+        "aip.bounds": {
+          "value": {},
+          "source": "default"
+        },
+        "aip.description": {
+          "value": "The books on the shelf, by their resource names.",
+          "source": "derived",
+          "rule": "aip/description-from-comment"
+        },
+        "aip.immutable": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/immutable-from-behavior"
+        },
+        "aip.output_only": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/output-only-from-behavior"
+        },
+        "aip.references": {
+          "value": null,
+          "source": "default"
+        },
+        "aip.required": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/required-from-behavior"
+        },
+        "aip.sensitive": {
+          "value": false,
+          "source": "default"
+        },
+        "aip.summary": {
+          "value": "The books on the shelf, by their resource names.",
+          "source": "derived",
+          "rule": "aip/summary-from-description"
+        }
+      }
+    },
+    {
+      "kind": "field",
+      "name": "example.library.v1.Shelf.authors",
+      "file": "shelf.proto",
+      "facts": {
+        "aip.bounds": {
+          "value": {},
+          "source": "default"
+        },
+        "aip.description": {
+          "value": "The authors with a book on the shelf.",
+          "source": "derived",
+          "rule": "aip/description-from-comment"
+        },
+        "aip.immutable": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/immutable-from-behavior"
+        },
+        "aip.output_only": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/output-only-from-behavior"
+        },
+        "aip.references": {
+          "value": null,
+          "source": "default"
+        },
+        "aip.required": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/required-from-behavior"
+        },
+        "aip.sensitive": {
+          "value": false,
+          "source": "default"
+        },
+        "aip.summary": {
+          "value": "The authors with a book on the shelf.",
+          "source": "derived",
+          "rule": "aip/summary-from-description"
+        }
+      }
+    },
+    {
+      "kind": "field",
+      "name": "example.library.v1.Book.name",
+      "file": "book.proto",
+      "facts": {
+        "aip.bounds": {
+          "value": {},
+          "source": "default"
+        },
+        "aip.description": {
+          "value": "The resource name of the book.",
+          "source": "derived",
+          "rule": "aip/description-from-comment"
+        },
+        "aip.immutable": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/immutable-from-behavior"
+        },
+        "aip.output_only": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/output-only-from-behavior"
+        },
+        "aip.references": {
+          "value": null,
+          "source": "default"
+        },
+        "aip.required": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/required-from-behavior"
+        },
+        "aip.sensitive": {
+          "value": false,
+          "source": "default"
+        },
+        "aip.summary": {
+          "value": "The resource name of the book.",
+          "source": "derived",
+          "rule": "aip/summary-from-description"
+        }
+      }
+    },
+    {
+      "kind": "field",
+      "name": "example.library.v1.Book.title",
+      "file": "book.proto",
+      "facts": {
+        "aip.bounds": {
+          "value": {},
+          "source": "default"
+        },
+        "aip.description": {
+          "value": "The title of the book.",
+          "source": "derived",
+          "rule": "aip/description-from-comment"
+        },
+        "aip.immutable": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/immutable-from-behavior"
+        },
+        "aip.output_only": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/output-only-from-behavior"
+        },
+        "aip.references": {
+          "value": null,
+          "source": "default"
+        },
+        "aip.required": {
+          "value": true,
+          "source": "derived",
+          "rule": "aip/required-from-behavior"
+        },
+        "aip.sensitive": {
+          "value": false,
+          "source": "default"
+        },
+        "aip.summary": {
+          "value": "The title of the book.",
+          "source": "derived",
+          "rule": "aip/summary-from-description"
+        }
+      }
+    },
+    {
+      "kind": "field",
+      "name": "example.library.v1.Book.author",
+      "file": "book.proto",
+      "facts": {
+        "aip.bounds": {
+          "value": {},
+          "source": "default"
+        },
+        "aip.description": {
+          "value": "The resource name of the author.",
+          "source": "derived",
+          "rule": "aip/description-from-comment"
+        },
+        "aip.immutable": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/immutable-from-behavior"
+        },
+        "aip.output_only": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/output-only-from-behavior"
+        },
+        "aip.references": {
+          "value": null,
+          "source": "default"
+        },
+        "aip.required": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/required-from-behavior"
+        },
+        "aip.sensitive": {
+          "value": false,
+          "source": "default"
+        },
+        "aip.summary": {
+          "value": "The resource name of the author.",
+          "source": "derived",
+          "rule": "aip/summary-from-description"
+        }
+      }
+    },
+    {
+      "kind": "field",
+      "name": "example.library.v1.GetBookRequest.name",
+      "file": "library.proto",
+      "facts": {
+        "aip.bounds": {
+          "value": {},
+          "source": "default"
+        },
+        "aip.description": {
+          "value": "The name of the book to get.",
+          "source": "derived",
+          "rule": "aip/description-from-comment"
+        },
+        "aip.immutable": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/immutable-from-behavior"
+        },
+        "aip.output_only": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/output-only-from-behavior"
+        },
+        "aip.references": {
+          "value": {
+            "kind": "resource",
+            "name": "library.example.com/Book",
+            "file": "book.proto"
+          },
+          "source": "derived",
+          "rule": "aip/references-from-annotation"
+        },
+        "aip.required": {
+          "value": true,
+          "source": "derived",
+          "rule": "aip/required-from-behavior"
+        },
+        "aip.sensitive": {
+          "value": false,
+          "source": "default"
+        },
+        "aip.summary": {
+          "value": "The name of the book to get.",
+          "source": "derived",
+          "rule": "aip/summary-from-description"
+        }
+      }
+    },
+    {
+      "kind": "service",
+      "name": "example.library.v1.Library",
+      "file": "library.proto",
+      "facts": {
+        "aip.description": {
+          "value": "Lends books.",
+          "source": "derived",
+          "rule": "aip/description-from-comment"
+        },
+        "aip.error_domain": {
+          "value": "library.example.com",
+          "source": "derived",
+          "rule": "aip/error-domain-from-host"
+        },
+        "aip.summary": {
+          "value": "Lends books.",
+          "source": "derived",
+          "rule": "aip/summary-from-description"
+        }
+      }
+    },
+    {
+      "kind": "method",
+      "name": "example.library.v1.Library.GetBook",
+      "file": "library.proto",
+      "facts": {
+        "aip.classification": {
+          "value": {
+            "class": "get",
+            "message": {
+              "kind": "message",
+              "name": "example.library.v1.Book",
+              "file": "book.proto"
+            },
+            "resource": {
+              "kind": "resource",
+              "name": "library.example.com/Book",
+              "file": "book.proto"
+            }
+          },
+          "source": "derived",
+          "rule": "aip/classify-method"
+        },
+        "aip.custom_verb": {
+          "value": "",
+          "source": "derived",
+          "rule": "aip/custom-verb-from-path"
+        },
+        "aip.description": {
+          "value": "Gets a book.",
+          "source": "derived",
+          "rule": "aip/description-from-comment"
+        },
+        "aip.destructive": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/destructive-from-class"
+        },
+        "aip.idempotent": {
+          "value": true,
+          "source": "derived",
+          "rule": "aip/idempotent-from-verb"
+        },
+        "aip.method_class": {
+          "value": "get",
+          "source": "derived",
+          "rule": "aip/class-from-shape"
+        },
+        "aip.read_only": {
+          "value": true,
+          "source": "derived",
+          "rule": "aip/read-only-from-class"
+        },
+        "aip.resource": {
+          "value": {
+            "kind": "resource",
+            "name": "library.example.com/Book",
+            "file": "book.proto"
+          },
+          "source": "derived",
+          "rule": "aip/resource-from-class"
+        },
+        "aip.summary": {
+          "value": "Gets a book.",
+          "source": "derived",
+          "rule": "aip/summary-from-description"
+        }
+      }
+    },
+    {
+      "kind": "resource",
+      "name": "library.example.com/Book",
+      "file": "book.proto",
+      "facts": {
+        "aip.description": {
+          "value": "",
+          "source": "default"
+        },
+        "aip.parent": {
+          "value": null,
+          "source": "derived",
+          "rule": "aip/parent-from-pattern"
+        },
+        "aip.summary": {
+          "value": "",
+          "source": "default"
+        }
+      }
+    }
+  ]
+}

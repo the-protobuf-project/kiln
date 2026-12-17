@@ -4,10 +4,13 @@ go_library(
     name = "repocheck",
     srcs = [
         "abi.go",
+        "cfile.go",
+        "cratespec.go",
         "docs.go",
         "gofile.go",
         "layers.go",
         "repocheck.go",
+        "rust.go",
     ],
     importpath = "github.com/the-protobuf-project/kiln/internal/repocheck",
     visibility = ["//:__subpackages__"],
@@ -15,7 +18,10 @@ go_library(
 
 go_test(
     name = "repocheck_test",
-    srcs = ["repocheck_test.go"],
+    srcs = [
+        "repocheck_test.go",
+        "rust_test.go",
+    ],
     embed = [":repocheck"],
     # TestRepository reads the whole repository, which a Bazel test cannot
     # see. go test ./internal/repocheck runs it, in CI too.

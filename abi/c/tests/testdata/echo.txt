@@ -1,0 +1,9 @@
+greeting 
+e23.proto EDITION_2023 syntax=editions edition=2023
+  method p.Library.GetBook class="get" read_only=true
+e24.proto EDITION_2024 syntax=editions edition=2024
+  message p.Shelf "" stored=false
+p2.proto EDITION_PROTO2 syntax=proto2 edition=
+  message p.Book "A book." stored=false
+p3.proto EDITION_PROTO3 syntax=proto3 edition=
+  message p.GetBookRequest "" stored=false

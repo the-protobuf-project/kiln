@@ -9,9 +9,7 @@ go_library(
 
 go_test(
     name = "header_test",
-    srcs = [
-        "header_test.go",
-        "project_test.go",
-    ],
+    srcs = ["header_test.go"],
+    data = ["//testdata"],  # keep: the cases it shares with abi/rust and abi/c
     embed = [":header"],
 )

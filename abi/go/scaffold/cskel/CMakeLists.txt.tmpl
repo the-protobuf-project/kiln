@@ -1,0 +1,37 @@
+# protoc-gen-@@NAME@@, a kiln plugin in C.
+#
+#   cmake -S . -B build && cmake --build build && ctest --test-dir build
+#   kiln plugin test
+cmake_minimum_required(VERSION 3.20)
+project(protoc-gen-@@NAME@@ VERSION 0.1.0 LANGUAGES C)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+
+# kiln_abi, the C library of kiln's plugin contract. KILN_ABI_DIR names a
+# local abi/c, such as the one of a checkout of kiln; when it is empty, the
+# release's source archive is fetched. It uses upb from an installed
+# protobuf 37.0, or builds it from source (see its cmake/upb.cmake).
+set(KILN_ABI_DIR "@@CABI@@" CACHE PATH "A local abi/c directory; empty to fetch kiln's release")
+if(KILN_ABI_DIR)
+  add_subdirectory("${KILN_ABI_DIR}" kiln_abi EXCLUDE_FROM_ALL)
+else()
+  include(FetchContent)
+  FetchContent_Declare(kiln_abi
+    URL "https://github.com/the-protobuf-project/kiln/releases/download/@@KILN@@/kiln-abi-@@ABINUM@@.tar.gz"
+    SOURCE_SUBDIR c
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+  FetchContent_MakeAvailable(kiln_abi)
+endif()
+
+add_library(generate STATIC src/generate.c src/json.c)
+target_include_directories(generate PUBLIC src)
+target_link_libraries(generate PUBLIC kiln_abi)
+
+add_executable(protoc-gen-@@NAME@@ src/main.c)
+target_link_libraries(protoc-gen-@@NAME@@ PRIVATE generate)
+
+enable_testing()
+add_executable(generate_test tests/generate_test.c)
+target_link_libraries(generate_test PRIVATE generate)
+add_test(NAME generate_test COMMAND generate_test)

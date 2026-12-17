@@ -1,0 +1,19 @@
+[package]
+name = "kiln-abi"
+# Stamped from the release tag by scripts/set-version.sh.
+version = "0.1.1"
+edition = "2024"
+rust-version = "1.87"
+license = "Apache-2.0"
+description = "The contract between kiln and its plugins, and the helpers a kiln plugin in Rust uses"
+repository = "https://github.com/the-protobuf-project/kiln"
+homepage = "https://github.com/the-protobuf-project/kiln/blob/main/docs/plugins.md"
+readme = "README.md"
+keywords = ["protobuf", "protoc", "plugin", "codegen", "kiln"]
+categories = ["development-tools::build-utils", "encoding"]
+include = ["src/**/*.rs", "Cargo.toml", "README.md", "LICENSE"]
+
+[dependencies]
+prost = { version = "0.14", default-features = false, features = ["std", "derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }

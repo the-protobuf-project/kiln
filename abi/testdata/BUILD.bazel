@@ -1,0 +1,19 @@
+# The cases that the tests of abi/go, abi/rust and abi/c share: naming and
+# header cases, what the Go code encodes for the Rust code to read, and kiln's
+# output in the formats kiln.ir.v1 and kiln.facts.v1.
+filegroup(
+    name = "testdata",
+    srcs = glob(
+        ["**"],
+        exclude = ["BUILD.bazel"],
+    ),
+    visibility = ["//:__subpackages__"],
+)
+
+exports_files(
+    [
+        "header.json",
+        "naming.json",
+    ],
+    visibility = ["//:__subpackages__"],
+)

@@ -7,9 +7,12 @@
 //   - every package has a package comment;
 //   - every exported name has a doc comment;
 //   - a package imports only packages in a lower layer (see layers.go);
-//   - nothing under abi imports or requires the kiln module (see abi.go).
+//   - nothing under abi imports or requires the kiln module (see abi.go);
+//   - the rules for Rust (see rust.go);
+//   - the C of abi/c follows like rules (see cfile.go).
 //
-// abi/go is a Go module of its own, and is checked with the rest.
+// abi/go is a Go module of its own, and is checked with the rest, as is the
+// Rust crate in abi/rust.
 //
 // Generated files are exempt from the length and comment rules. Test files
 // are exempt from the comment rules, as they are in Go itself.
@@ -39,7 +42,8 @@ type Problem struct {
 	// Line is 1-based, or 0 when the problem is about the whole file.
 	Line int
 	// Rule names the rule: "file-length", "depth", "package-comment",
-	// "doc-comment", "import-layer", "layer", "abi-license" or "parse".
+	// "doc-comment", "import-layer", "layer", "abi-license", "missing-docs",
+	// "crate-spec" or "parse".
 	Rule    string
 	Message string
 }
@@ -83,6 +87,9 @@ func Check(root string) ([]Problem, error) {
 	if err := c.abiModules(); err != nil {
 		return nil, err
 	}
+	if err := c.crateSpecs(); err != nil {
+		return nil, err
+	}
 	c.packageProblems()
 	sort.SliceStable(c.problems, func(i, j int) bool {
 		a, b := c.problems[i], c.problems[j]
@@ -95,7 +102,8 @@ func Check(root string) ([]Problem, error) {
 }
 
 // visit is the filepath.WalkDir callback. It skips hidden, vendored and
-// testdata directories and checks every Go file.
+// testdata directories, and what Cargo builds, and checks every Go file, Rust
+// file and Cargo.toml.
 func (c *checker) visit(path string, d fs.DirEntry, err error) error {
 	if err != nil {
 		return err
@@ -103,19 +111,26 @@ func (c *checker) visit(path string, d fs.DirEntry, err error) error {
 	name := d.Name()
 	if d.IsDir() {
 		hidden := strings.HasPrefix(name, ".") && path != c.root
-		if hidden || name == "testdata" || name == "vendor" || name == "node_modules" {
+		if hidden || name == "testdata" || name == "vendor" || name == "node_modules" || name == "target" {
 			return filepath.SkipDir
 		}
-		return nil
-	}
-	if !strings.HasSuffix(name, ".go") {
 		return nil
 	}
 	rel, err := filepath.Rel(c.root, path)
 	if err != nil {
 		return err
 	}
-	return c.file(path, filepath.ToSlash(rel))
+	switch {
+	case strings.HasSuffix(name, ".go"):
+		return c.file(path, filepath.ToSlash(rel))
+	case strings.HasSuffix(name, ".rs"):
+		return c.rustFile(path, filepath.ToSlash(rel))
+	case name == "Cargo.toml":
+		return c.cargoManifest(path, filepath.ToSlash(rel))
+	case isC(name):
+		return c.cFile(path, filepath.ToSlash(rel)) // see cfile.go
+	}
+	return nil
 }
 
 // add records a problem.

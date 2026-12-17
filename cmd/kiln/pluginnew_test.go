@@ -13,9 +13,10 @@ import (
 	"github.com/the-protobuf-project/kiln/abi/go/pluginv1"
 )
 
-// newDemo builds kiln, sets KILN to it, and writes a new plugin with the
-// abi/go of this repository. It returns the plugin's directory.
-func newDemo(t *testing.T) string {
+// newDemo builds kiln, sets KILN to it, and writes a new plugin in lang with
+// the abi/go or abi/rust of this repository. It returns the plugin's
+// directory.
+func newDemo(t *testing.T, lang string) string {
 	t.Helper()
 	needGo(t)
 	bin := t.TempDir()
@@ -24,12 +25,12 @@ func newDemo(t *testing.T) string {
 	}
 	t.Setenv("KILN", filepath.Join(bin, "kiln"))
 	t.Setenv("GORACE", "atexit_sleep_ms=0")
-	abi, err := filepath.Abs("../../abi/go")
+	abi, err := filepath.Abs("../../abi/" + lang)
 	if err != nil {
 		t.Fatal(err)
 	}
 	dir := filepath.Join(t.TempDir(), "demo")
-	if code, out, errs := kiln("plugin", "new", "demo", dir, "--abi="+abi); code != 0 || errs != "" || !strings.Contains(out, "wrote protoc-gen-demo") {
+	if code, out, errs := kiln("plugin", "new", "demo", dir, "--lang="+lang, "--abi="+abi); code != 0 || errs != "" || !strings.Contains(out, "wrote protoc-gen-demo") {
 		t.Fatalf("exit %d, stdout %q, stderr:\n%s", code, out, errs)
 	}
 	return dir
@@ -59,7 +60,7 @@ func goIn(t *testing.T, dir string, args ...string) {
 // plugin test must find and --update must mend; then makes the output under
 // protoc differ from that under kiln, which it must also find.
 func TestPluginNewAndTest(t *testing.T) {
-	dir := newDemo(t)
+	dir := newDemo(t, "go")
 	goIn(t, dir, "vet", "./...")
 	goIn(t, dir, "test", "./...")
 	code, out, errs := kiln("plugin", "test", dir)
@@ -134,6 +135,15 @@ func TestPluginNewErrors(t *testing.T) {
 	}
 	if code, _, errs := kiln("plugin", "new", "demo", filepath.Join(dir, "z"), "--abi="+dir); code != 2 || !strings.Contains(errs, "no go.mod") {
 		t.Errorf("--abi elsewhere: exit %d, stderr %q", code, errs)
+	}
+	if code, _, errs := kiln("plugin", "new", "demo", filepath.Join(dir, "r"), "--lang=rust", "--abi="+abi); code != 2 || !strings.Contains(errs, "no Cargo.toml of abi/rust") {
+		t.Errorf("--lang=rust with an abi/go: exit %d, stderr %q", code, errs)
+	}
+	if code, _, errs := kiln("plugin", "new", "demo", filepath.Join(dir, "c"), "--lang=cobol", "--abi="+abi); code != 2 || !strings.Contains(errs, "go, rust or c") {
+		t.Errorf("--lang=cobol: exit %d, stderr %q", code, errs)
+	}
+	if code, _, errs := kiln("plugin", "new", "demo", filepath.Join(dir, "s"), "--lang=rust"); code != 2 || !strings.Contains(errs, "abi/rust directory") {
+		t.Errorf("a kiln built from source, --lang=rust without --abi: exit %d, stderr %q", code, errs)
 	}
 	if code, _, errs := kiln("plugin", "test", dir); code != 2 || !strings.Contains(errs, "no test cases") {
 		t.Errorf("no cases: exit %d, stderr %q", code, errs)

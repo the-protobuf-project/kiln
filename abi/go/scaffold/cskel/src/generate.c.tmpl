@@ -1,0 +1,136 @@
+#include "generate.h"
+
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* text is a growing string. */
+typedef struct text {
+  char *data;
+  size_t len;
+} text;
+
+static void add(text *t, const char *fmt, ...) {
+  va_list ap;
+  va_start(ap, fmt);
+  int n = vsnprintf(NULL, 0, fmt, ap);
+  va_end(ap);
+  char *data = n < 0 ? NULL : realloc(t->data, t->len + (size_t)n + 1);
+  if (!data) abort();
+  va_start(ap, fmt);
+  vsnprintf(data + t->len, (size_t)n + 1, fmt, ap);
+  va_end(ap);
+  t->data = data;
+  t->len += (size_t)n;
+}
+
+/* fact returns the fact key of the method name in file, or NULL. */
+static const json_value *fact(const json_value *facts, const char *name, const char *file, const char *key) {
+  const json_value *nodes = json_get(facts, "nodes");
+  for (size_t i = 0; nodes && i < nodes->count; i++) {
+    const json_value *n = &nodes->items[i];
+    if (!strcmp(json_str(n, "kind"), "method") && !strcmp(json_str(n, "name"), name) && !strcmp(json_str(n, "file"), file)) {
+      return json_get(json_get(json_get(n, "facts"), key), "value");
+    }
+  }
+  return NULL;
+}
+
+static void message(text *t, const json_value *m, int comments) {
+  add(t, "\n\nmessage %s", json_str(m, "name"));
+  const json_value *resource = json_get(m, "resource");
+  if (resource) add(t, ", resource %s", json_str(resource, "name"));
+  const char *comment = json_str(m, "comment");
+  while (comments && (*comment == ' ' || *comment == '\n' || *comment == '\t')) comment++;
+  size_t end = strlen(comment);
+  while (end && strchr(" \n\t", comment[end - 1])) end--;
+  for (size_t i = 0; comments && end && i <= end;) {
+    size_t n = strcspn(comment + i, "\n");
+    if (i + n > end) n = end - i;
+    add(t, "\n  # %.*s", (int)n, comment + i);
+    i += n + 1;
+  }
+  const json_value *fields = json_get(m, "fields");
+  for (size_t i = 0; fields && i < fields->count; i++) {
+    const json_value *f = &fields->items[i];
+    const char *type = *json_str(f, "type_name") ? json_str(f, "type_name") : json_str(f, "type");
+    const char *name = strrchr(json_str(f, "name"), '.') ? strrchr(json_str(f, "name"), '.') + 1 : json_str(f, "name");
+    const json_value *number = json_get(f, "number");
+    add(t, "\n  %s %s %s = %.*s", json_str(f, "cardinality"), type, name, number ? (int)number->raw_len : 1,
+        number ? number->raw : "0");
+    const json_value *behavior = json_get(f, "behavior");
+    for (size_t b = 0; behavior && b < behavior->count; b++) {
+      add(t, "%s%s", b ? ", " : " (", behavior->items[b].string);
+    }
+    if (behavior && behavior->count) add(t, ")");
+  }
+}
+
+char *render_file(const json_value *file, const json_value *facts, const char *edition, const char *compiler,
+                  int comments) {
+  const char *name = json_str(file, "name");
+  kiln_header *h = kiln_header_new();
+  kiln_header_set(h, KILN_HEADER_TOOL, "protoc-gen-@@NAME@@");
+  kiln_header_set(h, KILN_HEADER_PROJECT, "@@MODULE@@");
+  kiln_header_set(h, KILN_HEADER_PLUGIN_VERSION, PLUGIN_VERSION);
+  kiln_header_set(h, KILN_HEADER_COMPILER, compiler);
+  kiln_header_set(h, KILN_HEADER_SOURCE, name);
+  char *head = kiln_header_render(h, "#");
+  kiln_header_free(h);
+  text t = {0};
+  add(&t, "%s\n\n%s: package %s, %s", head, name, json_str(file, "package"), edition);
+  kiln_free(head);
+  const json_value *messages = json_get(file, "messages");
+  for (size_t i = 0; messages && i < messages->count; i++) message(&t, &messages->items[i], comments);
+  const json_value *services = json_get(file, "services");
+  for (size_t i = 0; services && i < services->count; i++) {
+    const json_value *methods = json_get(&services->items[i], "methods");
+    for (size_t j = 0; methods && j < methods->count; j++) {
+      const char *m = json_str(&methods->items[j], "name");
+      const json_value *cls = fact(facts, m, name, "aip.method_class");
+      const json_value *ro = fact(facts, m, name, "aip.read_only");
+      add(&t, "\n\nmethod %s", m);
+      if (cls && cls->type == JSON_STRING && *cls->string) add(&t, ", %s", cls->string);
+      if (ro && ro->type == JSON_BOOL && ro->boolean) add(&t, ", read only");
+    }
+  }
+  add(&t, "\n");
+  return t.data;
+}
+
+int generate(kiln_plugin *p, void *user_data) {
+  (void)user_data;
+  const uint8_t *ir_data, *facts_data;
+  size_t ir_len, facts_len;
+  if (kiln_ir(p, &ir_data, &ir_len) != KILN_OK || kiln_facts(p, &facts_data, &facts_len) != KILN_OK) return 1;
+  json_value *ir = json_parse((const char *)ir_data, ir_len);
+  json_value *facts = json_parse((const char *)facts_data, facts_len);
+  const char *comments = kiln_param(p, "comments");
+  int failed = !ir || !facts;
+  if (failed) kiln_fail(p, "kiln sent JSON that does not decode");
+  for (size_t i = 0; !failed && i < kiln_file_to_generate_count(p); i++) {
+    const char *path = kiln_file_to_generate(p, i);
+    const json_value *files = json_get(ir, "files"), *f = NULL;
+    for (size_t j = 0; files && j < files->count && !f; j++) {
+      if (!strcmp(json_str(&files->items[j], "name"), path)) f = &files->items[j];
+    }
+    if (!f) {
+      kiln_fail(p, "kiln sent no graph of a file to generate");
+      failed = 1;
+      break;
+    }
+    char *out = render_file(f, facts, kiln_edition_name(kiln_edition_of(p, path)), kiln_compiler(p),
+                            comments && !strcmp(comments, "true"));
+    /* a.proto is written as a.txt. */
+    size_t stem = strlen(path);
+    if (stem > 6 && !strcmp(path + stem - 6, ".proto")) stem -= 6;
+    char name[1024];
+    snprintf(name, sizeof name, "%.*s.txt", (int)stem, path);
+    kiln_write(p, name, (const uint8_t *)out, strlen(out));
+    free(out);
+  }
+  json_free(ir);
+  json_free(facts);
+  return failed;
+}
