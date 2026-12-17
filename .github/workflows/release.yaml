@@ -239,6 +239,9 @@ jobs:
     needs: [verify, finalize]
     if: ${{ vars.CRATES_IO_PUBLISH == 'true' }}
     runs-on: ubuntu-latest
+    # crates.io's Trusted Publishing names this environment, so only this job
+    # can publish the crate.
+    environment: crates-io
     permissions:
       contents: read
       id-token: write

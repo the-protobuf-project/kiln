@@ -179,8 +179,8 @@ jobs:
   bazel:
     # kiln and tpp_kiln.abi build and test with Bazel too. abi/ is a Bazel
     # module of its own, and abi/e2e a module that depends on it, as a user's
-    # would; each is built from its own directory. Both cover the Go and the
-    # Rust code.
+    # would; each is built from its own directory. Both cover the Go, the Rust
+    # and the C code.
     name: Bazel
     runs-on: ubuntu-latest
     steps:

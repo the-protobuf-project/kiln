@@ -79,30 +79,50 @@ attestations the same way.
 
 ## crates.io: Trusted Publishing
 
-The crate is published with no stored token: crates.io trusts the release
-workflow, and the job `publish-crate` trades its GitHub OIDC token for a
-crates.io token that lasts 30 minutes (`rust-lang/crates-io-auth-action`).
-The owner sets it up once:
+The job `publish-crate` runs in the GitHub environment `crates-io` and
+publishes with no stored token: crates.io trusts that workflow and
+environment, and the job trades its GitHub OIDC token for a crates.io token
+that lasts 30 minutes (`rust-lang/crates-io-auth-action`). It is skipped
+until the variable `CRATES_IO_PUBLISH` is `true`. To set it up, once:
 
-1. Publish the first version by hand. crates.io allows Trusted Publishing
-   only for a crate that exists. With a crates.io API token of the account
-   that will own the crate, from a clean checkout of the release tag:
+1. walle's machine account, `tpp-walle-bot`, publishes the first version by
+   hand, since crates.io allows Trusted Publishing only for a crate that
+   exists. Its crates.io account (signed in with GitHub) needs a verified
+   email first: Account Settings, then verify the address. Then, under API
+   Tokens, make a token that expires in a day, with the scopes
+   `publish-new` and `publish-update`, for the crate `kiln-abi` only.
+   From a clean checkout, at the release tag:
 
    ```console
+   $ git fetch origin --tags
+   $ git checkout vX.Y.Z
    $ cd abi/rust
    $ cargo publish --locked --dry-run
+   $ read -rs CARGO_REGISTRY_TOKEN && export CARGO_REGISTRY_TOKEN   # paste the token
    $ cargo publish --locked
+   $ unset CARGO_REGISTRY_TOKEN
    ```
 
-   Then add the organisation as an owner, so the crate does not hang on one
-   person (`cargo owner --add github:the-protobuf-project:OWNERS`, for a
-   team of that name), and revoke the API token.
+   Then delete the token on crates.io (API Tokens, Revoke).
 2. On crates.io, in the crate's Settings, under Trusted Publishing, add a
    GitHub publisher: owner `the-protobuf-project`, repository `kiln`,
-   workflow `release.yaml`, and no environment. In the same settings, allow
-   only Trusted Publishing for the crate, so no token can publish it.
-3. Set the repository variable `CRATES_IO_PUBLISH` to `true`. From then on
-   each release publishes the crate.
+   workflow `release.yaml`, environment `crates-io`. Create that
+   environment in the repository's settings (Environments), limited to tags
+   `v*`.
+3. Add the maintainers' team as owners, so the crate does not hang on one
+   account. As `tpp-walle-bot`, with a short-lived token as in step 1 (scope
+   `change-owners`), deleted afterwards:
+
+   ```console
+   $ cargo owner --add github:the-protobuf-project:maintainers kiln-abi
+   ```
+
+   crates.io reads the team through its GitHub OAuth app, so the organisation
+   must allow that app (Organization settings, Third-party access, OAuth app
+   policy: approve crates.io), and the account that adds the team must be a
+   member of it. A team owner can publish but not change owners.
+4. Set the organisation variable `CRATES_IO_PUBLISH` to `true`, available
+   to the kiln repository. From then on each release publishes the crate.
 
 The crate goes out after the GitHub release is published, since a version on
 crates.io cannot be taken back. If the job fails, re-run it: it skips a version
