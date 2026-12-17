@@ -81,6 +81,7 @@ through one representation in the middle, and leave as targets on the right.
 - [OpenAPI](#openapi)
 - [GraphQL](#graphql)
 - [Repository layout](#repository-layout)
+- [Claude Code](#claude-code)
 - [Roadmap](#roadmap)
 
 ## Why
@@ -522,6 +523,7 @@ abi/                 the plugin contract and the Go module for plugins; Apache-2
                      kiln plugin new writes), naming, header, templates
   e2e/               a Bazel module that depends on tpp_kiln.abi, as a user's would
 .bcr/                how tpp_kiln.abi is published to the Bazel Central Registry
+claude/              the Claude Code plugin: agents and the kiln skill; Apache-2.0
 ```
 
 Packages are layered, and a package imports only from layers below it. The order
@@ -531,6 +533,22 @@ kiln; the same test holds it to that, and to the rules below.
 Three rules are enforced by a test, not by review: no Go file is longer than
 200 lines, no directory is more than three levels deep, and every exported
 name has a doc comment.
+
+## Claude Code
+
+kiln has a plugin for [Claude Code](https://code.claude.com): a reference
+skill and five agents that run kiln and check what it says. One designs APIs
+that pass lint, one handles breaking changes, one writes plugins, one moves a
+project to kiln, and one makes kiln fast. None turns off a lint rule or edits
+generated code.
+
+```text
+/plugin marketplace add the-protobuf-project/kiln
+/plugin install kiln@kiln
+```
+
+See [docs/claude.md](docs/claude.md). The plugin is in [claude](claude), and a
+test keeps its reference true to kiln's flags and codes.
 
 ## Roadmap
 
@@ -555,12 +573,13 @@ name has a doc comment.
 
 Copyright © 2026 Srikanth K. kiln is licensed under the
 [GNU Affero General Public License](LICENSE), version 3 or later
-(`AGPL-3.0-or-later`), except for the `abi/` directory.
+(`AGPL-3.0-or-later`), except for the `abi/` and `claude/` directories.
 
 | Part | License |
 | --- | --- |
 | `cmd/`, `compiler/`, `plugin/`, `internal/` | AGPL-3.0-or-later |
 | `abi/`: the plugin contract, the Go module `abi/go` and the Rust crate `kiln-abi` | [Apache-2.0](abi/LICENSE) |
+| `claude/`: the Claude Code plugin, its agents and its skill | [Apache-2.0](claude/LICENSE) |
 
 Using kiln puts no license on your work: not on your protos, and not on what
 kiln writes about them or what a plugin generates from them. A plugin is a
