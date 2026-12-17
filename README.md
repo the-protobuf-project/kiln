@@ -13,8 +13,10 @@
 > against Google's AIP rules, fixes with `--fix`, finds breaking changes with
 > `--against`, prints the IR with `--emit=ir` and facts with `--emit=facts`,
 > and runs `protoc` plugins with `--emit=go=gen`. What is still to come is in
-> the [roadmap](#roadmap). There is no release to install yet. To try it:
-> `go run ./cmd/kiln <dir>`.
+> the [roadmap](#roadmap). Install it with Homebrew:
+> `brew install --cask the-protobuf-project/tap/kiln`, take a binary from the
+> [releases](https://github.com/the-protobuf-project/kiln/releases), or run
+> `go run ./cmd/kiln <dir>` from a checkout.
 
 kiln is part of [The Protobuf Project](https://github.com/the-protobuf-project).
 The project's mark is one pill fanning out into three: one `.proto` becomes many

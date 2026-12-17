@@ -308,7 +308,8 @@ new Go package beside the old one.
 
 `abi/go` is a Go module of its own in kiln's repository, so its versions are
 tags with its directory in front. kiln `v0.4.0` is tagged together with
-`abi/go/v0.4.0`, on the same commit, and a plugin that kiln 0.4.0 writes
+`abi/go/v0.4.0`, on the same commit (the release workflow adds that tag when
+`v0.4.0` is pushed), and a plugin that kiln 0.4.0 writes
 requires `github.com/the-protobuf-project/kiln/abi/go v0.4.0`. Without that
 tag, `go mod tidy` in a new plugin fails. A change to `abi/go` that is not an
 addition needs a new major version, whose module path ends in `/v2`.

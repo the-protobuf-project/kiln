@@ -29,7 +29,7 @@ const KilnEnv = "KILN"
 
 // ErrNoKiln is returned, wrapped, when the plugin needs kiln and cannot find
 // it.
-var ErrNoKiln = errors.New(`this plugin reads the API graph and facts from kiln, which is not installed: install it ("brew install kiln", or see https://github.com/the-protobuf-project/kiln), or set KILN to its path`)
+var ErrNoKiln = errors.New(`this plugin reads the API graph and facts from kiln, which is not installed: install it ("brew install --cask the-protobuf-project/tap/kiln", or see https://github.com/the-protobuf-project/kiln), or set KILN to its path`)
 
 // Context returns what kiln knows about the request's files. kiln sends it
 // with the request; under protoc or buf it is made by running kiln on the
