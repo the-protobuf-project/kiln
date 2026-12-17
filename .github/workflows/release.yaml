@@ -94,7 +94,10 @@ jobs:
   release-abi:
     name: Release abi (bazel-contrib release_ruleset)
     needs: verify
-    uses: bazel-contrib/.github/.github/workflows/release_ruleset.yaml@1d798ff015ed0696433e01e2c3ccbb2abefadad7 # v7.7.0
+    # By tag, not by commit SHA like every other action here: the BCR checks the
+    # attestations with slsa-verifier, which accepts a builder only at a tag
+    # ("invalid ref ... unexpected ref type" otherwise).
+    uses: bazel-contrib/.github/.github/workflows/release_ruleset.yaml@v7.7.0
     with:
       tag_name: ${{ github.ref_name }}
       release_files: |
@@ -168,7 +171,8 @@ jobs:
     name: Publish abi to the Bazel Central Registry
     needs: bcr-enabled
     if: ${{ needs.bcr-enabled.outputs.enabled == 'true' }}
-    uses: bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml@1ae09341a6014e9bea052879c42392ac6b8b632c # v1.7.0
+    # By tag, for the same reason as release-abi.
+    uses: bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml@v1.7.0
     with:
       tag_name: ${{ github.ref_name }}
       # The fork the pull request comes from; set the BCR_FORK variable to use another.
