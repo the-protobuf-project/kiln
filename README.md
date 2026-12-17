@@ -9,14 +9,49 @@
   Many sources in, one intermediate representation, many targets out.
 </p>
 
-> **Status:** `kiln` compiles protos, reports syntax and link errors, lints
-> against Google's AIP rules, fixes with `--fix`, finds breaking changes with
-> `--against`, prints the IR with `--emit=ir` and facts with `--emit=facts`,
-> and runs `protoc` plugins with `--emit=go=gen`. What is still to come is in
-> the [roadmap](#roadmap). Install it with Homebrew:
-> `brew install --cask the-protobuf-project/tap/kiln`, take a binary from the
-> [releases](https://github.com/the-protobuf-project/kiln/releases), or run
-> `go run ./cmd/kiln <dir>` from a checkout.
+<p align="center">
+  <a href="https://github.com/the-protobuf-project/kiln/releases/latest"><img src="https://img.shields.io/github/v/release/the-protobuf-project/kiln?label=release" alt="Latest release"></a>
+  <a href="https://github.com/the-protobuf-project/kiln/actions/workflows/ci.yaml"><img src="https://github.com/the-protobuf-project/kiln/actions/workflows/ci.yaml/badge.svg" alt="CI"></a>
+  <a href="https://registry.bazel.build/modules/tpp_kiln.abi"><img src="https://img.shields.io/badge/BCR-tpp__kiln.abi-43a047" alt="Bazel Central Registry"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--or--later-blue" alt="License"></a>
+</p>
+
+kiln compiles protos, OpenAPI documents and GraphQL schemas into one API graph.
+It reports errors and AIP lint with fixes, finds breaking changes against git,
+runs `protoc` plugins, and serves editors through `kiln lsp`. Every release is
+tested on its tag, built for Linux, macOS and Windows, and signed with SLSA
+provenance.
+
+## Install
+
+```console
+$ brew install --cask the-protobuf-project/tap/kiln
+$ kiln --version
+```
+
+Or take a binary for your platform from the
+[releases](https://github.com/the-protobuf-project/kiln/releases), or build
+from a checkout with `go build ./cmd/kiln` or `bazel build //cmd/kiln`.
+
+Plugins depend on the contract, which is Apache-2.0:
+
+```starlark
+bazel_dep(name = "tpp_kiln.abi", version = "0.1.0")
+```
+
+```console
+$ go get github.com/the-protobuf-project/kiln/abi/go@v0.1.0
+```
+
+## Stability
+
+The formats other programs read are versioned and only grow within a version:
+the API graph (`kiln.ir.v1`), the facts (`kiln.facts.v1`) and the plugin
+contract (`kiln.plugin.v1`). A change that is not an addition gets a new
+version beside the old one. The output for the same input is the same bytes on
+every run. Releases follow semantic versioning; until 1.0, flags and messages
+of the command line may still change between minor versions, and the release
+notes say when they do.
 
 kiln is part of [The Protobuf Project](https://github.com/the-protobuf-project).
 The project's mark is one pill fanning out into three: one `.proto` becomes many
@@ -29,6 +64,8 @@ through one representation in the middle, and leave as targets on the right.
 
 ## Contents
 
+- [Install](#install)
+- [Stability](#stability)
 - [Why](#why)
 - [What you type](#what-you-type)
 - [How it works](#how-it-works)
@@ -499,6 +536,9 @@ name has a doc comment.
 | Done | OpenAPI 3.0 and 3.1 documents as a second front end | `kiln api.yaml` |
 | Done | GraphQL schemas as a third front end | `kiln schema.graphql` |
 | Done | The plugin contract: the graph and facts sent to plugins, a Go module for plugins, descriptor sets as input | `kiln --emit=NAME=DIR` |
+| Done | Writing and testing plugins | `kiln plugin new`, `kiln plugin test` |
+| Done | Bazel builds, and the contract in the Bazel Central Registry | `bazel_dep(name = "tpp_kiln.abi")` |
+| Done | Releases for every platform, with Homebrew and SLSA provenance | `brew install --cask the-protobuf-project/tap/kiln` |
 
 ## License
 
