@@ -32,6 +32,7 @@ message Shelf { repeated Book books = 1; }`,
 // and the system, and KILN is unset.
 func tools(t *testing.T) (bin, src string) {
 	t.Helper()
+	needGo(t)
 	bin, src = t.TempDir(), t.TempDir()
 	for name, pkg := range map[string]string{"kiln": ".", "protoc-gen-echo": "./testdata/protoc-gen-echo", "protoc-gen-go": "google.golang.org/protobuf/cmd/protoc-gen-go"} {
 		if out, err := exec.Command("go", "build", "-o", filepath.Join(bin, name), pkg).CombinedOutput(); err != nil {

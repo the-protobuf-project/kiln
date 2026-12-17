@@ -1,0 +1,81 @@
+load("@rules_go//go:def.bzl", "go_binary", "go_library", "go_test")
+
+go_library(
+    name = "kiln_lib",
+    srcs = [
+        "compile.go",
+        "emit.go",
+        "explain.go",
+        "lint.go",
+        "lsp.go",
+        "main.go",
+        "plugin.go",
+        "plugincase.go",
+        "plugintest.go",
+        "root.go",
+        "write.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/cmd/kiln",
+    visibility = ["//visibility:private"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/diag/render",
+        "//compiler/driver",
+        "//compiler/fact",
+        "//compiler/fact/export",
+        "//compiler/ir",
+        "//compiler/ir/export",
+        "//compiler/ir/text",
+        "//compiler/lsp",
+        "//compiler/source",
+        "//plugin/protoc",
+        "@com_github_spf13_cobra//:cobra",
+        "@org_golang_google_protobuf//proto",
+        "@tpp_kiln.abi//go/pluginv1",
+        "@tpp_kiln.abi//go/scaffold",
+    ],
+)
+
+go_binary(
+    name = "kiln",
+    embed = [":kiln_lib"],
+    visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "kiln_test",
+    srcs = [
+        "accept_test.go",
+        "against_test.go",
+        "descset_test.go",
+        "emit_test.go",
+        "explain_test.go",
+        "facts_test.go",
+        "graphql_test.go",
+        "lint_test.go",
+        "lsp_test.go",
+        "main_test.go",
+        "openapi_test.go",
+        "plugin_test.go",
+        "pluginnew_test.go",
+    ],
+    # keep: a test checks docs/facts.md
+    data = glob(["testdata/**"]) + ["//docs:facts.md"],  # keep
+    embed = [":kiln_lib"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/driver",
+        "//plugin/protoc",
+        "@org_golang_google_protobuf//proto",
+        "@org_golang_google_protobuf//types/descriptorpb",
+        "@org_golang_google_protobuf//types/pluginpb",
+        "@tpp_kiln.abi//go/pluginv1",
+    ],
+)
+
+# For the tests of other packages, which read these files too.
+filegroup(
+    name = "testdata",
+    srcs = glob(["testdata/**"]),
+    visibility = ["//compiler:__subpackages__"],
+)

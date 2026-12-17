@@ -1,0 +1,29 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "lint",
+    srcs = [
+        "levels.go",
+        "lint.go",
+        "memo.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/compiler/lint",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/fact",
+        "//compiler/ir",
+        "//compiler/source",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+    ],
+)
+
+go_test(
+    name = "lint_test",
+    srcs = ["lint_test.go"],
+    embed = [":lint"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/source",
+    ],
+)

@@ -1,0 +1,22 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "lower",
+    srcs = [
+        "files.go",
+        "names.go",
+        "report.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/compiler/frontend/lower",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/source",
+    ],
+)
+
+go_test(
+    name = "lower_test",
+    srcs = ["names_test.go"],
+    embed = [":lower"],
+)

@@ -1,0 +1,21 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "pattern",
+    srcs = [
+        "pattern.go",
+        "relate.go",
+        "template.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/compiler/aip/pattern",
+    visibility = ["//visibility:public"],
+)
+
+go_test(
+    name = "pattern_test",
+    srcs = [
+        "pattern_test.go",
+        "template_test.go",
+    ],
+    embed = [":pattern"],
+)

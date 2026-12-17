@@ -1,0 +1,11 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+# go.mod is read by a test of scaffold.
+exports_files(["go.mod"])
+
+go_library(
+    name = "go",
+    srcs = ["doc.go"],
+    importpath = "github.com/the-protobuf-project/kiln/abi/go",
+    visibility = ["//visibility:public"],
+)

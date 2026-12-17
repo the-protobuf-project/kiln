@@ -1,0 +1,27 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "descset",
+    srcs = ["descset.go"],
+    importpath = "github.com/the-protobuf-project/kiln/compiler/frontend/descset",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/source",
+        "@org_golang_google_protobuf//proto",
+        "@org_golang_google_protobuf//reflect/protodesc",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@org_golang_google_protobuf//types/descriptorpb",
+    ],
+)
+
+go_test(
+    name = "descset_test",
+    srcs = ["descset_test.go"],
+    embed = [":descset"],
+    deps = [
+        "//compiler/diag",
+        "@org_golang_google_protobuf//proto",
+        "@org_golang_google_protobuf//types/descriptorpb",
+    ],
+)

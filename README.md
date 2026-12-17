@@ -37,6 +37,7 @@ through one representation in the middle, and leave as targets on the right.
 - [Breaking changes](#breaking-changes)
 - [Generating code](#generating-code)
 - [Writing a plugin](#writing-a-plugin)
+- [Bazel](#bazel)
 - [Editors](#editors)
 - [OpenAPI](#openapi)
 - [GraphQL](#graphql)
@@ -329,6 +330,39 @@ and an edition 2024 file. `kiln plugin test` also fails when two runs differ,
 or when the output under `protoc` differs from the output under kiln. See
 [docs/plugins.md](docs/plugins.md#starting-a-plugin).
 
+## Bazel
+
+kiln builds and tests with Bazel as well as with the go command. Bazel's
+version is in `.bazelversion`; `bazelisk` picks it up.
+
+```console
+$ bazel build //cmd/kiln            # bazel-bin/cmd/kiln/kiln_/kiln
+$ bazel test //...
+$ bazel run //:gazelle              # after adding a Go file or an import
+```
+
+A few tests need what Bazel does not give a test: the whole repository
+(`internal/repocheck`, tagged manual), or the go command (the tests that build
+plugins, which skip themselves under Bazel). `go test ./...` runs them all.
+
+The plugin contract is a Bazel module of its own, `tpp_kiln.abi`, in `abi/`.
+Each release publishes it to the Bazel Central Registry:
+
+```starlark
+bazel_dep(name = "tpp_kiln.abi", version = "X.Y.Z")  # the version of kiln
+```
+
+| Target | What it is |
+| --- | --- |
+| `@tpp_kiln.abi//proto/kiln/plugin/v1:plugin_proto` | `proto_library` of `kiln/plugin/v1/plugin.proto` |
+| `@tpp_kiln.abi//go/pluginv1` | its Go code, `go_library` |
+| `@tpp_kiln.abi//go/plugin` | the entry point of a Go plugin; also `go/plugintest`, `go/golden`, `go/naming`, `go/header`, `go/templates`, `go/irv1`, `go/factsv1`, `go/scaffold` |
+
+A `.proto` file imports the contract as `kiln/plugin/v1/plugin.proto`, and
+Go code as `github.com/the-protobuf-project/kiln/abi/go/...`, as with the go
+command. [abi/e2e](abi/e2e) is a module that uses it that way; the registry
+builds it for every release.
+
 ## Editors
 
 `kiln lsp` is a language server: the editor starts it and talks to it on stdin
@@ -431,12 +465,15 @@ compiler/
   lsp/               the language server, for editors
 plugin/protoc/       runs protoc-gen-* programs, and attaches the graph and facts
 internal/repocheck/  the rules below, as a test
-abi/                 the plugin contract and the Go module for plugins; Apache-2.0
+abi/                 the plugin contract and the Go module for plugins; Apache-2.0;
+                     the Bazel module tpp_kiln.abi
   proto/             kiln/plugin/v1/plugin.proto
   go/                plugin (the entry point), irv1 and factsv1 (the JSON
                      formats as Go types), pluginv1 (the contract's Go code),
                      plugintest and golden (for tests), scaffold (what
                      kiln plugin new writes), naming, header, templates
+  e2e/               a Bazel module that depends on tpp_kiln.abi, as a user's would
+.bcr/                how tpp_kiln.abi is published to the Bazel Central Registry
 ```
 
 Packages are layered, and a package imports only from layers below it. The order

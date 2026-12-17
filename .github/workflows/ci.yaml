@@ -108,3 +108,31 @@ jobs:
         run: |
           go mod tidy
           git diff --exit-code go.mod go.sum
+
+  bazel:
+    # kiln and tpp_kiln.abi build and test with Bazel too. abi/ is a Bazel
+    # module of its own, and abi/e2e a module that depends on it, as a user's
+    # would; each is built from its own directory.
+    name: Bazel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
+        with:
+          bazelisk-cache: true
+          disk-cache: ${{ github.workflow }}-bazel
+          repository-cache: true
+          external-cache: true
+      - name: bazel test (kiln)
+        run: bazel test //...
+      - name: bazel test (abi)
+        working-directory: abi
+        run: bazel test //...
+      - name: bazel test (abi/e2e)
+        working-directory: abi/e2e
+        run: bazel test //...
+      # The BUILD files are made by gazelle; one that is out of date fails here.
+      - name: The BUILD files are current
+        run: |
+          bazel run //:gazelle -- -mode=diff
+          cd abi && bazel run //:gazelle -- -mode=diff

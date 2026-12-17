@@ -1,0 +1,16 @@
+"""A module that depends on tpp_kiln.abi as any other would. The BCR's
+presubmit builds and tests it against each release (see .bcr/abi).
+"""
+
+module(name = "tpp_kiln.abi.e2e")
+
+bazel_dep(name = "tpp_kiln.abi", version = "0.0.0")
+bazel_dep(name = "rules_go", version = "0.66.0")
+bazel_dep(name = "protobuf", version = "37.0")
+
+# The copy of abi/ in this repository. The BCR's presubmit points this at the
+# release instead.
+local_path_override(
+    module_name = "tpp_kiln.abi",
+    path = "..",
+)

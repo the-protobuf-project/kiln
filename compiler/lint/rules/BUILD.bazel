@@ -1,0 +1,21 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "rules",
+    srcs = [
+        "rules.go",
+        "sensitive.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/compiler/lint/rules",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//compiler/aip",
+        "//compiler/diag",
+        "//compiler/fact",
+        "//compiler/ir",
+        "//compiler/lint",
+        "//compiler/lint/patch",
+        "//compiler/source",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+    ],
+)

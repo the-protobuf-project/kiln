@@ -1,0 +1,21 @@
+load("@protobuf//bazel:proto_library.bzl", "proto_library")
+load("@rules_go//go:def.bzl", "go_test")
+
+# A proto that imports the contract as "kiln/plugin/v1/plugin.proto".
+proto_library(
+    name = "e2e_proto",
+    srcs = ["e2e.proto"],
+    deps = ["@tpp_kiln.abi//proto/kiln/plugin/v1:plugin_proto"],
+)
+
+# Go code that uses the generated contract and the helpers.
+go_test(
+    name = "e2e_test",
+    srcs = ["e2e_test.go"],
+    deps = [
+        "@tpp_kiln.abi//go/header",
+        "@tpp_kiln.abi//go/naming",
+        "@tpp_kiln.abi//go/plugin",
+        "@tpp_kiln.abi//go/pluginv1",
+    ],
+)

@@ -1,0 +1,8 @@
+# The tests check that these documents describe every fact and IR field.
+exports_files(
+    [
+        "facts.md",
+        "ir.md",
+    ],
+    visibility = ["//:__subpackages__"],
+)

@@ -1,0 +1,30 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "export",
+    srcs = [
+        "export.go",
+        "value.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/compiler/fact/export",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//compiler/fact",
+        "//compiler/ir",
+        "//compiler/source",
+        "@tpp_kiln.abi//go/factsv1",
+    ],
+)
+
+go_test(
+    name = "export_test",
+    srcs = ["export_test.go"],
+    embed = [":export"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/fact",
+        "//compiler/ir",
+        "//compiler/ir/text",
+        "//compiler/source",
+    ],
+)

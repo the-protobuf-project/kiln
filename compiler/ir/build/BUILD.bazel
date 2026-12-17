@@ -1,0 +1,72 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "build",
+    srcs = [
+        "api.go",
+        "arena.go",
+        "build.go",
+        "count.go",
+        "decl.go",
+        "encode.go",
+        "files.go",
+        "http.go",
+        "options.go",
+        "optspan.go",
+        "pos.go",
+        "spans.go",
+        "syntax.go",
+        "typed.go",
+        "types.go",
+        "wire.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/compiler/ir/build",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/ir",
+        "//compiler/source",
+        "@org_golang_google_protobuf//encoding/protowire",
+        "@org_golang_google_protobuf//proto",
+        "@org_golang_google_protobuf//reflect/protodesc",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@org_golang_google_protobuf//types/descriptorpb",
+    ],
+)
+
+go_test(
+    name = "build_test",
+    srcs = [
+        "bench_test.go",
+        "golden_test.go",
+        "helpers_test.go",
+        "local_test.go",
+        "odd_test.go",
+        "resource_test.go",
+        "span_test.go",
+        "syntax_test.go",
+    ],
+    data = glob(["testdata/**"]),
+    embed = [":build"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/ir",
+        "//compiler/ir/text",
+        "//compiler/source",
+        "@com_github_bufbuild_protocompile//:protocompile",
+        "@com_google_cloud_go_longrunning//autogen/longrunningpb",
+        "@org_golang_google_genproto_googleapis_api//annotations",
+        "@org_golang_google_protobuf//proto",
+        "@org_golang_google_protobuf//reflect/protodesc",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@org_golang_google_protobuf//reflect/protoregistry",
+        "@org_golang_google_protobuf//types/descriptorpb",
+    ],
+)
+
+# For the tests of other packages, which read these files too.
+filegroup(
+    name = "testdata",
+    srcs = glob(["testdata/**"]),
+    visibility = ["//compiler:__subpackages__"],
+)

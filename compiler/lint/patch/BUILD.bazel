@@ -1,0 +1,32 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "patch",
+    srcs = [
+        "option.go",
+        "patch.go",
+        "rename.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/compiler/lint/patch",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/source",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+    ],
+)
+
+go_test(
+    name = "patch_test",
+    srcs = [
+        "patch_test.go",
+        "rename_test.go",
+    ],
+    embed = [":patch"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/source",
+        "@com_github_bufbuild_protocompile//:protocompile",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+    ],
+)

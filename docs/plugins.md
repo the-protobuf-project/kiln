@@ -314,6 +314,11 @@ requires `github.com/the-protobuf-project/kiln/abi/go v0.4.0`. Without that
 tag, `go mod tidy` in a new plugin fails. A change to `abi/go` that is not an
 addition needs a new major version, whose module path ends in `/v2`.
 
+With Bazel, the same release is the module `tpp_kiln.abi` at `0.4.0` in the
+Bazel Central Registry: `bazel_dep(name = "tpp_kiln.abi", version = "0.4.0")`.
+It holds `abi/`, so it has the proto and the Go packages; Bazel builds kiln
+with the copy beside it, through `local_path_override`.
+
 kiln's own `go.mod` points to `./abi/go` with a `replace` directive, so kiln
 is always built with the `abi/go` beside it. The go command refuses
 `go install ...@VERSION` for a module with a `replace` directive, so kiln is

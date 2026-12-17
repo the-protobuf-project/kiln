@@ -1,0 +1,26 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "fix",
+    srcs = [
+        "fix.go",
+        "pick.go",
+        "write.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/compiler/fix",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/source",
+    ],
+)
+
+go_test(
+    name = "fix_test",
+    srcs = ["fix_test.go"],
+    embed = [":fix"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/source",
+    ],
+)

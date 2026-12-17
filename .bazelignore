@@ -1,0 +1,3 @@
+# abi/ is the Bazel module tpp_kiln.abi, which this one depends on (see
+# MODULE.bazel). Its packages are @tpp_kiln.abi//..., not //abi/...
+abi

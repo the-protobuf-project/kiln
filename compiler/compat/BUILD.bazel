@@ -1,0 +1,33 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "compat",
+    srcs = [
+        "accept.go",
+        "compat.go",
+        "message.go",
+        "report.go",
+        "service.go",
+        "syntax.go",
+        "unused.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/compiler/compat",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/ir",
+        "//compiler/source",
+    ],
+)
+
+go_test(
+    name = "compat_test",
+    srcs = ["accept_test.go"],
+    # keep: TestCodes reads the package's Go files for its codes.
+    data = glob(["*.go"]),  # keep
+    embed = [":compat"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/source",
+    ],
+)

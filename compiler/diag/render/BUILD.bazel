@@ -1,0 +1,36 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "render",
+    srcs = [
+        "color.go",
+        "json.go",
+        "plan.go",
+        "render.go",
+        "sarif.go",
+        "snippet.go",
+        "suggest.go",
+        "width.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/compiler/diag/render",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/source",
+    ],
+)
+
+go_test(
+    name = "render_test",
+    srcs = [
+        "format_test.go",
+        "golden_test.go",
+        "render_test.go",
+    ],
+    data = glob(["testdata/**"]),
+    embed = [":render"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/source",
+    ],
+)

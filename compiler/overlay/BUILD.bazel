@@ -1,0 +1,30 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "overlay",
+    srcs = [
+        "overlay.go",
+        "select.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/compiler/overlay",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/fact",
+        "//compiler/ir",
+        "//compiler/source",
+    ],
+)
+
+go_test(
+    name = "overlay_test",
+    srcs = ["overlay_test.go"],
+    embed = [":overlay"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/fact",
+        "//compiler/ir",
+        "//compiler/ir/text",
+        "//compiler/source",
+    ],
+)

@@ -1,0 +1,74 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "driver",
+    srcs = [
+        "accept.go",
+        "against.go",
+        "cache.go",
+        "descset.go",
+        "driver.go",
+        "frontend.go",
+        "lint.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/compiler/driver",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//compiler/aip",
+        "//compiler/compat",
+        "//compiler/config",
+        "//compiler/diag",
+        "//compiler/fact",
+        "//compiler/fix",
+        "//compiler/frontend/descset",
+        "//compiler/frontend/graphql",
+        "//compiler/frontend/openapi",
+        "//compiler/frontend/proto",
+        "//compiler/ir",
+        "//compiler/ir/build",
+        "//compiler/lint",
+        "//compiler/lint/apilinter",
+        "//compiler/lint/rules",
+        "//compiler/overlay",
+        "//compiler/snapshot",
+        "//compiler/source",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+    ],
+)
+
+go_test(
+    name = "driver_test",
+    srcs = [
+        "accept_fix_test.go",
+        "accept_test.go",
+        "against_syntax_test.go",
+        "against_test.go",
+        "against_versions_test.go",
+        "cache_steps_test.go",
+        "cache_test.go",
+        "descset_test.go",
+        "edition_test.go",
+        "fix_test.go",
+        "graphql_test.go",
+        "lint_test.go",
+        "openapi_test.go",
+    ],
+    # keep: the tests compile the test protos of other packages
+    data = glob(["testdata/**"]) + [
+        "//cmd/kiln:testdata",
+        "//compiler/frontend/proto:testdata",
+    ],  # keep
+    embed = [":driver"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/fact",
+        "//compiler/fact/export",
+        "//compiler/fix",
+        "//compiler/ir",
+        "//compiler/ir/text",
+        "//compiler/lint/apilinter",
+        "//compiler/lint/rules",
+        "//compiler/source",
+        "//plugin/protoc",
+    ],
+)
