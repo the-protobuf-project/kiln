@@ -12,6 +12,7 @@
 <p align="center">
   <a href="https://github.com/the-protobuf-project/kiln/releases/latest"><img src="https://img.shields.io/github/v/release/the-protobuf-project/kiln?label=release" alt="Latest release"></a>
   <a href="https://github.com/the-protobuf-project/kiln/actions/workflows/ci.yaml"><img src="https://github.com/the-protobuf-project/kiln/actions/workflows/ci.yaml/badge.svg" alt="CI"></a>
+  <a href="https://crates.io/crates/kiln-abi"><img src="https://img.shields.io/crates/v/kiln-abi" alt="crates.io"></a>
   <a href="https://registry.bazel.build/modules/tpp_kiln.abi"><img src="https://img.shields.io/badge/BCR-tpp__kiln.abi-43a047" alt="Bazel Central Registry"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--or--later-blue" alt="License"></a>
 </p>
@@ -41,7 +42,7 @@ bazel_dep(name = "tpp_kiln.abi", version = "0.1.2")
 
 ```console
 $ go get github.com/the-protobuf-project/kiln/abi/go@v0.1.2
-$ cargo add kiln-abi    # once the crate is on crates.io
+$ cargo add kiln-abi
 ```
 
 ## Stability
