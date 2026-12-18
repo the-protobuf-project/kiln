@@ -8,6 +8,7 @@
 // in fix.go.
 //
 // A problem that no change to the API could fix is dropped: see outOfScope.
+// One rule compares an option that edition 2024 removed: see javaFiles.
 //
 // The linter lets a comment such as "api-linter: core::0131=disabled" switch
 // a rule off. kiln does not: a rule is followed or the API is changed. The
@@ -46,6 +47,7 @@ func Rules() []lint.Rule {
 	}
 	var out []lint.Rule
 	for name, rule := range registry {
+		rule = javaFiles(rule)
 		code := string(name)
 		r := lint.Rule{
 			Code: code, About: about(code), Default: lint.Warn, Lowerable: code == Exempt,

@@ -227,12 +227,20 @@ lint:
 That last rule is the only one that can be allowed, there or by a comment in the
 proto. A comment that disables any other rule has no effect, and kiln says so.
 
-Two problems are never reported, because no change to the protos could fix them:
-`core::0192::has-comments` on the field of a proto2 group, whose comment protoc
-keeps on the group's message (which the rule checks), and
-`core::0191::proto-version` on a file that defines editions features, which
-protoc does not allow to be proto3. An API written in an edition is still
-reported, as AIP-191 asks for proto3.
+Three problems are never reported, because no change to the protos could fix
+them:
+
+- `core::0192::has-comments` on the field of a proto2 group, whose comment
+  protoc keeps on the group's message (which the rule checks);
+- `core::0191::proto-version` on a file that defines editions features, which
+  protoc does not allow to be proto3;
+- `core::0191::file-option-consistency` on `java_multiple_files` when an
+  edition 2024 file has the same value in effect. Edition 2024 removed the
+  option, and its files behave as if it were `true`. kiln compares the value
+  in effect, so a package whose files really differ is still reported, even
+  when the option as written agrees.
+
+An API written in an edition is still reported, as AIP-191 asks for proto3.
 
 For programs, `--error-format=json` prints the linter's own JSON and
 `--error-format=sarif` what code scanning reads, both to stderr.
