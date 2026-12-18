@@ -6,6 +6,7 @@ go_library(
         "apilinter.go",
         "convert.go",
         "fix.go",
+        "javafiles.go",
         "scope.go",
         "suggest.go",
     ],
@@ -19,6 +20,7 @@ go_library(
         "@com_github_googleapis_api_linter_v2//lint",
         "@com_github_googleapis_api_linter_v2//rules",
         "@org_golang_google_protobuf//reflect/protoreflect",
+        "@org_golang_google_protobuf//types/descriptorpb",
     ],
 )
 
