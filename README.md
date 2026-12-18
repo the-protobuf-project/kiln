@@ -236,7 +236,9 @@ them:
   protoc does not allow to be proto3;
 - `core::0191::file-option-consistency` on `java_multiple_files` when an
   edition 2024 file has the same value in effect. Edition 2024 removed the
-  option, and its files behave as if it were `true`.
+  option, and its files behave as if it were `true`. kiln compares the value
+  in effect, so a package whose files really differ is still reported, even
+  when the option as written agrees.
 
 An API written in an edition is still reported, as AIP-191 asks for proto3.
 

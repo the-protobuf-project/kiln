@@ -18,6 +18,7 @@ go_library(
         "//compiler/lint/patch",
         "//compiler/source",
         "@com_github_googleapis_api_linter_v2//lint",
+        "@com_github_googleapis_api_linter_v2//locations",
         "@com_github_googleapis_api_linter_v2//rules",
         "@org_golang_google_protobuf//reflect/protoreflect",
         "@org_golang_google_protobuf//types/descriptorpb",

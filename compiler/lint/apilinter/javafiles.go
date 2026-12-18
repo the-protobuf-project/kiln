@@ -4,22 +4,45 @@
 package apilinter
 
 import (
+	"fmt"
+	"slices"
+	"strings"
+
+	upstream "github.com/googleapis/api-linter/v2/lint"
+	"github.com/googleapis/api-linter/v2/locations"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/types/descriptorpb"
 )
 
-// javaFilesAgree reports whether f and every file of its package that it
-// imports have the same java_multiple_files in effect, which is what
-// core::0191::file-option-consistency asks of them.
-func javaFilesAgree(f protoreflect.FileDescriptor) bool {
-	imports := f.Imports()
-	for i := range imports.Len() {
-		dep := imports.Get(i).FileDescriptor
-		if dep.Package() == f.Package() && javaMultipleFiles(dep) != javaMultipleFiles(f) {
-			return false
-		}
+// consistency is the rule that wants the options of a package's files alike.
+const consistency = "core::0191::file-option-consistency"
+
+// javaFiles returns rule as it is, unless it is consistency. Then it returns
+// the rule with java_multiple_files compared as each file has it in effect,
+// not as written. Edition 2024 removed the option, so the rule reads false
+// where it means true: a package that mixes editions could never pass, and
+// one that disagrees would pass. Everything else is the rule's own, and the
+// linter still decides where it runs.
+func javaFiles(rule upstream.ProtoRule) upstream.ProtoRule {
+	fr, ok := rule.(*upstream.FileRule)
+	if !ok || string(fr.GetName()) != consistency {
+		return rule
 	}
-	return true
+	message := fmt.Sprintf("Option %q should be consistent throughout the package.", "java_multiple_files")
+	w := *fr
+	w.LintFile = func(f protoreflect.FileDescriptor) []upstream.Problem {
+		problems := slices.DeleteFunc(fr.LintFile(f), func(q upstream.Problem) bool { return q.Message == message })
+		imports := f.Imports()
+		for i := range imports.Len() {
+			dep := imports.Get(i).FileDescriptor
+			if dep.Package() == f.Package() && javaMultipleFiles(dep) != javaMultipleFiles(f) {
+				problems = append(problems, upstream.Problem{Message: message, Descriptor: f, Location: locations.FilePackage(f)})
+			}
+		}
+		slices.SortStableFunc(problems, func(a, b upstream.Problem) int { return strings.Compare(a.Message, b.Message) })
+		return problems
+	}
+	return &w
 }
 
 // javaMultipleFiles returns the java_multiple_files that f has in effect.

@@ -17,9 +17,6 @@ import (
 //   - core::0191::proto-version on a file that defines editions features. A
 //     file that extends google.protobuf.FeatureSet cannot be proto3: protoc
 //     refuses it. It holds codegen settings, not an API.
-//   - core::0191::file-option-consistency on java_multiple_files when every
-//     file of the package has the same value in effect. Edition 2024 removed
-//     the option, so the rule reads it as false there, though it means true.
 func outOfScope(q upstream.Problem) bool {
 	switch q.RuleID {
 	case "core::0192::has-comments":
@@ -28,9 +25,6 @@ func outOfScope(q upstream.Problem) bool {
 	case "core::0191::proto-version":
 		f, ok := q.Descriptor.(protoreflect.FileDescriptor)
 		return ok && definesFeatures(f)
-	case "core::0191::file-option-consistency":
-		f, ok := q.Descriptor.(protoreflect.FileDescriptor)
-		return ok && strings.Contains(q.Message, `"java_multiple_files"`) && javaFilesAgree(f)
 	}
 	return false
 }

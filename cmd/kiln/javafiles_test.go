@@ -48,7 +48,7 @@ message Shelf {
 
 // TestJavaMultipleFiles checks that core::0191::file-option-consistency
 // counts an edition 2024 file as java_multiple_files = true, which is what
-// it means there, while the rule still runs on the other options (#34).
+// it means there, both ways, and still checks the other options (#34).
 func TestJavaMultipleFiles(t *testing.T) {
 	const rule = "core::0191::file-option-consistency"
 	for _, c := range []struct {
@@ -56,6 +56,9 @@ func TestJavaMultipleFiles(t *testing.T) {
 		reported   bool
 	}{
 		{"proto3 true and edition 2024 agree", "syntax = \"proto3\";\noption java_multiple_files = true;\n", "edition = \"2024\";\n", false},
+		{"edition 2023 false and edition 2024 disagree", "edition = \"2023\";\noption java_multiple_files = false;\n", "edition = \"2024\";\n", true},
+		{"edition 2023 true and edition 2024 agree", "edition = \"2023\";\noption java_multiple_files = true;\n", "edition = \"2024\";\n", false},
+		{"a disabling comment still has no effect", "// api-linter: core::0191::file-option-consistency=disabled\nedition = \"2023\";\noption java_multiple_files = false;\n", "// api-linter: core::0191::file-option-consistency=disabled\nedition = \"2024\";\n", true},
 		{"edition 2024 still checks the other options", "syntax = \"proto3\";\noption java_multiple_files = true;\noption ruby_package = \"X::V1\";\n", "edition = \"2024\";\n", true},
 		{"proto3 true and proto3 unset disagree", "syntax = \"proto3\";\noption java_multiple_files = true;\n", "syntax = \"proto3\";\n", true},
 	} {
