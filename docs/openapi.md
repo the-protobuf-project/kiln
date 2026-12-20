@@ -15,7 +15,7 @@ A file whose name ends in `.yaml`, `.yml` or `.json` is read as an OpenAPI
 document. A directory still means the protos in it, so a build of protos does
 not change. Protos and documents cannot be compiled in one run.
 
-A Swagger 2.0 document is an error: convert it to OpenAPI 3 first.
+A Swagger 2.0 document is read too; see [Swagger 2.0](#swagger-20).
 
 ## What kiln does not do
 
@@ -174,6 +174,42 @@ When two parts have the same property, its value must fit both; when no value
 can, `openapi::conflict` says so and the later one is kept. A schema that is an
 `allOf` of one part, and says nothing else, stands for that part.
 
+## Swagger 2.0
+
+A document with `"swagger": "2.0"` is read as the OpenAPI 3.0 document it
+would be written as, and then as any other. Its file has the edition `2.0`, and
+the names in its graph are those of the same API converted by hand, so
+`--against` finds no change across such a move. Everything that is said about
+the document points into the 2.0 text, and names its keys.
+
+| Swagger 2.0 | Read as |
+| --- | --- |
+| `definitions` | `components` schemas |
+| `parameters`, `responses` of the document | the same of `components`; one in the body is a request body |
+| `$ref` to `#/definitions`, `#/parameters`, `#/responses` | the same `$ref` to where they now are, also in another file |
+| A parameter `in: body` | The request body, with the media types of `consumes` |
+| Parameters `in: formData` | The request body: an object with a property for each, multipart when one is a file, else urlencoded |
+| `type: file` | A string with the format `binary` |
+| A parameter of a path, query or header | A parameter with its keys under `schema` |
+| `collectionFormat` | `style` and `explode`; `tsv` has none and is dropped |
+| `consumes`, `produces` of the document and of an operation | The media types of the bodies; without them, `application/json` |
+| A `schema` of a response | Its content, in the media types of `produces` |
+| `host`, `basePath`, `schemes` | The servers of the file, one for each scheme in order, so `https://HOST/BASEPATH`. With a host and no scheme it is `https`; with no host, only the base path is the server |
+| `securityDefinitions` | `components` security schemes: `basic` is `http` with the scheme `basic`; the `flow` of `oauth2` is one of `flows`, with its URLs and scopes (`application` is `clientCredentials`, `accessCode` is `authorizationCode`) |
+| A `discriminator` that is a name | A discriminator with that `propertyName` |
+| `x-` keys and the others that 3.0 has too | As they are |
+
+A file that a 2.0 document refers to, and that is no document, is read the same
+way when it has only `definitions`, `parameters` and `responses` at its top. A
+`$ref` to something that is not there is reported with the 2.0 pointer, such as
+`/definitions/Pet`, when it is in the same file. The schemes of one operation
+are dropped.
+
+The graph of a 2.0 document has the same members as that of the 3.0 document
+it is read as: `servers`, `security_schemes`, `security` of the methods,
+`location` of the fields, `format`, `source_extensions` and `info`. Only the
+edition and the spans differ.
+
 ## Numbers
 
 OpenAPI has no field numbers, and the graph needs them. The order in the
@@ -212,7 +248,7 @@ places it is in, so nothing is lost in silence.
 | `openapi::input` | error | A file that cannot be read |
 | `openapi::syntax` | error | A file that is no YAML or JSON |
 | `openapi::duplicate-key` | error | An object with a key twice |
-| `openapi::version` | error | Swagger 2.0, another version, or no OpenAPI document |
+| `openapi::version` | error | A version other than Swagger 2.0, OpenAPI 3.0 and 3.1, or no OpenAPI document |
 | `openapi::invalid` | error | A part that is not what OpenAPI asks for |
 | `openapi::unresolved-ref` | error | A `$ref` to something that is not there |
 | `openapi::remote-ref` | error | A `$ref` to a URL |

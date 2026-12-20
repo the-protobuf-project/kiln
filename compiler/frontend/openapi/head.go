@@ -12,17 +12,21 @@ import (
 // document takes that from the one that refers to it. It returns false, after
 // an error, when d cannot be used.
 func (c *compiler) head(d, from *doc) bool {
-	if old, ok := d.root.find("swagger"); ok {
-		c.rep.Errorf(CodeVersion, old.span, "this is Swagger %s, and kiln reads OpenAPI 3.0 and 3.1: convert the document first", old.val.text)
-		return false
-	}
 	version, ok := d.root.find("openapi")
+	if old, swagger := d.root.find("swagger"); swagger {
+		if version, ok = c.swagger(d, old); !ok { // it sets the edition
+			return false
+		}
+	}
 	if !ok {
 		if from == nil {
 			c.rep.Errorf(CodeVersion, d.root.span, "this is not an OpenAPI document: it has no key openapi that says which version it is")
 			return false
 		}
 		d.edition, d.pkg, d.scope = from.edition, from.pkg, from.scope
+		if d.edition == "2.0" {
+			c.swaggerPart(d)
+		}
 		return true
 	}
 	d.whole = true
@@ -30,7 +34,7 @@ func (c *compiler) head(d, from *doc) bool {
 		d.asked = false // an API of its own
 	}
 	for _, known := range []string{"3.0", "3.1"} {
-		if v := version.val.text; v == known || strings.HasPrefix(v, known+".") {
+		if v := version.val.text; d.edition == "" && (v == known || strings.HasPrefix(v, known+".")) {
 			d.edition = known
 		}
 	}
