@@ -7,7 +7,7 @@ Depend on it with bazel_dep(name = "tpp_kiln.abi", version = "X.Y.Z").
 module(
     name = "tpp_kiln.abi",
     # Stamped from the release tag by scripts/set-version.sh.
-    version = "0.2.1",
+    version = "0.3.0",
 )
 
 bazel_dep(name = "rules_go", version = "0.66.0")
