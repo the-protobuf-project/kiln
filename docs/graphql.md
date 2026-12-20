@@ -22,6 +22,9 @@ error.
 
 ## What kiln does not do
 
+kiln never fetches anything. For a GraphQL endpoint, save its schema as SDL to
+a file and pass that; a URL as an input is an error (`kiln::input::remote`).
+
 Google's lint rules and `protoc` plugins read protobuf descriptors, which a
 schema does not have. Their rules do not run on it, and `--emit=descriptors`,
 `--emit=NAME=DIR` and `--fix` are errors. kiln's own lint rules, which read the

@@ -26,6 +26,9 @@ const (
 // warning. The error is nil, ErrFailed when the old version does not compile,
 // or says why there is no such version.
 func Against(ctx context.Context, opts Options, res *Result, rev string, out diag.Sink) error {
+	if reportRemote([]string{rev}, out) {
+		return ErrFailed
+	}
 	old, err := loadOld(ctx, opts, res, rev)
 	if err != nil {
 		return err
