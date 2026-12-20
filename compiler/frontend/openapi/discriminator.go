@@ -34,6 +34,7 @@ func (c *compiler) discriminator(u union, branches []branch) *tag {
 	if u.tag == nil || property == "" {
 		return nil
 	}
+	c.take(u.tag)
 	out := &tag{property: property}
 	mapping := u.tag.get("mapping").members()
 	used := make([]bool, len(mapping))

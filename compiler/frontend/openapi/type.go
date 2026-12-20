@@ -154,6 +154,7 @@ func (c *compiler) typeOf(n *node, at place) typ {
 // in a map, and in a oneof. A list or a map then gets a message around it. So
 // does a list that is being worked out, which is one that holds itself.
 func (c *compiler) single(n *node, at place) typ {
+	c.site(n)
 	last := c.end(n)
 	if last == nil {
 		return wellKnown(anyValue)

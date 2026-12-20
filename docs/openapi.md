@@ -203,7 +203,7 @@ warns is decided by the old version, as for protos: in `1.0.0-beta` it does.
 
 The graph has no place for some of what a document says, such as `examples`,
 responses that are errors or switch protocols, headers of responses, `x-`
-extensions of objects that make no node. A `format`, `nullable` or `null` of a schema that is no property and no parameter, such as the value of a map, has no place either, and an entry of a `discriminator` mapping that names no branch. Each is reported once
+extensions of objects that make no node. A `format`, `nullable` or `null` of a schema that is no property and no parameter, such as the value of a map, has no place either, and an entry of a `discriminator` mapping that names no branch. This holds for each use: a `format` that a field has in one place and a map value, a nested list item or a union of several branches has not, is reported. So is a `discriminator` that no `oneof` has. Each is reported once
 as `openapi::dropped`, with the number of
 places it is in, so nothing is lost in silence.
 

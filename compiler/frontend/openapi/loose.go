@@ -20,10 +20,43 @@ func (c *compiler) hold(n *node, what string) {
 // take says that a field of the graph has what the node n says.
 func (c *compiler) take(n *node) { c.claimed[n] = true }
 
+// site says that the schema n stands where only one value fits, such as the
+// value of a map, and no field describes it. What it holds is lost there, also
+// when a field has the same schema.
+func (c *compiler) site(n *node) { c.sites = append(c.sites, n) }
+
+// lost marks what the sites hold that no field has: a format, unless the field
+// of a list has it for its items, and every null.
+func (c *compiler) lost() {
+	for _, n := range c.sites {
+		last := c.end(n)
+		if last == nil {
+			continue
+		}
+		v := c.viewOf(last)
+		if f := c.formatIn(v, 0); f != nil && !c.placed[n] {
+			c.loud[f] = true
+		}
+		for _, null := range v.nulls {
+			c.loud[null] = true
+		}
+	}
+}
+
+// bare holds the format of each branch b of a union that is all of one type
+// and so has no field for a branch.
+func (c *compiler) bare(b *node) {
+	c.site(b)
+	if f := c.formatOf(b, 0); f != nil && formats[f.text] == 0 && f.text != "date-time" {
+		c.hold(f, "the format "+f.text)
+	}
+}
+
 // unclaimed reports what was held and no field took.
 func (c *compiler) unclaimed() {
+	c.lost()
 	for _, n := range c.heldOrder {
-		if !c.claimed[n] {
+		if !c.claimed[n] || c.loud[n] {
 			c.rep.Drop(n.span, c.held[n])
 		}
 	}
@@ -49,6 +82,7 @@ func (c *compiler) written(f *field, chain []*node, v *view) {
 	format := c.formatIn(v, 0)
 	if f.card == ir.Repeated && v.items != nil {
 		format = c.formatOf(v.items, 0)
+		c.placed[v.items] = true
 	}
 	if format != nil {
 		f.format = format.text

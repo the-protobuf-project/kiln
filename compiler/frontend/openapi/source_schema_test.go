@@ -1,6 +1,9 @@
 package openapi
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // TestFormatNullable is the repro of issue 51: a field keeps its format as
 // written and says that it may be null, and the notes are gone.
@@ -165,5 +168,33 @@ paths:
 	want := `{"contact":{"email":"help@example.com","name":"Help","url":"https://example.com"},"description":"About the store.","license":{"identifier":"Apache-2.0","name":"Apache 2.0","url":"https://example.com/license"},"summary":"A store.","terms_of_service":"https://example.com/terms","title":"Pet Store","version":"1.4.2"}`
 	if got := js(nodes["api.yaml"]["info"]); got != want {
 		t.Errorf("info = %s", got)
+	}
+}
+
+// TestLostFormat is a format that a map value, a nested list item and a union
+// have no place for: it keeps its note, though a field has the same schema.
+func TestLostFormat(t *testing.T) {
+	const head, held = "openapi: 3.1.0\ninfo: {title: Repro, version: '1.0.0'}\npaths: {}\ncomponents:\n  schemas:\n    Email: {type: string, format: email}\n", "    Thing: {type: object, properties: {mail: {$ref: '#/components/schemas/Email'}, mails: {type: array, items: {$ref: '#/components/schemas/Email'}}}}\n"
+	const e = "{$ref: '#/components/schemas/Email'}"
+	for name, lost := range map[string]string{"map": "{type: object, additionalProperties: " + e + "}", "grid": "{type: array, items: {type: array, items: " + e + "}}", "one": "{oneOf: [" + e + ", {type: string, format: uri}]}"} {
+		_, diags, _ := compileText(t, "api.yaml", head+held+"    Other: {type: object, properties: {x: "+lost+"}}\n")
+		if got := notes(diags); strings.Count(got, "the format email") != 1 {
+			t.Errorf("%s: notes:\n%s", name, got)
+		}
+	}
+	_, diags, _ := compileText(t, "api.yaml", head+held)
+	noNote(t, diags, "the format")
+}
+
+// TestLostDiscriminator is a message with two unions, one of which cannot be
+// told apart: the discriminator of the other is kept or reported.
+func TestLostDiscriminator(t *testing.T) {
+	const doc = "openapi: 3.1.0\ninfo: {title: Repro, version: '1.0.0'}\npaths: {}\ncomponents:\n  schemas:\n" +
+		"    Box: {type: object, properties: {id: {type: string}}, oneOf: [{$ref: '#/components/schemas/Cat'}, {$ref: '#/components/schemas/Dog'}], discriminator: {propertyName: kind}, allOf: [{anyOf: [{type: object, properties: {a: {type: string}}}, {type: object, properties: {a: {type: string}, b: {type: string}}}]}]}\n" +
+		"    Cat: {type: object, required: [kind], properties: {kind: {type: string}}}\n    Dog: {type: object, required: [kind], properties: {kind: {type: string}, bark: {type: boolean}}}\n"
+	res, diags, _ := compileText(t, "api.yaml", doc)
+	r, _ := res.Module.Lookup("repro.v1.Box")
+	if got, o := notes(diags), res.Module.Messages[r.Index].Oneofs; (len(o) == 0 || o[0].Discriminator == nil) && strings.Count(got, "a discriminator, which") != 1 {
+		t.Errorf("a discriminator is lost in silence:\n%s", got)
 	}
 }

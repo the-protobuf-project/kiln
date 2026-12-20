@@ -126,7 +126,9 @@ func (c *compiler) keyword(v *view, n *node, m member, owner *node) {
 		v.format = m.val
 	case "oneOf", "anyOf":
 		if c.expect(m.val, m.key, list) {
-			v.unions = append(v.unions, union{m, n.get("discriminator")})
+			tag := n.get("discriminator")
+			c.hold(tag, "a discriminator, which is a property of every branch")
+			v.unions = append(v.unions, union{m, tag})
 		}
 	case "prefixItems":
 		c.rep.Unsupported(m.at, "a list of any values", "a list whose elements each have a schema of their own")

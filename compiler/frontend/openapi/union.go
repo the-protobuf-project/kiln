@@ -76,6 +76,7 @@ func (c *compiler) alone(n *node, u union, at place) (typ, bool) {
 	var values []*node
 	closed := true
 	for _, b := range list {
+		c.bare(b)
 		all |= c.kindsOf(b)
 		v := c.viewOf(b)
 		if v.enum == nil || len(v.unions) > 0 {
