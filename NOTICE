@@ -3,3 +3,7 @@ Copyright © 2026 Srikanth K.
 
 kiln is free software, licensed under the GNU Affero General Public License,
 version 3 or later. See LICENSE.
+
+kiln links in the descriptor of buf/validate/validate.proto from protovalidate,
+Copyright 2023-2026 Buf Technologies, Inc., licensed under the Apache License,
+version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).

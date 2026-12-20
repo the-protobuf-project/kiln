@@ -560,6 +560,11 @@
       ],
       "required_mod_files_v1": [
         {
+          "importpath": "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go",
+          "sha256": "cd04279292dccb893e9d4bbdab10a88b723f3a034db81e3c425e35d7da7e7d9c",
+          "version": "v1.36.12-20260709200747-435963d16310.1"
+        },
+        {
           "importpath": "cloud.google.com/go/longrunning",
           "sha256": "d28002d4809b1ff7899be6390b91cacd0ead7293f4c63f02cd4cfa5ef24fbe3c",
           "version": "v1.5.0"
@@ -618,11 +623,6 @@
           "importpath": "buf.build/gen/go/bufbuild/protodescriptor/protocolbuffers/go",
           "sha256": "87215ec7a8aa4fb7be1d949c394cba9d79144f1f702803780aa66b0587e7557d",
           "version": "v1.36.12-20250109164928-1da0de137947.1"
-        },
-        {
-          "importpath": "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go",
-          "sha256": "cd04279292dccb893e9d4bbdab10a88b723f3a034db81e3c425e35d7da7e7d9c",
-          "version": "v1.36.12-20260709200747-435963d16310.1"
         },
         {
           "importpath": "github.com/bmatcuk/doublestar/v4",
