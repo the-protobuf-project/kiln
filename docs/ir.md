@@ -33,6 +33,15 @@ interface Node {
   options?: Option[]; // the options that have no member of their own
   span?: Span; // the whole declaration
   name_span?: Span; // only its name
+  source_name?: string; // the name as written in the source, only when it differs from the last part of name
+  source_extensions?: SourceExtension[]; // the "x-" keys of the OpenAPI object it came from, in the order written
+}
+
+/** One "x-" key of an OpenAPI object. */
+interface SourceExtension {
+  name: string; // the key as written, such as "x-immutable"
+  value: any; // its value as JSON, unchanged
+  span?: Span;
 }
 
 interface Option {
@@ -64,6 +73,75 @@ interface File extends Node {
   services?: Service[];
   extensions?: Field[];
   resources?: Resource[]; // only those of google.api.resource_definition
+  info?: Info; // OpenAPI: the info object, as written
+  servers?: Server[]; // OpenAPI: all the servers, in order
+  security_schemes?: SecurityScheme[]; // OpenAPI
+  scalars?: Scalar[]; // GraphQL: the custom scalars
+}
+
+interface Info {
+  title?: string;
+  version?: string;
+  summary?: string;
+  description?: string;
+  terms_of_service?: string;
+  contact?: Contact;
+  license?: License;
+}
+
+interface Contact {
+  name?: string;
+  url?: string;
+  email?: string;
+}
+
+interface License {
+  name?: string;
+  identifier?: string;
+  url?: string;
+}
+
+interface Server {
+  url: string;
+  description?: string;
+  variables?: ServerVariable[];
+}
+
+interface ServerVariable {
+  name: string;
+  default?: string;
+  enum?: string[];
+  description?: string;
+}
+
+interface SecurityScheme {
+  name: string;
+  type: string; // "apiKey", "http", "oauth2", "openIdConnect" or "mutualTLS"
+  description?: string;
+  location?: string; // the "in" of OpenAPI: where an API key is sent
+  parameter_name?: string; // the "name" of OpenAPI: the header, query or cookie of an API key
+  scheme?: string; // such as "bearer"
+  bearer_format?: string;
+  open_id_connect_url?: string;
+  flows?: OAuthFlow[];
+}
+
+interface OAuthFlow {
+  flow: string; // the key as written, such as "clientCredentials"
+  authorization_url?: string;
+  token_url?: string;
+  refresh_url?: string;
+  scopes?: Scope[];
+}
+
+interface Scope {
+  name: string;
+  description?: string;
+}
+
+/** A custom scalar of GraphQL. Its name is the full name. */
+interface Scalar extends Node {
+  specified_by?: string; // the URL of its @specifiedBy directive
 }
 
 interface FileImport {
@@ -83,11 +161,26 @@ interface Message extends Node {
   extendable?: Numbers[]; // the field numbers left for extensions
   reserved?: Numbers[];
   reserved_names?: string[];
+  synthetic?: boolean; // kiln made it for a request or a response: it is not in the source
+  source_kind?: string; // GraphQL: "object", "interface", "input" or "union"
+  implements?: string[]; // GraphQL: the names of the interfaces it implements
 }
 
 interface Oneof {
   name: string;
   synthetic?: boolean; // made by the compiler for an optional field of proto3
+  discriminator?: Discriminator; // OpenAPI
+}
+
+/** Tells which member of a oneof a value is. */
+interface Discriminator {
+  property: string; // the property that tells
+  mapping?: DiscriminatorMapping[];
+}
+
+interface DiscriminatorMapping {
+  value: string; // a value of the property
+  field: string; // the name of the field of the oneof that it selects
 }
 
 /** From first to last, both included. */
@@ -111,6 +204,11 @@ interface Field extends Node {
   required?: boolean; // "required" of proto2, not field_behavior
   expanded?: boolean; // a list of numbers that is not packed
   delimited?: boolean; // a group
+  location?: string; // OpenAPI: where a parameter is, "path", "query", "header", "cookie" or "querystring"
+  format?: string; // OpenAPI: the "format" as written, also when kiln maps it to a type
+  nullable?: boolean; // OpenAPI: null is allowed
+  scalar_name?: string; // GraphQL: the name of the custom scalar it is declared with
+  arguments?: Field[]; // GraphQL: the arguments of a field below the root; see below
 }
 
 /** The field holds the name of a resource. One of the two is set. */
@@ -146,6 +244,21 @@ interface Method extends Node {
   http?: HttpRule[]; // google.api.http, then its additional bindings
   signatures?: string[][]; // google.api.method_signature, as lists of fields
   long_running?: LongRunning; // google.longrunning.operation_info
+  source_path?: string; // OpenAPI: the path as written under "paths"
+  tags?: string[]; // OpenAPI: all the tags of the operation, as written
+  summary?: string; // OpenAPI: as written
+  description?: string; // OpenAPI: as written
+  security?: SecurityRequirement[]; // OpenAPI: the alternatives in effect; see below
+}
+
+/** All its schemes are needed together. One with no schemes means no authentication. */
+interface SecurityRequirement {
+  schemes?: SchemeUse[];
+}
+
+interface SchemeUse {
+  name: string; // the name of a scheme in security_schemes
+  scopes?: string[];
 }
 
 interface HttpRule {
@@ -176,6 +289,26 @@ can come before one it imports, when the two refer to each other.
 A `map` is one field, and the entry message that protobuf makes for it is not
 listed. A name can be that of a declaration in an imported file, which is in
 `files` only with `--deps`.
+
+## What the source says
+
+A proto cannot say some of what an OpenAPI document or a GraphQL schema does.
+These members are only there for such an input: a proto input never has any of
+them, so its JSON is the same as before. They are in this JSON only, not in the
+text form of `--emit=ir`.
+
+- `source_name` is the name as written, such as an `operationId`, a tag, a
+  schema or a property. It is set only when it differs from the last part of
+  `name`. A message that kiln made has none.
+- `source_extensions` keeps the `x-` keys of the OpenAPI object a node came
+  from, in the order written. `value` is the JSON of the key, unchanged.
+- `info`, `servers` and `security_schemes` of a file are those of the OpenAPI
+  document. `location` is the `in` and `parameter_name` the `name` of
+  OpenAPI; `flow` is the key as written.
+- `security` of a method is the alternatives in effect: its own, else those of
+  the document. An alternative with no schemes stays in the list, as `{}`.
+- `arguments` of a GraphQL field are fields too, but they are not among the
+  fields of a message: they are written only here.
 
 ## Options
 

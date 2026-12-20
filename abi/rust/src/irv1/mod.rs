@@ -18,11 +18,16 @@
 //! written in the declaration's own JSON object.
 
 mod decl;
+mod raw;
+mod security;
 mod service;
+mod source;
 
 pub use decl::*;
+pub use security::*;
 use serde::{Deserialize, Serialize};
 pub use service::*;
+pub use source::*;
 
 /// The name of the format.
 pub const VERSION: &str = "kiln.ir.v1";
@@ -65,6 +70,12 @@ pub struct Node {
     /// Only its name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name_span: Option<Span>,
+    /// The name as written in the source, set only when it differs from the last part of the name.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub source_name: String,
+    /// The "x-" keys of the OpenAPI object the node came from, in the order written.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub source_extensions: Vec<SourceExtension>,
 }
 
 /// One option, as protobuf encodes its value. (`Option` in Go.)
@@ -137,6 +148,18 @@ pub struct File {
     /// The resources of `google.api.resource_definition`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub resources: Vec<Resource>,
+    /// The OpenAPI info object.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub info: Option<Info>,
+    /// All the servers of an OpenAPI document, in order.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub servers: Vec<Server>,
+    /// The security schemes of an OpenAPI document.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub security_schemes: Vec<SecurityScheme>,
+    /// The custom scalars of a GraphQL schema.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub scalars: Vec<Scalar>,
 }
 
 /// One import of a file.

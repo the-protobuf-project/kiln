@@ -18,6 +18,10 @@ func (w writer) node(n *ir.Node) irv1.Node {
 		}
 		out.Options = append(out.Options, irv1.Option{Name: o.Name, Number: o.Number, Value: value, Span: spanOf(o.Span)})
 	}
+	out.SourceName = n.SourceName
+	for _, x := range n.SourceExtensions {
+		out.SourceExtensions = append(out.SourceExtensions, irv1.SourceExtension{Name: x.Name, Value: x.Value, Span: spanOf(x.Span)})
+	}
 	return out
 }
 
@@ -40,12 +44,13 @@ func (w writer) message(i uint32) irv1.Message {
 		Enums:      each(m.Enums, w.enum),
 		Extensions: each(m.Extensions, w.extension),
 		Extendable: ranges(m.Extendable), Reserved: ranges(m.Reserved.Numbers), ReservedNames: m.Reserved.Names,
+		Synthetic: m.Synthetic, SourceKind: m.SourceKind, Implements: m.Implements,
 	}
 	if !m.Resource.IsZero() {
 		out.Resource = w.resource(m.Resource.Index)
 	}
 	for _, o := range m.Oneofs {
-		out.Oneofs = append(out.Oneofs, irv1.Oneof(o))
+		out.Oneofs = append(out.Oneofs, irv1.Oneof{Name: o.Name, Synthetic: o.Synthetic, Discriminator: discriminator(o.Discriminator)})
 	}
 	return out
 }
@@ -65,6 +70,10 @@ func (w writer) field(f *ir.Field, oneofs []ir.Oneof) irv1.Field {
 		Type: f.Type.Scalar.String(), TypeName: w.name(f.Type.Ref), Cardinality: f.Card.String(),
 		Behavior: f.Behavior.Names(),
 		Required: f.Required, Expanded: f.Expanded, Delimited: f.Delimited,
+		Location: f.Location, Format: f.Format, Nullable: f.Nullable, ScalarName: f.ScalarName,
+	}
+	for i := range f.Arguments {
+		out.Arguments = append(out.Arguments, w.field(&f.Arguments[i], nil))
 	}
 	if f.Card == ir.Map {
 		out.MapKey = f.MapKey.String()
@@ -114,6 +123,7 @@ func (w writer) method(i uint32) irv1.Method {
 	out := irv1.Method{
 		Node: w.node(&m.Node), Input: w.name(m.Input), Output: w.name(m.Output),
 		ClientStreaming: m.ClientStreaming, ServerStreaming: m.ServerStreaming, Signatures: signatures(m.Signatures),
+		SourcePath: m.SourcePath, Tags: m.Tags, Summary: m.Summary, Description: m.Description, Security: security(m.Security),
 	}
 	for _, h := range m.HTTP {
 		out.HTTP = append(out.HTTP, irv1.HTTPRule(h))

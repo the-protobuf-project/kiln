@@ -3,7 +3,7 @@
 
 //! The declarations of `kiln.ir.v1` inside a file.
 
-use super::{Node, Resource, is_false};
+use super::{Discriminator, Node, Resource, is_false};
 use serde::{Deserialize, Serialize};
 
 /// A message and what is declared in it.
@@ -42,6 +42,15 @@ pub struct Message {
     /// Its reserved names.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub reserved_names: Vec<String>,
+    /// Set for a message that kiln made for a request or a response: it is not in the source.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub synthetic: bool,
+    /// The kind of a GraphQL type: "object", "interface", "input" or "union".
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub source_kind: String,
+    /// The full names of the interfaces a GraphQL type implements.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub implements: Vec<String>,
 }
 
 /// A oneof of a message.
@@ -52,6 +61,9 @@ pub struct Oneof {
     /// Set for the oneof that a proto3 optional field makes.
     #[serde(default, skip_serializing_if = "is_false")]
     pub synthetic: bool,
+    /// Set for a oneof of OpenAPI that has one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub discriminator: Option<Discriminator>,
 }
 
 /// A range of field or value numbers, both ends included.
@@ -109,6 +121,21 @@ pub struct Field {
     /// Set for a group.
     #[serde(default, skip_serializing_if = "is_false")]
     pub delimited: bool,
+    /// Where an OpenAPI parameter is: "path", "query", "header", "cookie" or "querystring".
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub location: String,
+    /// The OpenAPI "format" as written, also when kiln maps it to a type.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub format: String,
+    /// Set when OpenAPI allows null for it.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub nullable: bool,
+    /// The full name of the GraphQL custom scalar it is declared with.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub scalar_name: String,
+    /// The arguments of a GraphQL field below the root.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub arguments: Vec<Field>,
 }
 
 /// The `google.api.resource_reference` of a field.

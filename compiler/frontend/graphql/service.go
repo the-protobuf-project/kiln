@@ -11,6 +11,7 @@ import (
 // service is the root type of one kind of operation.
 type service struct {
 	name     string
+	root     string // the name of the root type as written
 	at, span source.Span
 	comment  string
 	methods  []*method
@@ -20,6 +21,7 @@ type service struct {
 // method is one field of a root type.
 type method struct {
 	name     string
+	field    string // the root field as written
 	at, span source.Span
 	comment  string
 	options  []ir.Option
@@ -42,7 +44,7 @@ func (c *compiler) makeServices() {
 		if t == nil || t.op != op {
 			continue
 		}
-		s := &service{name: lower.Camel(t.name), at: t.def.name.span, span: t.def.span, comment: c.comment(t.def.desc, nil, nil)}
+		s := &service{root: t.name, name: lower.Camel(t.name), at: t.def.name.span, span: t.def.span, comment: c.comment(t.def.desc, nil, nil)}
 		if !strings.HasSuffix(s.name, "Service") {
 			s.name += "Service"
 		}
@@ -57,7 +59,7 @@ func (c *compiler) makeServices() {
 // a field for each argument. It returns the message that f holds, or else a
 // message whose one field holds what f does: a list, a scalar or an enum.
 func (c *compiler) method(op string, f *field) *method {
-	m := &method{name: lower.Camel(f.name.text), at: f.name.span, span: f.span, stream: op == "subscription",
+	m := &method{field: f.name.text, name: lower.Camel(f.name.text), at: f.name.span, span: f.span, stream: op == "subscription",
 		comment: c.comment(f.desc, f.directives, f.typ)}
 	if u := find(f.directives, "deprecated"); u != nil {
 		m.options = append(m.options, ir.Option{Name: "deprecated", Number: 33, Raw: []byte{1}, Span: u.span})

@@ -19,6 +19,12 @@ type Node struct {
 	// Options holds every option that has no typed field at level 1, in
 	// the order written.
 	Options []Option
+	// SourceName is the name as written in the source, set only when it
+	// differs from Short. Messages that kiln made have none.
+	SourceName string
+	// SourceExtensions are the "x-" keys of the OpenAPI object the node came
+	// from, in the order written.
+	SourceExtensions []SourceExtension
 }
 
 // Option is one option as written.

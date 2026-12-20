@@ -17,6 +17,15 @@ type Message struct {
 	Extendable    []Numbers `json:"extendable,omitempty"`
 	Reserved      []Numbers `json:"reserved,omitempty"`
 	ReservedNames []string  `json:"reserved_names,omitempty"`
+	// Synthetic is set for a message that kiln made for a request or a
+	// response: it is not in the source.
+	Synthetic bool `json:"synthetic,omitempty"`
+	// SourceKind is the kind of a GraphQL type: "object", "interface",
+	// "input" or "union".
+	SourceKind string `json:"source_kind,omitempty"`
+	// Implements are the full names of the interfaces a GraphQL type
+	// implements.
+	Implements []string `json:"implements,omitempty"`
 }
 
 // Oneof is a oneof of a message. Synthetic is set for the one that a proto3
@@ -24,6 +33,8 @@ type Message struct {
 type Oneof struct {
 	Name      string `json:"name"`
 	Synthetic bool   `json:"synthetic,omitempty"`
+	// Discriminator is set for a oneof of OpenAPI that has one.
+	Discriminator *Discriminator `json:"discriminator,omitempty"`
 }
 
 // Numbers is a range of field or value numbers, both ends included.
@@ -54,6 +65,19 @@ type Field struct {
 	Required  bool       `json:"required,omitempty"`
 	Expanded  bool       `json:"expanded,omitempty"`
 	Delimited bool       `json:"delimited,omitempty"`
+	// Location is where an OpenAPI parameter is: "path", "query", "header",
+	// "cookie" or "querystring".
+	Location string `json:"location,omitempty"`
+	// Format is the OpenAPI "format" as written, also when kiln maps it to a
+	// type.
+	Format string `json:"format,omitempty"`
+	// Nullable is set when OpenAPI allows null for it.
+	Nullable bool `json:"nullable,omitempty"`
+	// ScalarName is the full name of the GraphQL custom scalar it is
+	// declared with.
+	ScalarName string `json:"scalar_name,omitempty"`
+	// Arguments are the arguments of a GraphQL field below the root.
+	Arguments []Field `json:"arguments,omitempty"`
 }
 
 // Reference is the google.api.resource_reference of a field.
@@ -98,6 +122,16 @@ type Method struct {
 	HTTP            []HTTPRule   `json:"http,omitempty"`
 	Signatures      [][]string   `json:"signatures,omitempty"`
 	LongRunning     *LongRunning `json:"long_running,omitempty"`
+	// SourcePath is the path as written under "paths" in OpenAPI.
+	SourcePath string `json:"source_path,omitempty"`
+	// Tags are all the tags of the operation, as written.
+	Tags []string `json:"tags,omitempty"`
+	// Summary and Description are as written.
+	Summary     string `json:"summary,omitempty"`
+	Description string `json:"description,omitempty"`
+	// Security are the alternatives in effect: the operation's own, else the
+	// document's.
+	Security []SecurityRequirement `json:"security,omitempty"`
 }
 
 // HTTPRule is one HTTP binding of a method, from google.api.http.
