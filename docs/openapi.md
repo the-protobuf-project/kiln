@@ -35,6 +35,7 @@ to the document and refer to that. A URL as an input is an error too
 | A document | A file. Its name is its path from the directory of the inputs, or from the first `-I` it is in |
 | `info.title` and `info.version` | The package; see below |
 | `info.description` | The comment of the file |
+| `info`, all of it | `info` of the file, as written: title, version, summary, description, termsOfService, contact and license |
 | A schema of `components` that is an object | A message of the same name, in UpperCamelCase |
 | An object written inline | A message nested in the one around it, named after its property |
 | `enum` or `const` of strings | A closed enum. A value is `ENUM_VALUE`, and what it is in JSON is kept |
@@ -48,12 +49,15 @@ to the document and refer to that. A URL as an input is an error too
 | `default` | The default of the field |
 | `minLength`, `maximum`, `minItems` and the like | The option `buf.validate.field`, which is where the fact `aip.bounds` looks |
 | `format: password` | The option `debug_redact` |
+| `format` of a property or a parameter, also one that kiln maps to a type | `format` of the field, as written. For a list it is the format of its items |
+| `nullable: true`, or `null` among the types or as a branch | `nullable` of the field |
+| `discriminator` of a `oneOf` or `anyOf` that becomes a `oneof` | `discriminator` of the oneof: the property, and for each branch the value that selects it (the key of the mapping, else the name of its schema) and its field |
 | `description`, or else `title` | The comment |
 | The first tag of an operation | A service: `pets` becomes `PetsService`. Without a tag it is `DefaultService` |
 | Every tag of an operation | `tags` of the method, as written |
 | A tag in `tags` | The comment of its service |
 | An operation | A method, named after its `operationId`, or else after its verb and path: `GET /users/{id}` is `GetUsersById` |
-| Its `summary` and `description` | The comment of the method |
+| Its `summary` and `description` | The comment of the method, and `summary` and `description` of the method, as written |
 | Path, query, header and cookie parameters | Fields of the method's request message, `ListPetsRequest`; `location` of the field says which |
 | The request body | The field `body` of the request, and `body: "body"` of the HTTP rule |
 | The verb and the path | The HTTP rule. The path of the first server comes first, with its variables at their defaults, and a variable of the path is called as its field |
@@ -159,7 +163,7 @@ stands where the message does.
 
 A value shows which branch it is when the branches have other types of JSON, or
 there is a `discriminator`, or a property that one demands has fixed values that
-the other does not allow. In a `oneOf`, where only one branch may fit, it is
+the other does not allow. A `discriminator` is kept; see above. In a `oneOf`, where only one branch may fit, it is
 also enough that one demands a property that the other does not have. When two
 branches cannot be told apart, `openapi::unsupported` says so and the graph
 has `google.protobuf.Value`, or only the properties beside the union.
@@ -200,7 +204,7 @@ warns is decided by the old version, as for protos: in `1.0.0-beta` it does.
 
 The graph has no place for some of what a document says, such as `examples`,
 responses that are errors or switch protocols, headers of responses, `x-`
-extensions of objects that make no node, and `nullable`. Each is reported once
+extensions of objects that make no node. A `format`, `nullable` or `null` of a schema that is no property and no parameter, such as the value of a map, has no place either, and an entry of a `discriminator` mapping that names no branch. This holds for each use: a `format` that a field has in one place and a map value, a nested list item or a union of several branches has not, is reported. So is a `discriminator` that no `oneof` has. Each is reported once
 as `openapi::dropped`, with the number of
 places it is in, so nothing is lost in silence.
 

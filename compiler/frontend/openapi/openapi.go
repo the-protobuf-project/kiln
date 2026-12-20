@@ -90,6 +90,13 @@ type compiler struct {
 
 	attached map[*node]bool // objects whose "x-" keys a node of the graph has
 	keepers  []keeper       // objects that left their "x-" keys to attach
+
+	held      map[*node]string // what the graph may have no place for, by node
+	heldOrder []*node
+	claimed   map[*node]bool // what a field of the graph has after all
+	sites     []*node        // schemas used where only one value fits, which no field describes
+	placed    map[*node]bool // those whose format a field has: the items of a list
+	loud      map[*node]bool // what is held and has a use with no place, though a field has it too
 }
 
 // Compile compiles the documents in opts. Diagnostics go to sink in an order
@@ -104,7 +111,7 @@ func Compile(ctx context.Context, opts Options, sink diag.Sink) (*Result, error)
 		docs: map[string]*doc{}, byName: map[string]*doc{},
 		named: map[*node]naming{}, views: map[*node]*view{}, types: map[*node]typ{}, busy: map[*node]bool{},
 		kinds: map[*node]kinds{}, ends: map[*node]*node{}, told: map[*node]bool{}, byNode: map[*node]*decl{}, around: map[*node]*decl{},
-		attached: map[*node]bool{},
+		attached: map[*node]bool{}, held: map[*node]string{}, claimed: map[*node]bool{}, placed: map[*node]bool{}, loud: map[*node]bool{},
 	}
 	res := &Result{Sources: c.set}
 	asked := c.inputs()
@@ -116,6 +123,7 @@ func Compile(ctx context.Context, opts Options, sink diag.Sink) (*Result, error)
 	}
 	m := c.module()
 	c.stray()
+	c.unclaimed()
 	if c.rep.Flush() {
 		return res, ErrFailed
 	}

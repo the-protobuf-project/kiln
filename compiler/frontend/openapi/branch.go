@@ -51,6 +51,7 @@ func (c *compiler) values(n *node) map[string]bool {
 // has no key in JSON: its value stands where the message does.
 func (c *compiler) branches(d *decl, u union) {
 	d.oneofs = append(d.oneofs, "one_of")
+	var made []branch
 	for _, b := range u.val.list {
 		name := c.branchName(b, u.tag)
 		f := &field{name: name, span: b.span, oneof: uint32(len(d.oneofs)), comment: comment(b)}
@@ -59,7 +60,9 @@ func (c *compiler) branches(d *decl, u union) {
 		}
 		f.typ = c.single(b, place{parent: d, name: lower.Camel(name), span: b.span})
 		d.fields = append(d.fields, f)
+		made = append(made, branch{b, f})
 	}
+	d.tags = append(d.tags, c.discriminator(u, made))
 }
 
 // branchName names the field of a branch: after the schema that it refers to,

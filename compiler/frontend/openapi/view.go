@@ -14,6 +14,9 @@ type view struct {
 	extra  *node // additionalProperties, when it is a schema
 	closed bool  // additionalProperties is false
 	format *node
+	// nulls holds what says that the value may be null: a nullable that is
+	// true, null among the types, a branch that is null.
+	nulls []*node
 	// unions holds each oneOf and anyOf.
 	unions []union
 	// words holds the last value of every other keyword, such as minLength.
@@ -83,6 +86,13 @@ func (c *compiler) keyword(v *view, n *node, m member, owner *node) {
 		types := c.typeNames(m.val)
 		v.types |= types &^ nulls
 		v.all &= types | nulls
+		if m.val.kind == list {
+			for _, name := range m.val.list {
+				if name.text == "null" || name.kind == null {
+					v.nulls = append(v.nulls, name)
+				}
+			}
+		}
 	case "properties":
 		if c.expect(m.val, "properties", object) {
 			for _, p := range m.val.members() {
@@ -116,13 +126,16 @@ func (c *compiler) keyword(v *view, n *node, m member, owner *node) {
 		v.format = m.val
 	case "oneOf", "anyOf":
 		if c.expect(m.val, m.key, list) {
-			v.unions = append(v.unions, union{m, n.get("discriminator")})
+			tag := n.get("discriminator")
+			c.hold(tag, "a discriminator, which is a property of every branch")
+			v.unions = append(v.unions, union{m, tag})
 		}
 	case "prefixItems":
 		c.rep.Unsupported(m.at, "a list of any values", "a list whose elements each have a schema of their own")
 	case "nullable":
 		if m.val.text == "true" {
-			c.rep.Drop(m.val.span, notNull)
+			c.hold(m.val, notNull)
+			v.nulls = append(v.nulls, m.val)
 		}
 	default:
 		v.words[m.key] = m

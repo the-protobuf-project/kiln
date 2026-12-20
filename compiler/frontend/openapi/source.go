@@ -20,6 +20,7 @@ func (c *compiler) source(m *ir.Module) {
 				n.SourceName = written(one.srcID, n.Short())
 				x := &m.Methods[r.Index]
 				x.SourcePath, x.Tags, x.Security = one.srcPath, one.tags, one.security
+				x.Summary, x.Description = one.summary, one.description
 				n.SourceExtensions = one.ext
 			}
 		}
@@ -36,6 +37,11 @@ func (c *compiler) sourceDecl(m *ir.Module, d *decl) {
 	if n, r := lookup(m, kind, d.full); n != nil {
 		if kind == ir.KindMessage {
 			m.Messages[r.Index].Synthetic = d.made
+			for i, t := range d.tags {
+				if t != nil {
+					m.Messages[r.Index].Oneofs[i].Discriminator = t.export()
+				}
+			}
 		}
 		if !d.made {
 			n.SourceExtensions = c.attach(d.src)
@@ -55,7 +61,7 @@ func (c *compiler) sourceDecl(m *ir.Module, d *decl) {
 				n.SourceName = written(f.json, n.Short())
 			}
 			n.SourceExtensions = c.attach(f.src)
-			m.Fields[r.Index].Location = f.in
+			m.Fields[r.Index].Location, m.Fields[r.Index].Format, m.Fields[r.Index].Nullable = f.in, f.format, f.nullable
 		}
 	}
 	for _, n := range d.nested {

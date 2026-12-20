@@ -33,7 +33,7 @@ func (c *compiler) typeNames(n *node) kinds {
 		case "null":
 			out |= nulls
 			if n.kind == list {
-				c.rep.Drop(name.span, notNull)
+				c.hold(name, notNull)
 			}
 		case "boolean":
 			out |= booleans
