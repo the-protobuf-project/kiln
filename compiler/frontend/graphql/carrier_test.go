@@ -113,3 +113,64 @@ func TestKindsAndScalars(t *testing.T) {
 		check(t, nodes, "in.ZoneRequest.id", "scalar_name")
 	}
 }
+
+// listArgs has arguments below the root that are lists of lists.
+const listArgs = "type T { f(m: [[Int]], z: [[Z!]]): Int } input Z { id: ID } type Query { t: T }"
+
+// plainArgs is listArgs without them.
+const plainArgs = "type T { f: Int } input Z { id: ID } type Query { t: T }"
+
+// introList makes an introspection result of listArgs, with args as the
+// arguments of T.f.
+func introList(args string) string {
+	return `{"data":{"__schema":{"queryType":{"name":"Query"},"types":[
+{"kind":"SCALAR","name":"Int"},{"kind":"SCALAR","name":"ID"},
+{"kind":"INPUT_OBJECT","name":"Z","inputFields":[{"name":"id","type":{"kind":"SCALAR","name":"ID"}}]},
+{"kind":"OBJECT","name":"T","fields":[{"name":"f","args":[` + args + `],"type":{"kind":"SCALAR","name":"Int"}}]},
+{"kind":"OBJECT","name":"Query","fields":[{"name":"t","args":[],"type":{"kind":"OBJECT","name":"T"}}]}],"directives":[]}}}`
+}
+
+// introListArgs are the arguments of listArgs, as an introspection result.
+const introListArgs = `
+ {"name":"m","type":{"kind":"LIST","ofType":{"kind":"LIST","ofType":{"kind":"SCALAR","name":"Int"}}}},
+ {"name":"z","type":{"kind":"LIST","ofType":{"kind":"LIST","ofType":{"kind":"NON_NULL","ofType":{"kind":"INPUT_OBJECT","name":"Z"}}}}}`
+
+// TestListOfListsArgument checks that an argument below the root makes no
+// message, is one repeated field, and is reported as dropped once for both.
+func TestListOfListsArgument(t *testing.T) {
+	for file, pair := range map[string][2]string{
+		"schema.graphql": {listArgs, plainArgs},
+		"schema.json":    {introList(introListArgs), introList("")},
+	} {
+		res, diags, err := compileText(t, file, pair[0])
+		if err != nil {
+			t.Fatalf("%s: %v %v", file, err, diags)
+		}
+		base, _, _ := compileText(t, file, pair[1])
+		names := func(r *Result) string {
+			var out []string
+			for _, m := range r.Module.Messages {
+				out = append(out, m.Name)
+			}
+			return strings.Join(out, ",")
+		}
+		if got, want := names(res), names(base); got != want {
+			t.Errorf("%s: messages = %s, want %s", file, got, want)
+		}
+		nodes := members(t, file, pair[0])
+		check(t, nodes, "in.T.f.m", "type=int32", "cardinality=repeated")
+		check(t, nodes, "in.T.f.z", "type=message", "cardinality=repeated", "type_name=in.Z")
+		n := 0
+		for _, d := range diags {
+			if strings.Contains(d.Message, "a list of lists in an argument") {
+				n++
+				if !strings.Contains(fmt.Sprint(d.Notes), "2 places") {
+					t.Errorf("%s: notes = %v, want 2 places", file, d.Notes)
+				}
+			}
+		}
+		if n != 1 {
+			t.Errorf("%s: %d notes, want one", file, n)
+		}
+	}
+}

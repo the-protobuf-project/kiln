@@ -85,7 +85,7 @@ input types, and escapes such as `\u{1F600}`.
 | Its arguments | The fields of its request message, `CreateUserRequest`, which is made also when there are none |
 | Its type, when it is an object type, an interface or a union | The output |
 | Any other type: a list, a scalar, an enum | A message `CreateUserResponse` whose one field, named as the field of the root type, holds it |
-| An argument of a field that is not at the root | A field in `arguments` of the field in `--emit=ir-json`, with its type, `!`, default and comment. It is not a field of the message: the text form, the facts and lint do not see it. Its number comes from its name, as for the other fields |
+| An argument of a field that is not at the root | A field in `arguments` of the field in `--emit=ir-json`, with its type, `!`, default and comment. It is not a field of the message: the text form, the facts and lint do not see it. Its number comes from its name, as for the other fields. A list of lists is written as one list of the innermost item, and makes no message |
 | A field of `subscription` | A method whose output streams from the server |
 
 The root types are `Query`, `Mutation` and `Subscription`, or those that
@@ -161,8 +161,9 @@ A schema has no version, so a breaking change is always an error.
 ## What is dropped
 
 The graph has no place for some of what a schema says: null in a list,
-defaults that are null, lists or objects, and directives other than the spec's
-own. Each is reported once as `graphql::dropped`, with the number of places it is in, so nothing is lost in
+defaults that are null, lists or objects, directives other than the spec's
+own, and a list of lists in an argument of a field below the root, which is
+written as one list. Each is reported once as `graphql::dropped`, with the number of places it is in, so nothing is lost in
 silence. A directive that the schema uses and does not define, as a schema of
 Apollo Federation often uses `@key`, is a warning: kiln cannot tell what it
 means.

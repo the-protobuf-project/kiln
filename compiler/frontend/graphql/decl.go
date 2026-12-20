@@ -96,7 +96,7 @@ func (c *compiler) fill(t *typeDef) {
 			o := c.slot(d, f, t.form == inputForm)
 			for _, a := range f.args {
 				if !d.root {
-					o.args = append(o.args, c.slotAs(d, a, true, f.name.text+"_"+a.name.text))
+					o.args = append(o.args, c.slotArg(d, a))
 				}
 			}
 			d.fields = append(d.fields, o)

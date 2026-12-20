@@ -8,15 +8,31 @@ import (
 // slot lowers the field, argument or input field f of the message owner. in
 // says that a client sends it, so that a default makes it optional.
 func (c *compiler) slot(owner *decl, f *field, in bool) *outField {
-	return c.slotAs(owner, f, in, f.name.text)
+	return c.slotOf(owner, f, f.typ, in, f.name.text)
 }
 
-// slotAs does the same, and calls the message of a list of lists after nest.
-func (c *compiler) slotAs(owner *decl, f *field, in bool, nest string) *outField {
+// slotArg lowers the argument a of a field below the root. It makes no
+// message: a list of lists is written as one list of the innermost item.
+func (c *compiler) slotArg(owner *decl, a *field) *outField {
+	t := a.typ
+	if t.elem != nil && t.elem.elem != nil {
+		c.rep.Drop(t.span, "a list of lists in an argument of a field that is not at the root, which is written as one list")
+		in := t.elem
+		for in.elem != nil {
+			in = in.elem
+		}
+		t = &typeRef{elem: in, nonNull: t.nonNull, span: t.span}
+	}
+	return c.slotOf(owner, a, t, true, "")
+}
+
+// slotOf lowers f as the type t, and calls the message of a list of lists
+// after nest.
+func (c *compiler) slotOf(owner *decl, f *field, t *typeRef, in bool, nest string) *outField {
 	o := &outField{name: lower.Snake(f.name.text), json: f.name.text, at: f.name.span, span: f.span,
 		comment: c.comment(f.desc, f.directives, f.typ)}
-	c.typeOf(o, owner, f.typ, nest)
-	if f.typ.nonNull && (!in || f.def == nil) {
+	c.typeOf(o, owner, t, nest)
+	if t.nonNull && (!in || f.def == nil) {
 		o.behavior |= ir.Required
 	}
 	if u := find(f.directives, "deprecated"); u != nil {
