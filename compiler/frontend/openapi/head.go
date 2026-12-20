@@ -33,13 +33,13 @@ func (c *compiler) head(d, from *doc) bool {
 	if from != nil {
 		d.asked = false // an API of its own
 	}
-	for _, known := range []string{"3.0", "3.1"} {
+	for _, known := range []string{"3.0", "3.1", "3.2"} {
 		if v := version.val.text; d.edition == "" && (v == known || strings.HasPrefix(v, known+".")) {
 			d.edition = known
 		}
 	}
 	if d.edition == "" {
-		c.rep.Errorf(CodeVersion, version.span, "kiln reads OpenAPI 3.0 and 3.1, and not version %q", version.val.text)
+		c.rep.Errorf(CodeVersion, version.span, "kiln reads OpenAPI 3.0, 3.1 and 3.2, and not version %q", version.val.text)
 		return false
 	}
 	info := d.root.get("info")

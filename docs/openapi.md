@@ -1,6 +1,6 @@
 # OpenAPI documents
 
-`kiln` reads OpenAPI 3.0 and 3.1 documents, in YAML or in JSON, and makes of
+`kiln` reads OpenAPI 3.0, 3.1 and 3.2 documents, in YAML or in JSON, and makes of
 them the same API graph that protos become. So facts, lint rules of kiln's own,
 `--explain`, `--emit=ir`, `--emit=ir-json`, `--emit=facts` and `--against`
 work on them as on protos.
@@ -15,7 +15,8 @@ A file whose name ends in `.yaml`, `.yml` or `.json` is read as an OpenAPI
 document. A directory still means the protos in it, so a build of protos does
 not change. Protos and documents cannot be compiled in one run.
 
-A Swagger 2.0 document is read too; see [Swagger 2.0](#swagger-20).
+A Swagger 2.0 document is read too; see [Swagger 2.0](#swagger-20). What 3.2
+adds is in [OpenAPI 3.2](#openapi-32).
 
 ## What kiln does not do
 
@@ -58,6 +59,7 @@ to the document and refer to that.
 | An operation | A method, named after its `operationId`, or else after its verb and path: `GET /users/{id}` is `GetUsersById` |
 | Its `summary` and `description` | The comment of the method, and `summary` and `description` of the method, as written |
 | Path, query, header and cookie parameters | Fields of the method's request message, `ListPetsRequest`; `location` of the field says which |
+| A parameter `in: querystring` (3.2) | A field for each property of its object schema, with `location` `querystring`; see [OpenAPI 3.2](#openapi-32) |
 | The request body | The field `body` of the request, and `body: "body"` of the HTTP rule |
 | The verb and the path | The HTTP rule. The path of the first server comes first, with its variables at their defaults, and a variable of the path is called as its field |
 | The first response from 200 to 299, else `default` | The output. When its body is not an object, the output is a message `ListPetsResponse` whose field `body` is the body |
@@ -210,6 +212,65 @@ it is read as: `servers`, `security_schemes`, `security` of the methods,
 `location` of the fields, `format`, `source_extensions` and `info`. Only the
 edition and the spans differ.
 
+## OpenAPI 3.2
+
+A document with `openapi: 3.2.0` (or any `3.2.x`) has the edition `3.2`. A
+document that uses nothing that 3.2 adds gives the same graph as the same
+document written as 3.1.
+
+A parameter `in: querystring` holds the whole query string, in `content`. The
+content must be `application/x-www-form-urlencoded` with an object schema (a
+`$ref` to one, or an `allOf` of objects, will do). Each property of it is a
+field of the request message, as a parameter `in: query` would be, with the
+`location` `querystring` in the ir-json. A property in `required` is
+`REQUIRED`; its description, format and default are kept as for any property.
+
+```yaml
+parameters:
+  - name: filter
+    in: querystring
+    content:
+      application/x-www-form-urlencoded:
+        schema:
+          type: object
+          required: [q]
+          properties:
+            q: {type: string}
+            limit: {type: integer}
+```
+
+These are errors, and each one names the parameter:
+
+- an operation that has a parameter `in: query` and one `in: querystring`
+  (3.2 allows only one of the two), or two in the querystring;
+- content that is not `application/x-www-form-urlencoded`, a `schema` in
+  place of `content`, a content with no schema, or a schema that is no object
+  or has no properties;
+- `in: querystring` in a document of 3.0 or 3.1, which have no such place.
+
+A property that is an object, or a map, is not a query parameter: it is dropped
+with a note. A list of scalars is a repeated field.
+
+What else 3.2 adds, and kiln has no place for, is reported as
+`openapi::dropped`, at the key and once for each kind, and is never a version
+error:
+
+| 3.2 | What kiln does |
+| --- | --- |
+| `query` of a path (the QUERY method) | Dropped, with its operation |
+| `additionalOperations` of a path | Dropped, with the operations |
+| `itemSchema`, `itemEncoding`, `prefixEncoding` and `encoding` of a media type | Dropped; a media type with only `itemSchema` has no schema |
+| `summary`, `parent` and `kind` of a tag | Dropped; the comment of the service is the `description` |
+| `name` of a server | Dropped; the `url` is kept as ever |
+| `$self` of the document | Dropped; a `$ref` is read relative to the file |
+| `style: cookie` of a parameter | Dropped, as every `style` is |
+| `deprecated` and `oauth2MetadataUrl` of a security scheme | Dropped |
+| the flow `deviceAuthorization` | Dropped; the other flows are kept |
+| `defaultMapping` of a discriminator | Dropped |
+| `dataValue` and `serializedValue` of an example, `nodeType` of an XML object | Dropped, as are all examples and `xml` |
+
+A media type that is a `$ref` to `components.mediaTypes` is followed.
+
 ## Numbers
 
 OpenAPI has no field numbers, and the graph needs them. The order in the
@@ -248,7 +309,7 @@ places it is in, so nothing is lost in silence.
 | `openapi::input` | error | A file that cannot be read |
 | `openapi::syntax` | error | A file that is no YAML or JSON |
 | `openapi::duplicate-key` | error | An object with a key twice |
-| `openapi::version` | error | A version other than Swagger 2.0, OpenAPI 3.0 and 3.1, or no OpenAPI document |
+| `openapi::version` | error | A version other than Swagger 2.0, OpenAPI 3.0, 3.1 and 3.2, or no OpenAPI document |
 | `openapi::invalid` | error | A part that is not what OpenAPI asks for |
 | `openapi::unresolved-ref` | error | A `$ref` to something that is not there |
 | `openapi::remote-ref` | error | A `$ref` to a URL |

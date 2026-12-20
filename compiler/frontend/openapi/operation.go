@@ -62,10 +62,13 @@ func (c *compiler) operations(d *doc) {
 			continue
 		}
 		c.unused(item, "a path", pathKeys)
-		for _, key := range []string{"summary", "description"} {
+		for _, key := range []string{"summary", "description", "additionalOperations"} {
 			if m, ok := item.find(key); ok {
 				c.rep.Drop(m.at, key+" of a path")
 			}
+		}
+		if m, ok := item.find("query"); ok {
+			c.rep.Drop(m.at, "the QUERY method of a path")
 		}
 		for _, op := range item.members() {
 			if !verbs[op.key] {
@@ -111,7 +114,7 @@ func (c *compiler) service(d *doc, name string, tag *node, paths member) *servic
 	s.at, s.span = tag.span, tag.span
 	for _, t := range d.root.get("tags").items() {
 		if n, ok := t.find("name"); ok && n.val.text == tag.text {
-			s.at, s.span, s.comment, s.ext = n.val.span, t.span, comment(t), c.attach(t)
+			s.at, s.span, s.comment, s.ext = n.val.span, t.span, strings.TrimSpace(t.str("description")), c.attach(t)
 		}
 		c.unusedKeep(t, "a tag", tagKeys)
 	}
@@ -142,7 +145,7 @@ func (c *compiler) method(d *doc, at member, item *node, op member) *method {
 	}
 	m.ext, m.security = c.attach(op.val), c.security(d, op.val)
 	m.route = c.base(d, item, op.val) + at.key
-	c.request(m, at, item, op)
+	c.request(d, m, at, item, op)
 	c.response(m, op)
 	return m
 }

@@ -1,0 +1,51 @@
+file api.yaml
+  package library.v1
+  syntax openapi
+  edition 3.1
+  import google/protobuf/empty.proto
+  doc "Library"
+  message library.v1.SearchBooksRequest
+    field q 336347748 string card=optional json=q behavior=required
+      doc "Words to look for"
+    field limit 316332342 int32 card=optional json=limit
+    field tags 337046440 string card=repeated json=tags
+    field session 56577278 string card=optional json=session
+  message library.v1.SearchBooksResponse
+    field body 464157052 .library.v1.Book card=repeated
+  message library.v1.AddBookRequest
+    field body 464157052 .library.v1.Book card=optional
+  message library.v1.FeedBooksRequest
+  message library.v1.FeedBooksResponse
+    field body 464157052 bytes card=optional
+  message library.v1.Book
+    field title 409318670 string card=optional json=title behavior=required
+    field kind 420733514 .library.v1.Book.Kind card=optional json=kind
+    message library.v1.Book.Kind
+      oneof one_of
+      field novel 247784819 .library.v1.Novel card=optional oneof=one_of
+      field manual 26280421 .library.v1.Manual card=optional oneof=one_of
+  message library.v1.Novel
+    field type 287830352 string card=optional json=type
+    field plot 29738665 string card=optional json=plot
+  message library.v1.Manual
+    field type 287830352 string card=optional json=type
+    field topic 43297227 string card=optional json=topic
+  service library.v1.BooksService
+    doc "The books of the library."
+    host api.example.com
+    method SearchBooks
+      input .library.v1.SearchBooksRequest
+      output .library.v1.SearchBooksResponse
+      http GET /v1/books response_body=body
+    method AddBook
+      input .library.v1.AddBookRequest
+      output .google.protobuf.Empty
+      http POST /v1/books body=body
+    method FeedBooks
+      input .library.v1.FeedBooksRequest
+      output .library.v1.FeedBooksResponse
+      http GET /v1/books/feed response_body=body
+---
+api.yaml:36:11-36:22 note openapi::dropped: the API graph has no place for description of a response
+  note: this is the first of 3 places
+api.yaml:59:13-59:30 warning openapi::unsupported: a body that is application/jsonl is in the API graph as if it were JSON

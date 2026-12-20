@@ -1,0 +1,91 @@
+openapi: 3.1.0
+info:
+  title: Library
+  version: '1.0.0'
+  summary: A small library
+servers:
+  - url: https://api.example.com/v1
+    description: The live server
+tags:
+  - name: books
+    description: The books of the library.
+  - name: classics
+security:
+  - key: []
+paths:
+  /books:
+    get:
+      operationId: searchBooks
+      tags: [books]
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: {type: string, description: Words to look for}
+        - name: limit
+          in: query
+          schema: {type: integer, format: int32}
+        - name: tags
+          in: query
+          schema: {type: array, items: {type: string}}
+        - name: session
+          in: cookie
+          schema: {type: string}
+      responses:
+        '200':
+          description: The books found
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Book'}
+    post:
+      operationId: addBook
+      tags: [books]
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Book'}
+      responses:
+        '204': {description: added}
+  /books/feed:
+    get:
+      operationId: feedBooks
+      tags: [books]
+      responses:
+        '200':
+          description: One book on each line
+          content:
+            application/jsonl: {}
+components:
+  securitySchemes:
+    key: {type: apiKey, name: X-Key, in: header}
+    oauth:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://auth.example.com/authorize
+          tokenUrl: https://auth.example.com/token
+          scopes: {read: Read books}
+  schemas:
+    Book:
+      type: object
+      required: [title]
+      properties:
+        title: {type: string}
+        kind:
+          oneOf:
+            - {$ref: '#/components/schemas/Novel'}
+            - {$ref: '#/components/schemas/Manual'}
+          discriminator:
+            propertyName: type
+    Novel:
+      type: object
+      properties:
+        type: {type: string}
+        plot: {type: string}
+    Manual:
+      type: object
+      properties:
+        type: {type: string}
+        topic: {type: string}
