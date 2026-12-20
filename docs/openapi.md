@@ -245,15 +245,17 @@ These are errors, and each one names the parameter:
   (3.2 allows only one of the two), or two in the querystring;
 - content that is not `application/x-www-form-urlencoded`, a `schema` in
   place of `content`, a content with no schema, or a schema that is no object
-  or has no properties;
-- `in: querystring` in a document of 3.0 or 3.1, which have no such place.
+  or has no properties.
 
 A property that is an object, or a map, is not a query parameter: it is dropped
 with a note. A list of scalars is a repeated field.
 
-What else 3.2 adds, and kiln has no place for, is reported as
-`openapi::dropped`, at the key and once for each kind, and is never a version
-error:
+A document of 3.0 or 3.1 is reported as it always was, also when it uses
+what only 3.2 has: `in: querystring` is a parameter that is in none of the
+places, and every key below is an unknown key, or a key that is not followed,
+as before. What else 3.2 adds, and kiln has no place for, is reported as
+`openapi::dropped` in a document of 3.2, at the key and once for each kind, and
+is never a version error:
 
 | 3.2 | What kiln does |
 | --- | --- |
@@ -269,7 +271,8 @@ error:
 | `defaultMapping` of a discriminator | Dropped |
 | `dataValue` and `serializedValue` of an example, `nodeType` of an XML object | Dropped, as are all examples and `xml` |
 
-A media type that is a `$ref` to `components.mediaTypes` is followed.
+A media type that is a `$ref` to `components.mediaTypes` is followed in a
+document of 3.2, and not in one of 3.0 or 3.1.
 
 ## Numbers
 

@@ -39,19 +39,16 @@ func (q *queryParams) check(c *compiler) {
 }
 
 // querystring adds the parameter p, which is in the querystring of a document
-// of the edition given, to the request message d: each property of its object
+// of a 3.2 document, to the request message d: each property of its object
 // schema is a field of the query. The properties that are objects or maps have
 // no place in a query string, and are dropped.
-func (c *compiler) querystring(edition string, d *decl, p *node) {
+func (c *compiler) querystring(d *decl, p *node) {
 	c.unusedKeep(p, "a parameter", parameterKeys)
 	name := p.str("name")
 	fail := func(format string, args ...any) {
 		c.rep.Errorf(CodeInvalid, p.span, "the parameter %s is in the querystring, "+format, append([]any{name}, args...)...)
 	}
 	switch {
-	case edition != "3.2":
-		fail("which OpenAPI 3.2 has, and this document is %s", edition)
-		return
 	case name == "":
 		c.rep.Errorf(CodeInvalid, p.span, "a parameter needs a name, and in, which is one of path, query, header, cookie, querystring")
 		return

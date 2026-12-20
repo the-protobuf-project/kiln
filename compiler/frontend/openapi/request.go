@@ -26,10 +26,12 @@ func (c *compiler) request(file *doc, m *method, at member, item *node, op membe
 			name, in := p.str("name"), p.str("in")
 			if key := in + " " + name; !seen[key] { // one of the operation wins over one of the path
 				seen[key] = true
-				q.note(c, p, in)
-				if in == "querystring" {
-					c.querystring(file.edition, d, p)
-					continue
+				if file.edition == "3.2" { // older documents have no querystring
+					q.note(c, p, in)
+					if in == "querystring" {
+						c.querystring(d, p)
+						continue
+					}
 				}
 				c.parameter(m, d, p, name, in)
 			}
@@ -140,8 +142,10 @@ func (c *compiler) media(body *node) *node {
 			c.rep.Drop(m.at, "another media type of the same body, "+m.key)
 		}
 	}
-	if best.val = c.deref(best.val); best.val == nil {
-		return nil
+	if c.editionOf(body) == "3.2" { // only 3.2 has a media type to refer to
+		if best.val = c.deref(best.val); best.val == nil {
+			return nil
+		}
 	}
 	c.unused(best.val, "a media type", mediaKeys)
 	schema := best.val.get("schema")

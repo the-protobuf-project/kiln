@@ -48,7 +48,6 @@ func TestQuerystringErrors(t *testing.T) {
 		{"string", "3.2.0", op(qs("content: {" + form + ": {schema: {type: string}}}")), "its schema must be an object with properties"},
 		{"no properties", "3.2.0", op(qs("content: {" + form + ": {schema: {type: object, additionalProperties: {type: string}}}}")), "its schema must be an object with properties"},
 		{"no name", "3.2.0", op("{in: querystring, content: {" + form + ": {schema: " + obj + "}}}"), "needs a name"},
-		{"old", "3.1.0", op(qs("content: {" + form + ": {schema: " + obj + "}}")), "which OpenAPI 3.2 has, and this document is 3.1"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			res, diags, err := compileText(t, "api.yaml", "openapi: "+tc.edition+"\ninfo: {title: T, version: '1'}\n"+tc.text)
