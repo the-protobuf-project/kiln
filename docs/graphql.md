@@ -20,6 +20,33 @@ and protos, OpenAPI documents and GraphQL schemas cannot be compiled in one run.
 kiln reads schemas, not queries. An operation or a fragment in a file is an
 error.
 
+## Introspection results
+
+The introspection query is how a tool gets the schema of a running server, and
+it saves the answer as JSON. kiln reads that answer as the schema it
+describes, with no need to print it as text first:
+
+```console
+$ kiln schema.json                     # the same graph as the schema in text
+```
+
+A file whose name ends in `.json` and whose top level has `__schema`, or has
+`data` with `__schema`, is read as GraphQL. Any other `.json` file is still an
+OpenAPI document. kiln looks at the file, as far as it must to tell, and never
+fetches anything: getting the result from a server is for you to do.
+
+What the result says becomes what the same schema in text says, and spans point
+into the JSON. A description is the comment. `isDeprecated` and
+`deprecationReason` are `@deprecated`, where the reason that the spec gives when
+there is none, "No longer supported", is no reason. `specifiedByURL` is
+`@specifiedBy`, and `defaultValue`, which is a string in the syntax of values, is
+the default. The scalars of the spec and the types that start with `__` are
+left out, as are the directives of the spec. The other directives are defined,
+and so reported as dropped. A result does not say where a directive is used, so
+kiln cannot know it, apart from `@deprecated`. A result that is not what the
+spec says, such as a type without a kind, is an error that points at it.
+JSON that is no introspection result is one too.
+
 ## What kiln does not do
 
 Google's lint rules and `protoc` plugins read protobuf descriptors, which a

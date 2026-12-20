@@ -10,6 +10,7 @@ go_library(
         "driver.go",
         "frontend.go",
         "lint.go",
+        "sniff.go",
     ],
     importpath = "github.com/the-protobuf-project/kiln/compiler/driver",
     visibility = ["//visibility:public"],
@@ -52,6 +53,7 @@ go_test(
         "graphql_test.go",
         "lint_test.go",
         "openapi_test.go",
+        "sniff_test.go",
     ],
     # keep: the tests compile the test protos of other packages
     data = glob(["testdata/**"]) + [

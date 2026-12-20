@@ -70,7 +70,11 @@ func (c *compiler) read(abs string) {
 		c.rep.Errorf(CodeSyntax, source.Span{File: name}, "the file is not UTF-8 text")
 		return
 	}
-	defs, ok := parse(f, c.rep)
+	parseFn := parse
+	if isIntrospection(name) {
+		parseFn = introspect
+	}
+	defs, ok := parseFn(f, c.rep)
 	if !ok {
 		return
 	}
