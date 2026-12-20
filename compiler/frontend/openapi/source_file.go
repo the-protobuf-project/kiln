@@ -6,6 +6,8 @@ import (
 
 var (
 	variableKeys = keys("default enum description")
+	contactKeys  = keys("name url email")
+	licenseKeys  = keys("name identifier url")
 	schemeKeys   = keys("$ref type description name in scheme bearerFormat flows openIdConnectUrl")
 	flowNames    = keys("implicit password clientCredentials authorizationCode")
 	flowKeys     = keys("authorizationUrl tokenUrl refreshUrl scopes")
@@ -16,10 +18,31 @@ var (
 // own has none.
 func (c *compiler) fileSource(f *ir.File, d *doc) {
 	f.SourceExtensions = c.attach(d.root)
+	f.Info = c.info(d.root.get("info"))
 	for _, s := range d.root.get("servers").items() {
 		f.Servers = append(f.Servers, c.serverOf(s))
 	}
 	f.SecuritySchemes = c.schemes(d)
+}
+
+// info returns the info object n as written, or nil.
+func (c *compiler) info(n *node) *ir.Info {
+	if n == nil {
+		return nil
+	}
+	out := &ir.Info{
+		Title: n.str("title"), Version: n.str("version"), Summary: n.str("summary"),
+		Description: n.str("description"), TermsOfService: n.str("termsOfService"),
+	}
+	if one := n.get("contact"); c.expect(one, "contact", object) && one != nil {
+		c.unused(one, "contact", contactKeys)
+		out.Contact = &ir.Contact{Name: one.str("name"), URL: one.str("url"), Email: one.str("email")}
+	}
+	if one := n.get("license"); c.expect(one, "license", object) && one != nil {
+		c.unused(one, "license", licenseKeys)
+		out.License = &ir.License{Name: one.str("name"), Identifier: one.str("identifier"), URL: one.str("url")}
+	}
+	return out
 }
 
 // serverOf returns the server n as written. The graph has its host and path

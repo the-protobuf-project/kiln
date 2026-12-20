@@ -65,7 +65,7 @@ func (c *compiler) strip(n *node) (chain []*node, last *node) {
 		seen[n] = true
 		chain = append(chain, n)
 		if n.is("nullable") {
-			c.rep.Drop(n.get("nullable").span, notNull)
+			c.hold(n.get("nullable"), notNull)
 		}
 		next := n
 		if ref := n.get("$ref"); ref != nil && n.get("allOf") == nil && !shaped(n) {

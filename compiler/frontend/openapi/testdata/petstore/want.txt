@@ -72,4 +72,3 @@ file owner.yaml
 api.yaml:26:11-26:22 note openapi::dropped: the API graph has no place for description of a response
   note: this is the first of 3 places
 api.yaml:32:9-32:16 note openapi::dropped: the API graph has no place for a response that is an error
-api.yaml:88:26-88:49 note openapi::dropped: the API graph has no place for a discriminator, which is a property of every branch

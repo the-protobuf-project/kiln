@@ -28,9 +28,11 @@ type method struct {
 	verb, route string
 	// srcID is the operationId as written, and srcPath the path as written.
 	srcID, srcPath string
-	tags           []string
-	ext            []ir.SourceExtension
-	security       []ir.SecurityRequirement
+	// summary and description are as written.
+	summary, description string
+	tags                 []string
+	ext                  []ir.SourceExtension
+	security             []ir.SecurityRequirement
 	// path holds the field of each variable of route, by its name there.
 	path map[string]*field
 	// body and reply are the fields that the bodies are, or nil.
@@ -127,6 +129,7 @@ func (c *compiler) method(d *doc, at member, item *node, op member) *method {
 	if id := op.val.get("operationId"); id != nil && lower.Legible(id.text) {
 		m.name, m.at = lower.Camel(id.text), id.span
 	}
+	m.summary, m.description = op.val.str("summary"), op.val.str("description")
 	m.comment = strings.TrimSpace(op.val.str("description"))
 	if summary := strings.TrimSpace(op.val.str("summary")); summary != "" && !strings.HasPrefix(m.comment, summary) {
 		m.comment = strings.TrimSpace(sentence(summary) + "\n\n" + m.comment)

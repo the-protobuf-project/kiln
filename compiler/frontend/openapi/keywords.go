@@ -8,7 +8,7 @@ import "strings"
 
 var documentKeys = keys("openapi info servers paths components tags security")
 
-var infoKeys = keys("title version description summary")
+var infoKeys = keys("title version description summary termsOfService contact license")
 
 var componentKeys = keys("schemas parameters requestBodies responses securitySchemes")
 

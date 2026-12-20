@@ -49,7 +49,7 @@ func (c *compiler) leftover(v *view) {
 		c.rep.Drop(v.enum.span, "the list of values of a schema that is no string")
 	}
 	if v.format != nil {
-		c.rep.Drop(v.format.span, "the format "+v.format.text)
+		c.hold(v.format, "the format "+v.format.text)
 	}
 }
 

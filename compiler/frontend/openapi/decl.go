@@ -20,6 +20,7 @@ type decl struct {
 
 	fields []*field
 	oneofs []string
+	tags   []*tag // the discriminator of each oneof, or nil
 	values []*value
 	nested []*decl
 
@@ -43,6 +44,9 @@ type field struct {
 	src *node
 	// in is the place of a parameter, such as "query".
 	in string
+	// format and nullable are what the schema says; see written.
+	format   string
+	nullable bool
 }
 
 // value is one value of an enum.
