@@ -74,6 +74,13 @@ and `user_name`, are told apart by a number, `user_name_2`, and
 the name of a type, such as a type `ProductRequest` next to the field
 `product`: the request is then `ProductRequest_2`.
 
+`--emit=ir-json` keeps the names as the schema has them. A service has the
+name of the root type as `source_name`, a method the root field. A message, an
+enum, a value and a field have the name of the type, value, field or argument
+as `source_name`. It is set only when it is not the last part of the name. The
+request and the response that kiln makes have `synthetic: true` and no
+`source_name`.
+
 ### Lists and null
 
 A list is a repeated field, and a repeated field cannot hold null: `[String]`

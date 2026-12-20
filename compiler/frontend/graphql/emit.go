@@ -43,6 +43,7 @@ func (c *compiler) module() *ir.Module {
 	for _, name := range files {
 		l.file(name)
 	}
+	c.source(l.m)
 	return l.m
 }
 

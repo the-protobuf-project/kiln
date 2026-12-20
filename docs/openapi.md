@@ -66,6 +66,14 @@ told apart by a number, `name_2`, and `openapi::renamed` says so. A request
 or a response that would take the name of a schema is called
 `CreatePetHttpRequest` instead.
 
+`--emit=ir-json` keeps the names as the document has them. A method has
+`source_name`, the `operationId`, and `source_path`, the path as written under
+`paths`, before the server and before variables are renamed. A service has the
+first tag as `source_name`. A message, an enum, a value and a field have the
+name of the schema, value, property or parameter as `source_name`. It is set
+only when it is not the last part of the name. The request and the response
+that kiln makes have `synthetic: true` and no `source_name`.
+
 ### Types
 
 | Schema | Type |
