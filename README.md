@@ -113,6 +113,12 @@ It is one command, in the manner of `rustc`: protos go in, and flags say what
 comes out. Only what is not a compile gets a subcommand: `kiln lsp` for
 editors, and `kiln plugin new` and `kiln plugin test` for writing plugins.
 
+These protos are built in, so they need no `-I` and no copy on disk:
+`google/api`, `google/type`, `google/rpc`, `google/longrunning`, and
+`buf/validate/validate.proto` from protovalidate
+(`v1.36.12-20260709200747-435963d16310.1` of the Go module, Apache-2.0). A
+file with the same path on an `-I` path wins over the built-in one.
+
 kiln runs with zero configuration: every lint rule has a default level, and
 `kiln.yaml` is optional and holds only overrides.
 

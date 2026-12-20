@@ -1,12 +1,13 @@
 package proto
 
-// These imports link the descriptors of the googleapis common protos into
-// the binary, where findBuiltin looks them up. They come without source
-// info: there is no .proto text for them on disk.
+// These imports link the descriptors of the googleapis common protos and of
+// protovalidate into the binary, where findBuiltin looks them up. They come
+// without source info: there is no .proto text for them on disk.
 import (
-	_ "cloud.google.com/go/longrunning/autogen/longrunningpb" // google/longrunning
-	_ "google.golang.org/genproto/googleapis/api"             // google/api/launch_stage.proto
-	_ "google.golang.org/genproto/googleapis/api/annotations" // google/api: http, client, resource, field_behavior, ...
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate" // buf/validate/validate.proto
+	_ "cloud.google.com/go/longrunning/autogen/longrunningpb"                   // google/longrunning
+	_ "google.golang.org/genproto/googleapis/api"                               // google/api/launch_stage.proto
+	_ "google.golang.org/genproto/googleapis/api/annotations"                   // google/api: http, client, resource, field_behavior, ...
 	_ "google.golang.org/genproto/googleapis/api/httpbody"
 	_ "google.golang.org/genproto/googleapis/api/visibility"
 	_ "google.golang.org/genproto/googleapis/rpc/code"
