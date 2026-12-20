@@ -25,7 +25,8 @@ document does not have. Their rules do not run on it, and `--emit=descriptors`,
 graph, do run.
 
 kiln never fetches anything. A `$ref` to a URL is an error; save the file next
-to the document and refer to that.
+to the document and refer to that. A URL as an input is an error too
+(`kiln::input::remote`): save the document to a file and pass that.
 
 ## What becomes what
 
