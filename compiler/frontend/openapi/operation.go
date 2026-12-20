@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/the-protobuf-project/kiln/compiler/frontend/lower"
+	"github.com/the-protobuf-project/kiln/compiler/ir"
 )
 
 // service is the operations with one first tag.
@@ -13,6 +14,7 @@ type service struct {
 	file    *doc
 	host    string
 	tag     string // the first tag as written, or ""
+	ext     []ir.SourceExtension
 	methods []*method
 	full    string
 }
@@ -26,6 +28,9 @@ type method struct {
 	verb, route string
 	// srcID is the operationId as written, and srcPath the path as written.
 	srcID, srcPath string
+	tags           []string
+	ext            []ir.SourceExtension
+	security       []ir.SecurityRequirement
 	// path holds the field of each variable of route, by its name there.
 	path map[string]*field
 	// body and reply are the fields that the bodies are, or nil.
@@ -104,16 +109,16 @@ func (c *compiler) service(d *doc, name string, tag *node, paths member) *servic
 	s.at, s.span = tag.span, tag.span
 	for _, t := range d.root.get("tags").items() {
 		if n, ok := t.find("name"); ok && n.val.text == tag.text {
-			s.at, s.span, s.comment = n.val.span, t.span, comment(t)
+			s.at, s.span, s.comment, s.ext = n.val.span, t.span, comment(t), c.attach(t)
 		}
-		c.unused(t, "a tag", tagKeys)
+		c.unusedKeep(t, "a tag", tagKeys)
 	}
 	return s
 }
 
 // method lowers one operation at the path at.
 func (c *compiler) method(d *doc, at member, item *node, op member) *method {
-	c.unused(op.val, "an operation", operationKeys)
+	c.unusedKeep(op.val, "an operation", operationKeys)
 	m := &method{verb: strings.ToUpper(op.key), path: map[string]*field{}, srcPath: at.key}
 	m.name, m.at, m.span = methodName(op.key, at.key), op.at, op.span
 	if id := op.val.get("operationId"); id != nil {
@@ -129,11 +134,10 @@ func (c *compiler) method(d *doc, at member, item *node, op member) *method {
 	if op.val.is("deprecated") {
 		m.deprecated = op.val
 	}
-	for i, tag := range op.val.get("tags").items() {
-		if i > 0 {
-			c.rep.Drop(tag.span, "a tag after the first")
-		}
+	for _, tag := range op.val.get("tags").items() {
+		m.tags = append(m.tags, tag.text)
 	}
+	m.ext, m.security = c.attach(op.val), c.security(d, op.val)
 	m.route = c.base(d, item, op.val) + at.key
 	c.request(m, at, item, op)
 	c.response(m, op)

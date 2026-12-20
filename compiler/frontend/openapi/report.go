@@ -1,6 +1,8 @@
 package openapi
 
 import (
+	"strings"
+
 	"github.com/the-protobuf-project/kiln/compiler/diag"
 	"github.com/the-protobuf-project/kiln/compiler/frontend/lower"
 )
@@ -54,11 +56,28 @@ func (r *report) duplicate(second, first member) {
 
 // unused counts the keys of n that are not in used, once. what names n.
 func (c *compiler) unused(n *node, what string, used map[string]bool) {
+	c.scan(n, what, used, false)
+}
+
+// unusedKeep is unused for an object whose "x-" keys the graph can keep: they
+// are no note, unless nothing takes them; see attach and stray.
+func (c *compiler) unusedKeep(n *node, what string, used map[string]bool) {
+	c.scan(n, what, used, true)
+}
+
+// scan is unused, with keep set when "x-" keys are left to attach.
+func (c *compiler) scan(n *node, what string, used map[string]bool, keep bool) {
 	if n == nil || c.told[n] {
 		return
 	}
 	c.told[n] = true
+	if keep {
+		c.keepers = append(c.keepers, keeper{n, what})
+	}
 	for _, m := range n.members() {
+		if keep && strings.HasPrefix(m.key, "x-") {
+			continue
+		}
 		if !used[m.key] {
 			c.rep.Drop(m.at, m.key+" of "+what)
 		}

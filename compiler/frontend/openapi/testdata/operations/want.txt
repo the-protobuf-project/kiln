@@ -40,14 +40,11 @@ file api.yaml
       http PUT /api/things/{id}/{other} body=body
 ---
 api.yaml:4:10-4:43 note openapi::dropped: the API graph has no place for a host with a variable in it
-api.yaml:5:5-5:34 note openapi::dropped: the API graph has no place for a server after the first
-api.yaml:12:27-12:37 note openapi::dropped: the API graph has no place for the difference between a cookie and a query parameter
 api.yaml:13:11-13:61 note openapi::dropped: the API graph has no place for a header that OpenAPI has other words for
 api.yaml:17:11-17:22 note openapi::dropped: the API graph has no place for description of a response
   note: this is the first of 3 places
 api.yaml:24:9-24:14 note openapi::dropped: the API graph has no place for a second response that is a success
 api.yaml:25:9-25:14 note openapi::dropped: the API graph has no place for a response that is an error
-api.yaml:27:27-27:32 note openapi::dropped: the API graph has no place for a tag after the first
 api.yaml:32:11-32:21 warning openapi::unsupported: a body that is text/plain is in the API graph as if it were JSON
 api.yaml:39:3-39:23 warning openapi::unsupported: the path has {other}, which is no parameter
   note: the API graph has a string here

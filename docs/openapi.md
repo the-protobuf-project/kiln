@@ -50,15 +50,20 @@ to the document and refer to that. A URL as an input is an error too
 | `format: password` | The option `debug_redact` |
 | `description`, or else `title` | The comment |
 | The first tag of an operation | A service: `pets` becomes `PetsService`. Without a tag it is `DefaultService` |
+| Every tag of an operation | `tags` of the method, as written |
 | A tag in `tags` | The comment of its service |
 | An operation | A method, named after its `operationId`, or else after its verb and path: `GET /users/{id}` is `GetUsersById` |
 | Its `summary` and `description` | The comment of the method |
-| Path, query, header and cookie parameters | Fields of the method's request message, `ListPetsRequest` |
+| Path, query, header and cookie parameters | Fields of the method's request message, `ListPetsRequest`; `location` of the field says which |
 | The request body | The field `body` of the request, and `body: "body"` of the HTTP rule |
 | The verb and the path | The HTTP rule. The path of the first server comes first, with its variables at their defaults, and a variable of the path is called as its field |
 | The first response from 200 to 299, else `default` | The output. When its body is not an object, the output is a message `ListPetsResponse` whose field `body` is the body |
 | No body in that response | `google.protobuf.Empty` |
 | The host of the first server, with its variables at their defaults | The default host of the services |
+| `servers` of the document | `servers` of the file, all of them as written |
+| `components.securitySchemes` | `security_schemes` of the file |
+| `security` of an operation, else of the document | `security` of the method |
+| `x-` keys | `source_extensions`, see below |
 
 Field names are in lower_snake_case and type names in UpperCamelCase, as in
 protos, so that rules that know `create_time` also know `createTime`. The name
@@ -74,6 +79,44 @@ first tag as `source_name`. A message, an enum, a value and a field have the
 name of the schema, value, property or parameter as `source_name`. It is set
 only when it is not the last part of the name. The request and the response
 that kiln makes have `synthetic: true` and no `source_name`.
+
+The rest of `--emit=ir-json` is also kept as the document has it, and is not in
+the text form:
+
+- A field made of a parameter has `location`: `path`, `query`, `header` or
+  `cookie`. The field for a `{name}` in a path that is no parameter is `path`.
+- The file has `servers`: each `url` as written, with its `description` and
+  `variables` (`default`, `enum`, `description`). The HTTP rule and the default
+  host still use the first server at the defaults of its variables. Servers of
+  a path or an operation are not in the file: only the first one counts, and
+  the others are reported.
+- The file has `security_schemes`: the `type`, `description`, `in` as
+  `location`, `name` as `parameter_name`, `scheme`, `bearerFormat`,
+  `openIdConnectUrl`, and each OAuth flow under the key it is written with
+  (`clientCredentials`) with its URLs and scopes.
+- A method has `security`, the alternatives in effect: those of the operation,
+  or else those of the document. `security: []` on an operation means none, so
+  it has no `security`. An alternative `{}` stays in the list as `{}`; it
+  means that no authentication is also fine.
+- A method has `tags`, every tag as written. The first still picks the service.
+
+#### The `x-` keys
+
+The `x-` keys of an object are `source_extensions` of the node it makes, in the
+order written: `name`, `value` and `span`. They are on the file (the document),
+a service (its entry in `tags`), a method (the operation), a message or an enum
+(the schema it is declared from, with its `$ref` followed) and a field (the
+property, or the parameter). An inline `enum` property gives them to the field
+and to its enum. Those of an object that makes no node, such as a path, a
+response, a body, an item schema or a schema that stands for another, are
+reported as dropped.
+
+The `value` is compact JSON. It is the value as it is in JSON documents. In
+YAML, text is a string (so `yes` is `"yes"` and `'true'` is `"true"`), `true`
+and `false` are themselves, an empty value is `null`, and a number is as written
+when JSON allows it, else the decimal that it stands for (`0x1F` is `31`, `.5` is
+`0.5`, `1_000` is `1000`); one with no decimal, such as `.inf`, is a string. A
+list and an object keep their order, and an alias is what it stands for.
 
 ### Types
 
@@ -156,8 +199,9 @@ warns is decided by the old version, as for protos: in `1.0.0-beta` it does.
 ## What is dropped
 
 The graph has no place for some of what a document says, such as `examples`,
-`security`, responses that are errors, headers of responses, `x-` extensions,
-and `nullable`. Each is reported once as `openapi::dropped`, with the number of
+responses that are errors or switch protocols, headers of responses, `x-`
+extensions of objects that make no node, and `nullable`. Each is reported once
+as `openapi::dropped`, with the number of
 places it is in, so nothing is lost in silence.
 
 | Code | Severity | Meaning |
