@@ -80,7 +80,7 @@ func (c *compiler) strip(n *node) (chain []*node, last *node) {
 		if next == n && n.get("$ref") == nil {
 			return chain, n // an allOf whose only part says nothing more
 		}
-		c.unused(n, "a schema", schemaKeys)
+		c.unusedKeep(n, "a schema", schemaKeys)
 		n = next
 	}
 }

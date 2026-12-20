@@ -87,6 +87,9 @@ type compiler struct {
 	byNode   map[*node]*decl // the message or the enum that a schema is
 	around   map[*node]*decl // the message around a list or a map
 	services []*service
+
+	attached map[*node]bool // objects whose "x-" keys a node of the graph has
+	keepers  []keeper       // objects that left their "x-" keys to attach
 }
 
 // Compile compiles the documents in opts. Diagnostics go to sink in an order
@@ -101,6 +104,7 @@ func Compile(ctx context.Context, opts Options, sink diag.Sink) (*Result, error)
 		docs: map[string]*doc{}, byName: map[string]*doc{},
 		named: map[*node]naming{}, views: map[*node]*view{}, types: map[*node]typ{}, busy: map[*node]bool{},
 		kinds: map[*node]kinds{}, ends: map[*node]*node{}, told: map[*node]bool{}, byNode: map[*node]*decl{}, around: map[*node]*decl{},
+		attached: map[*node]bool{},
 	}
 	res := &Result{Sources: c.set}
 	asked := c.inputs()
@@ -111,6 +115,7 @@ func Compile(ctx context.Context, opts Options, sink diag.Sink) (*Result, error)
 		c.document(d)
 	}
 	m := c.module()
+	c.stray()
 	if c.rep.Flush() {
 		return res, ErrFailed
 	}
@@ -120,7 +125,7 @@ func Compile(ctx context.Context, opts Options, sink diag.Sink) (*Result, error)
 
 // document lowers everything a document that was asked for declares.
 func (c *compiler) document(d *doc) {
-	c.unused(d.root, "a document", documentKeys)
+	c.unusedKeep(d.root, "a document", documentKeys)
 	c.operations(d)
 	parts := d.root.get("components")
 	c.unused(parts, "components", componentKeys)

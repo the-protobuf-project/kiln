@@ -13,7 +13,8 @@ import (
 type decl struct {
 	place
 	isEnum  bool
-	made    bool // nobody wrote it down: the request or the response of a method
+	src     *node // the schema it is declared from, or nil
+	made    bool  // nobody wrote it down: the request or the response of a method
 	comment string
 	options []ir.Option
 
@@ -38,6 +39,10 @@ type field struct {
 	oneof    uint32
 	fallback *node // the default
 	number   int32
+	// src is the object whose "x-" keys it has: the property or the parameter.
+	src *node
+	// in is the place of a parameter, such as "query".
+	in string
 }
 
 // value is one value of an enum.
@@ -60,7 +65,7 @@ func (c *compiler) declare(into map[*node]*decl, n *node, at place, isEnum bool)
 	if name, ok := c.named[n]; ok {
 		at = place{name: name.name, at: name.at, span: name.span}
 	}
-	d := &decl{place: at, isEnum: isEnum, comment: comment(n)}
+	d := &decl{place: at, isEnum: isEnum, comment: comment(n), src: n}
 	if n.is("deprecated") {
 		d.options = append(d.options, flag("deprecated", 3, n))
 	}

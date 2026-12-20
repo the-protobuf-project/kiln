@@ -60,7 +60,7 @@ func (c *compiler) collect(v *view, n, owner *node, seen map[*node]bool) {
 	if !c.expect(n, "a schema", object) {
 		return
 	}
-	c.unused(n, "a schema", schemaKeys)
+	c.unusedKeep(n, "a schema", schemaKeys)
 	if n.get("$ref") != nil {
 		if to := c.resolve(n); to != nil {
 			c.collect(v, to, to, seen)

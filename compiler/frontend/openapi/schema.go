@@ -141,7 +141,7 @@ func (c *compiler) fill(d *decl, n *node, v *view) {
 				in = t.decl
 			}
 		}
-		f := &field{name: lower.Snake(p.key), json: p.key, at: p.at, span: p.span}
+		f := &field{name: lower.Snake(p.key), json: p.key, at: p.at, span: p.span, src: p.val}
 		d.fields = append(d.fields, f)
 		c.describe(f, p.val, place{parent: in, name: lower.Camel(p.key), at: p.at, span: p.span})
 		if v.required[p.key] && !f.behavior.Has(ir.OutputOnly) {

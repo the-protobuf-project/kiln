@@ -32,7 +32,7 @@ func (c *compiler) request(m *method, at member, item *node, op member) {
 	for _, name := range variables(at.key) {
 		if m.path[name] == nil {
 			c.rep.Unsupported(at.at, "a string", "the path has {%s}, which is no parameter", name)
-			f := &field{typ: scalar(ir.String), name: lower.Snake(name), json: name, span: at.at, behavior: ir.Required}
+			f := &field{typ: scalar(ir.String), name: lower.Snake(name), json: name, span: at.at, behavior: ir.Required, in: "path"}
 			m.path[name] = f
 			d.fields = append(d.fields, f)
 		}
@@ -57,7 +57,7 @@ func (c *compiler) request(m *method, at member, item *node, op member) {
 
 // parameter adds the parameter p to the request message d.
 func (c *compiler) parameter(m *method, d *decl, p *node, name, in string) {
-	c.unused(p, "a parameter", parameterKeys)
+	c.unusedKeep(p, "a parameter", parameterKeys)
 	places := []string{"path", "query", "header", "cookie"}
 	if name == "" || !slices.Contains(places, in) {
 		c.rep.Errorf(CodeInvalid, p.span, "a parameter needs a name, and in, which is one of %s", strings.Join(places, ", "))
@@ -68,7 +68,7 @@ func (c *compiler) parameter(m *method, d *decl, p *node, name, in string) {
 		return
 	}
 	at, _ := p.find("name")
-	f := &field{name: lower.Snake(name), json: name, at: at.val.span, span: p.span}
+	f := &field{name: lower.Snake(name), json: name, at: at.val.span, span: p.span, src: p, in: in}
 	for _, other := range d.fields {
 		if other.name == f.name {
 			f.name += "_" + in // such as id in the path and in the query
@@ -96,9 +96,6 @@ func (c *compiler) parameter(m *method, d *decl, p *node, name, in string) {
 	switch in {
 	case "path":
 		m.path[name] = f
-	case "header", "cookie":
-		place, _ := p.find("in")
-		c.rep.Drop(place.span, "the difference between a "+in+" and a query parameter")
 	}
 }
 

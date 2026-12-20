@@ -13,12 +13,14 @@ func (c *compiler) source(m *ir.Module) {
 	}
 	for _, s := range c.services {
 		if n, _ := lookup(m, ir.KindService, s.full); n != nil {
-			n.SourceName = written(s.tag, n.Short())
+			n.SourceName, n.SourceExtensions = written(s.tag, n.Short()), s.ext
 		}
 		for _, one := range s.methods {
 			if n, r := lookup(m, ir.KindMethod, one.full); n != nil {
 				n.SourceName = written(one.srcID, n.Short())
-				m.Methods[r.Index].SourcePath = one.srcPath
+				x := &m.Methods[r.Index]
+				x.SourcePath, x.Tags, x.Security = one.srcPath, one.tags, one.security
+				n.SourceExtensions = one.ext
 			}
 		}
 	}
@@ -35,6 +37,9 @@ func (c *compiler) sourceDecl(m *ir.Module, d *decl) {
 		if kind == ir.KindMessage {
 			m.Messages[r.Index].Synthetic = d.made
 		}
+		if !d.made {
+			n.SourceExtensions = c.attach(d.src)
+		}
 		if !d.made && d.parent == nil {
 			n.SourceName = written(d.name, n.Short())
 		}
@@ -45,8 +50,12 @@ func (c *compiler) sourceDecl(m *ir.Module, d *decl) {
 		}
 	}
 	for _, f := range d.fields {
-		if n, _ := lookup(m, ir.KindField, d.full+"."+f.name); n != nil && f.json != "" {
-			n.SourceName = written(f.json, n.Short())
+		if n, r := lookup(m, ir.KindField, d.full+"."+f.name); n != nil {
+			if f.json != "" {
+				n.SourceName = written(f.json, n.Short())
+			}
+			n.SourceExtensions = c.attach(f.src)
+			m.Fields[r.Index].Location = f.in
 		}
 	}
 	for _, n := range d.nested {

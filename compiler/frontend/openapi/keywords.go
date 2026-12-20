@@ -6,19 +6,19 @@ import "strings"
 // reported by the code that reads it. A key that is in none is reported as
 // dropped.
 
-var documentKeys = keys("openapi info servers paths components tags")
+var documentKeys = keys("openapi info servers paths components tags security")
 
 var infoKeys = keys("title version description summary")
 
-var componentKeys = keys("schemas parameters requestBodies responses")
+var componentKeys = keys("schemas parameters requestBodies responses securitySchemes")
 
 var tagKeys = keys("name description")
 
-var serverKeys = keys("url description")
+var serverKeys = keys("url description variables")
 
 var pathKeys = keys("$ref summary description servers parameters get put post delete options head patch trace")
 
-var operationKeys = keys("tags summary description operationId parameters requestBody responses deprecated servers")
+var operationKeys = keys("tags summary description operationId parameters requestBody responses deprecated servers security")
 
 var parameterKeys = keys("$ref name in description required deprecated schema content")
 

@@ -127,6 +127,7 @@ func (l *layout) files() []*doc {
 			info := d.root.get("info")
 			title, _ := info.find("title")
 			f.NameSpan, f.Comment = title.val.span, comment(info)
+			l.c.fileSource(&f, d)
 		}
 		l.m.Files = append(l.m.Files, f)
 	}
