@@ -1,0 +1,27 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "lexicon",
+    srcs = [
+        "lexicon.go",
+        "morph.go",
+        "naming.go",
+        "split.go",
+        "words.go",
+    ],
+    embedsrcs = ["data/lexicon.binpb"],
+    importpath = "github.com/the-protobuf-project/kiln/abi/go/lexicon",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//go/lexiconv1",
+        "@org_golang_google_protobuf//proto",
+    ],
+)
+
+go_test(
+    name = "lexicon_test",
+    srcs = ["lexicon_test.go"],
+    data = ["//testdata"],  # keep: the cases it shares with other readers
+    embed = [":lexicon"],
+    deps = ["//go/lexiconv1"],
+)

@@ -1,0 +1,67 @@
+The data in this directory (lexicon.binpb) is derived from two works.
+
+1. Open English WordNet, 2026 edition
+   https://github.com/globalwordnet/english-wordnet
+   release file: https://github.com/globalwordnet/english-wordnet/releases/download/2026-edition/english-wordnet-2026.zip
+   sha256: 8a53511788bc8c93192bb4abb27a9a0bc257cebe09bfece2a1f6b364d350fb20
+   Copyright (c) 2019-present, The Open English WordNet Team.
+   Licensed under the Creative Commons Attribution 4.0 International
+   License (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+
+   Open English WordNet is derived from Princeton WordNet, whose licence
+   follows below and applies to the underlying data.
+
+   Changes made by kiln: kept only single lower-case words (no proper nouns,
+   no multi-word expressions), dropped glosses, examples and all relations
+   but derivation and antonymy, sorted the exception lists into kinds of
+   form, ranked derivations, and re-encoded everything as a
+   kiln.lexicon.v1.Bundle (abi/proto/kiln/lexicon/v1). See
+   abi/go/lexicongen.
+
+   The data is provided as is, without warranties of any kind; see section 5
+   of CC BY 4.0.
+
+2. Curated lists, abi/lexicon/en.txtpb: closed word classes, abbreviations,
+   uncountable nouns, inflection rules and naming rules, each item with its
+   source. The word list of uncountable nouns is that of pluralize
+   (https://github.com/blakeembrey/pluralize), MIT licence, Copyright (c)
+   2013 Blake Embrey, as github.com/gertd/go-pluralize (Copyright (c) 2019
+   Gert Drapers) has it. The preposition list of the source "api-linter" is
+   that of github.com/googleapis/api-linter, Apache-2.0, Copyright 2019
+   Google LLC. The rest is kiln's, under the Apache License 2.0.
+
+------------------------------------------------------------------------
+Princeton WordNet licence (WNDB_License.txt of the Open English WordNet
+repository)
+------------------------------------------------------------------------
+
+1 This software and database is being provided to you, the LICENSEE, by  
+  2 the Open English Wordnet team under the Creative Commons Attribution 4.0  
+  3 International License (CC-BY 4.0).  
+  4                  
+  5 Open English Wordnet 2026 Copyright 2026 by the Open English Wordnet team.  
+  6   
+  7 Permission to use, copy, modify and distribute this software and  
+  8 database and its documentation for any purpose and without fee or  
+  9 royalty is hereby granted, provided that you agree to comply with  
+  10 the following copyright notice and statements, including the disclaimer,  
+  11 and that the same appear on ALL copies of the software, database and  
+  12 documentation, including modifications that you make for internal  
+  13 use or for distribution.  
+  14   
+  15 WordNet 3.1 Copyright 2011 by Princeton University.  All rights reserved.  
+  16   
+  17 THIS SOFTWARE AND DATABASE IS PROVIDED "AS IS" AND PRINCETON  
+  18 UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR  
+  19 IMPLIED.  BY WAY OF EXAMPLE, BUT NOT LIMITATION, PRINCETON  
+  20 UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES OF MERCHANT-  
+  21 ABILITY OR FITNESS FOR ANY PARTICULAR PURPOSE OR THAT THE USE  
+  22 OF THE LICENSED SOFTWARE, DATABASE OR DOCUMENTATION WILL NOT  
+  23 INFRINGE ANY THIRD PARTY PATENTS, COPYRIGHTS, TRADEMARKS OR  
+  24 OTHER RIGHTS.  
+  25   
+  26 The name of Princeton University or Princeton may not be used in  
+  27 advertising or publicity pertaining to distribution of the software  
+  28 and/or database.  Title to copyright in this software, database and  
+  29 any associated documentation shall at all times remain with  
+  30 Princeton University and LICENSEE agrees to preserve same.

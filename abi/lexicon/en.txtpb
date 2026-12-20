@@ -1,0 +1,309 @@
+# proto-file: kiln/lexicon/v1/lexicon.proto
+# proto-message: kiln.lexicon.v1.Lexicon
+#
+# The curated part of the English lexicon: every list and rule that does not
+# come from WordNet, each with its source. abi/go/lexicongen merges it with
+# the WordNet release into abi/go/lexicon/data/lexicon.binpb. Edit here, then
+# run "go run ./lexicongen" in abi/go.
+
+language_code: "en"
+
+sources { id: "wikipedia-prepositions" title: "List of English prepositions, \"Prototypical prepositions\", the entries cited to Quirk et al. (1985) pp. 665-67 or Aarts (2011) pp. 76-77" url: "https://en.wikipedia.org/w/index.php?title=List_of_English_prepositions&oldid=1378742202" license: "CC-BY-SA-4.0 (the page; the list of words is used as facts)" }
+sources { id: "api-linter" title: "api-linter v2.4.1, rules/internal/data/data.go and rules/aip0140, rules/aip0142" url: "https://github.com/googleapis/api-linter" license: "Apache-2.0" }
+sources { id: "cgel-2002" title: "Huddleston and Pullum, The Cambridge Grammar of the English Language (CUP, 2002), ch. 5, determinatives" }
+sources { id: "quirk-1985" title: "Quirk, Greenbaum, Leech and Svartvik, A Comprehensive Grammar of the English Language (Longman, 1985), ch. 13 and 14, coordinators and subordinators" }
+sources { id: "pluralize-8" title: "pluralize 8.0.0 uncountable words, as github.com/gertd/go-pluralize v0.2.1 has them (without \"only\" and \"you\", which are not nouns)" url: "https://github.com/blakeembrey/pluralize" license: "MIT" }
+sources { id: "wordnet-morphy" title: "WordNet morphy(7WN), the detachment rules" url: "https://wordnet.princeton.edu/documentation/morphy7wn" license: "WordNet" }
+sources { id: "aip-140" title: "AIP-140 Field names, Abbreviations" url: "https://google.aip.dev/140" }
+sources { id: "aip-190" title: "AIP-190 Naming conventions" url: "https://google.aip.dev/190" }
+sources { id: "iso-24765" title: "ISO/IEC/IEEE 24765:2017 Systems and software engineering, Vocabulary" }
+sources { id: "rfc-4180" title: "RFC 4180" url: "https://www.rfc-editor.org/rfc/rfc4180" }
+sources { id: "rfc-1034" title: "RFC 1034" url: "https://www.rfc-editor.org/rfc/rfc1034" }
+sources { id: "whatwg-html" title: "HTML Living Standard" url: "https://html.spec.whatwg.org/" }
+sources { id: "rfc-9110" title: "RFC 9110" url: "https://www.rfc-editor.org/rfc/rfc9110" }
+sources { id: "rfc-791" title: "RFC 791" url: "https://www.rfc-editor.org/rfc/rfc791" }
+sources { id: "rfc-8259" title: "RFC 8259" url: "https://www.rfc-editor.org/rfc/rfc8259" }
+sources { id: "rfc-7519" title: "RFC 7519" url: "https://www.rfc-editor.org/rfc/rfc7519" }
+sources { id: "rfc-2045" title: "RFC 2045" url: "https://www.rfc-editor.org/rfc/rfc2045" }
+sources { id: "rfc-6749" title: "RFC 6749" url: "https://www.rfc-editor.org/rfc/rfc6749" }
+sources { id: "fips-180-4" title: "FIPS 180-4 Secure Hash Standard" url: "https://csrc.nist.gov/pubs/fips/180-4/upd1/final" }
+sources { id: "iso-9075" title: "ISO/IEC 9075 Database languages SQL" }
+sources { id: "rfc-9293" title: "RFC 9293" url: "https://www.rfc-editor.org/rfc/rfc9293" }
+sources { id: "rfc-8446" title: "RFC 8446" url: "https://www.rfc-editor.org/rfc/rfc8446" }
+sources { id: "rfc-768" title: "RFC 768" url: "https://www.rfc-editor.org/rfc/rfc768" }
+sources { id: "rfc-3986" title: "RFC 3986" url: "https://www.rfc-editor.org/rfc/rfc3986" }
+sources { id: "itu-r-tf460" title: "ITU-R TF.460-6" url: "https://www.itu.int/rec/R-REC-TF.460" }
+sources { id: "unicode" title: "The Unicode Standard, ch. 3" url: "https://www.unicode.org/versions/latest/" }
+sources { id: "rfc-9562" title: "RFC 9562" url: "https://www.rfc-editor.org/rfc/rfc9562" }
+sources { id: "w3c-xml" title: "Extensible Markup Language (XML) 1.0" url: "https://www.w3.org/TR/xml/" }
+sources { id: "merriam-webster" title: "Merriam-Webster, the entries \"max\" and \"min\" (abbreviations)" url: "https://www.merriam-webster.com/" }
+sources { id: "kiln" title: "kiln's own choice, written down here so that every reader makes the same one" license: "Apache-2.0" }
+
+# Closed classes. A class may have several lists; the class is their union,
+# and a naming rule can ask for one list by its source.
+closed_classes {
+  word_class: WORD_CLASS_PREPOSITION
+  source: "wikipedia-prepositions"
+  words: [
+    "aboard", "about", "above", "across", "after", "against", "aloft", "along",
+    "alongside", "amid", "amidst", "among", "amongst", "anti", "around", "as",
+    "at", "atop", "before", "behind", "below", "beneath", "beside", "besides",
+    "between", "beyond", "but", "by", "circa", "despite", "down", "during",
+    "except", "for", "from", "in", "inside", "into", "like", "mid", "midst",
+    "minus", "near", "nearer", "nearest", "next", "notwithstanding", "of",
+    "off", "on", "onto", "opposite", "out", "outside", "over", "pace", "past",
+    "pending", "per", "plus", "pro", "qua", "re", "round", "sans", "since",
+    "than", "through", "throughout", "till", "to", "toward", "under",
+    "underneath", "unlike", "until", "up", "upon", "via", "with", "within",
+    "without"
+  ]
+}
+closed_classes {
+  word_class: WORD_CLASS_PREPOSITION
+  source: "api-linter"
+  words: [
+    "after", "at", "before", "between", "but", "by", "except", "for", "from",
+    "in", "including", "into", "of", "over", "since", "to", "toward", "under",
+    "upon", "with", "within", "without"
+  ]
+}
+closed_classes {
+  word_class: WORD_CLASS_DETERMINER
+  source: "cgel-2002"
+  words: [
+    "a", "an", "the", "this", "that", "these", "those", "my", "your", "his",
+    "her", "its", "our", "their", "whose", "some", "any", "no", "every",
+    "each", "either", "neither", "all", "both", "half", "several", "many",
+    "much", "few", "little", "more", "most", "less", "least", "enough", "such",
+    "what", "which", "whatever", "whichever", "another", "other"
+  ]
+}
+closed_classes {
+  word_class: WORD_CLASS_CONJUNCTION
+  source: "quirk-1985"
+  words: [
+    "and", "or", "but", "nor", "for", "so", "yet", "although", "because", "if",
+    "unless", "whereas", "whether", "while", "though", "lest", "once", "since",
+    "until", "till", "when", "whenever", "where", "wherever", "after",
+    "before", "as", "than", "that"
+  ]
+}
+closed_classes {
+  word_class: WORD_CLASS_CONJUNCTION
+  source: "api-linter"
+  words: ["and", "or"]
+}
+
+abbreviations { short_form: "config" expansion: "configuration" preferred: true source: "aip-140" }
+abbreviations { short_form: "id" expansion: "identifier" preferred: true source: "aip-140" }
+abbreviations { short_form: "info" expansion: "information" preferred: true source: "aip-140" }
+abbreviations { short_form: "spec" expansion: "specification" preferred: true source: "aip-140" }
+abbreviations { short_form: "stats" expansion: "statistics" preferred: true source: "aip-140" }
+abbreviations { short_form: "api" expansion: "application programming interface" source: "iso-24765" }
+abbreviations { short_form: "csv" expansion: "comma-separated values" source: "rfc-4180" }
+abbreviations { short_form: "dns" expansion: "domain name system" source: "rfc-1034" }
+abbreviations { short_form: "html" expansion: "hypertext markup language" source: "whatwg-html" }
+abbreviations { short_form: "http" expansion: "hypertext transfer protocol" source: "rfc-9110" }
+abbreviations { short_form: "https" expansion: "hypertext transfer protocol secure" source: "rfc-9110" }
+abbreviations { short_form: "ip" expansion: "internet protocol" source: "rfc-791" }
+abbreviations { short_form: "json" expansion: "javascript object notation" source: "rfc-8259" }
+abbreviations { short_form: "jwt" expansion: "json web token" source: "rfc-7519" }
+abbreviations { short_form: "mime" expansion: "multipurpose internet mail extensions" source: "rfc-2045" }
+abbreviations { short_form: "oauth" expansion: "open authorization" source: "rfc-6749" }
+abbreviations { short_form: "sha" expansion: "secure hash algorithm" source: "fips-180-4" }
+abbreviations { short_form: "sql" expansion: "structured query language" source: "iso-9075" }
+abbreviations { short_form: "tcp" expansion: "transmission control protocol" source: "rfc-9293" }
+abbreviations { short_form: "tls" expansion: "transport layer security" source: "rfc-8446" }
+abbreviations { short_form: "ttl" expansion: "time to live" source: "rfc-791" }
+abbreviations { short_form: "udp" expansion: "user datagram protocol" source: "rfc-768" }
+abbreviations { short_form: "uri" expansion: "uniform resource identifier" source: "rfc-3986" }
+abbreviations { short_form: "url" expansion: "uniform resource locator" source: "rfc-3986" }
+abbreviations { short_form: "utc" expansion: "coordinated universal time" source: "itu-r-tf460" }
+abbreviations { short_form: "utf" expansion: "unicode transformation format" source: "unicode" }
+abbreviations { short_form: "uuid" expansion: "universally unique identifier" source: "rfc-9562" }
+abbreviations { short_form: "xml" expansion: "extensible markup language" source: "w3c-xml" }
+abbreviations { short_form: "max" expansion: "maximum" source: "merriam-webster" }
+abbreviations { short_form: "min" expansion: "minimum" source: "merriam-webster" }
+
+# The regular forms, tried in order; the first whose conditions hold makes
+# the form. Read backwards they give the candidate lemmas of a form, and the
+# candidate that is a lemma with the most senses wins (WordNet morphy).
+inflection_rules { kind: FORM_KIND_PLURAL lemma_suffix: "y" form_suffix: "ies" excluded_preceding_letters: "aeiou" source: "kiln" }
+inflection_rules { kind: FORM_KIND_PLURAL lemma_suffix: "s" form_suffix: "ses" source: "kiln" }
+inflection_rules { kind: FORM_KIND_PLURAL lemma_suffix: "x" form_suffix: "xes" source: "kiln" }
+inflection_rules { kind: FORM_KIND_PLURAL lemma_suffix: "z" form_suffix: "zes" source: "kiln" }
+inflection_rules { kind: FORM_KIND_PLURAL lemma_suffix: "ch" form_suffix: "ches" source: "kiln" }
+inflection_rules { kind: FORM_KIND_PLURAL lemma_suffix: "sh" form_suffix: "shes" source: "kiln" }
+inflection_rules { kind: FORM_KIND_PLURAL lemma_suffix: "man" form_suffix: "men" lookup_only: true source: "wordnet-morphy" }
+inflection_rules { kind: FORM_KIND_PLURAL lemma_suffix: "" form_suffix: "s" form_not_suffixes: "ss" form_not_suffixes: "us" source: "kiln" }
+inflection_rules { kind: FORM_KIND_THIRD_PERSON lemma_suffix: "y" form_suffix: "ies" excluded_preceding_letters: "aeiou" source: "kiln" }
+inflection_rules { kind: FORM_KIND_THIRD_PERSON lemma_suffix: "s" form_suffix: "ses" source: "kiln" }
+inflection_rules { kind: FORM_KIND_THIRD_PERSON lemma_suffix: "x" form_suffix: "xes" source: "kiln" }
+inflection_rules { kind: FORM_KIND_THIRD_PERSON lemma_suffix: "z" form_suffix: "zes" source: "kiln" }
+inflection_rules { kind: FORM_KIND_THIRD_PERSON lemma_suffix: "ch" form_suffix: "ches" source: "kiln" }
+inflection_rules { kind: FORM_KIND_THIRD_PERSON lemma_suffix: "sh" form_suffix: "shes" source: "kiln" }
+inflection_rules { kind: FORM_KIND_THIRD_PERSON lemma_suffix: "o" form_suffix: "oes" lemma_not_suffixes: "oo" source: "kiln" }
+inflection_rules { kind: FORM_KIND_THIRD_PERSON lemma_suffix: "" form_suffix: "s" form_not_suffixes: "ss" source: "kiln" }
+inflection_rules { kind: FORM_KIND_PAST_PARTICIPLE lemma_suffix: "e" form_suffix: "ed" source: "kiln" }
+inflection_rules { kind: FORM_KIND_PAST_PARTICIPLE lemma_suffix: "y" form_suffix: "ied" excluded_preceding_letters: "aeiou" source: "kiln" }
+inflection_rules { kind: FORM_KIND_PAST_PARTICIPLE lemma_suffix: "c" form_suffix: "cked" source: "kiln" }
+inflection_rules { kind: FORM_KIND_PAST_PARTICIPLE lemma_suffix: "" form_suffix: "ed" source: "kiln" }
+inflection_rules { kind: FORM_KIND_PAST lemma_suffix: "e" form_suffix: "ed" source: "kiln" }
+inflection_rules { kind: FORM_KIND_PAST lemma_suffix: "y" form_suffix: "ied" excluded_preceding_letters: "aeiou" source: "kiln" }
+inflection_rules { kind: FORM_KIND_PAST lemma_suffix: "c" form_suffix: "cked" source: "kiln" }
+inflection_rules { kind: FORM_KIND_PAST lemma_suffix: "" form_suffix: "ed" source: "kiln" }
+inflection_rules { kind: FORM_KIND_PRESENT_PARTICIPLE lemma_suffix: "ie" form_suffix: "ying" source: "kiln" }
+inflection_rules { kind: FORM_KIND_PRESENT_PARTICIPLE lemma_suffix: "e" form_suffix: "ing" lemma_not_suffixes: "ee" lemma_not_suffixes: "ye" lemma_not_suffixes: "oe" min_length: 3 source: "kiln" }
+inflection_rules { kind: FORM_KIND_PRESENT_PARTICIPLE lemma_suffix: "" form_suffix: "ing" source: "kiln" }
+inflection_rules { kind: FORM_KIND_COMPARATIVE lemma_suffix: "e" form_suffix: "er" source: "wordnet-morphy" }
+inflection_rules { kind: FORM_KIND_COMPARATIVE lemma_suffix: "" form_suffix: "er" source: "wordnet-morphy" }
+inflection_rules { kind: FORM_KIND_SUPERLATIVE lemma_suffix: "e" form_suffix: "est" source: "wordnet-morphy" }
+inflection_rules { kind: FORM_KIND_SUPERLATIVE lemma_suffix: "" form_suffix: "est" source: "wordnet-morphy" }
+
+# Words an identifier splitter keeps whole.
+whole_terms: [
+    "base32", "base64", "float32", "float64", "int8", "int16", "int32",
+    "int64", "uint8", "uint16", "uint32", "uint64", "oauth", "oauth2", "ipv4",
+    "ipv6", "http2", "http3", "ios", "macos", "graphql"
+]
+
+# Lemma data WordNet lacks: uncountable nouns (pluralize-8 unless marked),
+# plurals kept over the rule, invariant verbs, third persons.
+lemmas { word: "adulthood" uncountable: true }
+lemmas { word: "advice" uncountable: true }
+lemmas { word: "agenda" uncountable: true }
+lemmas { word: "aid" uncountable: true }
+lemmas { word: "aircraft" uncountable: true }
+lemmas { word: "alcohol" uncountable: true }
+lemmas { word: "ammo" uncountable: true }
+lemmas { word: "analytics" uncountable: true }
+lemmas { word: "anime" uncountable: true }
+lemmas { word: "athletics" uncountable: true }
+lemmas { word: "audio" uncountable: true }
+lemmas { word: "bison" uncountable: true }
+lemmas { word: "blood" uncountable: true }
+lemmas { word: "bream" uncountable: true }
+lemmas { word: "buffalo" uncountable: true }
+lemmas { word: "butter" uncountable: true }
+lemmas { word: "carp" uncountable: true }
+lemmas { word: "cash" uncountable: true }
+lemmas { word: "chassis" uncountable: true }
+lemmas { word: "chess" uncountable: true }
+lemmas { word: "clothing" uncountable: true }
+lemmas { word: "cod" uncountable: true }
+lemmas { word: "commerce" uncountable: true }
+lemmas { word: "cooperation" uncountable: true }
+lemmas { word: "corps" uncountable: true }
+lemmas { word: "debris" uncountable: true }
+lemmas { word: "diabetes" uncountable: true }
+lemmas { word: "digestion" uncountable: true }
+lemmas { word: "elk" uncountable: true }
+lemmas { word: "energy" uncountable: true }
+lemmas { word: "equipment" uncountable: true }
+lemmas { word: "excretion" uncountable: true }
+lemmas { word: "expertise" uncountable: true }
+lemmas { word: "firmware" uncountable: true }
+lemmas { word: "flounder" uncountable: true }
+lemmas { word: "fun" uncountable: true }
+lemmas { word: "gallows" uncountable: true }
+lemmas { word: "garbage" uncountable: true }
+lemmas { word: "graffiti" uncountable: true }
+lemmas { word: "hardware" uncountable: true }
+lemmas { word: "headquarters" uncountable: true }
+lemmas { word: "health" uncountable: true }
+lemmas { word: "herpes" uncountable: true }
+lemmas { word: "highjinks" uncountable: true }
+lemmas { word: "homework" uncountable: true }
+lemmas { word: "housework" uncountable: true }
+lemmas { word: "information" uncountable: true }
+lemmas { word: "jeans" uncountable: true }
+lemmas { word: "justice" uncountable: true }
+lemmas { word: "kudos" uncountable: true }
+lemmas { word: "labour" uncountable: true }
+lemmas { word: "literature" uncountable: true }
+lemmas { word: "machinery" uncountable: true }
+lemmas { word: "mackerel" uncountable: true }
+lemmas { word: "mail" uncountable: true }
+lemmas { word: "media" uncountable: true }
+lemmas { word: "mews" uncountable: true }
+lemmas { word: "moose" uncountable: true }
+lemmas { word: "music" uncountable: true }
+lemmas { word: "mud" uncountable: true }
+lemmas { word: "manga" uncountable: true }
+lemmas { word: "news" uncountable: true }
+lemmas { word: "personnel" uncountable: true }
+lemmas { word: "pike" uncountable: true }
+lemmas { word: "plankton" uncountable: true }
+lemmas { word: "pliers" uncountable: true }
+lemmas { word: "police" uncountable: true }
+lemmas { word: "pollution" uncountable: true }
+lemmas { word: "premises" uncountable: true }
+lemmas { word: "rain" uncountable: true }
+lemmas { word: "research" uncountable: true }
+lemmas { word: "rice" uncountable: true }
+lemmas { word: "salmon" uncountable: true }
+lemmas { word: "scissors" uncountable: true }
+lemmas { word: "series" uncountable: true }
+lemmas { word: "sewage" uncountable: true }
+lemmas { word: "shambles" uncountable: true }
+lemmas { word: "shrimp" uncountable: true }
+lemmas { word: "software" uncountable: true }
+lemmas { word: "staff" uncountable: true }
+lemmas { word: "swine" uncountable: true }
+lemmas { word: "tennis" uncountable: true }
+lemmas { word: "traffic" uncountable: true }
+lemmas { word: "transportation" uncountable: true }
+lemmas { word: "trout" uncountable: true }
+lemmas { word: "tuna" uncountable: true }
+lemmas { word: "wealth" uncountable: true }
+lemmas { word: "welfare" uncountable: true }
+lemmas { word: "whiting" uncountable: true }
+lemmas { word: "wildebeest" uncountable: true }
+lemmas { word: "wildlife" uncountable: true }
+lemmas { word: "data" uncountable: true }  # kiln: a mass noun of computing
+lemmas { word: "metadata" uncountable: true }  # kiln: a mass noun of computing
+lemmas { word: "feedback" uncountable: true }  # kiln: a mass noun of computing
+lemmas { word: "middleware" uncountable: true }  # kiln: a mass noun of computing
+lemmas { word: "malware" uncountable: true }  # kiln: a mass noun of computing
+lemmas { word: "telemetry" uncountable: true }  # kiln: a mass noun of computing
+lemmas { word: "species" uncountable: true }  # kiln: a mass noun of computing
+lemmas { word: "woman" forms { kind: FORM_KIND_PLURAL text: "women" source: "kiln" } }
+lemmas { word: "person" forms { kind: FORM_KIND_PLURAL text: "people" source: "kiln" } }
+lemmas { word: "datum" forms { kind: FORM_KIND_PLURAL text: "data" source: "kiln" } }
+lemmas { word: "medium" forms { kind: FORM_KIND_PLURAL text: "media" source: "kiln" } }
+lemmas { word: "criterion" forms { kind: FORM_KIND_PLURAL text: "criteria" source: "kiln" } }
+lemmas { word: "phenomenon" forms { kind: FORM_KIND_PLURAL text: "phenomena" source: "kiln" } }
+lemmas { word: "bacterium" forms { kind: FORM_KIND_PLURAL text: "bacteria" source: "kiln" } }
+lemmas { word: "matrix" forms { kind: FORM_KIND_PLURAL text: "matrices" source: "kiln" } }
+lemmas { word: "vertex" forms { kind: FORM_KIND_PLURAL text: "vertices" source: "kiln" } }
+lemmas { word: "radius" forms { kind: FORM_KIND_PLURAL text: "radii" source: "kiln" } }
+lemmas { word: "read" forms { kind: FORM_KIND_PAST text: "read" source: "kiln" } forms { kind: FORM_KIND_PAST_PARTICIPLE text: "read" source: "kiln" } }
+lemmas { word: "spread" forms { kind: FORM_KIND_PAST text: "spread" source: "kiln" } forms { kind: FORM_KIND_PAST_PARTICIPLE text: "spread" source: "kiln" } }
+lemmas { word: "broadcast" forms { kind: FORM_KIND_PAST text: "broadcast" source: "kiln" } forms { kind: FORM_KIND_PAST_PARTICIPLE text: "broadcast" source: "kiln" } }
+lemmas { word: "cast" forms { kind: FORM_KIND_PAST text: "cast" source: "kiln" } forms { kind: FORM_KIND_PAST_PARTICIPLE text: "cast" source: "kiln" } }
+lemmas { word: "cost" forms { kind: FORM_KIND_PAST text: "cost" source: "kiln" } forms { kind: FORM_KIND_PAST_PARTICIPLE text: "cost" source: "kiln" } }
+lemmas { word: "burst" forms { kind: FORM_KIND_PAST text: "burst" source: "kiln" } forms { kind: FORM_KIND_PAST_PARTICIPLE text: "burst" source: "kiln" } }
+lemmas { word: "hurt" forms { kind: FORM_KIND_PAST text: "hurt" source: "kiln" } forms { kind: FORM_KIND_PAST_PARTICIPLE text: "hurt" source: "kiln" } }
+lemmas { word: "forecast" forms { kind: FORM_KIND_PAST text: "forecast" source: "kiln" } forms { kind: FORM_KIND_PAST_PARTICIPLE text: "forecast" source: "kiln" } }
+lemmas { word: "thrust" forms { kind: FORM_KIND_PAST text: "thrust" source: "kiln" } forms { kind: FORM_KIND_PAST_PARTICIPLE text: "thrust" source: "kiln" } }
+lemmas { word: "shed" forms { kind: FORM_KIND_PAST text: "shed" source: "kiln" } forms { kind: FORM_KIND_PAST_PARTICIPLE text: "shed" source: "kiln" } }
+lemmas { word: "beat" forms { kind: FORM_KIND_PAST text: "beat" source: "kiln" } forms { kind: FORM_KIND_PAST_PARTICIPLE text: "beat" source: "kiln" } }
+lemmas { word: "quit" forms { kind: FORM_KIND_PAST text: "quit" source: "kiln" } forms { kind: FORM_KIND_PAST_PARTICIPLE text: "quit" source: "kiln" } }
+lemmas { word: "be" forms { kind: FORM_KIND_THIRD_PERSON text: "is" source: "kiln" } }
+lemmas { word: "have" forms { kind: FORM_KIND_THIRD_PERSON text: "has" source: "kiln" } }
+
+# Opposites among prepositions, which WordNet has no class for.
+relations { kind: RELATION_KIND_ANTONYM word: "before" target: "after" source: "kiln" }
+relations { kind: RELATION_KIND_ANTONYM word: "after" target: "before" source: "kiln" }
+relations { kind: RELATION_KIND_ANTONYM word: "above" target: "below" source: "kiln" }
+relations { kind: RELATION_KIND_ANTONYM word: "below" target: "above" source: "kiln" }
+relations { kind: RELATION_KIND_ANTONYM word: "inside" target: "outside" source: "kiln" }
+relations { kind: RELATION_KIND_ANTONYM word: "outside" target: "inside" source: "kiln" }
+relations { kind: RELATION_KIND_ANTONYM word: "over" target: "under" source: "kiln" }
+relations { kind: RELATION_KIND_ANTONYM word: "under" target: "over" source: "kiln" }
+relations { kind: RELATION_KIND_ANTONYM word: "with" target: "without" source: "kiln" }
+relations { kind: RELATION_KIND_ANTONYM word: "without" target: "with" source: "kiln" }
+relations { kind: RELATION_KIND_ANTONYM word: "from" target: "to" source: "kiln" }
+relations { kind: RELATION_KIND_ANTONYM word: "to" target: "from" source: "kiln" }
+relations { kind: RELATION_KIND_ANTONYM word: "since" target: "until" source: "kiln" }
+relations { kind: RELATION_KIND_ANTONYM word: "until" target: "since" source: "kiln" }

@@ -1,0 +1,494 @@
+{
+ "about": "Inputs and outputs of the lexicon and of the naming rules (abi/go/lexicon/data/lexicon.binpb). Every reader of the lexicon, in any language, passes these cases. Pairs are [input, output]; lemma is [word, class, lemma]; split is [identifier, words]; naming gives a request and the name and rule ids the rules give. Names come from the onramp outputs of the APIs in lexicon_apilinter.json.",
+ "lemma": [
+  ["completed","verb","complete"],
+  ["created","verb","create"],
+  ["statuses","noun","status"],
+  ["indices","noun","index"],
+  ["children","noun","child"],
+  ["data","noun","data"],
+  ["metadata","noun","metadata"],
+  ["criteria","noun","criterion"],
+  ["analyses","noun","analysis"],
+  ["times","noun","time"],
+  ["physics","noun","physics"],
+  ["stopped","verb","stop"],
+  ["written","verb","write"],
+  ["canceled","verb","cancel"],
+  ["cancelled","verb","cancel"],
+  ["complet","verb","complet"]
+ ],
+ "singular": [
+  ["statuses","status"],
+  ["indices","index"],
+  ["indexes","index"],
+  ["children","child"],
+  ["people","person"],
+  ["data","data"],
+  ["news","news"],
+  ["series","series"],
+  ["status","status"],
+  ["press","press"],
+  ["process","process"],
+  ["processes","process"],
+  ["analysis","analysis"],
+  ["analyses","analysis"],
+  ["criteria","criterion"],
+  ["webhooks","webhook"],
+  ["emojis","emoji"],
+  ["databases","database"],
+  ["aliases","alias"],
+  ["policies","policy"],
+  ["boxes","box"],
+  ["caches","cache"],
+  ["uris","uri"],
+  ["ids","id"]
+ ],
+ "plural": [
+  ["status","statuses"],
+  ["index","indexes"],
+  ["schema","schemas"],
+  ["child","children"],
+  ["person","people"],
+  ["woman","women"],
+  ["leaf","leaves"],
+  ["hero","heroes"],
+  ["photo","photos"],
+  ["datum","data"],
+  ["criterion","criteria"],
+  ["matrix","matrices"],
+  ["analysis","analyses"],
+  ["policy","policies"],
+  ["key","keys"],
+  ["bus","buses"],
+  ["process","processes"],
+  ["data","data"],
+  ["metadata","metadata"],
+  ["news","news"],
+  ["series","series"],
+  ["users","users"],
+  ["brother","brothers"]
+ ],
+ "past_participle": [
+  ["create","created"],
+  ["complete","completed"],
+  ["write","written"],
+  ["begin","begun"],
+  ["run","run"],
+  ["come","come"],
+  ["go","gone"],
+  ["be","been"],
+  ["make","made"],
+  ["send","sent"],
+  ["set","set"],
+  ["read","read"],
+  ["stop","stopped"],
+  ["cancel","canceled"],
+  ["label","labeled"],
+  ["control","controlled"],
+  ["compel","compelled"],
+  ["submit","submitted"],
+  ["copy","copied"],
+  ["panic","panicked"],
+  ["quit","quit"],
+  ["delete","deleted"]
+ ],
+ "past": [
+  ["write","wrote"],
+  ["run","ran"],
+  ["begin","began"],
+  ["create","created"]
+ ],
+ "gerund": [
+  ["create","creating"],
+  ["stop","stopping"],
+  ["cancel","canceling"],
+  ["lie","lying"],
+  ["run","running"],
+  ["see","seeing"]
+ ],
+ "present": [
+  ["create","creates"],
+  ["go","goes"],
+  ["be","is"],
+  ["have","has"],
+  ["copy","copies"],
+  ["patch","patches"]
+ ],
+ "agent": [
+  ["create","creator"],
+  ["execute","executor"],
+  ["approve","approver"],
+  ["manage","manager"],
+  ["run","runner"]
+ ],
+ "verb_of": [
+  ["creation","create"],
+  ["deletion","delete"],
+  ["payment","pay"],
+  ["subscription","subscribe"],
+  ["cancellation","cancel"],
+  ["completion","complete"],
+  ["search","search"],
+  ["update","update"],
+  ["membership",""]
+ ],
+ "noun_of": [
+  ["create","creation"],
+  ["delete","deletion"],
+  ["cancel","cancellation"],
+  ["execute","execution"],
+  ["pay","payment"],
+  ["update","update"],
+  ["approve","approval"]
+ ],
+ "antonym": [
+  ["start","stop"],
+  ["enable","disable"],
+  ["before","after"],
+  ["min","max"],
+  ["max","min"],
+  ["minimum","maximum"],
+  ["first","last"],
+  ["public","private"],
+  ["include","exclude"],
+  ["allow","deny"],
+  ["success","failure"],
+  ["increase","decrease"],
+  ["ascending","descending"],
+  ["input",""]
+ ],
+ "abbreviate": [
+  ["configuration","config"],
+  ["identifier","id"],
+  ["information","info"],
+  ["specification","spec"],
+  ["statistics","stats"],
+  ["address","address"]
+ ],
+ "pos": [
+  ["since","preposition|conjunction"],
+  ["the","determiner"],
+  ["and","conjunction"],
+  ["create","verb"],
+  ["created","verb"],
+  ["bom",""],
+  ["webhooks",""]
+ ],
+ "split": [
+  [
+   "complet_time",
+   ["complet","time"]
+  ],
+  [
+   "created_since",
+   ["created","since"]
+  ],
+  [
+   "cancel2",
+   ["cancel","2"]
+  ],
+  [
+   "isViewer",
+   ["is","viewer"]
+  ],
+  [
+   "ExecuteReadBom",
+   ["execute","read","bom"]
+  ],
+  [
+   "FindBom",
+   ["find","bom"]
+  ],
+  [
+   "MakeVariantBom",
+   ["make","variant","bom"]
+  ],
+  [
+   "getChildren",
+   ["get","children"]
+  ],
+  [
+   "HTTPServer",
+   ["http","server"]
+  ],
+  [
+   "URLs",
+   [
+    "urls"
+   ]
+  ],
+  [
+   "OAuth2Token",
+   ["oauth2","token"]
+  ],
+  [
+   "IPv4Address",
+   ["ipv4","address"]
+  ],
+  [
+   "sha256_hash",
+   ["sha256","hash"]
+  ],
+  [
+   "utf8",
+   [
+    "utf8"
+   ]
+  ],
+  [
+   "v1beta1",
+   [
+    "v1beta1"
+   ]
+  ],
+  [
+   "line1",
+   ["line","1"]
+  ],
+  [
+   "last4",
+   ["last","4"]
+  ],
+  [
+   "k8s_version",
+   ["k8s","version"]
+  ],
+  [
+   "api.v2.Foo",
+   ["api","v2","foo"]
+  ],
+  [
+   "x-request-id",
+   ["x","request","id"]
+  ],
+  [
+   "base64_data",
+   ["base64","data"]
+  ],
+  [
+   "userIDs",
+   ["user","ids"]
+  ]
+ ],
+ "naming": [
+  {
+   "kind": "NAME_KIND_FIELD",
+   "name": "created_since",
+   "type": "VALUE_TYPE_TIMESTAMP",
+   "want": "create_time",
+   "rules": ["aip142.mistakes","aip140.field-case"]
+  },
+  {
+   "kind": "NAME_KIND_FIELD",
+   "name": "completed_at",
+   "type": "VALUE_TYPE_TIMESTAMP",
+   "want": "complete_time",
+   "rules": ["aip140.no-prepositions","aip142.time-suffix","aip140.field-case"]
+  },
+  {
+   "kind": "NAME_KIND_FIELD",
+   "name": "expiresAt",
+   "type": "VALUE_TYPE_TIMESTAMP",
+   "want": "expire_time",
+   "rules": ["aip140.no-prepositions","aip142.time-suffix","aip140.field-case"]
+  },
+  {
+   "kind": "NAME_KIND_FIELD",
+   "name": "expiration",
+   "type": "VALUE_TYPE_TIMESTAMP",
+   "want": "expire_time",
+   "rules": ["aip142.time-suffix","aip140.field-case"]
+  },
+  {
+   "kind": "NAME_KIND_FIELD",
+   "name": "last_modified",
+   "type": "VALUE_TYPE_TIMESTAMP",
+   "want": "update_time",
+   "rules": ["aip142.mistakes","aip140.field-case"]
+  },
+  {
+   "kind": "NAME_KIND_FIELD",
+   "name": "purged_time",
+   "type": "VALUE_TYPE_TIMESTAMP",
+   "want": "purge_time",
+   "rules": ["aip142.mistakes","aip140.field-case"]
+  },
+  {
+   "kind": "NAME_KIND_FIELD",
+   "name": "create_time",
+   "type": "VALUE_TYPE_TIMESTAMP",
+   "want": "create_time",
+   "rules": [
+    "aip140.field-case"
+   ]
+  },
+  {
+   "kind": "NAME_KIND_FIELD",
+   "name": "publishedAt",
+   "type": "VALUE_TYPE_TIMESTAMP",
+   "repeated": true,
+   "want": "publish_times",
+   "rules": ["aip140.no-prepositions","aip142.time-suffix","aip144.number","aip140.field-case"]
+  },
+  {
+   "kind": "NAME_KIND_FIELD",
+   "name": "from_date",
+   "type": "VALUE_TYPE_DATE",
+   "want": "start_date",
+   "rules": ["aip142.range-start-end","aip140.field-case"]
+  },
+  {
+   "kind": "NAME_KIND_FIELD",
+   "name": "birthDate",
+   "type": "VALUE_TYPE_DATE",
+   "want": "birth_date",
+   "rules": [
+    "aip140.field-case"
+   ]
+  },
+  {
+   "kind": "NAME_KIND_FIELD",
+   "name": "isViewer",
+   "type": "VALUE_TYPE_BOOL",
+   "want": "viewer",
+   "rules": ["aip140.boolean-no-is","aip140.field-case"]
+  },
+  {
+   "kind": "NAME_KIND_FIELD",
+   "name": "num_nodes",
+   "type": "VALUE_TYPE_INTEGER",
+   "want": "node_count",
+   "rules": ["aip141.count-suffix","aip140.field-case"]
+  },
+  {
+   "kind": "NAME_KIND_FIELD",
+   "name": "items_per_page",
+   "type": "VALUE_TYPE_INTEGER",
+   "want": "items_per_page",
+   "rules": [
+    "aip140.field-case"
+   ]
+  },
+  {
+   "kind": "NAME_KIND_FIELD",
+   "name": "labelIDs",
+   "type": "VALUE_TYPE_STRING",
+   "repeated": true,
+   "want": "label_ids",
+   "rules": [
+    "aip140.field-case"
+   ]
+  },
+  {
+   "kind": "NAME_KIND_FIELD",
+   "name": "metadata",
+   "type": "VALUE_TYPE_OTHER",
+   "repeated": true,
+   "want": "metadata",
+   "rules": [
+    "aip140.field-case"
+   ]
+  },
+  {
+   "kind": "NAME_KIND_FIELD",
+   "name": "user_configuration",
+   "type": "VALUE_TYPE_OTHER",
+   "want": "user_config",
+   "rules": ["aip140.abbreviations","aip140.field-case"]
+  },
+  {
+   "kind": "NAME_KIND_FIELD",
+   "name": "sort_by",
+   "type": "VALUE_TYPE_STRING",
+   "want": "sort",
+   "rules": ["aip140.no-prepositions","aip140.field-case"]
+  },
+  {
+   "kind": "NAME_KIND_FIELD",
+   "name": "complet_time",
+   "type": "VALUE_TYPE_TIMESTAMP",
+   "want": "complet_time",
+   "rules": [
+    "aip140.field-case"
+   ]
+  },
+  {
+   "kind": "NAME_KIND_METHOD",
+   "name": "FindBom",
+   "method_class": "get",
+   "want": "GetBom",
+   "rules": ["aip136.method-verb","aip190.upper-camel"]
+  },
+  {
+   "kind": "NAME_KIND_METHOD",
+   "name": "FindBom",
+   "want": "FindBom",
+   "rules": [
+    "aip190.upper-camel"
+   ]
+  },
+  {
+   "kind": "NAME_KIND_METHOD",
+   "name": "ExecuteReadBom",
+   "want": "ExecuteReadBom",
+   "rules": [
+    "aip190.upper-camel"
+   ]
+  },
+  {
+   "kind": "NAME_KIND_METHOD",
+   "name": "MakeVariantBom",
+   "method_class": "create",
+   "want": "CreateVariantBom",
+   "rules": ["aip136.method-verb","aip190.upper-camel"]
+  },
+  {
+   "kind": "NAME_KIND_METHOD",
+   "name": "getChildren",
+   "method_class": "list",
+   "want": "ListChildren",
+   "rules": ["aip136.method-verb","aip190.upper-camel"]
+  },
+  {
+   "kind": "NAME_KIND_METHOD",
+   "name": "cancel2",
+   "want": "Cancel2",
+   "rules": [
+    "aip190.upper-camel"
+   ]
+  },
+  {
+   "kind": "NAME_KIND_MESSAGE",
+   "name": "http_server_id",
+   "want": "HttpServerId",
+   "rules": [
+    "aip190.upper-camel"
+   ]
+  },
+  {
+   "kind": "NAME_KIND_ENUM_VALUE",
+   "name": "active",
+   "parent": "UserState",
+   "want": "USER_STATE_ACTIVE",
+   "rules": ["aip126.enum-value-prefix","aip126.enum-value-case"]
+  },
+  {
+   "kind": "NAME_KIND_ENUM_VALUE",
+   "name": "USER_STATE_ACTIVE",
+   "parent": "UserState",
+   "want": "USER_STATE_ACTIVE",
+   "rules": [
+    "aip126.enum-value-case"
+   ]
+  },
+  {
+   "kind": "NAME_KIND_ENUM_VALUE",
+   "name": "",
+   "parent": "UserState",
+   "zero": true,
+   "want": "USER_STATE_UNSPECIFIED",
+   "rules": ["aip126.enum-value-prefix","aip126.enum-value-case"]
+  }
+ ]
+}

@@ -1,0 +1,132 @@
+# proto-file: kiln/lexicon/v1/naming.proto
+# proto-message: kiln.lexicon.v1.NamingRules
+#
+# How API names are formed in English, in the order the rules apply. Each
+# rule reads the lexicon of the same language. abi/go/lexicongen copies this
+# file into abi/go/lexicon/data/lexicon.binpb.
+
+language_code: "en"
+
+rules {
+  id: "aip140.abbreviations"
+  aip: "AIP-140"
+  summary: "Use the well-known abbreviations: config, id, info, spec, stats."
+  kinds: [NAME_KIND_FIELD, NAME_KIND_MESSAGE, NAME_KIND_ENUM, NAME_KIND_ENUM_VALUE, NAME_KIND_SERVICE, NAME_KIND_METHOD]
+  abbreviate {}
+}
+rules {
+  id: "aip140.boolean-no-is"
+  aip: "AIP-140"
+  summary: "Boolean fields omit the prefix is."
+  kinds: [NAME_KIND_FIELD]
+  value_types: [VALUE_TYPE_BOOL]
+  lead { words: ["is"] }
+}
+rules {
+  id: "aip141.count-suffix"
+  aip: "AIP-141"
+  summary: "A number of items uses the suffix _count, not the prefix num_."
+  kinds: [NAME_KIND_FIELD]
+  value_types: [VALUE_TYPE_INTEGER]
+  lead { words: ["num", "number"] then: ["of"] append: ["count"] last_word: WORD_FORM_SINGULAR }
+}
+rules {
+  id: "aip142.mistakes"
+  aip: "AIP-142"
+  summary: "The names api-linter suggests for timestamps named in the past tense."
+  kinds: [NAME_KIND_FIELD]
+  value_types: [VALUE_TYPE_TIMESTAMP]
+  rename {
+    source: "api-linter"
+    words { key: "created" value: "create_time" }
+    words { key: "creation" value: "create_time" }
+    words { key: "expired" value: "expire_time" }
+    words { key: "modified" value: "update_time" }
+    words { key: "updated" value: "update_time" }
+    words { key: "purged" value: "purge_time" }
+  }
+}
+rules {
+  id: "aip142.range-start-end"
+  aip: "AIP-142"
+  summary: "The bounds of a time range are start and end."
+  kinds: [NAME_KIND_FIELD]
+  value_types: [VALUE_TYPE_TIMESTAMP, VALUE_TYPE_DATE]
+  replace_words {
+    position: POSITION_FIRST
+    words { key: "from" value: "start" }
+    words { key: "to" value: "end" }
+    words { key: "until" value: "end" }
+  }
+}
+rules {
+  id: "aip140.no-prepositions"
+  aip: "AIP-140"
+  summary: "Field names do not use prepositions (those kiln lint flags), except per."
+  kinds: [NAME_KIND_FIELD]
+  drop_class { word_class: WORD_CLASS_PREPOSITION source: "api-linter" keep: ["per"] }
+}
+rules {
+  id: "aip142.time-suffix"
+  aip: "AIP-142"
+  summary: "Timestamps end in _time, after the imperative of their verb: create_time."
+  kinds: [NAME_KIND_FIELD]
+  value_types: [VALUE_TYPE_TIMESTAMP]
+  suffix { words: ["time"] strip: ["at", "on", "time", "timestamp", "ts", "date"] last_word: WORD_FORM_IMPERATIVE }
+}
+rules {
+  id: "aip142.date-suffix"
+  aip: "AIP-142"
+  summary: "Dates end in _date, after the imperative of their verb."
+  kinds: [NAME_KIND_FIELD]
+  value_types: [VALUE_TYPE_DATE]
+  suffix { words: ["date"] strip: ["at", "on", "date", "day"] last_word: WORD_FORM_IMPERATIVE }
+}
+rules {
+  id: "aip144.number"
+  aip: "AIP-144"
+  summary: "A repeated field is plural; any other field is singular."
+  kinds: [NAME_KIND_FIELD]
+  number {}
+}
+rules {
+  id: "aip136.method-verb"
+  aip: "AIP-136"
+  summary: "A method starts with a verb; a standard method with its standard verb."
+  kinds: [NAME_KIND_METHOD]
+  method_verb {
+    standard { method_class: "get" verb: "get" synonyms: ["fetch", "retrieve", "read", "find"] }
+    standard { method_class: "list" verb: "list" synonyms: ["find", "search", "query", "get"] }
+    standard { method_class: "create" verb: "create" synonyms: ["add", "make", "insert", "new", "post"] }
+    standard { method_class: "update" verb: "update" synonyms: ["modify", "edit", "change", "patch", "put"] }
+    standard { method_class: "delete" verb: "delete" synonyms: ["remove", "destroy", "erase", "purge"] }
+  }
+}
+rules {
+  id: "aip126.enum-value-prefix"
+  aip: "AIP-126"
+  summary: "Enum values start with the enum's name; the zero value is NAME_UNSPECIFIED."
+  kinds: [NAME_KIND_ENUM_VALUE]
+  parent_prefix { zero_value: ["unspecified"] }
+}
+rules {
+  id: "aip140.field-case"
+  aip: "AIP-140"
+  summary: "Field names are lower_snake_case."
+  kinds: [NAME_KIND_FIELD]
+  join { style: CASE_STYLE_LOWER_SNAKE }
+}
+rules {
+  id: "aip126.enum-value-case"
+  aip: "AIP-126"
+  summary: "Enum values are UPPER_SNAKE_CASE."
+  kinds: [NAME_KIND_ENUM_VALUE]
+  join { style: CASE_STYLE_UPPER_SNAKE }
+}
+rules {
+  id: "aip190.upper-camel"
+  aip: "AIP-190"
+  summary: "Messages, enums, services and methods are UpperCamelCase, acronyms as words (Id, Url)."
+  kinds: [NAME_KIND_MESSAGE, NAME_KIND_ENUM, NAME_KIND_SERVICE, NAME_KIND_METHOD]
+  join { style: CASE_STYLE_UPPER_CAMEL }
+}

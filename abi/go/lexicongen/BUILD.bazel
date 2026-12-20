@@ -1,0 +1,27 @@
+load("@rules_go//go:def.bzl", "go_binary", "go_library")
+
+go_library(
+    name = "lexicongen_lib",
+    srcs = [
+        "build.go",
+        "forms.go",
+        "main.go",
+        "parse.go",
+        "read.go",
+        "relations.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/abi/go/lexicongen",
+    visibility = ["//visibility:private"],
+    deps = [
+        "//go/lexiconv1",
+        "@org_golang_google_protobuf//encoding/protojson",
+        "@org_golang_google_protobuf//encoding/prototext",
+        "@org_golang_google_protobuf//proto",
+    ],
+)
+
+go_binary(
+    name = "lexicongen",
+    embed = [":lexicongen_lib"],
+    visibility = ["//visibility:public"],
+)
