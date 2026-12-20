@@ -64,6 +64,7 @@ func (w writer) file(f *ir.File) irv1.File {
 	for _, id := range f.OptionImports {
 		out.Imports = append(out.Imports, irv1.FileImport{Path: w.m.Files[id].Name, Option: true})
 	}
+	w.source(&out, f)
 	out.Messages = each(f.Messages, w.message)
 	out.Enums = each(f.Enums, w.enum)
 	out.Services = each(f.Services, w.service)

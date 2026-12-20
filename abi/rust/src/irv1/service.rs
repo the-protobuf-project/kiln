@@ -3,8 +3,7 @@
 
 //! The services, methods and resources of `kiln.ir.v1`.
 
-use super::Node;
-use super::is_false;
+use super::{Node, SecurityRequirement, is_false};
 use serde::{Deserialize, Serialize};
 
 /// A service and its methods.
@@ -49,6 +48,21 @@ pub struct Method {
     /// Its `google.longrunning.operation_info`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub long_running: Option<LongRunning>,
+    /// The path as written under "paths" in OpenAPI.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub source_path: String,
+    /// All the tags of the operation, as written.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+    /// As written.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub summary: String,
+    /// As written.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub description: String,
+    /// The alternatives in effect: the operation's own, else the document's.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub security: Vec<SecurityRequirement>,
 }
 
 /// One HTTP binding of a method, from `google.api.http`.

@@ -37,6 +37,39 @@ fn ir() {
     }
 }
 
+/// The members that only an OpenAPI document or a GraphQL schema has: some of
+/// them are read, and the document is written again with the same values.
+/// The bytes are not the same where a value of an extension is an object or a
+/// list: kiln indents it, and a declaration reads it through `serde(flatten)`,
+/// which gives it back without white space.
+#[test]
+fn source() {
+    let path = common::testdata("formats/source.ir.json");
+    let doc: irv1::Document = round_trip(&path);
+    let file = &doc.files[0];
+    let info = file.info.as_ref().unwrap();
+    assert_eq!((info.title.as_str(), file.servers.len(), file.security_schemes.len()), ("Pets", 2, 4));
+    assert_eq!(file.servers[0].variables[0].r#enum, ["api", "test"]);
+    assert_eq!(file.security_schemes[3].flows[0].flow, "clientCredentials");
+    assert_eq!(file.scalars[0].node.name, "pets.UUID");
+    let pet = &file.messages[0];
+    assert_eq!((pet.node.source_name.as_str(), pet.source_kind.as_str(), pet.implements.len()), ("pet", "object", 1));
+    assert!(file.messages[1].synthetic);
+    let owner: serde_json::Value = serde_json::from_str(pet.node.source_extensions[1].value.get()).unwrap();
+    assert_eq!(owner["on_call"][1], 2);
+    // Read on its own, a value is the text it was written in.
+    let own: irv1::SourceExtension = serde_json::from_str(r#"{"name":"x-a","value": {"b" :[1, 2.50]}}"#).unwrap();
+    assert_eq!(own.value.get(), r#"{"b" :[1, 2.50]}"#);
+    assert_eq!(pet.node.source_extensions[0].name, "x-immutable");
+    assert_eq!(pet.oneofs[0].discriminator.as_ref().unwrap().mapping[1].field, "dog");
+    let tag = &pet.fields[1];
+    assert_eq!((tag.location.as_str(), tag.format.as_str(), tag.nullable), ("query", "uuid", true));
+    assert_eq!(tag.arguments[0].format, "int32");
+    let method = &file.services[0].methods[0];
+    assert_eq!((method.source_path.as_str(), method.tags.len(), method.security.len()), ("/pets/{id}", 2, 2));
+    assert!(method.security[1].schemes.is_empty());
+}
+
 #[test]
 fn facts() {
     for name in ["library", "editions"] {

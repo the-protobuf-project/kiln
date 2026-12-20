@@ -30,6 +30,16 @@ type Method struct {
 	Signatures [][]string
 	// LongRunning is google.longrunning.operation_info, or nil.
 	LongRunning *LongRunning
+	// SourcePath is the path as written under "paths" in OpenAPI.
+	SourcePath string
+	// Tags are all the tags of the operation, as written.
+	Tags []string
+	// Summary and Description are as written. The comment joins them.
+	Summary     string
+	Description string
+	// Security are the alternatives in effect: the operation's own, else the
+	// document's.
+	Security []SecurityRequirement
 }
 
 // HTTPRule is one HTTP binding of a method.

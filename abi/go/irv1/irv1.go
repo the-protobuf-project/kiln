@@ -50,6 +50,12 @@ type Node struct {
 	// Span is the whole declaration, NameSpan only its name.
 	Span     *Span `json:"span,omitempty"`
 	NameSpan *Span `json:"name_span,omitempty"`
+	// SourceName is the name as written in the source, set only when it
+	// differs from the last part of Name.
+	SourceName string `json:"source_name,omitempty"`
+	// SourceExtensions are the "x-" keys of the OpenAPI object the node came
+	// from, in the order written.
+	SourceExtensions []SourceExtension `json:"source_extensions,omitempty"`
 }
 
 // Option is one option, as protobuf encodes its value.
@@ -94,6 +100,13 @@ type File struct {
 	Extensions []Field      `json:"extensions,omitempty"`
 	// Resources are those of google.api.resource_definition.
 	Resources []Resource `json:"resources,omitempty"`
+	// Info is the OpenAPI info object.
+	Info *Info `json:"info,omitempty"`
+	// Servers are all the servers of an OpenAPI document, in order.
+	Servers         []Server         `json:"servers,omitempty"`
+	SecuritySchemes []SecurityScheme `json:"security_schemes,omitempty"`
+	// Scalars are the custom scalars of a GraphQL schema.
+	Scalars []Scalar `json:"scalars,omitempty"`
 }
 
 // FileImport is one import of a file.

@@ -30,6 +30,12 @@ type File struct {
 	// Resources indexes the resources this file declares, on a message or
 	// with a file-level resource_definition.
 	Resources []uint32
+	// Info, Servers and SecuritySchemes are those of an OpenAPI document, as
+	// written. Scalars are the custom scalars of a GraphQL schema.
+	Info            *Info
+	Servers         []Server
+	SecuritySchemes []SecurityScheme
+	Scalars         []CustomScalar
 }
 
 // Message is a message. Map entry messages are not stored; see Field.
@@ -55,6 +61,15 @@ type Message struct {
 	Local bool
 	// Resource is the resource this message is annotated as, or the zero Ref.
 	Resource Ref
+	// Synthetic says kiln made the message for a request or a response: it
+	// is not in the source.
+	Synthetic bool
+	// SourceKind is the kind of a GraphQL type: "object", "interface",
+	// "input" or "union".
+	SourceKind string
+	// Implements lists the full names of the interfaces a GraphQL type
+	// implements.
+	Implements []string
 }
 
 // Oneof is one oneof of a message.
@@ -63,6 +78,8 @@ type Oneof struct {
 	// Synthetic is true for the oneof the compiler makes for a proto3
 	// optional field. Nobody wrote it.
 	Synthetic bool
+	// Discriminator is the discriminator of an OpenAPI oneof, or nil.
+	Discriminator *Discriminator
 }
 
 // Field is one field of a message.
@@ -97,6 +114,19 @@ type Field struct {
 	Behavior Behavior
 	// Reference is the field's google.api.resource_reference, if it has one.
 	Reference Reference
+	// Location is the place of an OpenAPI parameter: "path", "query",
+	// "header", "cookie" or "querystring".
+	Location string
+	// Format is the OpenAPI "format" as written.
+	Format string
+	// Nullable says OpenAPI allows null.
+	Nullable bool
+	// ScalarName is the full name of the GraphQL custom scalar the field is
+	// declared with.
+	ScalarName string
+	// Arguments are the arguments of a GraphQL field below the root. They
+	// are not in Module.Fields: no index, Verify, fact or lint sees them.
+	Arguments []Field
 }
 
 // Reference is a google.api.resource_reference: the field holds the name
