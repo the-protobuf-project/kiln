@@ -49,7 +49,7 @@ func (c *compiler) leftover(v *view) {
 		c.rep.Drop(v.enum.span, "the list of values of a schema that is no string")
 	}
 	if v.format != nil {
-		c.rep.Drop(v.format.span, "the format "+v.format.text)
+		c.hold(v.format, "the format "+v.format.text)
 	}
 }
 
@@ -141,7 +141,7 @@ func (c *compiler) fill(d *decl, n *node, v *view) {
 				in = t.decl
 			}
 		}
-		f := &field{name: lower.Snake(p.key), json: p.key, at: p.at, span: p.span}
+		f := &field{name: lower.Snake(p.key), json: p.key, at: p.at, span: p.span, src: p.val}
 		d.fields = append(d.fields, f)
 		c.describe(f, p.val, place{parent: in, name: lower.Camel(p.key), at: p.at, span: p.span})
 		if v.required[p.key] && !f.behavior.Has(ir.OutputOnly) {

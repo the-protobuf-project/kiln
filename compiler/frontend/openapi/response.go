@@ -11,6 +11,10 @@ import (
 // success matches the code of a response that says it went well.
 var success = regexp.MustCompile(`^2(\d\d|XX|xx)$`)
 
+// informational matches the code of a response that is no end of the exchange:
+// a 101 that switches to another protocol.
+var informational = regexp.MustCompile(`^1(\d\d|XX|xx)$`)
+
 // response sets what m returns: what the first response that is a success has
 // as its body. That can be a message, or else one is made whose field reply
 // is the body, such as for a list.
@@ -37,6 +41,8 @@ func (c *compiler) response(m *method, op member) {
 		case one.key == best.key:
 		case success.MatchString(one.key):
 			c.rep.Drop(one.at, "a second response that is a success")
+		case informational.MatchString(one.key):
+			c.rep.Drop(one.at, "a response that switches protocols")
 		default:
 			c.rep.Drop(one.at, "a response that is an error")
 		}
@@ -74,8 +80,10 @@ func (c *compiler) response(m *method, op member) {
 func (c *compiler) base(d *doc, item, op *node) string {
 	for _, n := range []*node{op, item, d.root} {
 		if servers := n.get("servers").items(); len(servers) > 0 {
-			for _, other := range servers[1:] {
-				c.rep.Drop(other.span, "a server after the first")
+			if n != d.root { // those of a document are in its file
+				for _, other := range servers[1:] {
+					c.rep.Drop(other.span, "a server after the first")
+				}
 			}
 			c.unused(servers[0], "a server", serverKeys)
 			_, path := server(servers[0])

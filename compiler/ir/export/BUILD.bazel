@@ -5,6 +5,7 @@ go_library(
     srcs = [
         "export.go",
         "list.go",
+        "source.go",
         "write.go",
     ],
     importpath = "github.com/the-protobuf-project/kiln/compiler/ir/export",
@@ -18,7 +19,10 @@ go_library(
 
 go_test(
     name = "export_test",
-    srcs = ["export_test.go"],
+    srcs = [
+        "export_test.go",
+        "source_test.go",
+    ],
     # keep: a test checks docs/ir.md
     data = glob(["testdata/**"]) + ["//docs:ir.md"],  # keep
     embed = [":export"],

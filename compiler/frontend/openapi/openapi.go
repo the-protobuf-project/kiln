@@ -1,5 +1,5 @@
-// Package openapi is the OpenAPI front end: it turns OpenAPI 3.0 and 3.1
-// documents, in YAML or JSON, into the API graph.
+// Package openapi is the OpenAPI front end: it turns OpenAPI 3.0, 3.1 and 3.2
+// documents and Swagger 2.0 ones, in YAML or JSON, into the API graph.
 //
 // The graph is the one protos become, so everything after it works the same.
 // docs/openapi.md says what becomes what. In short, a document is a file, a
@@ -30,7 +30,7 @@ import (
 var ErrFailed = errors.New("openapi: compilation failed")
 
 // Syntax is the ir.File.Syntax of what this package makes. The edition is the
-// version of OpenAPI, "3.0" or "3.1".
+// version of OpenAPI, "3.0", "3.1" or "3.2", or "2.0" for Swagger.
 const Syntax = "openapi"
 
 // Options says what to compile.
@@ -87,6 +87,16 @@ type compiler struct {
 	byNode   map[*node]*decl // the message or the enum that a schema is
 	around   map[*node]*decl // the message around a list or a map
 	services []*service
+
+	attached map[*node]bool // objects whose "x-" keys a node of the graph has
+	keepers  []keeper       // objects that left their "x-" keys to attach
+
+	held      map[*node]string // what the graph may have no place for, by node
+	heldOrder []*node
+	claimed   map[*node]bool // what a field of the graph has after all
+	sites     []*node        // schemas used where only one value fits, which no field describes
+	placed    map[*node]bool // those whose format a field has: the items of a list
+	loud      map[*node]bool // what is held and has a use with no place, though a field has it too
 }
 
 // Compile compiles the documents in opts. Diagnostics go to sink in an order
@@ -101,6 +111,7 @@ func Compile(ctx context.Context, opts Options, sink diag.Sink) (*Result, error)
 		docs: map[string]*doc{}, byName: map[string]*doc{},
 		named: map[*node]naming{}, views: map[*node]*view{}, types: map[*node]typ{}, busy: map[*node]bool{},
 		kinds: map[*node]kinds{}, ends: map[*node]*node{}, told: map[*node]bool{}, byNode: map[*node]*decl{}, around: map[*node]*decl{},
+		attached: map[*node]bool{}, held: map[*node]string{}, claimed: map[*node]bool{}, placed: map[*node]bool{}, loud: map[*node]bool{},
 	}
 	res := &Result{Sources: c.set}
 	asked := c.inputs()
@@ -111,6 +122,8 @@ func Compile(ctx context.Context, opts Options, sink diag.Sink) (*Result, error)
 		c.document(d)
 	}
 	m := c.module()
+	c.stray()
+	c.unclaimed()
 	if c.rep.Flush() {
 		return res, ErrFailed
 	}
@@ -120,10 +133,16 @@ func Compile(ctx context.Context, opts Options, sink diag.Sink) (*Result, error)
 
 // document lowers everything a document that was asked for declares.
 func (c *compiler) document(d *doc) {
-	c.unused(d.root, "a document", documentKeys)
+	c.unusedKeep(d.root, "a document", documentKeys)
 	c.operations(d)
 	parts := d.root.get("components")
-	c.unused(parts, "components", componentKeys)
+	sections := []string{"parameters", "requestBodies", "responses"}
+	if d.edition == "3.2" {
+		c.unused(parts, "components", componentKeys32)
+		sections = append(sections, "mediaTypes")
+	} else {
+		c.unused(parts, "components", componentKeys)
+	}
 	for _, m := range parts.get("schemas").members() {
 		c.component(m)
 	}
@@ -132,7 +151,7 @@ func (c *compiler) document(d *doc) {
 		c.queue = c.queue[1:]
 		next()
 	}
-	for _, section := range []string{"parameters", "requestBodies", "responses"} {
+	for _, section := range sections {
 		for _, m := range parts.get(section).members() {
 			if !c.told[m.val] && m.val.get("$ref") == nil {
 				c.rep.Drop(m.span, "a part of components that no operation uses")

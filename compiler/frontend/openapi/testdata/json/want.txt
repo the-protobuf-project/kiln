@@ -26,4 +26,3 @@ file api.json
       http DELETE /items/{item_id}
 ---
 api.json:9:31-9:44 note openapi::dropped: the API graph has no place for description of a response
-api.json:19:40-19:46 note openapi::dropped: the API graph has no place for null as something else than a value that is not there

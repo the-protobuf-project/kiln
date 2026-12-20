@@ -1,0 +1,259 @@
+{
+  "version": "kiln.ir.v1",
+  "files": [
+    {
+      "name": "pets.yaml",
+      "syntax": "openapi",
+      "edition": "3.1",
+      "messages": [
+        {
+          "name": "pets.Pet",
+          "source_name": "pet",
+          "source_extensions": [
+            {
+              "name": "x-immutable",
+              "value": true,
+              "span": {
+                "start": {
+                  "line": 3,
+                  "column": 5,
+                  "offset": 40
+                },
+                "end": {
+                  "line": 3,
+                  "column": 20,
+                  "offset": 55
+                }
+              }
+            },
+            {
+              "name": "x-owner",
+              "value": {
+                "team": "pets",
+                "on_call": [
+                  1,
+                  2
+                ]
+              }
+            }
+          ],
+          "fields": [
+            {
+              "name": "pets.Pet.id",
+              "number": 1,
+              "type": "string",
+              "cardinality": "singular",
+              "json_name": "id"
+            },
+            {
+              "name": "pets.Pet.tag",
+              "source_name": "Tag",
+              "number": 2,
+              "type": "string",
+              "cardinality": "optional",
+              "json_name": "tag",
+              "location": "query",
+              "format": "uuid",
+              "nullable": true,
+              "scalar_name": "pets.UUID",
+              "arguments": [
+                {
+                  "name": "pets.Pet.tag.limit",
+                  "source_name": "first",
+                  "number": 1,
+                  "type": "int32",
+                  "cardinality": "optional",
+                  "json_name": "limit",
+                  "format": "int32"
+                }
+              ]
+            },
+            {
+              "name": "pets.Pet.cat",
+              "number": 3,
+              "type": "message",
+              "type_name": "pets.Pet",
+              "cardinality": "optional",
+              "json_name": "cat",
+              "oneof": "kind"
+            },
+            {
+              "name": "pets.Pet.dog",
+              "number": 4,
+              "type": "message",
+              "type_name": "pets.Pet",
+              "cardinality": "optional",
+              "json_name": "dog",
+              "oneof": "kind"
+            }
+          ],
+          "oneofs": [
+            {
+              "name": "kind",
+              "discriminator": {
+                "property": "kind",
+                "mapping": [
+                  {
+                    "value": "cat",
+                    "field": "cat"
+                  },
+                  {
+                    "value": "dog",
+                    "field": "dog"
+                  }
+                ]
+              }
+            }
+          ],
+          "source_kind": "object",
+          "implements": [
+            "pets.Node"
+          ]
+        },
+        {
+          "name": "pets.ListPetsRequest",
+          "synthetic": true
+        },
+        {
+          "name": "pets.Node",
+          "fields": [
+            {
+              "name": "pets.Node.child",
+              "number": 1,
+              "type": "message",
+              "type_name": "pets.Node",
+              "cardinality": "optional",
+              "json_name": "child"
+            }
+          ]
+        }
+      ],
+      "services": [
+        {
+          "name": "pets.Pets",
+          "methods": [
+            {
+              "name": "pets.Pets.ListPets",
+              "source_name": "listPets",
+              "input": "pets.ListPetsRequest",
+              "output": "pets.Pet",
+              "source_path": "/pets/{id}",
+              "tags": [
+                "pets",
+                "read"
+              ],
+              "summary": "List pets.",
+              "description": "All the pets.",
+              "security": [
+                {
+                  "schemes": [
+                    {
+                      "name": "oauth",
+                      "scopes": [
+                        "read:pets"
+                      ]
+                    },
+                    {
+                      "name": "key"
+                    }
+                  ]
+                },
+                {}
+              ]
+            }
+          ]
+        }
+      ],
+      "info": {
+        "title": "Pets",
+        "version": "1.2.0",
+        "summary": "Pets.",
+        "description": "The pet store.",
+        "terms_of_service": "https://pets.example/terms",
+        "contact": {
+          "name": "Pets team",
+          "url": "https://pets.example",
+          "email": "pets@pets.example"
+        },
+        "license": {
+          "name": "Apache 2.0",
+          "identifier": "Apache-2.0",
+          "url": "https://pets.example/license"
+        }
+      },
+      "servers": [
+        {
+          "url": "https://{env}.pets.example/v1",
+          "description": "Main.",
+          "variables": [
+            {
+              "name": "env",
+              "default": "api",
+              "enum": [
+                "api",
+                "test"
+              ],
+              "description": "The stage."
+            }
+          ]
+        },
+        {
+          "url": "http://localhost:8080"
+        }
+      ],
+      "security_schemes": [
+        {
+          "name": "key",
+          "type": "apiKey",
+          "description": "A key.",
+          "location": "header",
+          "parameter_name": "X-Key"
+        },
+        {
+          "name": "bearer",
+          "type": "http",
+          "scheme": "bearer",
+          "bearer_format": "JWT"
+        },
+        {
+          "name": "oidc",
+          "type": "openIdConnect",
+          "open_id_connect_url": "https://pets.example/.well-known/openid-configuration"
+        },
+        {
+          "name": "oauth",
+          "type": "oauth2",
+          "flows": [
+            {
+              "flow": "clientCredentials",
+              "token_url": "https://pets.example/token",
+              "refresh_url": "https://pets.example/refresh",
+              "scopes": [
+                {
+                  "name": "read:pets",
+                  "description": "Read."
+                },
+                {
+                  "name": "write:pets"
+                }
+              ]
+            },
+            {
+              "flow": "authorizationCode",
+              "authorization_url": "https://pets.example/auth",
+              "token_url": "https://pets.example/token"
+            }
+          ]
+        }
+      ],
+      "scalars": [
+        {
+          "name": "pets.UUID",
+          "comment": "An identifier.",
+          "source_name": "UUID",
+          "specified_by": "https://pets.example/uuid"
+        }
+      ]
+    }
+  ]
+}

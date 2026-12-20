@@ -1,0 +1,35 @@
+file api.yaml
+  package shop.v2
+  syntax openapi
+  edition 2.0
+  import google/protobuf/empty.proto
+  doc "Shop"
+  message shop.v2.PostOrdersRequest
+    field kind 420733514 .shop.v2.PostOrdersRequest.Kind card=optional json=kind default=KIND_A
+    field body 464157052 .shop.v2.Order card=optional behavior=required
+    enum shop.v2.PostOrdersRequest.Kind closed
+      value KIND_A 247736848 json=a
+      value KIND_B 264514467 json=b
+  message shop.v2.PostUpRequest
+    field body 464157052 .shop.v2.PostUpRequest.Body card=optional
+    message shop.v2.PostUpRequest.Body
+      field file 183129929 bytes card=optional json=file behavior=required
+      field note 295308354 string card=optional json=note
+  message shop.v2.Order
+    field kind 420733514 string card=optional json=kind
+    field blob 62697646 bytes card=optional json=blob
+  service shop.v2.DefaultService
+    method PostOrders
+      input .shop.v2.PostOrdersRequest
+      output .shop.v2.Order
+      http POST /api/orders body=body
+    method PostUp
+      input .shop.v2.PostUpRequest
+      output .google.protobuf.Empty
+      http POST /api/up body=body
+---
+api.yaml:7:24-7:32 warning openapi::unsupported: a body that is multipart/form-data is in the API graph as if it were JSON
+api.yaml:14:27-14:38 note openapi::dropped: the API graph has no place for description of a response
+  note: this is the first of 2 places
+api.yaml:24:5-24:18 warning openapi::unsupported: a schema that stands for every one that extends it
+  note: the API graph has only what they have in common here

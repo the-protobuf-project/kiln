@@ -50,6 +50,7 @@ func (c *compiler) describe(f *field, n *node, at place) {
 			c.rep.Drop(m.at, "the default of a schema that is no single string, number or boolean")
 		}
 	}
+	c.written(f, chain, v)
 	c.bounds(f, v)
 }
 

@@ -43,6 +43,7 @@ func (c *compiler) module() *ir.Module {
 	for _, name := range files {
 		l.file(name)
 	}
+	c.source(l.m)
 	return l.m
 }
 
@@ -74,9 +75,11 @@ func (l *layout) ref(from, to string) {
 func (l *layout) uses(d *decl) {
 	for _, f := range d.fields {
 		l.ref(f.span.File, d.span.File)
-		if f.decl != nil {
-			l.ref(f.span.File, f.decl.home())
-			l.ref(d.home(), f.decl.home())
+		for _, o := range append([]*outField{f}, f.args...) {
+			if o.decl != nil {
+				l.ref(f.span.File, o.decl.home())
+				l.ref(d.home(), o.decl.home())
+			}
 		}
 	}
 	for _, n := range d.nested {

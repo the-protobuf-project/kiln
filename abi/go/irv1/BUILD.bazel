@@ -5,6 +5,8 @@ go_library(
     srcs = [
         "decl.go",
         "irv1.go",
+        "security.go",
+        "source.go",
     ],
     importpath = "github.com/the-protobuf-project/kiln/abi/go/irv1",
     visibility = ["//visibility:public"],

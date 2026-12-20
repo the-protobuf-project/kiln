@@ -25,6 +25,14 @@ var scheme = regexp.MustCompile(`^([A-Za-z][A-Za-z0-9+.-]+:|//)`)
 // docOf returns the file that n is in.
 func (c *compiler) docOf(n *node) *doc { return c.byName[n.span.File] }
 
+// editionOf returns the edition of the document that n is in, or "".
+func (c *compiler) editionOf(n *node) string {
+	if d := c.docOf(n); d != nil {
+		return d.edition
+	}
+	return ""
+}
+
 // resolve returns what the $ref of n refers to, or nil after an error.
 func (c *compiler) resolve(n *node) *node {
 	ref := n.get("$ref")

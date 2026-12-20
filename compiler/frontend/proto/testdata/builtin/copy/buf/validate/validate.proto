@@ -1,0 +1,6 @@
+syntax = "proto3";
+
+package buf.validate;
+
+// FromCopy is in the copy on the import path, not in the built-in file.
+message FromCopy {}

@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/the-protobuf-project/kiln/compiler/frontend/lower"
+	"github.com/the-protobuf-project/kiln/compiler/ir"
 )
 
 // service is the operations with one first tag.
@@ -12,6 +13,8 @@ type service struct {
 	comment string
 	file    *doc
 	host    string
+	tag     string // the first tag as written, or ""
+	ext     []ir.SourceExtension
 	methods []*method
 	full    string
 }
@@ -23,6 +26,13 @@ type method struct {
 	deprecated  *node
 	in, out     typ
 	verb, route string
+	// srcID is the operationId as written, and srcPath the path as written.
+	srcID, srcPath string
+	// summary and description are as written.
+	summary, description string
+	tags                 []string
+	ext                  []ir.SourceExtension
+	security             []ir.SecurityRequirement
 	// path holds the field of each variable of route, by its name there.
 	path map[string]*field
 	// body and reply are the fields that the bodies are, or nil.
@@ -51,11 +61,18 @@ func (c *compiler) operations(d *doc) {
 		if item == nil || !c.expect(item, "a path", object) {
 			continue
 		}
-		c.unused(item, "a path", pathKeys)
-		for _, key := range []string{"summary", "description"} {
+		keys, dropped := pathKeys, []string{"summary", "description"}
+		if d.edition == "3.2" { // the others have no QUERY method nor additional operations
+			keys, dropped = pathKeys32, append(dropped, "additionalOperations")
+		}
+		c.unused(item, "a path", keys)
+		for _, key := range dropped {
 			if m, ok := item.find(key); ok {
 				c.rep.Drop(m.at, key+" of a path")
 			}
+		}
+		if m, ok := item.find("query"); ok && d.edition == "3.2" {
+			c.rep.Drop(m.at, "the QUERY method of a path")
 		}
 		for _, op := range item.members() {
 			if !verbs[op.key] {
@@ -97,24 +114,29 @@ func (c *compiler) service(d *doc, name string, tag *node, paths member) *servic
 	if tag == nil {
 		return s
 	}
+	s.tag = tag.text
 	s.at, s.span = tag.span, tag.span
 	for _, t := range d.root.get("tags").items() {
 		if n, ok := t.find("name"); ok && n.val.text == tag.text {
-			s.at, s.span, s.comment = n.val.span, t.span, comment(t)
+			s.at, s.span, s.comment, s.ext = n.val.span, t.span, comment(t), c.attach(t)
 		}
-		c.unused(t, "a tag", tagKeys)
+		c.unusedKeep(t, "a tag", tagKeys)
 	}
 	return s
 }
 
 // method lowers one operation at the path at.
 func (c *compiler) method(d *doc, at member, item *node, op member) *method {
-	c.unused(op.val, "an operation", operationKeys)
-	m := &method{verb: strings.ToUpper(op.key), path: map[string]*field{}}
+	c.unusedKeep(op.val, "an operation", operationKeys)
+	m := &method{verb: strings.ToUpper(op.key), path: map[string]*field{}, srcPath: at.key}
 	m.name, m.at, m.span = methodName(op.key, at.key), op.at, op.span
+	if id := op.val.get("operationId"); id != nil {
+		m.srcID = id.text
+	}
 	if id := op.val.get("operationId"); id != nil && lower.Legible(id.text) {
 		m.name, m.at = lower.Camel(id.text), id.span
 	}
+	m.summary, m.description = op.val.str("summary"), op.val.str("description")
 	m.comment = strings.TrimSpace(op.val.str("description"))
 	if summary := strings.TrimSpace(op.val.str("summary")); summary != "" && !strings.HasPrefix(m.comment, summary) {
 		m.comment = strings.TrimSpace(sentence(summary) + "\n\n" + m.comment)
@@ -122,13 +144,12 @@ func (c *compiler) method(d *doc, at member, item *node, op member) *method {
 	if op.val.is("deprecated") {
 		m.deprecated = op.val
 	}
-	for i, tag := range op.val.get("tags").items() {
-		if i > 0 {
-			c.rep.Drop(tag.span, "a tag after the first")
-		}
+	for _, tag := range op.val.get("tags").items() {
+		m.tags = append(m.tags, tag.text)
 	}
+	m.ext, m.security = c.attach(op.val), c.security(d, op.val)
 	m.route = c.base(d, item, op.val) + at.key
-	c.request(m, at, item, op)
+	c.request(d, m, at, item, op)
 	c.response(m, op)
 	return m
 }

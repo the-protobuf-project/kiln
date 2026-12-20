@@ -82,6 +82,9 @@ func frontEndOf(path string) frontEnd {
 	if path == descset.Stdin {
 		return frontEnds[slices.IndexFunc(frontEnds, func(f frontEnd) bool { return f.name == "descriptor sets" })]
 	}
+	if isIntrospection(path) {
+		return frontEnds[slices.IndexFunc(frontEnds, func(f frontEnd) bool { return f.name == "GraphQL schemas" })]
+	}
 	for _, f := range frontEnds {
 		if slices.ContainsFunc(f.ends, func(end string) bool { return strings.HasSuffix(strings.ToLower(path), end) }) && !isDir(path) {
 			return f
@@ -99,6 +102,9 @@ func isDir(path string) bool {
 // choose returns the front end for inputs. It reports an error and returns
 // false when they are for several.
 func choose(inputs []string, out diag.Sink) (frontEnd, bool) {
+	if reportRemote(inputs, out) {
+		return frontEndOf(""), false
+	}
 	first := frontEndOf(strings.Join(inputs[:min(1, len(inputs))], ""))
 	for _, p := range inputs {
 		if f := frontEndOf(p); f.name != first.name {

@@ -11,11 +11,12 @@ import (
 // request makes the request message of m: a field for each parameter, and one
 // for the body. It is made also when there is nothing in it, so that the first
 // parameter an operation gets changes nothing else.
-func (c *compiler) request(m *method, at member, item *node, op member) {
+func (c *compiler) request(file *doc, m *method, at member, item *node, op member) {
 	d := &decl{place: place{name: m.name + "Request", at: m.at, span: m.span}, made: true}
 	c.add(d)
 	m.in = typ{decl: d}
 	seen := map[string]bool{}
+	var q queryParams
 	for _, list := range [][]*node{op.val.get("parameters").items(), item.get("parameters").items()} {
 		for _, one := range list {
 			p := c.deref(one)
@@ -25,14 +26,22 @@ func (c *compiler) request(m *method, at member, item *node, op member) {
 			name, in := p.str("name"), p.str("in")
 			if key := in + " " + name; !seen[key] { // one of the operation wins over one of the path
 				seen[key] = true
+				if file.edition == "3.2" { // older documents have no querystring
+					q.note(c, p, in)
+					if in == "querystring" {
+						c.querystring(d, p)
+						continue
+					}
+				}
 				c.parameter(m, d, p, name, in)
 			}
 		}
 	}
+	q.check(c)
 	for _, name := range variables(at.key) {
 		if m.path[name] == nil {
 			c.rep.Unsupported(at.at, "a string", "the path has {%s}, which is no parameter", name)
-			f := &field{typ: scalar(ir.String), name: lower.Snake(name), json: name, span: at.at, behavior: ir.Required}
+			f := &field{typ: scalar(ir.String), name: lower.Snake(name), json: name, span: at.at, behavior: ir.Required, in: "path"}
 			m.path[name] = f
 			d.fields = append(d.fields, f)
 		}
@@ -57,7 +66,7 @@ func (c *compiler) request(m *method, at member, item *node, op member) {
 
 // parameter adds the parameter p to the request message d.
 func (c *compiler) parameter(m *method, d *decl, p *node, name, in string) {
-	c.unused(p, "a parameter", parameterKeys)
+	c.unusedKeep(p, "a parameter", parameterKeys)
 	places := []string{"path", "query", "header", "cookie"}
 	if name == "" || !slices.Contains(places, in) {
 		c.rep.Errorf(CodeInvalid, p.span, "a parameter needs a name, and in, which is one of %s", strings.Join(places, ", "))
@@ -68,7 +77,7 @@ func (c *compiler) parameter(m *method, d *decl, p *node, name, in string) {
 		return
 	}
 	at, _ := p.find("name")
-	f := &field{name: lower.Snake(name), json: name, at: at.val.span, span: p.span}
+	f := &field{name: lower.Snake(name), json: name, at: at.val.span, span: p.span, src: p, in: in}
 	for _, other := range d.fields {
 		if other.name == f.name {
 			f.name += "_" + in // such as id in the path and in the query
@@ -96,9 +105,6 @@ func (c *compiler) parameter(m *method, d *decl, p *node, name, in string) {
 	switch in {
 	case "path":
 		m.path[name] = f
-	case "header", "cookie":
-		place, _ := p.find("in")
-		c.rep.Drop(place.span, "the difference between a "+in+" and a query parameter")
 	}
 }
 
@@ -134,6 +140,11 @@ func (c *compiler) media(body *node) *node {
 	for _, m := range list {
 		if m.key != best.key {
 			c.rep.Drop(m.at, "another media type of the same body, "+m.key)
+		}
+	}
+	if c.editionOf(body) == "3.2" { // only 3.2 has a media type to refer to
+		if best.val = c.deref(best.val); best.val == nil {
+			return nil
 		}
 	}
 	c.unused(best.val, "a media type", mediaKeys)

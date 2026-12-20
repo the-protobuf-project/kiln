@@ -1,0 +1,247 @@
+{
+ "swagger": "2.0",
+ "info": {
+  "title": "Pet Store",
+  "version": "1.0.0",
+  "description": "Pets.",
+  "contact": {
+   "name": "Pet team",
+   "email": "pets@example.com"
+  },
+  "license": {
+   "name": "MIT"
+  }
+ },
+ "host": "api.example.com",
+ "basePath": "/v1",
+ "schemes": [
+  "https",
+  "http"
+ ],
+ "consumes": [
+  "application/json"
+ ],
+ "produces": [
+  "application/json"
+ ],
+ "paths": {
+  "/pets": {
+   "get": {
+    "operationId": "listPets",
+    "tags": [
+     "pets"
+    ],
+    "parameters": [
+     {
+      "name": "tags",
+      "in": "query",
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "collectionFormat": "multi"
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "format": "int64"
+      },
+      "collectionFormat": "pipes"
+     },
+     {
+      "name": "X-Request-Id",
+      "in": "header",
+      "type": "string",
+      "format": "uuid"
+     },
+     {
+      "$ref": "#/parameters/limit"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "schema": {
+       "type": "array",
+       "items": {
+        "$ref": "#/definitions/Pet"
+       }
+      }
+     },
+     "default": {
+      "$ref": "#/responses/Problem"
+     }
+    }
+   },
+   "post": {
+    "operationId": "addPet",
+    "tags": [
+     "pets"
+    ],
+    "parameters": [
+     {
+      "name": "pet",
+      "in": "body",
+      "required": true,
+      "schema": {
+       "$ref": "#/definitions/Pet"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "created",
+      "schema": {
+       "$ref": "#/definitions/Pet"
+      }
+     }
+    },
+    "x-audit": true,
+    "security": [
+     {
+      "oauth": [
+       "write"
+      ]
+     }
+    ]
+   }
+  },
+  "/pets/{id}/photo": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "type": "string"
+    }
+   ],
+   "post": {
+    "operationId": "uploadPhoto",
+    "tags": [
+     "pets"
+    ],
+    "consumes": [
+     "multipart/form-data"
+    ],
+    "parameters": [
+     {
+      "name": "caption",
+      "in": "formData",
+      "type": "string"
+     },
+     {
+      "name": "photo",
+      "in": "formData",
+      "type": "file",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "schema": {
+       "$ref": "#/definitions/Pet"
+      }
+     }
+    }
+   }
+  }
+ },
+ "parameters": {
+  "limit": {
+   "name": "limit",
+   "in": "query",
+   "type": "integer",
+   "format": "int32"
+  }
+ },
+ "responses": {
+  "Problem": {
+   "description": "error",
+   "schema": {
+    "$ref": "#/definitions/Problem"
+   }
+  }
+ },
+ "definitions": {
+  "Pet": {
+   "type": "object",
+   "required": [
+    "name"
+   ],
+   "properties": {
+    "id": {
+     "type": "integer",
+     "format": "int64",
+     "readOnly": true
+    },
+    "name": {
+     "type": "string"
+    },
+    "tags": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "born": {
+     "type": "string",
+     "format": "date"
+    }
+   },
+   "x-entity": "pet"
+  },
+  "Problem": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string"
+    },
+    "status": {
+     "type": "integer",
+     "format": "int32"
+    }
+   }
+  }
+ },
+ "security": [
+  {
+   "key": []
+  },
+  {
+   "oauth": [
+    "read"
+   ]
+  }
+ ],
+ "securityDefinitions": {
+  "basic": {
+   "type": "basic",
+   "description": "Basic"
+  },
+  "key": {
+   "type": "apiKey",
+   "name": "X-Key",
+   "in": "header"
+  },
+  "oauth": {
+   "type": "oauth2",
+   "flow": "accessCode",
+   "authorizationUrl": "https://auth.example.com/authorize",
+   "tokenUrl": "https://auth.example.com/token",
+   "scopes": {
+    "read": "Read pets",
+    "write": "Write pets"
+   }
+  },
+  "app": {
+   "type": "oauth2",
+   "flow": "application",
+   "tokenUrl": "https://auth.example.com/token",
+   "scopes": {}
+  }
+ }
+}

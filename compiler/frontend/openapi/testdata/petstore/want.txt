@@ -69,8 +69,6 @@ file owner.yaml
     field name 221887979 string card=optional json=name
     field pets 250237566 .pet_store.v1.Pet card=repeated json=pets
 ---
-api.yaml:22:11-22:21 note openapi::dropped: the API graph has no place for the difference between a header and a query parameter
 api.yaml:26:11-26:22 note openapi::dropped: the API graph has no place for description of a response
   note: this is the first of 3 places
 api.yaml:32:9-32:16 note openapi::dropped: the API graph has no place for a response that is an error
-api.yaml:88:26-88:49 note openapi::dropped: the API graph has no place for a discriminator, which is a property of every branch

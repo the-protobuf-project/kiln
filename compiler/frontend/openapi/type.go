@@ -65,7 +65,7 @@ func (c *compiler) strip(n *node) (chain []*node, last *node) {
 		seen[n] = true
 		chain = append(chain, n)
 		if n.is("nullable") {
-			c.rep.Drop(n.get("nullable").span, notNull)
+			c.hold(n.get("nullable"), notNull)
 		}
 		next := n
 		if ref := n.get("$ref"); ref != nil && n.get("allOf") == nil && !shaped(n) {
@@ -80,7 +80,7 @@ func (c *compiler) strip(n *node) (chain []*node, last *node) {
 		if next == n && n.get("$ref") == nil {
 			return chain, n // an allOf whose only part says nothing more
 		}
-		c.unused(n, "a schema", schemaKeys)
+		c.unusedKeep(n, "a schema", schemaKeys)
 		n = next
 	}
 }
@@ -154,6 +154,7 @@ func (c *compiler) typeOf(n *node, at place) typ {
 // in a map, and in a oneof. A list or a map then gets a message around it. So
 // does a list that is being worked out, which is one that holds itself.
 func (c *compiler) single(n *node, at place) typ {
+	c.site(n)
 	last := c.end(n)
 	if last == nil {
 		return wellKnown(anyValue)

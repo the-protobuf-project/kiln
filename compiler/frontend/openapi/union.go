@@ -7,7 +7,7 @@ func (c *compiler) alternatives(n *node, v *view, at place) typ {
 	c.kindsOf(n) // before the branches that say nothing are taken out
 	var left []union
 	for _, u := range v.unions {
-		if u = c.live(u); len(u.val.list) > 0 {
+		if u = c.live(u, v); len(u.val.list) > 0 {
 			left = append(left, u)
 		}
 	}
@@ -27,9 +27,6 @@ func (c *compiler) alternatives(n *node, v *view, at place) typ {
 	}
 	for _, u := range left {
 		if c.apart(u) {
-			if u.tag != nil {
-				c.rep.Drop(u.tag.span, "a discriminator, which is a property of every branch")
-			}
 			continue
 		}
 		v.unions = nil // what the message then holds is not all there can be
@@ -45,15 +42,16 @@ func (c *compiler) alternatives(n *node, v *view, at place) typ {
 // live returns u without the branches that are null, which only says that the
 // value need not be there. One whose branches all only demand properties has
 // none left: what it says is about which values are valid.
-func (c *compiler) live(u union) union {
+func (c *compiler) live(u union, v *view) union {
 	out := &node{kind: list, span: u.val.span}
 	demands := 0
 	for _, b := range u.val.list {
 		if c.kindsOf(b) == 0 {
-			c.rep.Drop(b.span, notNull)
+			c.hold(b, notNull)
+			v.nulls = append(v.nulls, b)
 			continue
 		}
-		if v := c.viewOf(b); v.shape() == anything&^nulls && len(v.required) > 0 && len(v.unions) == 0 {
+		if one := c.viewOf(b); one.shape() == anything&^nulls && len(one.required) > 0 && len(one.unions) == 0 {
 			demands++
 		}
 		out.list = append(out.list, b)
@@ -78,6 +76,7 @@ func (c *compiler) alone(n *node, u union, at place) (typ, bool) {
 	var values []*node
 	closed := true
 	for _, b := range list {
+		c.bare(b)
 		all |= c.kindsOf(b)
 		v := c.viewOf(b)
 		if v.enum == nil || len(v.unions) > 0 {

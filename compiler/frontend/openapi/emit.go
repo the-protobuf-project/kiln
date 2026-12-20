@@ -53,6 +53,7 @@ func (c *compiler) module() *ir.Module {
 	for _, d := range files {
 		l.file(d)
 	}
+	c.source(l.m)
 	return l.m
 }
 
@@ -126,6 +127,7 @@ func (l *layout) files() []*doc {
 			info := d.root.get("info")
 			title, _ := info.find("title")
 			f.NameSpan, f.Comment = title.val.span, comment(info)
+			l.c.fileSource(&f, d)
 		}
 		l.m.Files = append(l.m.Files, f)
 	}

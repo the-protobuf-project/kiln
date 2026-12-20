@@ -88,13 +88,13 @@ func isDir(err error) bool {
 	return errors.As(err, &pe) && strings.Contains(pe.Err.Error(), "is a directory")
 }
 
-// findBuiltin serves the googleapis common protos from the descriptors
-// linked into this binary by builtin.go. Only paths under google/ are
-// served, so what resolves does not depend on which other generated
-// packages a program happens to link in. The google/protobuf files are
-// added by protocompile.WithStandardImports.
+// findBuiltin serves the googleapis common protos and protovalidate from the
+// descriptors linked into this binary by builtin.go. Only paths under google/
+// and buf/validate/ are served, so what resolves does not depend on which
+// other generated packages a program happens to link in. The google/protobuf
+// files are added by protocompile.WithStandardImports.
 func findBuiltin(path string) (protocompile.SearchResult, error) {
-	if !strings.HasPrefix(path, "google/") {
+	if !strings.HasPrefix(path, "google/") && !strings.HasPrefix(path, "buf/validate/") {
 		return protocompile.SearchResult{}, protoregistry.NotFound
 	}
 	fd, err := protoregistry.GlobalFiles.FindFileByPath(path)

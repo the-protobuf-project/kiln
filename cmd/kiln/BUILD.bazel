@@ -73,6 +73,7 @@ go_test(
         "pluginc_test.go",
         "pluginnew_test.go",
         "pluginrust_test.go",
+        "remote_test.go",
         "signature_test.go",
         "stdin_test.go",
     ],

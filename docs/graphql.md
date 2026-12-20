@@ -20,7 +20,37 @@ and protos, OpenAPI documents and GraphQL schemas cannot be compiled in one run.
 kiln reads schemas, not queries. An operation or a fragment in a file is an
 error.
 
+## Introspection results
+
+The introspection query is how a tool gets the schema of a running server, and
+it saves the answer as JSON. kiln reads that answer as the schema it
+describes, with no need to print it as text first:
+
+```console
+$ kiln schema.json                     # the same graph as the schema in text
+```
+
+A file whose name ends in `.json` and whose top level has `__schema`, or has
+`data` with `__schema`, is read as GraphQL. Any other `.json` file is still an
+OpenAPI document. kiln looks at the file, as far as it must to tell, and never
+fetches anything: getting the result from a server is for you to do.
+
+What the result says becomes what the same schema in text says, and spans point
+into the JSON. A description is the comment. `isDeprecated` and
+`deprecationReason` are `@deprecated`, where the reason that the spec gives when
+there is none, "No longer supported", is no reason. `specifiedByURL` is
+`@specifiedBy`, and `defaultValue`, which is a string in the syntax of values, is
+the default. The scalars of the spec and the types that start with `__` are
+left out, as are the directives of the spec. The other directives are defined,
+and so reported as dropped. A result does not say where a directive is used, so
+kiln cannot know it, apart from `@deprecated`. A result that is not what the
+spec says, such as a type without a kind, is an error that points at it.
+JSON that is no introspection result is one too.
+
 ## What kiln does not do
+
+kiln never fetches anything. For a GraphQL endpoint, save its schema as SDL to
+a file and pass that; a URL as an input is an error (`kiln::input::remote`).
 
 Google's lint rules and `protoc` plugins read protobuf descriptors, which a
 schema does not have. Their rules do not run on it, and `--emit=descriptors`,
@@ -42,14 +72,14 @@ input types, and escapes such as `\u{1F600}`.
 | A file | A file. Its name is its path from the directory of the inputs, or from the first `-I` it is in |
 | The directory of the inputs, or the first `-I` | The package, in lower_snake_case; `graphql` when its name has no letter or digit |
 | The description of `schema` | The comment of the file it is in |
-| An object type, an interface, an input type | A message of the same name |
-| A union | A message with a `oneof`, of one field for each member; see below |
+| An object type, an interface, an input type | A message of the same name. `--emit=ir-json` has `source_kind` (`object`, `interface` or `input`), and `implements`, the full names of the interfaces of an object type or an interface |
+| A union | A message with a `oneof`, of one field for each member; see below. Its `source_kind` is `union` |
 | An enum | A closed enum. A value is `ENUM_VALUE`, and what it is in JSON is kept |
 | A field, or a field of an input type | A field, whose JSON name is the name in the schema |
 | Non-null, `!` | `field_behavior` REQUIRED; of an argument or an input field with a default, nothing, since a client need not send it |
 | A list | A repeated field; see below |
 | `Int`, `Float`, `String`, `Boolean` | `int32`, `double`, `string`, `bool` |
-| `ID`, and every custom scalar | `string`. The URL of `@specifiedBy` is a sentence of the comment of each field of the scalar |
+| `ID`, and every custom scalar | `string`. The URL of `@specifiedBy` is a sentence of the comment of each field of the scalar. `--emit=ir-json` has the scalar in `scalars` of its file, with the URL as `specified_by`, and `scalar_name` on each field, request field and argument that is declared with it |
 | A default of a scalar or an enum | The default of the field |
 | `@deprecated` | The option `deprecated`. Its reason is a paragraph of the comment, which starts with `Deprecated:` |
 | A description | The comment |
@@ -58,6 +88,7 @@ input types, and escapes such as `\u{1F600}`.
 | Its arguments | The fields of its request message, `CreateUserRequest`, which is made also when there are none |
 | Its type, when it is an object type, an interface or a union | The output |
 | Any other type: a list, a scalar, an enum | A message `CreateUserResponse` whose one field, named as the field of the root type, holds it |
+| An argument of a field that is not at the root | A field in `arguments` of the field in `--emit=ir-json`, with its type, `!`, default and comment. It is not a field of the message: the text form, the facts and lint do not see it. Its number comes from its name, as for the other fields. A list of lists is written as one list of the innermost item, and makes no message |
 | A field of `subscription` | A method whose output streams from the server |
 
 The root types are `Query`, `Mutation` and `Subscription`, or those that
@@ -73,6 +104,13 @@ and `user_name`, are told apart by a number, `user_name_2`, and
 `graphql::renamed` says so. So does a request or a response that would take
 the name of a type, such as a type `ProductRequest` next to the field
 `product`: the request is then `ProductRequest_2`.
+
+`--emit=ir-json` keeps the names as the schema has them. This is true of a custom scalar and of an argument too. A service has the
+name of the root type as `source_name`, a method the root field. A message, an
+enum, a value and a field have the name of the type, value, field or argument
+as `source_name`. It is set only when it is not the last part of the name. The
+request and the response that kiln makes have `synthetic: true` and no
+`source_name`.
 
 ### Lists and null
 
@@ -125,14 +163,17 @@ A schema has no version, so a breaking change is always an error.
 
 ## What is dropped
 
-The graph has no place for some of what a schema says: the interfaces that a
-type implements, the arguments of a field below the root, null in a list,
-defaults that are null, lists or objects, the names of custom scalars, and
-directives other than the spec's own. Each is reported once as
-`graphql::dropped`, with the number of places it is in, so nothing is lost in
+The graph has no place for some of what a schema says: null in a list,
+defaults that are null, lists or objects, directives other than the spec's
+own, and a list of lists in an argument of a field below the root, which is
+written as one list. Each is reported once as `graphql::dropped`, with the number of places it is in, so nothing is lost in
 silence. A directive that the schema uses and does not define, as a schema of
 Apollo Federation often uses `@key`, is a warning: kiln cannot tell what it
 means.
+
+The interfaces that a type implements, the arguments of a field below the root
+and the names of custom scalars are not dropped: `--emit=ir-json` has them, as
+the table above says, and the text form does not.
 
 | Code | Severity | Meaning |
 | --- | --- | --- |

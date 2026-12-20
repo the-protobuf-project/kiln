@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package acme.v1;
+
+import "buf/validate/validate.proto";
+
+// Holder holds a copy.
+message Holder {
+  // The value.
+  buf.validate.FromCopy value = 1;
+}
