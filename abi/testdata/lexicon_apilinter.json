@@ -1,0 +1,9432 @@
+{
+ "about": "kiln's lexicon against api-linter v2.4.1 (go-pluralize v0.2.1, its preposition list, its AIP-142 mistakes) on every name in the onramp outputs of the APIs listed. Built by lexcmp; each case has both answers. The words are taken as they are written in the protos; prepositions lists only the words that some preposition list of the lexicon has.",
+ "apis": [
+  "asana",
+  "booking",
+  "chat",
+  "cloudflare",
+  "github-gql",
+  "github-rest",
+  "kubernetes",
+  "linear",
+  "petstore",
+  "stripe"
+ ],
+ "plural": [
+  {
+   "in": "2",
+   "lexicon": "2s",
+   "api_linter": "2s",
+   "agree": true
+  },
+  {
+   "in": "account",
+   "lexicon": "accounts",
+   "api_linter": "accounts",
+   "agree": true
+  },
+  {
+   "in": "action",
+   "lexicon": "actions",
+   "api_linter": "actions",
+   "agree": true
+  },
+  {
+   "in": "activity",
+   "lexicon": "activities",
+   "api_linter": "activities",
+   "agree": true
+  },
+  {
+   "in": "actor",
+   "lexicon": "actors",
+   "api_linter": "actors",
+   "agree": true
+  },
+  {
+   "in": "address",
+   "lexicon": "addresses",
+   "api_linter": "addresses",
+   "agree": true
+  },
+  {
+   "in": "adjustment",
+   "lexicon": "adjustments",
+   "api_linter": "adjustments",
+   "agree": true
+  },
+  {
+   "in": "advisory",
+   "lexicon": "advisories",
+   "api_linter": "advisories",
+   "agree": true
+  },
+  {
+   "in": "agent",
+   "lexicon": "agents",
+   "api_linter": "agents",
+   "agree": true
+  },
+  {
+   "in": "alert",
+   "lexicon": "alerts",
+   "api_linter": "alerts",
+   "agree": true
+  },
+  {
+   "in": "allocation",
+   "lexicon": "allocations",
+   "api_linter": "allocations",
+   "agree": true
+  },
+  {
+   "in": "allowance",
+   "lexicon": "allowances",
+   "api_linter": "allowances",
+   "agree": true
+  },
+  {
+   "in": "analysis",
+   "lexicon": "analyses",
+   "api_linter": "analyses",
+   "agree": true
+  },
+  {
+   "in": "annotation",
+   "lexicon": "annotations",
+   "api_linter": "annotations",
+   "agree": true
+  },
+  {
+   "in": "announcement",
+   "lexicon": "announcements",
+   "api_linter": "announcements",
+   "agree": true
+  },
+  {
+   "in": "app",
+   "lexicon": "apps",
+   "api_linter": "apps",
+   "agree": true
+  },
+  {
+   "in": "application",
+   "lexicon": "applications",
+   "api_linter": "applications",
+   "agree": true
+  },
+  {
+   "in": "approval",
+   "lexicon": "approvals",
+   "api_linter": "approvals",
+   "agree": true
+  },
+  {
+   "in": "artifact",
+   "lexicon": "artifacts",
+   "api_linter": "artifacts",
+   "agree": true
+  },
+  {
+   "in": "asset",
+   "lexicon": "assets",
+   "api_linter": "assets",
+   "agree": true
+  },
+  {
+   "in": "assignee",
+   "lexicon": "assignees",
+   "api_linter": "assignees",
+   "agree": true
+  },
+  {
+   "in": "assignment",
+   "lexicon": "assignments",
+   "api_linter": "assignments",
+   "agree": true
+  },
+  {
+   "in": "attachment",
+   "lexicon": "attachments",
+   "api_linter": "attachments",
+   "agree": true
+  },
+  {
+   "in": "attempt",
+   "lexicon": "attempts",
+   "api_linter": "attempts",
+   "agree": true
+  },
+  {
+   "in": "attestation",
+   "lexicon": "attestations",
+   "api_linter": "attestations",
+   "agree": true
+  },
+  {
+   "in": "authentication",
+   "lexicon": "authentications",
+   "api_linter": "authentications",
+   "agree": true
+  },
+  {
+   "in": "author",
+   "lexicon": "authors",
+   "api_linter": "authors",
+   "agree": true
+  },
+  {
+   "in": "authorization",
+   "lexicon": "authorizations",
+   "api_linter": "authorizations",
+   "agree": true
+  },
+  {
+   "in": "autofix",
+   "lexicon": "autofixes",
+   "api_linter": "autofixes",
+   "agree": true
+  },
+  {
+   "in": "autolink",
+   "lexicon": "autolinks",
+   "api_linter": "autolinks",
+   "agree": true
+  },
+  {
+   "in": "automation",
+   "lexicon": "automations",
+   "api_linter": "automations",
+   "agree": true
+  },
+  {
+   "in": "autoscaler",
+   "lexicon": "autoscalers",
+   "api_linter": "autoscalers",
+   "agree": true
+  },
+  {
+   "in": "autoscaling",
+   "lexicon": "autoscalings",
+   "api_linter": "autoscalings",
+   "agree": true
+  },
+  {
+   "in": "balance",
+   "lexicon": "balances",
+   "api_linter": "balances",
+   "agree": true
+  },
+  {
+   "in": "batch",
+   "lexicon": "batches",
+   "api_linter": "batches",
+   "agree": true
+  },
+  {
+   "in": "binding",
+   "lexicon": "bindings",
+   "api_linter": "bindings",
+   "agree": true
+  },
+  {
+   "in": "blob",
+   "lexicon": "blobs",
+   "api_linter": "blobs",
+   "agree": true
+  },
+  {
+   "in": "blocked",
+   "lexicon": "blockeds",
+   "api_linter": "blockeds",
+   "agree": true
+  },
+  {
+   "in": "bot",
+   "lexicon": "bots",
+   "api_linter": "bots",
+   "agree": true
+  },
+  {
+   "in": "branch",
+   "lexicon": "branches",
+   "api_linter": "branches",
+   "agree": true
+  },
+  {
+   "in": "brief",
+   "lexicon": "briefs",
+   "api_linter": "briefs",
+   "agree": true
+  },
+  {
+   "in": "budget",
+   "lexicon": "budgets",
+   "api_linter": "budgets",
+   "agree": true
+  },
+  {
+   "in": "build",
+   "lexicon": "builds",
+   "api_linter": "builds",
+   "agree": true
+  },
+  {
+   "in": "bundle",
+   "lexicon": "bundles",
+   "api_linter": "bundles",
+   "agree": true
+  },
+  {
+   "in": "bypass",
+   "lexicon": "bypasses",
+   "api_linter": "bypasses",
+   "agree": true
+  },
+  {
+   "in": "cach",
+   "lexicon": "caches",
+   "api_linter": "caches",
+   "agree": true
+  },
+  {
+   "in": "calculation",
+   "lexicon": "calculations",
+   "api_linter": "calculations",
+   "agree": true
+  },
+  {
+   "in": "candidate",
+   "lexicon": "candidates",
+   "api_linter": "candidates",
+   "agree": true
+  },
+  {
+   "in": "capability",
+   "lexicon": "capabilities",
+   "api_linter": "capabilities",
+   "agree": true
+  },
+  {
+   "in": "capacity",
+   "lexicon": "capacities",
+   "api_linter": "capacities",
+   "agree": true
+  },
+  {
+   "in": "card",
+   "lexicon": "cards",
+   "api_linter": "cards",
+   "agree": true
+  },
+  {
+   "in": "cardholder",
+   "lexicon": "cardholders",
+   "api_linter": "cardholders",
+   "agree": true
+  },
+  {
+   "in": "category",
+   "lexicon": "categories",
+   "api_linter": "categories",
+   "agree": true
+  },
+  {
+   "in": "charge",
+   "lexicon": "charges",
+   "api_linter": "charges",
+   "agree": true
+  },
+  {
+   "in": "check",
+   "lexicon": "checks",
+   "api_linter": "checks",
+   "agree": true
+  },
+  {
+   "in": "cidr",
+   "lexicon": "cidrs",
+   "api_linter": "cidrs",
+   "agree": true
+  },
+  {
+   "in": "claim",
+   "lexicon": "claims",
+   "api_linter": "claims",
+   "agree": true
+  },
+  {
+   "in": "class",
+   "lexicon": "classes",
+   "api_linter": "classes",
+   "agree": true
+  },
+  {
+   "in": "classroom",
+   "lexicon": "classrooms",
+   "api_linter": "classrooms",
+   "agree": true
+  },
+  {
+   "in": "clock",
+   "lexicon": "clocks",
+   "api_linter": "clocks",
+   "agree": true
+  },
+  {
+   "in": "clone",
+   "lexicon": "clones",
+   "api_linter": "clones",
+   "agree": true
+  },
+  {
+   "in": "cluster",
+   "lexicon": "clusters",
+   "api_linter": "clusters",
+   "agree": true
+  },
+  {
+   "in": "code",
+   "lexicon": "codes",
+   "api_linter": "codes",
+   "agree": true
+  },
+  {
+   "in": "codeowner",
+   "lexicon": "codeowners",
+   "api_linter": "codeowners",
+   "agree": true
+  },
+  {
+   "in": "codespace",
+   "lexicon": "codespaces",
+   "api_linter": "codespaces",
+   "agree": true
+  },
+  {
+   "in": "collaborator",
+   "lexicon": "collaborators",
+   "api_linter": "collaborators",
+   "agree": true
+  },
+  {
+   "in": "column",
+   "lexicon": "columns",
+   "api_linter": "columns",
+   "agree": true
+  },
+  {
+   "in": "comment",
+   "lexicon": "comments",
+   "api_linter": "comments",
+   "agree": true
+  },
+  {
+   "in": "commit",
+   "lexicon": "commits",
+   "api_linter": "commits",
+   "agree": true
+  },
+  {
+   "in": "comparison",
+   "lexicon": "comparisons",
+   "api_linter": "comparisons",
+   "agree": true
+  },
+  {
+   "in": "compositepodgroup",
+   "lexicon": "compositepodgroups",
+   "api_linter": "compositepodgroups",
+   "agree": true
+  },
+  {
+   "in": "conduct",
+   "lexicon": "conducts",
+   "api_linter": "conducts",
+   "agree": true
+  },
+  {
+   "in": "config",
+   "lexicon": "configs",
+   "api_linter": "configs",
+   "agree": true
+  },
+  {
+   "in": "configmap",
+   "lexicon": "configmaps",
+   "api_linter": "configmaps",
+   "agree": true
+  },
+  {
+   "in": "conflict",
+   "lexicon": "conflicts",
+   "api_linter": "conflicts",
+   "agree": true
+  },
+  {
+   "in": "content",
+   "lexicon": "contents",
+   "api_linter": "contents",
+   "agree": true
+  },
+  {
+   "in": "context",
+   "lexicon": "contexts",
+   "api_linter": "contexts",
+   "agree": true
+  },
+  {
+   "in": "contributor",
+   "lexicon": "contributors",
+   "api_linter": "contributors",
+   "agree": true
+  },
+  {
+   "in": "controller",
+   "lexicon": "controllers",
+   "api_linter": "controllers",
+   "agree": true
+  },
+  {
+   "in": "controllerrevision",
+   "lexicon": "controllerrevisions",
+   "api_linter": "controllerrevisions",
+   "agree": true
+  },
+  {
+   "in": "conversion",
+   "lexicon": "conversions",
+   "api_linter": "conversions",
+   "agree": true
+  },
+  {
+   "in": "count",
+   "lexicon": "counts",
+   "api_linter": "counts",
+   "agree": true
+  },
+  {
+   "in": "coupon",
+   "lexicon": "coupons",
+   "api_linter": "coupons",
+   "agree": true
+  },
+  {
+   "in": "credit",
+   "lexicon": "credits",
+   "api_linter": "credits",
+   "agree": true
+  },
+  {
+   "in": "cronjob",
+   "lexicon": "cronjobs",
+   "api_linter": "cronjobs",
+   "agree": true
+  },
+  {
+   "in": "csistoragecapacity",
+   "lexicon": "csistoragecapacities",
+   "api_linter": "csistoragecapacities",
+   "agree": true
+  },
+  {
+   "in": "customer",
+   "lexicon": "customers",
+   "api_linter": "customers",
+   "agree": true
+  },
+  {
+   "in": "customization",
+   "lexicon": "customizations",
+   "api_linter": "customizations",
+   "agree": true
+  },
+  {
+   "in": "cwe",
+   "lexicon": "cwes",
+   "api_linter": "cwes",
+   "agree": true
+  },
+  {
+   "in": "cycle",
+   "lexicon": "cycles",
+   "api_linter": "cycles",
+   "agree": true
+  },
+  {
+   "in": "daemonset",
+   "lexicon": "daemonsets",
+   "api_linter": "daemonsets",
+   "agree": true
+  },
+  {
+   "in": "database",
+   "lexicon": "databases",
+   "api_linter": "databases",
+   "agree": true
+  },
+  {
+   "in": "debit",
+   "lexicon": "debits",
+   "api_linter": "debits",
+   "agree": true
+  },
+  {
+   "in": "default",
+   "lexicon": "defaults",
+   "api_linter": "defaults",
+   "agree": true
+  },
+  {
+   "in": "definition",
+   "lexicon": "definitions",
+   "api_linter": "definitions",
+   "agree": true
+  },
+  {
+   "in": "delivery",
+   "lexicon": "deliveries",
+   "api_linter": "deliveries",
+   "agree": true
+  },
+  {
+   "in": "dependency",
+   "lexicon": "dependencies",
+   "api_linter": "dependencies",
+   "agree": true
+  },
+  {
+   "in": "dependent",
+   "lexicon": "dependents",
+   "api_linter": "dependents",
+   "agree": true
+  },
+  {
+   "in": "deployment",
+   "lexicon": "deployments",
+   "api_linter": "deployments",
+   "agree": true
+  },
+  {
+   "in": "deprecation",
+   "lexicon": "deprecations",
+   "api_linter": "deprecations",
+   "agree": true
+  },
+  {
+   "in": "design",
+   "lexicon": "designs",
+   "api_linter": "designs",
+   "agree": true
+  },
+  {
+   "in": "devcontainer",
+   "lexicon": "devcontainers",
+   "api_linter": "devcontainers",
+   "agree": true
+  },
+  {
+   "in": "digest",
+   "lexicon": "digests",
+   "api_linter": "digests",
+   "agree": true
+  },
+  {
+   "in": "dimension",
+   "lexicon": "dimensions",
+   "api_linter": "dimensions",
+   "agree": true
+  },
+  {
+   "in": "discussion",
+   "lexicon": "discussions",
+   "api_linter": "discussions",
+   "agree": true
+  },
+  {
+   "in": "dispatch",
+   "lexicon": "dispatches",
+   "api_linter": "dispatches",
+   "agree": true
+  },
+  {
+   "in": "dispute",
+   "lexicon": "disputes",
+   "api_linter": "disputes",
+   "agree": true
+  },
+  {
+   "in": "document",
+   "lexicon": "documents",
+   "api_linter": "documents",
+   "agree": true
+  },
+  {
+   "in": "domain",
+   "lexicon": "domains",
+   "api_linter": "domains",
+   "agree": true
+  },
+  {
+   "in": "download",
+   "lexicon": "downloads",
+   "api_linter": "downloads",
+   "agree": true
+  },
+  {
+   "in": "draft",
+   "lexicon": "drafts",
+   "api_linter": "drafts",
+   "agree": true
+  },
+  {
+   "in": "driver",
+   "lexicon": "drivers",
+   "api_linter": "drivers",
+   "agree": true
+  },
+  {
+   "in": "edit",
+   "lexicon": "edits",
+   "api_linter": "edits",
+   "agree": true
+  },
+  {
+   "in": "elem",
+   "lexicon": "elems",
+   "api_linter": "elems",
+   "agree": true
+  },
+  {
+   "in": "email",
+   "lexicon": "emails",
+   "api_linter": "emails",
+   "agree": true
+  },
+  {
+   "in": "emoji",
+   "lexicon": "emojis",
+   "api_linter": "emojis",
+   "agree": true
+  },
+  {
+   "in": "endpoint",
+   "lexicon": "endpoints",
+   "api_linter": "endpoints",
+   "agree": true
+  },
+  {
+   "in": "endpointslice",
+   "lexicon": "endpointslices",
+   "api_linter": "endpointslices",
+   "agree": true
+  },
+  {
+   "in": "enforced",
+   "lexicon": "enforceds",
+   "api_linter": "enforceds",
+   "agree": true
+  },
+  {
+   "in": "enterprise",
+   "lexicon": "enterprises",
+   "api_linter": "enterprises",
+   "agree": true
+  },
+  {
+   "in": "entitlement",
+   "lexicon": "entitlements",
+   "api_linter": "entitlements",
+   "agree": true
+  },
+  {
+   "in": "entry",
+   "lexicon": "entries",
+   "api_linter": "entries",
+   "agree": true
+  },
+  {
+   "in": "environment",
+   "lexicon": "environments",
+   "api_linter": "environments",
+   "agree": true
+  },
+  {
+   "in": "ephemeralcontainer",
+   "lexicon": "ephemeralcontainers",
+   "api_linter": "ephemeralcontainers",
+   "agree": true
+  },
+  {
+   "in": "error",
+   "lexicon": "errors",
+   "api_linter": "errors",
+   "agree": true
+  },
+  {
+   "in": "evaluation",
+   "lexicon": "evaluations",
+   "api_linter": "evaluations",
+   "agree": true
+  },
+  {
+   "in": "event",
+   "lexicon": "events",
+   "api_linter": "events",
+   "agree": true
+  },
+  {
+   "in": "eviction",
+   "lexicon": "evictions",
+   "api_linter": "evictions",
+   "agree": true
+  },
+  {
+   "in": "evictionrequest",
+   "lexicon": "evictionrequests",
+   "api_linter": "evictionrequests",
+   "agree": true
+  },
+  {
+   "in": "export",
+   "lexicon": "exports",
+   "api_linter": "exports",
+   "agree": true
+  },
+  {
+   "in": "facet",
+   "lexicon": "facets",
+   "api_linter": "facets",
+   "agree": true
+  },
+  {
+   "in": "favorite",
+   "lexicon": "favorites",
+   "api_linter": "favorites",
+   "agree": true
+  },
+  {
+   "in": "feature",
+   "lexicon": "features",
+   "api_linter": "features",
+   "agree": true
+  },
+  {
+   "in": "fee",
+   "lexicon": "fees",
+   "api_linter": "fees",
+   "agree": true
+  },
+  {
+   "in": "feed",
+   "lexicon": "feeds",
+   "api_linter": "feeds",
+   "agree": true
+  },
+  {
+   "in": "field",
+   "lexicon": "fields",
+   "api_linter": "fields",
+   "agree": true
+  },
+  {
+   "in": "file",
+   "lexicon": "files",
+   "api_linter": "files",
+   "agree": true
+  },
+  {
+   "in": "finding",
+   "lexicon": "findings",
+   "api_linter": "findings",
+   "agree": true
+  },
+  {
+   "in": "fix",
+   "lexicon": "fixes",
+   "api_linter": "fixes",
+   "agree": true
+  },
+  {
+   "in": "flow",
+   "lexicon": "flows",
+   "api_linter": "flows",
+   "agree": true
+  },
+  {
+   "in": "follower",
+   "lexicon": "followers",
+   "api_linter": "followers",
+   "agree": true
+  },
+  {
+   "in": "following",
+   "lexicon": "followings",
+   "api_linter": "followings",
+   "agree": true
+  },
+  {
+   "in": "fork",
+   "lexicon": "forks",
+   "api_linter": "forks",
+   "agree": true
+  },
+  {
+   "in": "gist",
+   "lexicon": "gists",
+   "api_linter": "gists",
+   "agree": true
+  },
+  {
+   "in": "goal",
+   "lexicon": "goals",
+   "api_linter": "goals",
+   "agree": true
+  },
+  {
+   "in": "grade",
+   "lexicon": "grades",
+   "api_linter": "grades",
+   "agree": true
+  },
+  {
+   "in": "grant",
+   "lexicon": "grants",
+   "api_linter": "grants",
+   "agree": true
+  },
+  {
+   "in": "group",
+   "lexicon": "groups",
+   "api_linter": "groups",
+   "agree": true
+  },
+  {
+   "in": "header",
+   "lexicon": "headers",
+   "api_linter": "headers",
+   "agree": true
+  },
+  {
+   "in": "history",
+   "lexicon": "histories",
+   "api_linter": "histories",
+   "agree": true
+  },
+  {
+   "in": "hook",
+   "lexicon": "hooks",
+   "api_linter": "hooks",
+   "agree": true
+  },
+  {
+   "in": "horizontalpodautoscaler",
+   "lexicon": "horizontalpodautoscalers",
+   "api_linter": "horizontalpodautoscalers",
+   "agree": true
+  },
+  {
+   "in": "identity",
+   "lexicon": "identities",
+   "api_linter": "identities",
+   "agree": true
+  },
+  {
+   "in": "image",
+   "lexicon": "images",
+   "api_linter": "images",
+   "agree": true
+  },
+  {
+   "in": "import",
+   "lexicon": "imports",
+   "api_linter": "imports",
+   "agree": true
+  },
+  {
+   "in": "info",
+   "lexicon": "infos",
+   "api_linter": "infos",
+   "agree": true
+  },
+  {
+   "in": "ingress",
+   "lexicon": "ingresses",
+   "api_linter": "ingresses",
+   "agree": true
+  },
+  {
+   "in": "initiative",
+   "lexicon": "initiatives",
+   "api_linter": "initiatives",
+   "agree": true
+  },
+  {
+   "in": "input",
+   "lexicon": "inputs",
+   "api_linter": "inputs",
+   "agree": true
+  },
+  {
+   "in": "insight",
+   "lexicon": "insights",
+   "api_linter": "insights",
+   "agree": true
+  },
+  {
+   "in": "install",
+   "lexicon": "installs",
+   "api_linter": "installs",
+   "agree": true
+  },
+  {
+   "in": "installation",
+   "lexicon": "installations",
+   "api_linter": "installations",
+   "agree": true
+  },
+  {
+   "in": "instruction",
+   "lexicon": "instructions",
+   "api_linter": "instructions",
+   "agree": true
+  },
+  {
+   "in": "integration",
+   "lexicon": "integrations",
+   "api_linter": "integrations",
+   "agree": true
+  },
+  {
+   "in": "intent",
+   "lexicon": "intents",
+   "api_linter": "intents",
+   "agree": true
+  },
+  {
+   "in": "invitation",
+   "lexicon": "invitations",
+   "api_linter": "invitations",
+   "agree": true
+  },
+  {
+   "in": "invite",
+   "lexicon": "invites",
+   "api_linter": "invites",
+   "agree": true
+  },
+  {
+   "in": "invoice",
+   "lexicon": "invoices",
+   "api_linter": "invoices",
+   "agree": true
+  },
+  {
+   "in": "invoiceitem",
+   "lexicon": "invoiceitems",
+   "api_linter": "invoiceitems",
+   "agree": true
+  },
+  {
+   "in": "io",
+   "lexicon": "ios",
+   "api_linter": "ios",
+   "agree": true
+  },
+  {
+   "in": "issue",
+   "lexicon": "issues",
+   "api_linter": "issues",
+   "agree": true
+  },
+  {
+   "in": "item",
+   "lexicon": "items",
+   "api_linter": "items",
+   "agree": true
+  },
+  {
+   "in": "iteration",
+   "lexicon": "iterations",
+   "api_linter": "iterations",
+   "agree": true
+  },
+  {
+   "in": "job",
+   "lexicon": "jobs",
+   "api_linter": "jobs",
+   "agree": true
+  },
+  {
+   "in": "jwk",
+   "lexicon": "jwks",
+   "api_linter": "jwks",
+   "agree": true
+  },
+  {
+   "in": "key",
+   "lexicon": "keys",
+   "api_linter": "keys",
+   "agree": true
+  },
+  {
+   "in": "label",
+   "lexicon": "labels",
+   "api_linter": "labels",
+   "agree": true
+  },
+  {
+   "in": "language",
+   "lexicon": "languages",
+   "api_linter": "languages",
+   "agree": true
+  },
+  {
+   "in": "lease",
+   "lexicon": "leases",
+   "api_linter": "leases",
+   "agree": true
+  },
+  {
+   "in": "leasecandidate",
+   "lexicon": "leasecandidates",
+   "api_linter": "leasecandidates",
+   "agree": true
+  },
+  {
+   "in": "license",
+   "lexicon": "licenses",
+   "api_linter": "licenses",
+   "agree": true
+  },
+  {
+   "in": "limit",
+   "lexicon": "limits",
+   "api_linter": "limits",
+   "agree": true
+  },
+  {
+   "in": "limitrange",
+   "lexicon": "limitranges",
+   "api_linter": "limitranges",
+   "agree": true
+  },
+  {
+   "in": "link",
+   "lexicon": "links",
+   "api_linter": "links",
+   "agree": true
+  },
+  {
+   "in": "list",
+   "lexicon": "lists",
+   "api_linter": "lists",
+   "agree": true
+  },
+  {
+   "in": "listing",
+   "lexicon": "listings",
+   "api_linter": "listings",
+   "agree": true
+  },
+  {
+   "in": "location",
+   "lexicon": "locations",
+   "api_linter": "locations",
+   "agree": true
+  },
+  {
+   "in": "log",
+   "lexicon": "logs",
+   "api_linter": "logs",
+   "agree": true
+  },
+  {
+   "in": "machine",
+   "lexicon": "machines",
+   "api_linter": "machines",
+   "agree": true
+  },
+  {
+   "in": "mandate",
+   "lexicon": "mandates",
+   "api_linter": "mandates",
+   "agree": true
+  },
+  {
+   "in": "manifest",
+   "lexicon": "manifests",
+   "api_linter": "manifests",
+   "agree": true
+  },
+  {
+   "in": "mannequin",
+   "lexicon": "mannequins",
+   "api_linter": "mannequins",
+   "agree": true
+  },
+  {
+   "in": "map",
+   "lexicon": "maps",
+   "api_linter": "maps",
+   "agree": true
+  },
+  {
+   "in": "mapping",
+   "lexicon": "mappings",
+   "api_linter": "mappings",
+   "agree": true
+  },
+  {
+   "in": "markdown",
+   "lexicon": "markdowns",
+   "api_linter": "markdowns",
+   "agree": true
+  },
+  {
+   "in": "member",
+   "lexicon": "members",
+   "api_linter": "members",
+   "agree": true
+  },
+  {
+   "in": "membership",
+   "lexicon": "memberships",
+   "api_linter": "memberships",
+   "agree": true
+  },
+  {
+   "in": "merge",
+   "lexicon": "merges",
+   "api_linter": "merges",
+   "agree": true
+  },
+  {
+   "in": "message",
+   "lexicon": "messages",
+   "api_linter": "messages",
+   "agree": true
+  },
+  {
+   "in": "meta",
+   "lexicon": "metas",
+   "api_linter": "metas",
+   "agree": true
+  },
+  {
+   "in": "meter",
+   "lexicon": "meters",
+   "api_linter": "meters",
+   "agree": true
+  },
+  {
+   "in": "method",
+   "lexicon": "methods",
+   "api_linter": "methods",
+   "agree": true
+  },
+  {
+   "in": "migration",
+   "lexicon": "migrations",
+   "api_linter": "migrations",
+   "agree": true
+  },
+  {
+   "in": "milestone",
+   "lexicon": "milestones",
+   "api_linter": "milestones",
+   "agree": true
+  },
+  {
+   "in": "named",
+   "lexicon": "nameds",
+   "api_linter": "nameds",
+   "agree": true
+  },
+  {
+   "in": "namespace",
+   "lexicon": "namespaces",
+   "api_linter": "namespaces",
+   "agree": true
+  },
+  {
+   "in": "need",
+   "lexicon": "needs",
+   "api_linter": "needs",
+   "agree": true
+  },
+  {
+   "in": "network",
+   "lexicon": "networks",
+   "api_linter": "networks",
+   "agree": true
+  },
+  {
+   "in": "networkpolicy",
+   "lexicon": "networkpolicies",
+   "api_linter": "networkpolicies",
+   "agree": true
+  },
+  {
+   "in": "newsletter",
+   "lexicon": "newsletters",
+   "api_linter": "newsletters",
+   "agree": true
+  },
+  {
+   "in": "node",
+   "lexicon": "nodes",
+   "api_linter": "nodes",
+   "agree": true
+  },
+  {
+   "in": "normal",
+   "lexicon": "normals",
+   "api_linter": "normals",
+   "agree": true
+  },
+  {
+   "in": "note",
+   "lexicon": "notes",
+   "api_linter": "notes",
+   "agree": true
+  },
+  {
+   "in": "notification",
+   "lexicon": "notifications",
+   "api_linter": "notifications",
+   "agree": true
+  },
+  {
+   "in": "number",
+   "lexicon": "numbers",
+   "api_linter": "numbers",
+   "agree": true
+  },
+  {
+   "in": "octocat",
+   "lexicon": "octocats",
+   "api_linter": "octocats",
+   "agree": true
+  },
+  {
+   "in": "offer",
+   "lexicon": "offers",
+   "api_linter": "offers",
+   "agree": true
+  },
+  {
+   "in": "offering",
+   "lexicon": "offerings",
+   "api_linter": "offerings",
+   "agree": true
+  },
+  {
+   "in": "option",
+   "lexicon": "options",
+   "api_linter": "options",
+   "agree": true
+  },
+  {
+   "in": "order",
+   "lexicon": "orders",
+   "api_linter": "orders",
+   "agree": true
+  },
+  {
+   "in": "org",
+   "lexicon": "orgs",
+   "api_linter": "orgs",
+   "agree": true
+  },
+  {
+   "in": "organization",
+   "lexicon": "organizations",
+   "api_linter": "organizations",
+   "agree": true
+  },
+  {
+   "in": "owner",
+   "lexicon": "owners",
+   "api_linter": "owners",
+   "agree": true
+  },
+  {
+   "in": "package",
+   "lexicon": "packages",
+   "api_linter": "packages",
+   "agree": true
+  },
+  {
+   "in": "page",
+   "lexicon": "pages",
+   "api_linter": "pages",
+   "agree": true
+  },
+  {
+   "in": "pattern",
+   "lexicon": "patterns",
+   "api_linter": "patterns",
+   "agree": true
+  },
+  {
+   "in": "payment",
+   "lexicon": "payments",
+   "api_linter": "payments",
+   "agree": true
+  },
+  {
+   "in": "payout",
+   "lexicon": "payouts",
+   "api_linter": "payouts",
+   "agree": true
+  },
+  {
+   "in": "period",
+   "lexicon": "periods",
+   "api_linter": "periods",
+   "agree": true
+  },
+  {
+   "in": "permission",
+   "lexicon": "permissions",
+   "api_linter": "permissions",
+   "agree": true
+  },
+  {
+   "in": "persistentvolumeclaim",
+   "lexicon": "persistentvolumeclaims",
+   "api_linter": "persistentvolumeclaims",
+   "agree": true
+  },
+  {
+   "in": "person",
+   "lexicon": "people",
+   "api_linter": "people",
+   "agree": true
+  },
+  {
+   "in": "pet",
+   "lexicon": "pets",
+   "api_linter": "pets",
+   "agree": true
+  },
+  {
+   "in": "ping",
+   "lexicon": "pings",
+   "api_linter": "pings",
+   "agree": true
+  },
+  {
+   "in": "pipeline",
+   "lexicon": "pipelines",
+   "api_linter": "pipelines",
+   "agree": true
+  },
+  {
+   "in": "plan",
+   "lexicon": "plans",
+   "api_linter": "plans",
+   "agree": true
+  },
+  {
+   "in": "platform",
+   "lexicon": "platforms",
+   "api_linter": "platforms",
+   "agree": true
+  },
+  {
+   "in": "pod",
+   "lexicon": "pods",
+   "api_linter": "pods",
+   "agree": true
+  },
+  {
+   "in": "podcertificaterequest",
+   "lexicon": "podcertificaterequests",
+   "api_linter": "podcertificaterequests",
+   "agree": true
+  },
+  {
+   "in": "poddisruptionbudget",
+   "lexicon": "poddisruptionbudgets",
+   "api_linter": "poddisruptionbudgets",
+   "agree": true
+  },
+  {
+   "in": "podgroup",
+   "lexicon": "podgroups",
+   "api_linter": "podgroups",
+   "agree": true
+  },
+  {
+   "in": "podtemplate",
+   "lexicon": "podtemplates",
+   "api_linter": "podtemplates",
+   "agree": true
+  },
+  {
+   "in": "policy",
+   "lexicon": "policies",
+   "api_linter": "policies",
+   "agree": true
+  },
+  {
+   "in": "poll",
+   "lexicon": "polls",
+   "api_linter": "polls",
+   "agree": true
+  },
+  {
+   "in": "portfolio",
+   "lexicon": "portfolios",
+   "api_linter": "portfolios",
+   "agree": true
+  },
+  {
+   "in": "preference",
+   "lexicon": "preferences",
+   "api_linter": "preferences",
+   "agree": true
+  },
+  {
+   "in": "price",
+   "lexicon": "prices",
+   "api_linter": "prices",
+   "agree": true
+  },
+  {
+   "in": "product",
+   "lexicon": "products",
+   "api_linter": "products",
+   "agree": true
+  },
+  {
+   "in": "project",
+   "lexicon": "projects",
+   "api_linter": "projects",
+   "agree": true
+  },
+  {
+   "in": "property",
+   "lexicon": "properties",
+   "api_linter": "properties",
+   "agree": true
+  },
+  {
+   "in": "protection",
+   "lexicon": "protections",
+   "api_linter": "protections",
+   "agree": true
+  },
+  {
+   "in": "provider",
+   "lexicon": "providers",
+   "api_linter": "providers",
+   "agree": true
+  },
+  {
+   "in": "proxy",
+   "lexicon": "proxies",
+   "api_linter": "proxies",
+   "agree": true
+  },
+  {
+   "in": "purchase",
+   "lexicon": "purchases",
+   "api_linter": "purchases",
+   "agree": true
+  },
+  {
+   "in": "push",
+   "lexicon": "pushes",
+   "api_linter": "pushes",
+   "agree": true
+  },
+  {
+   "in": "query",
+   "lexicon": "queries",
+   "api_linter": "queries",
+   "agree": true
+  },
+  {
+   "in": "queue",
+   "lexicon": "queues",
+   "api_linter": "queues",
+   "agree": true
+  },
+  {
+   "in": "quota",
+   "lexicon": "quotas",
+   "api_linter": "quotas",
+   "agree": true
+  },
+  {
+   "in": "quote",
+   "lexicon": "quotes",
+   "api_linter": "quotes",
+   "agree": true
+  },
+  {
+   "in": "range",
+   "lexicon": "ranges",
+   "api_linter": "ranges",
+   "agree": true
+  },
+  {
+   "in": "rate",
+   "lexicon": "rates",
+   "api_linter": "rates",
+   "agree": true
+  },
+  {
+   "in": "reaction",
+   "lexicon": "reactions",
+   "api_linter": "reactions",
+   "agree": true
+  },
+  {
+   "in": "reader",
+   "lexicon": "readers",
+   "api_linter": "readers",
+   "agree": true
+  },
+  {
+   "in": "record",
+   "lexicon": "records",
+   "api_linter": "records",
+   "agree": true
+  },
+  {
+   "in": "ref",
+   "lexicon": "refs",
+   "api_linter": "refs",
+   "agree": true
+  },
+  {
+   "in": "refund",
+   "lexicon": "refunds",
+   "api_linter": "refunds",
+   "agree": true
+  },
+  {
+   "in": "registration",
+   "lexicon": "registrations",
+   "api_linter": "registrations",
+   "agree": true
+  },
+  {
+   "in": "relate",
+   "lexicon": "relates",
+   "api_linter": "relates",
+   "agree": true
+  },
+  {
+   "in": "relation",
+   "lexicon": "relations",
+   "api_linter": "relations",
+   "agree": true
+  },
+  {
+   "in": "relationship",
+   "lexicon": "relationships",
+   "api_linter": "relationships",
+   "agree": true
+  },
+  {
+   "in": "release",
+   "lexicon": "releases",
+   "api_linter": "releases",
+   "agree": true
+  },
+  {
+   "in": "replicaset",
+   "lexicon": "replicasets",
+   "api_linter": "replicasets",
+   "agree": true
+  },
+  {
+   "in": "replicationcontroller",
+   "lexicon": "replicationcontrollers",
+   "api_linter": "replicationcontrollers",
+   "agree": true
+  },
+  {
+   "in": "reply",
+   "lexicon": "replies",
+   "api_linter": "replies",
+   "agree": true
+  },
+  {
+   "in": "repo",
+   "lexicon": "repos",
+   "api_linter": "repos",
+   "agree": true
+  },
+  {
+   "in": "report",
+   "lexicon": "reports",
+   "api_linter": "reports",
+   "agree": true
+  },
+  {
+   "in": "repository",
+   "lexicon": "repositories",
+   "api_linter": "repositories",
+   "agree": true
+  },
+  {
+   "in": "request",
+   "lexicon": "requests",
+   "api_linter": "requests",
+   "agree": true
+  },
+  {
+   "in": "resource",
+   "lexicon": "resources",
+   "api_linter": "resources",
+   "agree": true
+  },
+  {
+   "in": "resourceclaim",
+   "lexicon": "resourceclaims",
+   "api_linter": "resourceclaims",
+   "agree": true
+  },
+  {
+   "in": "resourceclaimtemplate",
+   "lexicon": "resourceclaimtemplates",
+   "api_linter": "resourceclaimtemplates",
+   "agree": true
+  },
+  {
+   "in": "resourcequota",
+   "lexicon": "resourcequotas",
+   "api_linter": "resourcequotas",
+   "agree": true
+  },
+  {
+   "in": "responsibility",
+   "lexicon": "responsibilities",
+   "api_linter": "responsibilities",
+   "agree": true
+  },
+  {
+   "in": "restriction",
+   "lexicon": "restrictions",
+   "api_linter": "restrictions",
+   "agree": true
+  },
+  {
+   "in": "result",
+   "lexicon": "results",
+   "api_linter": "results",
+   "agree": true
+  },
+  {
+   "in": "reversal",
+   "lexicon": "reversals",
+   "api_linter": "reversals",
+   "agree": true
+  },
+  {
+   "in": "review",
+   "lexicon": "reviews",
+   "api_linter": "reviews",
+   "agree": true
+  },
+  {
+   "in": "revision",
+   "lexicon": "revisions",
+   "api_linter": "revisions",
+   "agree": true
+  },
+  {
+   "in": "roadmap",
+   "lexicon": "roadmaps",
+   "api_linter": "roadmaps",
+   "agree": true
+  },
+  {
+   "in": "role",
+   "lexicon": "roles",
+   "api_linter": "roles",
+   "agree": true
+  },
+  {
+   "in": "rolebinding",
+   "lexicon": "rolebindings",
+   "api_linter": "rolebindings",
+   "agree": true
+  },
+  {
+   "in": "rollup",
+   "lexicon": "rollups",
+   "api_linter": "rollups",
+   "agree": true
+  },
+  {
+   "in": "room",
+   "lexicon": "rooms",
+   "api_linter": "rooms",
+   "agree": true
+  },
+  {
+   "in": "rule",
+   "lexicon": "rules",
+   "api_linter": "rules",
+   "agree": true
+  },
+  {
+   "in": "ruleset",
+   "lexicon": "rulesets",
+   "api_linter": "rulesets",
+   "agree": true
+  },
+  {
+   "in": "run",
+   "lexicon": "runs",
+   "api_linter": "runs",
+   "agree": true
+  },
+  {
+   "in": "runner",
+   "lexicon": "runners",
+   "api_linter": "runners",
+   "agree": true
+  },
+  {
+   "in": "schedule",
+   "lexicon": "schedules",
+   "api_linter": "schedules",
+   "agree": true
+  },
+  {
+   "in": "seat",
+   "lexicon": "seats",
+   "api_linter": "seats",
+   "agree": true
+  },
+  {
+   "in": "secret",
+   "lexicon": "secrets",
+   "api_linter": "secrets",
+   "agree": true
+  },
+  {
+   "in": "section",
+   "lexicon": "sections",
+   "api_linter": "sections",
+   "agree": true
+  },
+  {
+   "in": "select",
+   "lexicon": "selects",
+   "api_linter": "selects",
+   "agree": true
+  },
+  {
+   "in": "service",
+   "lexicon": "services",
+   "api_linter": "services",
+   "agree": true
+  },
+  {
+   "in": "serviceaccount",
+   "lexicon": "serviceaccounts",
+   "api_linter": "serviceaccounts",
+   "agree": true
+  },
+  {
+   "in": "session",
+   "lexicon": "sessions",
+   "api_linter": "sessions",
+   "agree": true
+  },
+  {
+   "in": "set",
+   "lexicon": "sets",
+   "api_linter": "sets",
+   "agree": true
+  },
+  {
+   "in": "setting",
+   "lexicon": "settings",
+   "api_linter": "settings",
+   "agree": true
+  },
+  {
+   "in": "settlement",
+   "lexicon": "settlements",
+   "api_linter": "settlements",
+   "agree": true
+  },
+  {
+   "in": "signature",
+   "lexicon": "signatures",
+   "api_linter": "signatures",
+   "agree": true
+  },
+  {
+   "in": "simple",
+   "lexicon": "simples",
+   "api_linter": "simples",
+   "agree": true
+  },
+  {
+   "in": "size",
+   "lexicon": "sizes",
+   "api_linter": "sizes",
+   "agree": true
+  },
+  {
+   "in": "skill",
+   "lexicon": "skills",
+   "api_linter": "skills",
+   "agree": true
+  },
+  {
+   "in": "slice",
+   "lexicon": "slices",
+   "api_linter": "slices",
+   "agree": true
+  },
+  {
+   "in": "slug",
+   "lexicon": "slugs",
+   "api_linter": "slugs",
+   "agree": true
+  },
+  {
+   "in": "snapshot",
+   "lexicon": "snapshots",
+   "api_linter": "snapshots",
+   "agree": true
+  },
+  {
+   "in": "source",
+   "lexicon": "sources",
+   "api_linter": "sources",
+   "agree": true
+  },
+  {
+   "in": "space",
+   "lexicon": "spaces",
+   "api_linter": "spaces",
+   "agree": true
+  },
+  {
+   "in": "span",
+   "lexicon": "spans",
+   "api_linter": "spans",
+   "agree": true
+  },
+  {
+   "in": "spec",
+   "lexicon": "specs",
+   "api_linter": "specs",
+   "agree": true
+  },
+  {
+   "in": "spend",
+   "lexicon": "spends",
+   "api_linter": "spends",
+   "agree": true
+  },
+  {
+   "in": "sponsorship",
+   "lexicon": "sponsorships",
+   "api_linter": "sponsorships",
+   "agree": true
+  },
+  {
+   "in": "stack",
+   "lexicon": "stacks",
+   "api_linter": "stacks",
+   "agree": true
+  },
+  {
+   "in": "stage",
+   "lexicon": "stages",
+   "api_linter": "stages",
+   "agree": true
+  },
+  {
+   "in": "stargazer",
+   "lexicon": "stargazers",
+   "api_linter": "stargazers",
+   "agree": true
+  },
+  {
+   "in": "starred",
+   "lexicon": "starreds",
+   "api_linter": "starreds",
+   "agree": true
+  },
+  {
+   "in": "stat",
+   "lexicon": "stats",
+   "api_linter": "stats",
+   "agree": true
+  },
+  {
+   "in": "state",
+   "lexicon": "states",
+   "api_linter": "states",
+   "agree": true
+  },
+  {
+   "in": "statefulset",
+   "lexicon": "statefulsets",
+   "api_linter": "statefulsets",
+   "agree": true
+  },
+  {
+   "in": "status",
+   "lexicon": "statuses",
+   "api_linter": "statuses",
+   "agree": true
+  },
+  {
+   "in": "step",
+   "lexicon": "steps",
+   "api_linter": "steps",
+   "agree": true
+  },
+  {
+   "in": "story",
+   "lexicon": "stories",
+   "api_linter": "stories",
+   "agree": true
+  },
+  {
+   "in": "subscription",
+   "lexicon": "subscriptions",
+   "api_linter": "subscriptions",
+   "agree": true
+  },
+  {
+   "in": "subtask",
+   "lexicon": "subtasks",
+   "api_linter": "subtasks",
+   "agree": true
+  },
+  {
+   "in": "suggestion",
+   "lexicon": "suggestions",
+   "api_linter": "suggestions",
+   "agree": true
+  },
+  {
+   "in": "suite",
+   "lexicon": "suites",
+   "api_linter": "suites",
+   "agree": true
+  },
+  {
+   "in": "summary",
+   "lexicon": "summaries",
+   "api_linter": "summaries",
+   "agree": true
+  },
+  {
+   "in": "supplier",
+   "lexicon": "suppliers",
+   "api_linter": "suppliers",
+   "agree": true
+  },
+  {
+   "in": "table",
+   "lexicon": "tables",
+   "api_linter": "tables",
+   "agree": true
+  },
+  {
+   "in": "tag",
+   "lexicon": "tags",
+   "api_linter": "tags",
+   "agree": true
+  },
+  {
+   "in": "tarball",
+   "lexicon": "tarballs",
+   "api_linter": "tarballs",
+   "agree": true
+  },
+  {
+   "in": "task",
+   "lexicon": "tasks",
+   "api_linter": "tasks",
+   "agree": true
+  },
+  {
+   "in": "team",
+   "lexicon": "teams",
+   "api_linter": "teams",
+   "agree": true
+  },
+  {
+   "in": "teamspace",
+   "lexicon": "teamspaces",
+   "api_linter": "teamspaces",
+   "agree": true
+  },
+  {
+   "in": "template",
+   "lexicon": "templates",
+   "api_linter": "templates",
+   "agree": true
+  },
+  {
+   "in": "test",
+   "lexicon": "tests",
+   "api_linter": "tests",
+   "agree": true
+  },
+  {
+   "in": "text",
+   "lexicon": "texts",
+   "api_linter": "texts",
+   "agree": true
+  },
+  {
+   "in": "thread",
+   "lexicon": "threads",
+   "api_linter": "threads",
+   "agree": true
+  },
+  {
+   "in": "ticket",
+   "lexicon": "tickets",
+   "api_linter": "tickets",
+   "agree": true
+  },
+  {
+   "in": "tier",
+   "lexicon": "tiers",
+   "api_linter": "tiers",
+   "agree": true
+  },
+  {
+   "in": "todo",
+   "lexicon": "todos",
+   "api_linter": "todos",
+   "agree": true
+  },
+  {
+   "in": "token",
+   "lexicon": "tokens",
+   "api_linter": "tokens",
+   "agree": true
+  },
+  {
+   "in": "tool",
+   "lexicon": "tools",
+   "api_linter": "tools",
+   "agree": true
+  },
+  {
+   "in": "topic",
+   "lexicon": "topics",
+   "api_linter": "topics",
+   "agree": true
+  },
+  {
+   "in": "topup",
+   "lexicon": "topups",
+   "api_linter": "topups",
+   "agree": true
+  },
+  {
+   "in": "traffic",
+   "lexicon": "traffic",
+   "api_linter": "traffic",
+   "agree": true
+  },
+  {
+   "in": "transaction",
+   "lexicon": "transactions",
+   "api_linter": "transactions",
+   "agree": true
+  },
+  {
+   "in": "transfer",
+   "lexicon": "transfers",
+   "api_linter": "transfers",
+   "agree": true
+  },
+  {
+   "in": "tree",
+   "lexicon": "trees",
+   "api_linter": "trees",
+   "agree": true
+  },
+  {
+   "in": "trigger",
+   "lexicon": "triggers",
+   "api_linter": "triggers",
+   "agree": true
+  },
+  {
+   "in": "type",
+   "lexicon": "types",
+   "api_linter": "types",
+   "agree": true
+  },
+  {
+   "in": "update",
+   "lexicon": "updates",
+   "api_linter": "updates",
+   "agree": true
+  },
+  {
+   "in": "upload",
+   "lexicon": "uploads",
+   "api_linter": "uploads",
+   "agree": true
+  },
+  {
+   "in": "user",
+   "lexicon": "users",
+   "api_linter": "users",
+   "agree": true
+  },
+  {
+   "in": "username",
+   "lexicon": "usernames",
+   "api_linter": "usernames",
+   "agree": true
+  },
+  {
+   "in": "v2",
+   "lexicon": "v2s",
+   "api_linter": "v2s",
+   "agree": true
+  },
+  {
+   "in": "value",
+   "lexicon": "values",
+   "api_linter": "values",
+   "agree": true
+  },
+  {
+   "in": "variable",
+   "lexicon": "variables",
+   "api_linter": "variables",
+   "agree": true
+  },
+  {
+   "in": "version",
+   "lexicon": "versions",
+   "api_linter": "versions",
+   "agree": true
+  },
+  {
+   "in": "view",
+   "lexicon": "views",
+   "api_linter": "views",
+   "agree": true
+  },
+  {
+   "in": "volume",
+   "lexicon": "volumes",
+   "api_linter": "volumes",
+   "agree": true
+  },
+  {
+   "in": "warning",
+   "lexicon": "warnings",
+   "api_linter": "warnings",
+   "agree": true
+  },
+  {
+   "in": "webhook",
+   "lexicon": "webhooks",
+   "api_linter": "webhooks",
+   "agree": true
+  },
+  {
+   "in": "workflow",
+   "lexicon": "workflows",
+   "api_linter": "workflows",
+   "agree": true
+  },
+  {
+   "in": "workload",
+   "lexicon": "workloads",
+   "api_linter": "workloads",
+   "agree": true
+  },
+  {
+   "in": "workspace",
+   "lexicon": "workspaces",
+   "api_linter": "workspaces",
+   "agree": true
+  },
+  {
+   "in": "zen",
+   "lexicon": "zens",
+   "api_linter": "zens",
+   "agree": true
+  },
+  {
+   "in": "zipball",
+   "lexicon": "zipballs",
+   "api_linter": "zipballs",
+   "agree": true
+  },
+  {
+   "in": "zone",
+   "lexicon": "zones",
+   "api_linter": "zones",
+   "agree": true
+  }
+ ],
+ "singular": [
+  {
+   "in": "accounts",
+   "lexicon": "account",
+   "api_linter": "account",
+   "agree": true
+  },
+  {
+   "in": "actions",
+   "lexicon": "action",
+   "api_linter": "action",
+   "agree": true
+  },
+  {
+   "in": "activities",
+   "lexicon": "activity",
+   "api_linter": "activity",
+   "agree": true
+  },
+  {
+   "in": "actors",
+   "lexicon": "actor",
+   "api_linter": "actor",
+   "agree": true
+  },
+  {
+   "in": "addresses",
+   "lexicon": "address",
+   "api_linter": "address",
+   "agree": true
+  },
+  {
+   "in": "adjustments",
+   "lexicon": "adjustment",
+   "api_linter": "adjustment",
+   "agree": true
+  },
+  {
+   "in": "advisories",
+   "lexicon": "advisory",
+   "api_linter": "advisory",
+   "agree": true
+  },
+  {
+   "in": "agents",
+   "lexicon": "agent",
+   "api_linter": "agent",
+   "agree": true
+  },
+  {
+   "in": "alerts",
+   "lexicon": "alert",
+   "api_linter": "alert",
+   "agree": true
+  },
+  {
+   "in": "allocations",
+   "lexicon": "allocation",
+   "api_linter": "allocation",
+   "agree": true
+  },
+  {
+   "in": "allowances",
+   "lexicon": "allowance",
+   "api_linter": "allowance",
+   "agree": true
+  },
+  {
+   "in": "analyses",
+   "lexicon": "analysis",
+   "api_linter": "analysis",
+   "agree": true
+  },
+  {
+   "in": "annotations",
+   "lexicon": "annotation",
+   "api_linter": "annotation",
+   "agree": true
+  },
+  {
+   "in": "announcements",
+   "lexicon": "announcement",
+   "api_linter": "announcement",
+   "agree": true
+  },
+  {
+   "in": "applications",
+   "lexicon": "application",
+   "api_linter": "application",
+   "agree": true
+  },
+  {
+   "in": "approvals",
+   "lexicon": "approval",
+   "api_linter": "approval",
+   "agree": true
+  },
+  {
+   "in": "apps",
+   "lexicon": "app",
+   "api_linter": "app",
+   "agree": true
+  },
+  {
+   "in": "artifacts",
+   "lexicon": "artifact",
+   "api_linter": "artifact",
+   "agree": true
+  },
+  {
+   "in": "assets",
+   "lexicon": "asset",
+   "api_linter": "asset",
+   "agree": true
+  },
+  {
+   "in": "assignees",
+   "lexicon": "assignee",
+   "api_linter": "assignee",
+   "agree": true
+  },
+  {
+   "in": "assignments",
+   "lexicon": "assignment",
+   "api_linter": "assignment",
+   "agree": true
+  },
+  {
+   "in": "attachments",
+   "lexicon": "attachment",
+   "api_linter": "attachment",
+   "agree": true
+  },
+  {
+   "in": "attempts",
+   "lexicon": "attempt",
+   "api_linter": "attempt",
+   "agree": true
+  },
+  {
+   "in": "attestations",
+   "lexicon": "attestation",
+   "api_linter": "attestation",
+   "agree": true
+  },
+  {
+   "in": "authentications",
+   "lexicon": "authentication",
+   "api_linter": "authentication",
+   "agree": true
+  },
+  {
+   "in": "authorizations",
+   "lexicon": "authorization",
+   "api_linter": "authorization",
+   "agree": true
+  },
+  {
+   "in": "authors",
+   "lexicon": "author",
+   "api_linter": "author",
+   "agree": true
+  },
+  {
+   "in": "autofixes",
+   "lexicon": "autofix",
+   "api_linter": "autofix",
+   "agree": true
+  },
+  {
+   "in": "autolinks",
+   "lexicon": "autolink",
+   "api_linter": "autolink",
+   "agree": true
+  },
+  {
+   "in": "automations",
+   "lexicon": "automation",
+   "api_linter": "automation",
+   "agree": true
+  },
+  {
+   "in": "autoscalers",
+   "lexicon": "autoscaler",
+   "api_linter": "autoscaler",
+   "agree": true
+  },
+  {
+   "in": "autoscalings",
+   "lexicon": "autoscaling",
+   "api_linter": "autoscaling",
+   "agree": true
+  },
+  {
+   "in": "balances",
+   "lexicon": "balance",
+   "api_linter": "balance",
+   "agree": true
+  },
+  {
+   "in": "batches",
+   "lexicon": "batch",
+   "api_linter": "batch",
+   "agree": true
+  },
+  {
+   "in": "bindings",
+   "lexicon": "binding",
+   "api_linter": "binding",
+   "agree": true
+  },
+  {
+   "in": "blobs",
+   "lexicon": "blob",
+   "api_linter": "blob",
+   "agree": true
+  },
+  {
+   "in": "blockeds",
+   "lexicon": "blocked",
+   "api_linter": "blocked",
+   "agree": true
+  },
+  {
+   "in": "bots",
+   "lexicon": "bot",
+   "api_linter": "bot",
+   "agree": true
+  },
+  {
+   "in": "branches",
+   "lexicon": "branch",
+   "api_linter": "branch",
+   "agree": true
+  },
+  {
+   "in": "briefs",
+   "lexicon": "brief",
+   "api_linter": "brief",
+   "agree": true
+  },
+  {
+   "in": "budgets",
+   "lexicon": "budget",
+   "api_linter": "budget",
+   "agree": true
+  },
+  {
+   "in": "builds",
+   "lexicon": "build",
+   "api_linter": "build",
+   "agree": true
+  },
+  {
+   "in": "bundles",
+   "lexicon": "bundle",
+   "api_linter": "bundle",
+   "agree": true
+  },
+  {
+   "in": "bypasses",
+   "lexicon": "bypass",
+   "api_linter": "bypass",
+   "agree": true
+  },
+  {
+   "in": "caches",
+   "lexicon": "cache",
+   "api_linter": "cach",
+   "agree": false
+  },
+  {
+   "in": "calculations",
+   "lexicon": "calculation",
+   "api_linter": "calculation",
+   "agree": true
+  },
+  {
+   "in": "candidates",
+   "lexicon": "candidate",
+   "api_linter": "candidate",
+   "agree": true
+  },
+  {
+   "in": "capabilities",
+   "lexicon": "capability",
+   "api_linter": "capability",
+   "agree": true
+  },
+  {
+   "in": "capacities",
+   "lexicon": "capacity",
+   "api_linter": "capacity",
+   "agree": true
+  },
+  {
+   "in": "cardholders",
+   "lexicon": "cardholder",
+   "api_linter": "cardholder",
+   "agree": true
+  },
+  {
+   "in": "cards",
+   "lexicon": "card",
+   "api_linter": "card",
+   "agree": true
+  },
+  {
+   "in": "categories",
+   "lexicon": "category",
+   "api_linter": "category",
+   "agree": true
+  },
+  {
+   "in": "charges",
+   "lexicon": "charge",
+   "api_linter": "charge",
+   "agree": true
+  },
+  {
+   "in": "checks",
+   "lexicon": "check",
+   "api_linter": "check",
+   "agree": true
+  },
+  {
+   "in": "cidrs",
+   "lexicon": "cidr",
+   "api_linter": "cidr",
+   "agree": true
+  },
+  {
+   "in": "claims",
+   "lexicon": "claim",
+   "api_linter": "claim",
+   "agree": true
+  },
+  {
+   "in": "classes",
+   "lexicon": "class",
+   "api_linter": "class",
+   "agree": true
+  },
+  {
+   "in": "classrooms",
+   "lexicon": "classroom",
+   "api_linter": "classroom",
+   "agree": true
+  },
+  {
+   "in": "clocks",
+   "lexicon": "clock",
+   "api_linter": "clock",
+   "agree": true
+  },
+  {
+   "in": "clones",
+   "lexicon": "clone",
+   "api_linter": "clone",
+   "agree": true
+  },
+  {
+   "in": "clusters",
+   "lexicon": "cluster",
+   "api_linter": "cluster",
+   "agree": true
+  },
+  {
+   "in": "codeowners",
+   "lexicon": "codeowner",
+   "api_linter": "codeowner",
+   "agree": true
+  },
+  {
+   "in": "codes",
+   "lexicon": "code",
+   "api_linter": "code",
+   "agree": true
+  },
+  {
+   "in": "codespaces",
+   "lexicon": "codespace",
+   "api_linter": "codespace",
+   "agree": true
+  },
+  {
+   "in": "collaborators",
+   "lexicon": "collaborator",
+   "api_linter": "collaborator",
+   "agree": true
+  },
+  {
+   "in": "columns",
+   "lexicon": "column",
+   "api_linter": "column",
+   "agree": true
+  },
+  {
+   "in": "comments",
+   "lexicon": "comment",
+   "api_linter": "comment",
+   "agree": true
+  },
+  {
+   "in": "commits",
+   "lexicon": "commit",
+   "api_linter": "commit",
+   "agree": true
+  },
+  {
+   "in": "comparisons",
+   "lexicon": "comparison",
+   "api_linter": "comparison",
+   "agree": true
+  },
+  {
+   "in": "compositepodgroups",
+   "lexicon": "compositepodgroup",
+   "api_linter": "compositepodgroup",
+   "agree": true
+  },
+  {
+   "in": "conducts",
+   "lexicon": "conduct",
+   "api_linter": "conduct",
+   "agree": true
+  },
+  {
+   "in": "configmaps",
+   "lexicon": "configmap",
+   "api_linter": "configmap",
+   "agree": true
+  },
+  {
+   "in": "configs",
+   "lexicon": "config",
+   "api_linter": "config",
+   "agree": true
+  },
+  {
+   "in": "conflicts",
+   "lexicon": "conflict",
+   "api_linter": "conflict",
+   "agree": true
+  },
+  {
+   "in": "contents",
+   "lexicon": "content",
+   "api_linter": "content",
+   "agree": true
+  },
+  {
+   "in": "contexts",
+   "lexicon": "context",
+   "api_linter": "context",
+   "agree": true
+  },
+  {
+   "in": "contributors",
+   "lexicon": "contributor",
+   "api_linter": "contributor",
+   "agree": true
+  },
+  {
+   "in": "controllerrevisions",
+   "lexicon": "controllerrevision",
+   "api_linter": "controllerrevision",
+   "agree": true
+  },
+  {
+   "in": "controllers",
+   "lexicon": "controller",
+   "api_linter": "controller",
+   "agree": true
+  },
+  {
+   "in": "conversions",
+   "lexicon": "conversion",
+   "api_linter": "conversion",
+   "agree": true
+  },
+  {
+   "in": "counts",
+   "lexicon": "count",
+   "api_linter": "count",
+   "agree": true
+  },
+  {
+   "in": "coupons",
+   "lexicon": "coupon",
+   "api_linter": "coupon",
+   "agree": true
+  },
+  {
+   "in": "credits",
+   "lexicon": "credit",
+   "api_linter": "credit",
+   "agree": true
+  },
+  {
+   "in": "cronjobs",
+   "lexicon": "cronjob",
+   "api_linter": "cronjob",
+   "agree": true
+  },
+  {
+   "in": "csistoragecapacities",
+   "lexicon": "csistoragecapacity",
+   "api_linter": "csistoragecapacity",
+   "agree": true
+  },
+  {
+   "in": "customers",
+   "lexicon": "customer",
+   "api_linter": "customer",
+   "agree": true
+  },
+  {
+   "in": "customizations",
+   "lexicon": "customization",
+   "api_linter": "customization",
+   "agree": true
+  },
+  {
+   "in": "cwes",
+   "lexicon": "cwe",
+   "api_linter": "cwe",
+   "agree": true
+  },
+  {
+   "in": "cycles",
+   "lexicon": "cycle",
+   "api_linter": "cycle",
+   "agree": true
+  },
+  {
+   "in": "daemonsets",
+   "lexicon": "daemonset",
+   "api_linter": "daemonset",
+   "agree": true
+  },
+  {
+   "in": "databases",
+   "lexicon": "database",
+   "api_linter": "database",
+   "agree": true
+  },
+  {
+   "in": "debits",
+   "lexicon": "debit",
+   "api_linter": "debit",
+   "agree": true
+  },
+  {
+   "in": "defaults",
+   "lexicon": "default",
+   "api_linter": "default",
+   "agree": true
+  },
+  {
+   "in": "definitions",
+   "lexicon": "definition",
+   "api_linter": "definition",
+   "agree": true
+  },
+  {
+   "in": "deliveries",
+   "lexicon": "delivery",
+   "api_linter": "delivery",
+   "agree": true
+  },
+  {
+   "in": "dependencies",
+   "lexicon": "dependency",
+   "api_linter": "dependency",
+   "agree": true
+  },
+  {
+   "in": "dependents",
+   "lexicon": "dependent",
+   "api_linter": "dependent",
+   "agree": true
+  },
+  {
+   "in": "deployments",
+   "lexicon": "deployment",
+   "api_linter": "deployment",
+   "agree": true
+  },
+  {
+   "in": "deprecations",
+   "lexicon": "deprecation",
+   "api_linter": "deprecation",
+   "agree": true
+  },
+  {
+   "in": "designs",
+   "lexicon": "design",
+   "api_linter": "design",
+   "agree": true
+  },
+  {
+   "in": "devcontainers",
+   "lexicon": "devcontainer",
+   "api_linter": "devcontainer",
+   "agree": true
+  },
+  {
+   "in": "digests",
+   "lexicon": "digest",
+   "api_linter": "digest",
+   "agree": true
+  },
+  {
+   "in": "dimensions",
+   "lexicon": "dimension",
+   "api_linter": "dimension",
+   "agree": true
+  },
+  {
+   "in": "discussions",
+   "lexicon": "discussion",
+   "api_linter": "discussion",
+   "agree": true
+  },
+  {
+   "in": "dispatches",
+   "lexicon": "dispatch",
+   "api_linter": "dispatch",
+   "agree": true
+  },
+  {
+   "in": "disputes",
+   "lexicon": "dispute",
+   "api_linter": "dispute",
+   "agree": true
+  },
+  {
+   "in": "documents",
+   "lexicon": "document",
+   "api_linter": "document",
+   "agree": true
+  },
+  {
+   "in": "domains",
+   "lexicon": "domain",
+   "api_linter": "domain",
+   "agree": true
+  },
+  {
+   "in": "downloads",
+   "lexicon": "download",
+   "api_linter": "download",
+   "agree": true
+  },
+  {
+   "in": "drafts",
+   "lexicon": "draft",
+   "api_linter": "draft",
+   "agree": true
+  },
+  {
+   "in": "drivers",
+   "lexicon": "driver",
+   "api_linter": "driver",
+   "agree": true
+  },
+  {
+   "in": "edits",
+   "lexicon": "edit",
+   "api_linter": "edit",
+   "agree": true
+  },
+  {
+   "in": "elems",
+   "lexicon": "elem",
+   "api_linter": "elem",
+   "agree": true
+  },
+  {
+   "in": "emails",
+   "lexicon": "email",
+   "api_linter": "email",
+   "agree": true
+  },
+  {
+   "in": "emojis",
+   "lexicon": "emoji",
+   "api_linter": "emoji",
+   "agree": true
+  },
+  {
+   "in": "endpoints",
+   "lexicon": "endpoint",
+   "api_linter": "endpoint",
+   "agree": true
+  },
+  {
+   "in": "endpointslices",
+   "lexicon": "endpointslice",
+   "api_linter": "endpointslice",
+   "agree": true
+  },
+  {
+   "in": "enforceds",
+   "lexicon": "enforced",
+   "api_linter": "enforced",
+   "agree": true
+  },
+  {
+   "in": "enterprises",
+   "lexicon": "enterprise",
+   "api_linter": "enterprise",
+   "agree": true
+  },
+  {
+   "in": "entitlements",
+   "lexicon": "entitlement",
+   "api_linter": "entitlement",
+   "agree": true
+  },
+  {
+   "in": "entries",
+   "lexicon": "entry",
+   "api_linter": "entry",
+   "agree": true
+  },
+  {
+   "in": "environments",
+   "lexicon": "environment",
+   "api_linter": "environment",
+   "agree": true
+  },
+  {
+   "in": "ephemeralcontainers",
+   "lexicon": "ephemeralcontainer",
+   "api_linter": "ephemeralcontainer",
+   "agree": true
+  },
+  {
+   "in": "errors",
+   "lexicon": "error",
+   "api_linter": "error",
+   "agree": true
+  },
+  {
+   "in": "evaluations",
+   "lexicon": "evaluation",
+   "api_linter": "evaluation",
+   "agree": true
+  },
+  {
+   "in": "events",
+   "lexicon": "event",
+   "api_linter": "event",
+   "agree": true
+  },
+  {
+   "in": "evictionrequests",
+   "lexicon": "evictionrequest",
+   "api_linter": "evictionrequest",
+   "agree": true
+  },
+  {
+   "in": "evictions",
+   "lexicon": "eviction",
+   "api_linter": "eviction",
+   "agree": true
+  },
+  {
+   "in": "exports",
+   "lexicon": "export",
+   "api_linter": "export",
+   "agree": true
+  },
+  {
+   "in": "facets",
+   "lexicon": "facet",
+   "api_linter": "facet",
+   "agree": true
+  },
+  {
+   "in": "favorites",
+   "lexicon": "favorite",
+   "api_linter": "favorite",
+   "agree": true
+  },
+  {
+   "in": "features",
+   "lexicon": "feature",
+   "api_linter": "feature",
+   "agree": true
+  },
+  {
+   "in": "feeds",
+   "lexicon": "feed",
+   "api_linter": "feed",
+   "agree": true
+  },
+  {
+   "in": "fees",
+   "lexicon": "fee",
+   "api_linter": "fee",
+   "agree": true
+  },
+  {
+   "in": "fields",
+   "lexicon": "field",
+   "api_linter": "field",
+   "agree": true
+  },
+  {
+   "in": "files",
+   "lexicon": "file",
+   "api_linter": "file",
+   "agree": true
+  },
+  {
+   "in": "findings",
+   "lexicon": "finding",
+   "api_linter": "finding",
+   "agree": true
+  },
+  {
+   "in": "fixes",
+   "lexicon": "fix",
+   "api_linter": "fix",
+   "agree": true
+  },
+  {
+   "in": "flows",
+   "lexicon": "flow",
+   "api_linter": "flow",
+   "agree": true
+  },
+  {
+   "in": "followers",
+   "lexicon": "follower",
+   "api_linter": "follower",
+   "agree": true
+  },
+  {
+   "in": "followings",
+   "lexicon": "following",
+   "api_linter": "following",
+   "agree": true
+  },
+  {
+   "in": "forks",
+   "lexicon": "fork",
+   "api_linter": "fork",
+   "agree": true
+  },
+  {
+   "in": "gists",
+   "lexicon": "gist",
+   "api_linter": "gist",
+   "agree": true
+  },
+  {
+   "in": "goals",
+   "lexicon": "goal",
+   "api_linter": "goal",
+   "agree": true
+  },
+  {
+   "in": "grades",
+   "lexicon": "grade",
+   "api_linter": "grade",
+   "agree": true
+  },
+  {
+   "in": "grants",
+   "lexicon": "grant",
+   "api_linter": "grant",
+   "agree": true
+  },
+  {
+   "in": "groups",
+   "lexicon": "group",
+   "api_linter": "group",
+   "agree": true
+  },
+  {
+   "in": "headers",
+   "lexicon": "header",
+   "api_linter": "header",
+   "agree": true
+  },
+  {
+   "in": "histories",
+   "lexicon": "history",
+   "api_linter": "history",
+   "agree": true
+  },
+  {
+   "in": "hooks",
+   "lexicon": "hook",
+   "api_linter": "hook",
+   "agree": true
+  },
+  {
+   "in": "horizontalpodautoscalers",
+   "lexicon": "horizontalpodautoscaler",
+   "api_linter": "horizontalpodautoscaler",
+   "agree": true
+  },
+  {
+   "in": "identities",
+   "lexicon": "identity",
+   "api_linter": "identity",
+   "agree": true
+  },
+  {
+   "in": "images",
+   "lexicon": "image",
+   "api_linter": "image",
+   "agree": true
+  },
+  {
+   "in": "imports",
+   "lexicon": "import",
+   "api_linter": "import",
+   "agree": true
+  },
+  {
+   "in": "infos",
+   "lexicon": "info",
+   "api_linter": "info",
+   "agree": true
+  },
+  {
+   "in": "ingresses",
+   "lexicon": "ingress",
+   "api_linter": "ingress",
+   "agree": true
+  },
+  {
+   "in": "initiatives",
+   "lexicon": "initiative",
+   "api_linter": "initiative",
+   "agree": true
+  },
+  {
+   "in": "inputs",
+   "lexicon": "input",
+   "api_linter": "input",
+   "agree": true
+  },
+  {
+   "in": "insights",
+   "lexicon": "insight",
+   "api_linter": "insight",
+   "agree": true
+  },
+  {
+   "in": "installations",
+   "lexicon": "installation",
+   "api_linter": "installation",
+   "agree": true
+  },
+  {
+   "in": "installs",
+   "lexicon": "install",
+   "api_linter": "install",
+   "agree": true
+  },
+  {
+   "in": "instructions",
+   "lexicon": "instruction",
+   "api_linter": "instruction",
+   "agree": true
+  },
+  {
+   "in": "integrations",
+   "lexicon": "integration",
+   "api_linter": "integration",
+   "agree": true
+  },
+  {
+   "in": "intents",
+   "lexicon": "intent",
+   "api_linter": "intent",
+   "agree": true
+  },
+  {
+   "in": "invitations",
+   "lexicon": "invitation",
+   "api_linter": "invitation",
+   "agree": true
+  },
+  {
+   "in": "invites",
+   "lexicon": "invite",
+   "api_linter": "invite",
+   "agree": true
+  },
+  {
+   "in": "invoiceitems",
+   "lexicon": "invoiceitem",
+   "api_linter": "invoiceitem",
+   "agree": true
+  },
+  {
+   "in": "invoices",
+   "lexicon": "invoice",
+   "api_linter": "invoice",
+   "agree": true
+  },
+  {
+   "in": "ios",
+   "lexicon": "io",
+   "api_linter": "io",
+   "agree": true
+  },
+  {
+   "in": "issues",
+   "lexicon": "issue",
+   "api_linter": "issue",
+   "agree": true
+  },
+  {
+   "in": "items",
+   "lexicon": "item",
+   "api_linter": "item",
+   "agree": true
+  },
+  {
+   "in": "iterations",
+   "lexicon": "iteration",
+   "api_linter": "iteration",
+   "agree": true
+  },
+  {
+   "in": "jobs",
+   "lexicon": "job",
+   "api_linter": "job",
+   "agree": true
+  },
+  {
+   "in": "jwks",
+   "lexicon": "jwk",
+   "api_linter": "jwk",
+   "agree": true
+  },
+  {
+   "in": "keys",
+   "lexicon": "key",
+   "api_linter": "key",
+   "agree": true
+  },
+  {
+   "in": "labels",
+   "lexicon": "label",
+   "api_linter": "label",
+   "agree": true
+  },
+  {
+   "in": "languages",
+   "lexicon": "language",
+   "api_linter": "language",
+   "agree": true
+  },
+  {
+   "in": "leasecandidates",
+   "lexicon": "leasecandidate",
+   "api_linter": "leasecandidate",
+   "agree": true
+  },
+  {
+   "in": "leases",
+   "lexicon": "lease",
+   "api_linter": "lease",
+   "agree": true
+  },
+  {
+   "in": "licenses",
+   "lexicon": "license",
+   "api_linter": "license",
+   "agree": true
+  },
+  {
+   "in": "limitranges",
+   "lexicon": "limitrange",
+   "api_linter": "limitrange",
+   "agree": true
+  },
+  {
+   "in": "limits",
+   "lexicon": "limit",
+   "api_linter": "limit",
+   "agree": true
+  },
+  {
+   "in": "links",
+   "lexicon": "link",
+   "api_linter": "link",
+   "agree": true
+  },
+  {
+   "in": "listings",
+   "lexicon": "listing",
+   "api_linter": "listing",
+   "agree": true
+  },
+  {
+   "in": "lists",
+   "lexicon": "list",
+   "api_linter": "list",
+   "agree": true
+  },
+  {
+   "in": "locations",
+   "lexicon": "location",
+   "api_linter": "location",
+   "agree": true
+  },
+  {
+   "in": "logs",
+   "lexicon": "log",
+   "api_linter": "log",
+   "agree": true
+  },
+  {
+   "in": "machines",
+   "lexicon": "machine",
+   "api_linter": "machine",
+   "agree": true
+  },
+  {
+   "in": "mandates",
+   "lexicon": "mandate",
+   "api_linter": "mandate",
+   "agree": true
+  },
+  {
+   "in": "manifests",
+   "lexicon": "manifest",
+   "api_linter": "manifest",
+   "agree": true
+  },
+  {
+   "in": "mannequins",
+   "lexicon": "mannequin",
+   "api_linter": "mannequin",
+   "agree": true
+  },
+  {
+   "in": "mappings",
+   "lexicon": "mapping",
+   "api_linter": "mapping",
+   "agree": true
+  },
+  {
+   "in": "maps",
+   "lexicon": "map",
+   "api_linter": "map",
+   "agree": true
+  },
+  {
+   "in": "markdowns",
+   "lexicon": "markdown",
+   "api_linter": "markdown",
+   "agree": true
+  },
+  {
+   "in": "members",
+   "lexicon": "member",
+   "api_linter": "member",
+   "agree": true
+  },
+  {
+   "in": "memberships",
+   "lexicon": "membership",
+   "api_linter": "membership",
+   "agree": true
+  },
+  {
+   "in": "merges",
+   "lexicon": "merge",
+   "api_linter": "merge",
+   "agree": true
+  },
+  {
+   "in": "messages",
+   "lexicon": "message",
+   "api_linter": "message",
+   "agree": true
+  },
+  {
+   "in": "metas",
+   "lexicon": "meta",
+   "api_linter": "meta",
+   "agree": true
+  },
+  {
+   "in": "meters",
+   "lexicon": "meter",
+   "api_linter": "meter",
+   "agree": true
+  },
+  {
+   "in": "methods",
+   "lexicon": "method",
+   "api_linter": "method",
+   "agree": true
+  },
+  {
+   "in": "migrations",
+   "lexicon": "migration",
+   "api_linter": "migration",
+   "agree": true
+  },
+  {
+   "in": "milestones",
+   "lexicon": "milestone",
+   "api_linter": "milestone",
+   "agree": true
+  },
+  {
+   "in": "nameds",
+   "lexicon": "named",
+   "api_linter": "named",
+   "agree": true
+  },
+  {
+   "in": "namespaces",
+   "lexicon": "namespace",
+   "api_linter": "namespace",
+   "agree": true
+  },
+  {
+   "in": "needs",
+   "lexicon": "need",
+   "api_linter": "need",
+   "agree": true
+  },
+  {
+   "in": "networkpolicies",
+   "lexicon": "networkpolicy",
+   "api_linter": "networkpolicy",
+   "agree": true
+  },
+  {
+   "in": "networks",
+   "lexicon": "network",
+   "api_linter": "network",
+   "agree": true
+  },
+  {
+   "in": "newsletters",
+   "lexicon": "newsletter",
+   "api_linter": "newsletter",
+   "agree": true
+  },
+  {
+   "in": "nodes",
+   "lexicon": "node",
+   "api_linter": "node",
+   "agree": true
+  },
+  {
+   "in": "normals",
+   "lexicon": "normal",
+   "api_linter": "normal",
+   "agree": true
+  },
+  {
+   "in": "notes",
+   "lexicon": "note",
+   "api_linter": "note",
+   "agree": true
+  },
+  {
+   "in": "notifications",
+   "lexicon": "notification",
+   "api_linter": "notification",
+   "agree": true
+  },
+  {
+   "in": "numbers",
+   "lexicon": "number",
+   "api_linter": "number",
+   "agree": true
+  },
+  {
+   "in": "octocats",
+   "lexicon": "octocat",
+   "api_linter": "octocat",
+   "agree": true
+  },
+  {
+   "in": "offerings",
+   "lexicon": "offering",
+   "api_linter": "offering",
+   "agree": true
+  },
+  {
+   "in": "offers",
+   "lexicon": "offer",
+   "api_linter": "offer",
+   "agree": true
+  },
+  {
+   "in": "options",
+   "lexicon": "option",
+   "api_linter": "option",
+   "agree": true
+  },
+  {
+   "in": "orders",
+   "lexicon": "order",
+   "api_linter": "order",
+   "agree": true
+  },
+  {
+   "in": "organizations",
+   "lexicon": "organization",
+   "api_linter": "organization",
+   "agree": true
+  },
+  {
+   "in": "orgs",
+   "lexicon": "org",
+   "api_linter": "org",
+   "agree": true
+  },
+  {
+   "in": "owners",
+   "lexicon": "owner",
+   "api_linter": "owner",
+   "agree": true
+  },
+  {
+   "in": "packages",
+   "lexicon": "package",
+   "api_linter": "package",
+   "agree": true
+  },
+  {
+   "in": "pages",
+   "lexicon": "page",
+   "api_linter": "page",
+   "agree": true
+  },
+  {
+   "in": "patterns",
+   "lexicon": "pattern",
+   "api_linter": "pattern",
+   "agree": true
+  },
+  {
+   "in": "payments",
+   "lexicon": "payment",
+   "api_linter": "payment",
+   "agree": true
+  },
+  {
+   "in": "payouts",
+   "lexicon": "payout",
+   "api_linter": "payout",
+   "agree": true
+  },
+  {
+   "in": "people",
+   "lexicon": "person",
+   "api_linter": "person",
+   "agree": true
+  },
+  {
+   "in": "periods",
+   "lexicon": "period",
+   "api_linter": "period",
+   "agree": true
+  },
+  {
+   "in": "permissions",
+   "lexicon": "permission",
+   "api_linter": "permission",
+   "agree": true
+  },
+  {
+   "in": "persistentvolumeclaims",
+   "lexicon": "persistentvolumeclaim",
+   "api_linter": "persistentvolumeclaim",
+   "agree": true
+  },
+  {
+   "in": "pets",
+   "lexicon": "pet",
+   "api_linter": "pet",
+   "agree": true
+  },
+  {
+   "in": "pings",
+   "lexicon": "ping",
+   "api_linter": "ping",
+   "agree": true
+  },
+  {
+   "in": "pipelines",
+   "lexicon": "pipeline",
+   "api_linter": "pipeline",
+   "agree": true
+  },
+  {
+   "in": "plans",
+   "lexicon": "plan",
+   "api_linter": "plan",
+   "agree": true
+  },
+  {
+   "in": "platforms",
+   "lexicon": "platform",
+   "api_linter": "platform",
+   "agree": true
+  },
+  {
+   "in": "podcertificaterequests",
+   "lexicon": "podcertificaterequest",
+   "api_linter": "podcertificaterequest",
+   "agree": true
+  },
+  {
+   "in": "poddisruptionbudgets",
+   "lexicon": "poddisruptionbudget",
+   "api_linter": "poddisruptionbudget",
+   "agree": true
+  },
+  {
+   "in": "podgroups",
+   "lexicon": "podgroup",
+   "api_linter": "podgroup",
+   "agree": true
+  },
+  {
+   "in": "pods",
+   "lexicon": "pod",
+   "api_linter": "pod",
+   "agree": true
+  },
+  {
+   "in": "podtemplates",
+   "lexicon": "podtemplate",
+   "api_linter": "podtemplate",
+   "agree": true
+  },
+  {
+   "in": "policies",
+   "lexicon": "policy",
+   "api_linter": "policy",
+   "agree": true
+  },
+  {
+   "in": "polls",
+   "lexicon": "poll",
+   "api_linter": "poll",
+   "agree": true
+  },
+  {
+   "in": "portfolios",
+   "lexicon": "portfolio",
+   "api_linter": "portfolio",
+   "agree": true
+  },
+  {
+   "in": "preferences",
+   "lexicon": "preference",
+   "api_linter": "preference",
+   "agree": true
+  },
+  {
+   "in": "prices",
+   "lexicon": "price",
+   "api_linter": "price",
+   "agree": true
+  },
+  {
+   "in": "products",
+   "lexicon": "product",
+   "api_linter": "product",
+   "agree": true
+  },
+  {
+   "in": "projects",
+   "lexicon": "project",
+   "api_linter": "project",
+   "agree": true
+  },
+  {
+   "in": "properties",
+   "lexicon": "property",
+   "api_linter": "property",
+   "agree": true
+  },
+  {
+   "in": "protections",
+   "lexicon": "protection",
+   "api_linter": "protection",
+   "agree": true
+  },
+  {
+   "in": "providers",
+   "lexicon": "provider",
+   "api_linter": "provider",
+   "agree": true
+  },
+  {
+   "in": "proxies",
+   "lexicon": "proxy",
+   "api_linter": "proxy",
+   "agree": true
+  },
+  {
+   "in": "purchases",
+   "lexicon": "purchase",
+   "api_linter": "purchase",
+   "agree": true
+  },
+  {
+   "in": "pushes",
+   "lexicon": "push",
+   "api_linter": "push",
+   "agree": true
+  },
+  {
+   "in": "queries",
+   "lexicon": "query",
+   "api_linter": "query",
+   "agree": true
+  },
+  {
+   "in": "queues",
+   "lexicon": "queue",
+   "api_linter": "queue",
+   "agree": true
+  },
+  {
+   "in": "quotas",
+   "lexicon": "quota",
+   "api_linter": "quota",
+   "agree": true
+  },
+  {
+   "in": "quotes",
+   "lexicon": "quote",
+   "api_linter": "quote",
+   "agree": true
+  },
+  {
+   "in": "ranges",
+   "lexicon": "range",
+   "api_linter": "range",
+   "agree": true
+  },
+  {
+   "in": "rates",
+   "lexicon": "rate",
+   "api_linter": "rate",
+   "agree": true
+  },
+  {
+   "in": "reactions",
+   "lexicon": "reaction",
+   "api_linter": "reaction",
+   "agree": true
+  },
+  {
+   "in": "readers",
+   "lexicon": "reader",
+   "api_linter": "reader",
+   "agree": true
+  },
+  {
+   "in": "records",
+   "lexicon": "record",
+   "api_linter": "record",
+   "agree": true
+  },
+  {
+   "in": "refs",
+   "lexicon": "ref",
+   "api_linter": "ref",
+   "agree": true
+  },
+  {
+   "in": "refunds",
+   "lexicon": "refund",
+   "api_linter": "refund",
+   "agree": true
+  },
+  {
+   "in": "registrations",
+   "lexicon": "registration",
+   "api_linter": "registration",
+   "agree": true
+  },
+  {
+   "in": "relates",
+   "lexicon": "relate",
+   "api_linter": "relate",
+   "agree": true
+  },
+  {
+   "in": "relations",
+   "lexicon": "relation",
+   "api_linter": "relation",
+   "agree": true
+  },
+  {
+   "in": "relationships",
+   "lexicon": "relationship",
+   "api_linter": "relationship",
+   "agree": true
+  },
+  {
+   "in": "releases",
+   "lexicon": "release",
+   "api_linter": "release",
+   "agree": true
+  },
+  {
+   "in": "replicasets",
+   "lexicon": "replicaset",
+   "api_linter": "replicaset",
+   "agree": true
+  },
+  {
+   "in": "replicationcontrollers",
+   "lexicon": "replicationcontroller",
+   "api_linter": "replicationcontroller",
+   "agree": true
+  },
+  {
+   "in": "replies",
+   "lexicon": "reply",
+   "api_linter": "reply",
+   "agree": true
+  },
+  {
+   "in": "reports",
+   "lexicon": "report",
+   "api_linter": "report",
+   "agree": true
+  },
+  {
+   "in": "repos",
+   "lexicon": "repo",
+   "api_linter": "repo",
+   "agree": true
+  },
+  {
+   "in": "repositories",
+   "lexicon": "repository",
+   "api_linter": "repository",
+   "agree": true
+  },
+  {
+   "in": "requests",
+   "lexicon": "request",
+   "api_linter": "request",
+   "agree": true
+  },
+  {
+   "in": "resourceclaims",
+   "lexicon": "resourceclaim",
+   "api_linter": "resourceclaim",
+   "agree": true
+  },
+  {
+   "in": "resourceclaimtemplates",
+   "lexicon": "resourceclaimtemplate",
+   "api_linter": "resourceclaimtemplate",
+   "agree": true
+  },
+  {
+   "in": "resourcequotas",
+   "lexicon": "resourcequota",
+   "api_linter": "resourcequota",
+   "agree": true
+  },
+  {
+   "in": "resources",
+   "lexicon": "resource",
+   "api_linter": "resource",
+   "agree": true
+  },
+  {
+   "in": "responsibilities",
+   "lexicon": "responsibility",
+   "api_linter": "responsibility",
+   "agree": true
+  },
+  {
+   "in": "restrictions",
+   "lexicon": "restriction",
+   "api_linter": "restriction",
+   "agree": true
+  },
+  {
+   "in": "results",
+   "lexicon": "result",
+   "api_linter": "result",
+   "agree": true
+  },
+  {
+   "in": "reversals",
+   "lexicon": "reversal",
+   "api_linter": "reversal",
+   "agree": true
+  },
+  {
+   "in": "reviews",
+   "lexicon": "review",
+   "api_linter": "review",
+   "agree": true
+  },
+  {
+   "in": "revisions",
+   "lexicon": "revision",
+   "api_linter": "revision",
+   "agree": true
+  },
+  {
+   "in": "roadmaps",
+   "lexicon": "roadmap",
+   "api_linter": "roadmap",
+   "agree": true
+  },
+  {
+   "in": "rolebindings",
+   "lexicon": "rolebinding",
+   "api_linter": "rolebinding",
+   "agree": true
+  },
+  {
+   "in": "roles",
+   "lexicon": "role",
+   "api_linter": "role",
+   "agree": true
+  },
+  {
+   "in": "rollups",
+   "lexicon": "rollup",
+   "api_linter": "rollup",
+   "agree": true
+  },
+  {
+   "in": "rooms",
+   "lexicon": "room",
+   "api_linter": "room",
+   "agree": true
+  },
+  {
+   "in": "rules",
+   "lexicon": "rule",
+   "api_linter": "rule",
+   "agree": true
+  },
+  {
+   "in": "rulesets",
+   "lexicon": "ruleset",
+   "api_linter": "ruleset",
+   "agree": true
+  },
+  {
+   "in": "runners",
+   "lexicon": "runner",
+   "api_linter": "runner",
+   "agree": true
+  },
+  {
+   "in": "runs",
+   "lexicon": "run",
+   "api_linter": "run",
+   "agree": true
+  },
+  {
+   "in": "schedule2s",
+   "lexicon": "schedule2",
+   "api_linter": "schedule2",
+   "agree": true
+  },
+  {
+   "in": "schedules",
+   "lexicon": "schedule",
+   "api_linter": "schedule",
+   "agree": true
+  },
+  {
+   "in": "seats",
+   "lexicon": "seat",
+   "api_linter": "seat",
+   "agree": true
+  },
+  {
+   "in": "secrets",
+   "lexicon": "secret",
+   "api_linter": "secret",
+   "agree": true
+  },
+  {
+   "in": "sections",
+   "lexicon": "section",
+   "api_linter": "section",
+   "agree": true
+  },
+  {
+   "in": "selects",
+   "lexicon": "select",
+   "api_linter": "select",
+   "agree": true
+  },
+  {
+   "in": "serviceaccounts",
+   "lexicon": "serviceaccount",
+   "api_linter": "serviceaccount",
+   "agree": true
+  },
+  {
+   "in": "services",
+   "lexicon": "service",
+   "api_linter": "service",
+   "agree": true
+  },
+  {
+   "in": "sessions",
+   "lexicon": "session",
+   "api_linter": "session",
+   "agree": true
+  },
+  {
+   "in": "sets",
+   "lexicon": "set",
+   "api_linter": "set",
+   "agree": true
+  },
+  {
+   "in": "settings",
+   "lexicon": "setting",
+   "api_linter": "setting",
+   "agree": true
+  },
+  {
+   "in": "settlements",
+   "lexicon": "settlement",
+   "api_linter": "settlement",
+   "agree": true
+  },
+  {
+   "in": "signatures",
+   "lexicon": "signature",
+   "api_linter": "signature",
+   "agree": true
+  },
+  {
+   "in": "simples",
+   "lexicon": "simple",
+   "api_linter": "simple",
+   "agree": true
+  },
+  {
+   "in": "sizes",
+   "lexicon": "size",
+   "api_linter": "size",
+   "agree": true
+  },
+  {
+   "in": "skills",
+   "lexicon": "skill",
+   "api_linter": "skill",
+   "agree": true
+  },
+  {
+   "in": "slices",
+   "lexicon": "slice",
+   "api_linter": "slice",
+   "agree": true
+  },
+  {
+   "in": "slugs",
+   "lexicon": "slug",
+   "api_linter": "slug",
+   "agree": true
+  },
+  {
+   "in": "snapshots",
+   "lexicon": "snapshot",
+   "api_linter": "snapshot",
+   "agree": true
+  },
+  {
+   "in": "sources",
+   "lexicon": "source",
+   "api_linter": "source",
+   "agree": true
+  },
+  {
+   "in": "spaces",
+   "lexicon": "space",
+   "api_linter": "space",
+   "agree": true
+  },
+  {
+   "in": "spans",
+   "lexicon": "span",
+   "api_linter": "span",
+   "agree": true
+  },
+  {
+   "in": "specs",
+   "lexicon": "spec",
+   "api_linter": "spec",
+   "agree": true
+  },
+  {
+   "in": "spends",
+   "lexicon": "spend",
+   "api_linter": "spend",
+   "agree": true
+  },
+  {
+   "in": "sponsorships",
+   "lexicon": "sponsorship",
+   "api_linter": "sponsorship",
+   "agree": true
+  },
+  {
+   "in": "stacks",
+   "lexicon": "stack",
+   "api_linter": "stack",
+   "agree": true
+  },
+  {
+   "in": "stages",
+   "lexicon": "stage",
+   "api_linter": "stage",
+   "agree": true
+  },
+  {
+   "in": "stargazers",
+   "lexicon": "stargazer",
+   "api_linter": "stargazer",
+   "agree": true
+  },
+  {
+   "in": "starreds",
+   "lexicon": "starred",
+   "api_linter": "starred",
+   "agree": true
+  },
+  {
+   "in": "statefulsets",
+   "lexicon": "statefulset",
+   "api_linter": "statefulset",
+   "agree": true
+  },
+  {
+   "in": "states",
+   "lexicon": "state",
+   "api_linter": "state",
+   "agree": true
+  },
+  {
+   "in": "stats",
+   "lexicon": "stat",
+   "api_linter": "stat",
+   "agree": true
+  },
+  {
+   "in": "statuses",
+   "lexicon": "status",
+   "api_linter": "status",
+   "agree": true
+  },
+  {
+   "in": "steps",
+   "lexicon": "step",
+   "api_linter": "step",
+   "agree": true
+  },
+  {
+   "in": "stories",
+   "lexicon": "story",
+   "api_linter": "story",
+   "agree": true
+  },
+  {
+   "in": "subscriptions",
+   "lexicon": "subscription",
+   "api_linter": "subscription",
+   "agree": true
+  },
+  {
+   "in": "subtasks",
+   "lexicon": "subtask",
+   "api_linter": "subtask",
+   "agree": true
+  },
+  {
+   "in": "suggestions",
+   "lexicon": "suggestion",
+   "api_linter": "suggestion",
+   "agree": true
+  },
+  {
+   "in": "suites",
+   "lexicon": "suite",
+   "api_linter": "suite",
+   "agree": true
+  },
+  {
+   "in": "summaries",
+   "lexicon": "summary",
+   "api_linter": "summary",
+   "agree": true
+  },
+  {
+   "in": "suppliers",
+   "lexicon": "supplier",
+   "api_linter": "supplier",
+   "agree": true
+  },
+  {
+   "in": "tables",
+   "lexicon": "table",
+   "api_linter": "table",
+   "agree": true
+  },
+  {
+   "in": "tags",
+   "lexicon": "tag",
+   "api_linter": "tag",
+   "agree": true
+  },
+  {
+   "in": "tarballs",
+   "lexicon": "tarball",
+   "api_linter": "tarball",
+   "agree": true
+  },
+  {
+   "in": "tasks",
+   "lexicon": "task",
+   "api_linter": "task",
+   "agree": true
+  },
+  {
+   "in": "teams",
+   "lexicon": "team",
+   "api_linter": "team",
+   "agree": true
+  },
+  {
+   "in": "teamspaces",
+   "lexicon": "teamspace",
+   "api_linter": "teamspace",
+   "agree": true
+  },
+  {
+   "in": "templates",
+   "lexicon": "template",
+   "api_linter": "template",
+   "agree": true
+  },
+  {
+   "in": "tests",
+   "lexicon": "test",
+   "api_linter": "test",
+   "agree": true
+  },
+  {
+   "in": "texts",
+   "lexicon": "text",
+   "api_linter": "text",
+   "agree": true
+  },
+  {
+   "in": "threads",
+   "lexicon": "thread",
+   "api_linter": "thread",
+   "agree": true
+  },
+  {
+   "in": "tickets",
+   "lexicon": "ticket",
+   "api_linter": "ticket",
+   "agree": true
+  },
+  {
+   "in": "tiers",
+   "lexicon": "tier",
+   "api_linter": "tier",
+   "agree": true
+  },
+  {
+   "in": "todos",
+   "lexicon": "todo",
+   "api_linter": "todo",
+   "agree": true
+  },
+  {
+   "in": "tokens",
+   "lexicon": "token",
+   "api_linter": "token",
+   "agree": true
+  },
+  {
+   "in": "tools",
+   "lexicon": "tool",
+   "api_linter": "tool",
+   "agree": true
+  },
+  {
+   "in": "topics",
+   "lexicon": "topic",
+   "api_linter": "topic",
+   "agree": true
+  },
+  {
+   "in": "topups",
+   "lexicon": "topup",
+   "api_linter": "topup",
+   "agree": true
+  },
+  {
+   "in": "traffics",
+   "lexicon": "traffic",
+   "api_linter": "traffic",
+   "agree": true
+  },
+  {
+   "in": "transactions",
+   "lexicon": "transaction",
+   "api_linter": "transaction",
+   "agree": true
+  },
+  {
+   "in": "transfers",
+   "lexicon": "transfer",
+   "api_linter": "transfer",
+   "agree": true
+  },
+  {
+   "in": "trees",
+   "lexicon": "tree",
+   "api_linter": "tree",
+   "agree": true
+  },
+  {
+   "in": "triggers",
+   "lexicon": "trigger",
+   "api_linter": "trigger",
+   "agree": true
+  },
+  {
+   "in": "types",
+   "lexicon": "type",
+   "api_linter": "type",
+   "agree": true
+  },
+  {
+   "in": "updates",
+   "lexicon": "update",
+   "api_linter": "update",
+   "agree": true
+  },
+  {
+   "in": "uploads",
+   "lexicon": "upload",
+   "api_linter": "upload",
+   "agree": true
+  },
+  {
+   "in": "usernames",
+   "lexicon": "username",
+   "api_linter": "username",
+   "agree": true
+  },
+  {
+   "in": "users",
+   "lexicon": "user",
+   "api_linter": "user",
+   "agree": true
+  },
+  {
+   "in": "v2s",
+   "lexicon": "v2",
+   "api_linter": "v2",
+   "agree": true
+  },
+  {
+   "in": "values",
+   "lexicon": "value",
+   "api_linter": "value",
+   "agree": true
+  },
+  {
+   "in": "variables",
+   "lexicon": "variable",
+   "api_linter": "variable",
+   "agree": true
+  },
+  {
+   "in": "versions",
+   "lexicon": "version",
+   "api_linter": "version",
+   "agree": true
+  },
+  {
+   "in": "views",
+   "lexicon": "view",
+   "api_linter": "view",
+   "agree": true
+  },
+  {
+   "in": "volumes",
+   "lexicon": "volume",
+   "api_linter": "volume",
+   "agree": true
+  },
+  {
+   "in": "warnings",
+   "lexicon": "warning",
+   "api_linter": "warning",
+   "agree": true
+  },
+  {
+   "in": "webhooks",
+   "lexicon": "webhook",
+   "api_linter": "webhook",
+   "agree": true
+  },
+  {
+   "in": "workflows",
+   "lexicon": "workflow",
+   "api_linter": "workflow",
+   "agree": true
+  },
+  {
+   "in": "workloads",
+   "lexicon": "workload",
+   "api_linter": "workload",
+   "agree": true
+  },
+  {
+   "in": "workspaces",
+   "lexicon": "workspace",
+   "api_linter": "workspace",
+   "agree": true
+  },
+  {
+   "in": "zens",
+   "lexicon": "zen",
+   "api_linter": "zen",
+   "agree": true
+  },
+  {
+   "in": "zipballs",
+   "lexicon": "zipball",
+   "api_linter": "zipball",
+   "agree": true
+  },
+  {
+   "in": "zones",
+   "lexicon": "zone",
+   "api_linter": "zone",
+   "agree": true
+  }
+ ],
+ "is_plural": [
+  {
+   "in": "accent",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "accounts",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "action2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "actions",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "active",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "activities",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "actors",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "adaptives",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "add",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "additional",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "additions",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "address2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "addresses",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "advisories",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "affinity2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "agent2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "agents",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "alerts",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "aliases",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "all",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "allocations",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "allowed",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "allowed2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "allowlist",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "alternatives",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "amounts",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "analyses",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "annotations",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "any",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "api",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "applications",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "applies",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "approvals",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "apps",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "arc2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "args",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "arn2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "array",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "artifacts",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "as2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "asn2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "assets",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "assignees",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "assignments",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "attached",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "attachments",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "attack2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "attempts",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "attestations",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "attributes",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "aud2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "audiences",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "authentications",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "authorizations",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "authors",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "autolinks",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "automations",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "autoscalers",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "available",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "balances",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "base",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "begin2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "bindings",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "bitrate2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "bits2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "blocked",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "blocks2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "board",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "body2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "bools",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "branches",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "breakdown",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "browser2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "bucket2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "buckets2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "budgets",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "builds",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "bullets",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "bundles",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "by",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "bytes2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "bytes4",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "caches",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "cadence",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "candidates",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "capabilities",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "capacities",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "capacity",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "cardholders",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "cards",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "categories",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "category2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "cause2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "causes",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "challenges",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "changes",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "charges",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "checks",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "checksum2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "choices",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "cidrs",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "cipher2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "city2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "claims",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "class2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "classes",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "classifications",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "client2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "clients",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "clocks",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "clones",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "cnames",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "code",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "codes",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "codes2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "codespaces",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "collaborators",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "colo2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "colors",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "colors2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "columns",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "command",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "comments",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "commits",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "compacts",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "completed2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "conclusions",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "conditions",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "conduct",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "conducts",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "config",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "config2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "configs",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "constraints",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "containers",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "contents",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "context2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "contexts",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "continent2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "continents",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "contributors",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "conversion2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "copilot",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "cost2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "count",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "counters",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "countries",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "country2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "counts",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "coupons",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "creator2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "creators",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "credentials",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "credits",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "criteria",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "cron2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "currencies",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "customers",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "cwes",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "cycles",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "data",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "data2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "databases",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "datas",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "dataset2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "datasets",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "date2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "dates",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "datetime2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "day2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "days",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "days2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "debits",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "decision2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "defaults",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "definitions",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "delay2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "deletions",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "dependabot",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "dependencies",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "dependents",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "deployments",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "depth2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "description2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "designation",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "designs",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "destination2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "detail2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "detailed",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "detaileds",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "details",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "details2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "detection2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "devcontainers",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "devices",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "digests",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "direction2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "directions",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "directive2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "directories",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "discounts",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "disposition2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "disputes",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "dkim2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "dmarc2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "documents",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "domain2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "domains",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "drivers",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "drop",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "ds",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "due",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "duration",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "duration2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "ecr2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "edges",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "efforts",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "egress",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "elections",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "element2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "email2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "emails",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "emojis",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "enabled2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "encap2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "end2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "endpoint2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "endpoints",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "endpoints2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "entitlements",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "entries",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "env",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "env2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "envelope2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "envelope5",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "environments",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "error2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "errored2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "errors",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "ethertype2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "ethnicity",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "evaluations",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "event2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "events",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "evictions",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "exclude",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "execution",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "expand",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "expressions",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "extensions",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "failed",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "failures2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "families",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "family2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "favorites",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "features",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "fees",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "fields",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "filename2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "files",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "filters",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "finalizers",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "findings",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "flags",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "flags2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "flows",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "folders",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "followers",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "forks",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "format2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "fqdn2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "free2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "functions",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "gates",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "gateway2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "geohash2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "gids",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "gists",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "git",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "granted",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "grants",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "group",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "groups",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "handlers",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "hasall",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "hasany",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "hash2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "hashes",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "header2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "headers",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "headers2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "health",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "hearts",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "highlights",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "histories",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "history",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "hooks",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "host2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "hostname2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "hostnames",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "hosts",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "hour2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "hours2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "id",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "identification2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "identity2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "idp2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "ids",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "images",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "importer",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "imports",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "include",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "inclusions",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "index2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "indices",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "info2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "ingress",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "ingresses",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "inherited",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "initiatives",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "initiator2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "inputs",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "installations",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "installs",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "instance2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "integrations",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "intents",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "interval2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "ints",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "invitations",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "invites",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "invoiceitems",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "invoices",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "ip2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "ipasn2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "ips",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "ipv42",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "ipv62",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "isolated2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "issued2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "issues",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "items",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "iterations",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "ja42",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "jobs",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "jurisdiction2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "key2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "keys",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "kind2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "label2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "labels",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "languages",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "leases",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "length2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "library2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "licenses",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "likes",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "limitations",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "limits",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "lines",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "links",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "list",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "listings",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "lists",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "locales",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "location2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "locations",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "logins",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "logo",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "ls",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "machines",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "macos",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "maintainers",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "major2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "managed",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "managers",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "map",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "mappings",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "maps",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "match",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "matched2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "matches",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "members",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "membership",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "memberships",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "merges",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "message2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "messages2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "metadata",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "meters",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "method2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "methods",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "methods2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "metrics",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "migrations",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "milestones",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "min100ms2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "min2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "minimals",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "minimum",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "minute2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "minutes2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "mode",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "mode2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "model2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "modes",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "monitors",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "month2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "months",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "mounts",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "mss2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "mutations",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "name12",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "name2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "name22",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "nameds",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "names",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "names2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "nameservers",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "namespace2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "namespaces",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "needs",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "networkpolicies",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "networks",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "neurons2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "nin",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "nodes",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "notes",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "notifications",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "notin",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "notin2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "number2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "numbers",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "obj2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "object2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "objects",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "offerings",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "offers",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "offramp2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "offset2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "one",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "operation2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "operations",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "operstate2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "options",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "options2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "orders",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "organizations",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "orgs",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "origin2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "origins",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "os2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "outcome2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "overlap2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "overrides",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "owner",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "owners",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "p502",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "p752",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "p902",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "p952",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "packages",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "packets2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "page2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "pages",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "paint2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "parameters",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "params2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "parents",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "passed2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "path2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "paths",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "patterns",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "payload2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "payloads",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "payments",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "payouts",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "pending",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "people",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "percentages",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "periods",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "permissions",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "persistentvolumeclaims",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "pets",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "phase2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "phases",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "pipelines",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "pixels2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "plans",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "platform2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "platforms",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "podcertificaterequests",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "poddisruptionbudgets",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "podgroups",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "pods",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "podtemplates",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "point2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "pointer2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "policies",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "policy",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "policy2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "pools",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "port2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "portals",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "ports",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "preemption",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "preferences",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "prefetch",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "presences",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "previews",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "prices",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "priority2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "product2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "products",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "projects",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "prompts2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "properties",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "protocol2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "provider2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "ps",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "ptr2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "purchases",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "pv42",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "pv62",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "query2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "queued2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "quotas",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "quotes",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "race",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "rag2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "ramp2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "ramp5",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "ranges",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "rank2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "rate2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "rates",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "raw2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "rcode2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "reactions",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "readers",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "reason",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "reason2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "reasons",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "receipt",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "recipients",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "records",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "rect2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "ref2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "references",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "referer2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "referrer2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "refreshes2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "refs",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "refunds",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "region2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "registrations",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "related",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "relations",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "relationships",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "releases",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "remove",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "replacements",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "replicasets",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "replicationcontrollers",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "reports",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "repositories",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "repository2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "requested",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "requested2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "requesters",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "requests",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "required",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "requirements",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "reserved",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "resolution2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "resource2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "resourceclaims",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "resourceclaimtemplates",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "resourcequotas",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "resources",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "responders",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "responses",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "responsibilities",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "restrictions",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "result2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "results",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "results2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "reversals",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "reversed2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "reviewers",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "reviews",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "revisions",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "revoked2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "risk2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "risks",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "roadmaps",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "role2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "rolebindings",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "roles",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "rooms",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "rows",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "rows2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "rs",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "rules",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "rulesets",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "runners",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "running2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "runs",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "s2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "scale2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "scans",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "schedule2s",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "scheduleds",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "schedules",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "scheme2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "scope",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "scope2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "scopes",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "score2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "searches",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "seats",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "seconds2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "secrets",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "sections",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "segments",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "selected2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "selectors",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "servers",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "service2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "serviceaccounts",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "services",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "session2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "sessions",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "sessions2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "sets",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "settings",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "severities",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "shared",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "shas",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "shift2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "shorts",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "signals",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "simples",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "size2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "sizes",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "skills",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "slices",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "slug2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "slugs",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "sni2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "sort",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "sorts",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "source",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "source2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "sources",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "spaces",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "specs",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "spends",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "spf2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "sponsorables",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "sponsorships",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "src",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "src2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "stage2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "stages",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "start2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "state",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "state2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "statefulsets",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "states",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "stats",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "status",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "status2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "statuses",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "steps",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "steps2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "storage",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "stories",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "strategy2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "stream2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "string2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "strings",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "subcategories",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "subdomain2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "subject2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "subjects",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "subkeys",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "subnet2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "subscriptions",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "subsets",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "subtasks",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "succeeded",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "successes2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "suggestions",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "suites",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "summaries",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "summary",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "suppliers",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "supported",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "sxg2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "synced",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "sysctls",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "system2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "table2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "tables",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "tag",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "tag2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "tags",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "taints",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "target",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "target2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "tasks",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "taxes",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "teams",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "teamspaces",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "templates",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "terms",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "text",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "threads",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "threshold2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "throughput2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "tickets",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "tiers",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "tiles2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "time",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "timestamp2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "title2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "tls",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "todos",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "toggles",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "tokens",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "tokens2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "tokens4",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "tolerations",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "tools",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "topics",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "topologies",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "topology",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "topups",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "tos2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "traces",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "tracks",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "traffics",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "transactions",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "transfers",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "transformations",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "transport2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "tree",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "triggers",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "type",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "type2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "types",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "ua2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "uid2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "union",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "unsolved2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "unsubscribed",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "updated",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "updates",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "uri",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "uri2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "uri5",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "uris",
+   "lexicon": "true",
+   "api_linter": "false",
+   "agree": false
+  },
+  {
+   "in": "usages",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "use",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "user",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "username2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "usernames",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "users",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "users2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "uuid2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "v1beta1workloads",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "v1events",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "v2fields",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "v2s",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "validations",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "value",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "value12",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "value2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "value22",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "value3",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "values",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "variables",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "variant2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "vector2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "vendor2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "verbs",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "verdict2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "verification",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "version2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "versions",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "viewport2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "views",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "volumes",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "vulnerabilities",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "warnings",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "web",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "webhooks",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "website",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "week2",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "weeks",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "workflows",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "workloads",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "workspaces",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "wwids",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "years",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "zones",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  }
+ ],
+ "prepositions": [
+  {
+   "in": "anti",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "as",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "by",
+   "lexicon": "true",
+   "api_linter": "true",
+   "agree": true
+  },
+  {
+   "in": "next",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  },
+  {
+   "in": "pending",
+   "lexicon": "false",
+   "api_linter": "false",
+   "agree": true
+  }
+ ],
+ "aip142": []
+}

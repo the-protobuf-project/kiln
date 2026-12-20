@@ -1,0 +1,27 @@
+load("@protobuf//bazel:proto_library.bzl", "proto_library")
+
+proto_library(
+    name = "lexicon_proto",
+    srcs = ["lexicon.proto"],
+    strip_import_prefix = "/proto",
+    visibility = ["//visibility:public"],
+)
+
+proto_library(
+    name = "bundle_proto",
+    srcs = ["bundle.proto"],
+    strip_import_prefix = "/proto",
+    visibility = ["//visibility:public"],
+    deps = [
+        ":lexicon_proto",
+        ":naming_proto",
+    ],
+)
+
+proto_library(
+    name = "naming_proto",
+    srcs = ["naming.proto"],
+    strip_import_prefix = "/proto",
+    visibility = ["//visibility:public"],
+    deps = [":lexicon_proto"],
+)

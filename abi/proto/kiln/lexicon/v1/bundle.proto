@@ -1,0 +1,25 @@
+// Copyright 2026 Srikanth K.
+// SPDX-License-Identifier: Apache-2.0
+
+// The file that carries the lexicons and the naming rules:
+// abi/go/lexicon/data/lexicon.binpb is one Bundle in the binary encoding.
+syntax = "proto3";
+
+package kiln.lexicon.v1;
+
+import "kiln/lexicon/v1/lexicon.proto";
+import "kiln/lexicon/v1/naming.proto";
+
+option go_package = "github.com/the-protobuf-project/kiln/abi/go/lexiconv1;lexiconv1";
+option java_multiple_files = true;
+option java_outer_classname = "BundleProto";
+option java_package = "io.github.theprotobufproject.kiln.lexicon.v1";
+
+// Bundle is the whole file: one lexicon per language, and the naming rules.
+message Bundle {
+  // The lexicons, sorted by language.
+  repeated Lexicon lexicons = 1;
+
+  // How API names are formed, one rule set per language.
+  repeated NamingRules naming_rules = 2;
+}

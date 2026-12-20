@@ -1,0 +1,268 @@
+// Copyright 2026 Srikanth K.
+// SPDX-License-Identifier: Apache-2.0
+
+// The lexicon kiln, its plugins and onramp share to name things and to write
+// docs, the way a compiler uses a grammar: words, their classes and forms,
+// synonym groups, relations between words, closed word classes and
+// abbreviations, and the rules that make regular forms. Every word list and
+// every rule is data in this format; a reader in any language only loads it
+// and looks things up (abi/go/lexicon is the Go reader).
+//
+// The file abi/go/lexicon/data/lexicon.binpb is one Bundle (bundle.proto) in
+// the binary encoding. abi/go/lexicongen builds it from a pinned Open English WordNet
+// release and from the curated lists in abi/lexicon (each item names its
+// source). Licences: abi/go/lexicon/data/LICENSE.
+syntax = "proto3";
+
+package kiln.lexicon.v1;
+
+option go_package = "github.com/the-protobuf-project/kiln/abi/go/lexiconv1;lexiconv1";
+option java_multiple_files = true;
+option java_outer_classname = "LexiconProto";
+option java_package = "io.github.theprotobufproject.kiln.lexicon.v1";
+
+// Lexicon is the words of one language.
+message Lexicon {
+  // The BCP 47 language tag, such as "en".
+  string language_code = 1;
+
+  // Where the data comes from. Items refer to a source by its id.
+  repeated Source sources = 2;
+
+  // Every lemma, sorted by word (byte order).
+  repeated Lemma lemmas = 3;
+
+  // Sets of words that share one sense. A lemma's senses refer to them by
+  // index.
+  repeated SynonymGroup synonym_groups = 4;
+
+  // Relations between words, sorted by kind, then by word; for one kind and
+  // word, the preferred target comes first.
+  repeated Relation relations = 5;
+
+  // The closed word classes, which a dictionary such as WordNet leaves out.
+  repeated ClosedClass closed_classes = 6;
+
+  // Abbreviations and acronyms, sorted by short form.
+  repeated Abbreviation abbreviations = 7;
+
+  // The rules that make regular forms of words that have no form of their
+  // own, in the order they are tried.
+  repeated InflectionRule inflection_rules = 8;
+
+  // Words with digits or inner capitals that an identifier splitter keeps
+  // whole, such as oauth2 and ipv4.
+  repeated string whole_terms = 9;
+}
+
+// Source is where data comes from.
+message Source {
+  // A short id, such as "oewn-2026".
+  string id = 1;
+
+  // The title of the work.
+  string title = 2;
+
+  // Where to find it.
+  string url = 3;
+
+  // The sha256 of the file read, in lower-case hex, when it was a file.
+  string sha256 = 4;
+
+  // Its licence, as an SPDX id or a name.
+  string license = 5;
+}
+
+// Lemma is one dictionary word.
+message Lemma {
+  // The word, lower case, such as "create".
+  string word = 1;
+
+  // The classes of the word. Open classes come with senses; closed classes
+  // (prepositions) do not.
+  repeated WordClass word_classes = 2;
+
+  // The senses, each the index of a synonym group, in the source's order
+  // (most frequent first within a class).
+  repeated int32 senses = 3;
+
+  // The forms that the inflection rules do not make: irregular ones
+  // (children, written) and spellings chosen over the rules (canceled).
+  repeated Form forms = 4;
+
+  // The noun has no plural (data, news).
+  bool uncountable = 5;
+}
+
+// Form is one inflected form of a lemma.
+message Form {
+  // What form it is.
+  FormKind kind = 1;
+
+  // The form, such as "children".
+  string text = 2;
+
+  // The form is accepted when read (indices, cancelled) but another form,
+  // or the rule, is written.
+  bool variant = 3;
+
+  // The id of the source of the form.
+  string source = 4;
+}
+
+// SynonymGroup is a set of words that share one sense.
+message SynonymGroup {
+  // The class of the sense.
+  WordClass word_class = 1;
+
+  // The words, in the source's order.
+  repeated string words = 2;
+}
+
+// Relation links two words.
+message Relation {
+  // What the link means.
+  RelationKind kind = 1;
+
+  // The word it starts at.
+  string word = 2;
+
+  // The word it leads to.
+  string target = 3;
+
+  // The id of the source of the link.
+  string source = 4;
+}
+
+// ClosedClass lists the words of one closed class.
+message ClosedClass {
+  // The class.
+  WordClass word_class = 1;
+
+  // The id of the source of the list.
+  string source = 2;
+
+  // The words, sorted.
+  repeated string words = 3;
+}
+
+// Abbreviation is a short form and what it stands for.
+message Abbreviation {
+  // The short form, lower case, such as "url".
+  string short_form = 1;
+
+  // What it stands for, such as "uniform resource locator".
+  string expansion = 2;
+
+  // Names use the short form, not the expansion (AIP-140: config, not
+  // configuration).
+  bool preferred = 3;
+
+  // The id of the source that defines it.
+  string source = 4;
+}
+
+// InflectionRule makes a regular form from a lemma: a lemma that ends in
+// lemma_suffix, and meets the conditions, has the form whose ending is
+// form_suffix in its place. Read backwards, a rule gives the lemmas a form
+// can come from.
+message InflectionRule {
+  // The form the rule makes.
+  FormKind kind = 1;
+
+  // The ending of the lemma the rule replaces ("" for none).
+  string lemma_suffix = 2;
+
+  // The ending of the form ("ies").
+  string form_suffix = 3;
+
+  // The letter before lemma_suffix is not one of these ("aeiou").
+  string excluded_preceding_letters = 4;
+
+  // The lemma does not end in any of these.
+  repeated string lemma_not_suffixes = 5;
+
+  // The form does not end in any of these (read backwards: "ss" for -s).
+  repeated string form_not_suffixes = 6;
+
+  // The lemma has at least this many letters.
+  int32 min_length = 7;
+
+  // The rule is only read backwards, to find lemmas (men -> man).
+  bool lookup_only = 8;
+
+  // The id of the source of the rule.
+  string source = 9;
+}
+
+// WordClass is a part of speech.
+enum WordClass {
+  // Not set.
+  WORD_CLASS_UNSPECIFIED = 0;
+
+  // A noun.
+  WORD_CLASS_NOUN = 1;
+
+  // A verb.
+  WORD_CLASS_VERB = 2;
+
+  // An adjective.
+  WORD_CLASS_ADJECTIVE = 3;
+
+  // An adverb.
+  WORD_CLASS_ADVERB = 4;
+
+  // A preposition.
+  WORD_CLASS_PREPOSITION = 5;
+
+  // A determiner.
+  WORD_CLASS_DETERMINER = 6;
+
+  // A conjunction.
+  WORD_CLASS_CONJUNCTION = 7;
+}
+
+// FormKind is a kind of inflected form.
+enum FormKind {
+  // Not set.
+  FORM_KIND_UNSPECIFIED = 0;
+
+  // The plural of a noun: children.
+  FORM_KIND_PLURAL = 1;
+
+  // The past tense of a verb: wrote.
+  FORM_KIND_PAST = 2;
+
+  // The past participle of a verb: written.
+  FORM_KIND_PAST_PARTICIPLE = 3;
+
+  // The present participle (gerund) of a verb: writing.
+  FORM_KIND_PRESENT_PARTICIPLE = 4;
+
+  // The third person singular present of a verb: writes.
+  FORM_KIND_THIRD_PERSON = 5;
+
+  // The comparative of an adjective: larger.
+  FORM_KIND_COMPARATIVE = 6;
+
+  // The superlative of an adjective: largest.
+  FORM_KIND_SUPERLATIVE = 7;
+}
+
+// RelationKind is what a relation means.
+enum RelationKind {
+  // Not set.
+  RELATION_KIND_UNSPECIFIED = 0;
+
+  // From a noun to the verb it names the act of: creation -> create.
+  RELATION_KIND_VERB = 1;
+
+  // From a verb to the noun that names its act: create -> creation.
+  RELATION_KIND_ACTION_NOUN = 2;
+
+  // From a verb to the noun for one who does it: create -> creator.
+  RELATION_KIND_AGENT = 3;
+
+  // Between words of opposite meaning: start -> finish.
+  RELATION_KIND_ANTONYM = 4;
+}

@@ -1,0 +1,274 @@
+// Copyright 2026 Srikanth K.
+// SPDX-License-Identifier: Apache-2.0
+
+// How API names are formed, as data. A rule set lists rules in the order
+// they apply; each rule says which names it applies to, the AIP it comes
+// from, and one action, evaluated against the lexicon of the same language.
+// kiln lint, kiln's naming helpers and onramp apply the same rules, and the
+// language-neutral cases in abi/testdata/lexicon.json say what every
+// evaluator must produce. abi/go/lexicon has the reference evaluator.
+syntax = "proto3";
+
+package kiln.lexicon.v1;
+
+import "kiln/lexicon/v1/lexicon.proto";
+
+option go_package = "github.com/the-protobuf-project/kiln/abi/go/lexiconv1;lexiconv1";
+option java_multiple_files = true;
+option java_outer_classname = "NamingProto";
+option java_package = "io.github.theprotobufproject.kiln.lexicon.v1";
+
+// NamingRules is the rule set of one language.
+message NamingRules {
+  // The BCP 47 language tag of the lexicon the rules read.
+  string language_code = 1;
+
+  // The rules, in the order they apply.
+  repeated NamingRule rules = 2;
+}
+
+// NamingRule is one step in forming a name. A name is a list of lower-case
+// words (an identifier split into words); each rule that applies rewrites
+// the list, and the last rules join it in a case style.
+message NamingRule {
+  // A stable id, such as "aip142.time-suffix".
+  string id = 1;
+
+  // The guidance it comes from, such as "AIP-142".
+  string aip = 2;
+
+  // What the rule does, in one sentence.
+  string summary = 3;
+
+  // The kinds of name it applies to.
+  repeated NameKind kinds = 4;
+
+  // The value types of the fields it applies to; empty means any.
+  repeated ValueType value_types = 5;
+
+  // The action.
+  oneof action {
+    // Replace words by others.
+    ReplaceWords replace_words = 10;
+
+    // Drop the words of a closed class.
+    DropClass drop_class = 11;
+
+    // Drop leading words, and append others when it did.
+    Lead lead = 12;
+
+    // End the name in given words.
+    Suffix suffix = 13;
+
+    // Make the last word singular, or plural for a repeated field.
+    Number number = 14;
+
+    // Use the preferred abbreviations of the lexicon.
+    Abbreviate abbreviate = 15;
+
+    // Start the name with the words of its parent.
+    ParentPrefix parent_prefix = 16;
+
+    // Start a method name with a verb.
+    MethodVerb method_verb = 17;
+
+    // Join the words in a case style.
+    Join join = 18;
+
+    // Replace the whole name when it has one of the given words.
+    Rename rename = 19;
+  }
+}
+
+// ReplaceWords replaces words found at a position.
+message ReplaceWords {
+  // Where to look.
+  Position position = 1;
+
+  // The replacements: word -> replacement.
+  map<string, string> words = 2;
+}
+
+// DropClass drops every word of a closed class, except the listed words, and
+// never the last word left.
+message DropClass {
+  // The class, such as WORD_CLASS_PREPOSITION.
+  WordClass word_class = 1;
+
+  // When set, only the words of the lexicon's list for this class from this
+  // source: "api-linter" drops what kiln lint flags, and no more.
+  string source = 2;
+
+  // Words kept anyway (AIP-140 keeps "per").
+  repeated string keep = 3;
+}
+
+// Lead drops leading words: "is" of a boolean, "num" of a count.
+message Lead {
+  // Any of these as the first word is dropped.
+  repeated string words = 1;
+
+  // After that, any of these as the first word is dropped too ("of").
+  repeated string then = 2;
+
+  // When a word was dropped, these are appended ("count").
+  repeated string append = 3;
+
+  // When a word was dropped, the form the last word takes before append.
+  WordForm last_word = 4;
+}
+
+// Suffix makes a name end in words, as a timestamp ends in "time".
+message Suffix {
+  // The words the name ends in.
+  repeated string words = 1;
+
+  // Trailing words dropped first ("at", "timestamp").
+  repeated string strip = 2;
+
+  // The form the last word takes before the suffix.
+  WordForm last_word = 3;
+}
+
+// Rename replaces the whole name when one of its words is a key, as
+// api-linter's AIP-142 rule suggests create_time for any name with
+// "created".
+message Rename {
+  // Word -> the name to use, as words.
+  map<string, string> words = 1;
+
+  // The id of the source of the map.
+  string source = 2;
+}
+
+// Number makes the last word singular, or plural in a repeated field.
+// Uncountable nouns do not change.
+message Number {}
+
+// Abbreviate replaces each word that is the expansion of a preferred
+// abbreviation by the abbreviation.
+message Abbreviate {}
+
+// ParentPrefix starts a name with its parent's words, unless it already
+// does: an enum value starts with its enum's name.
+message ParentPrefix {
+  // Words added after the prefix when the name is the zero value.
+  repeated string zero_value = 1;
+}
+
+// MethodVerb puts a method's first word in the lexicon's verb form, and makes
+// a standard method use its standard verb.
+message MethodVerb {
+  // The standard verbs by method class ("get", "list", "create", "update",
+  // "delete"), with the synonyms that are read as them.
+  repeated StandardVerb standard = 1;
+}
+
+// StandardVerb is the verb of one standard method.
+message StandardVerb {
+  // The method class, as kiln's fact aip.method_class names it ("get").
+  string method_class = 1;
+
+  // The verb.
+  string verb = 2;
+
+  // Verbs read as this one in a method of this class.
+  repeated string synonyms = 3;
+}
+
+// Join joins the words.
+message Join {
+  // The style.
+  CaseStyle style = 1;
+}
+
+// NameKind is the kind of thing a name names.
+enum NameKind {
+  // Not set.
+  NAME_KIND_UNSPECIFIED = 0;
+
+  // A field.
+  NAME_KIND_FIELD = 1;
+
+  // A message.
+  NAME_KIND_MESSAGE = 2;
+
+  // An enum.
+  NAME_KIND_ENUM = 3;
+
+  // An enum value.
+  NAME_KIND_ENUM_VALUE = 4;
+
+  // A service.
+  NAME_KIND_SERVICE = 5;
+
+  // A method.
+  NAME_KIND_METHOD = 6;
+}
+
+// ValueType is the kind of value a field holds.
+enum ValueType {
+  // Not set: any type.
+  VALUE_TYPE_UNSPECIFIED = 0;
+
+  // A boolean.
+  VALUE_TYPE_BOOL = 1;
+
+  // An absolute point in time (google.protobuf.Timestamp).
+  VALUE_TYPE_TIMESTAMP = 2;
+
+  // A calendar date (google.type.Date).
+  VALUE_TYPE_DATE = 3;
+
+  // A span of time (google.protobuf.Duration).
+  VALUE_TYPE_DURATION = 4;
+
+  // An integer.
+  VALUE_TYPE_INTEGER = 5;
+
+  // A string.
+  VALUE_TYPE_STRING = 6;
+
+  // A message or anything else.
+  VALUE_TYPE_OTHER = 7;
+}
+
+// Position is where in a name to look.
+enum Position {
+  // Not set: anywhere.
+  POSITION_UNSPECIFIED = 0;
+
+  // The first word.
+  POSITION_FIRST = 1;
+
+  // The last word.
+  POSITION_LAST = 2;
+}
+
+// WordForm is the form a word is put in.
+enum WordForm {
+  // Not set: as it is.
+  WORD_FORM_UNSPECIFIED = 0;
+
+  // Singular.
+  WORD_FORM_SINGULAR = 1;
+
+  // The imperative of the verb the word is a form of (created: create) or
+  // names the act of (expiration: expire).
+  WORD_FORM_IMPERATIVE = 2;
+}
+
+// CaseStyle is how words are joined.
+enum CaseStyle {
+  // Not set.
+  CASE_STYLE_UNSPECIFIED = 0;
+
+  // lower_snake_case.
+  CASE_STYLE_LOWER_SNAKE = 1;
+
+  // UpperCamelCase, acronyms as words (Id, Url), as Google Java Style has it.
+  CASE_STYLE_UPPER_CAMEL = 2;
+
+  // UPPER_SNAKE_CASE.
+  CASE_STYLE_UPPER_SNAKE = 3;
+}
