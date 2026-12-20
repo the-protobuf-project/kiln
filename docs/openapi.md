@@ -260,7 +260,7 @@ error:
 | `query` of a path (the QUERY method) | Dropped, with its operation |
 | `additionalOperations` of a path | Dropped, with the operations |
 | `itemSchema`, `itemEncoding`, `prefixEncoding` and `encoding` of a media type | Dropped; a media type with only `itemSchema` has no schema |
-| `summary`, `parent` and `kind` of a tag | Dropped; the comment of the service is the `description` |
+| `summary`, `parent` and `kind` of a tag | Dropped, as `summary` is in 3.0 and 3.1; the comment of the service is the `description`, or else the `summary` |
 | `name` of a server | Dropped; the `url` is kept as ever |
 | `$self` of the document | Dropped; a `$ref` is read relative to the file |
 | `style: cookie` of a parameter | Dropped, as every `style` is |

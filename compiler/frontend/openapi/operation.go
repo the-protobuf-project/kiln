@@ -114,7 +114,7 @@ func (c *compiler) service(d *doc, name string, tag *node, paths member) *servic
 	s.at, s.span = tag.span, tag.span
 	for _, t := range d.root.get("tags").items() {
 		if n, ok := t.find("name"); ok && n.val.text == tag.text {
-			s.at, s.span, s.comment, s.ext = n.val.span, t.span, strings.TrimSpace(t.str("description")), c.attach(t)
+			s.at, s.span, s.comment, s.ext = n.val.span, t.span, comment(t), c.attach(t)
 		}
 		c.unusedKeep(t, "a tag", tagKeys)
 	}

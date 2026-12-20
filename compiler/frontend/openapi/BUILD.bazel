@@ -78,6 +78,7 @@ go_test(
         "spans_test.go",
         "swagger_same_test.go",
         "swagger_test.go",
+        "tag_summary_test.go",
         "v32_errors_test.go",
         "v32_same_test.go",
     ],
