@@ -61,6 +61,7 @@ go_test(
         "golden_test.go",
         "name_test.go",
         "source_ext_test.go",
+        "source_lost_test.go",
         "source_params_test.go",
         "source_schema_test.go",
         "source_test.go",
