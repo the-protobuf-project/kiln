@@ -4,6 +4,7 @@ go_library(
     name = "graphql",
     srcs = [
         "ast.go",
+        "carrier.go",
         "check.go",
         "decl.go",
         "directive.go",
@@ -44,6 +45,7 @@ go_library(
 go_test(
     name = "graphql_test",
     srcs = [
+        "carrier_test.go",
         "edge_test.go",
         "errors_test.go",
         "fuzz_test.go",

@@ -126,13 +126,8 @@ file schema.graphql
       input .introspection_sdl.PriceChangedRequest
       output stream .introspection_sdl.Money
 ---
-schema.graphql:9:8-9:16 note graphql::dropped: the API graph has no place for the name of a custom scalar, so that its fields are strings
-  note: this is the first of 2 places
-schema.graphql:19:25-19:29 note graphql::dropped: the API graph has no place for the interfaces that a type implements
-  note: this is the first of 3 places
 schema.graphql:25:11-25:14 note graphql::dropped: the API graph has no place for null as an item of a list
   note: this is the first of 2 places
-schema.graphql:30:11-30:26 note graphql::dropped: the API graph has no place for the arguments of a field that is not at the root
 schema.graphql:52:3-52:11 note graphql::renamed: this is called user_name_2 in the API graph, since user_name is taken
 schema.graphql:69:21-69:28 note graphql::dropped: the API graph has no place for a default that is a list or an object
 schema.graphql:94:12-94:15 note graphql::dropped: the API graph has no place for a directive that the schema defines

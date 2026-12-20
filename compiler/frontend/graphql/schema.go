@@ -23,6 +23,7 @@ type typeDef struct {
 	// op is "query", "mutation" or "subscription" for a root type.
 	op   string
 	decl *decl
+	full string // the full name of a custom scalar
 }
 
 // input reports whether t can be the type of an argument or an input field.

@@ -8,9 +8,14 @@ import (
 // slot lowers the field, argument or input field f of the message owner. in
 // says that a client sends it, so that a default makes it optional.
 func (c *compiler) slot(owner *decl, f *field, in bool) *outField {
+	return c.slotAs(owner, f, in, f.name.text)
+}
+
+// slotAs does the same, and calls the message of a list of lists after nest.
+func (c *compiler) slotAs(owner *decl, f *field, in bool, nest string) *outField {
 	o := &outField{name: lower.Snake(f.name.text), json: f.name.text, at: f.name.span, span: f.span,
 		comment: c.comment(f.desc, f.directives, f.typ)}
-	c.typeOf(o, owner, f.typ, f.name.text)
+	c.typeOf(o, owner, f.typ, nest)
 	if f.typ.nonNull && (!in || f.def == nil) {
 		o.behavior |= ir.Required
 	}
@@ -67,6 +72,9 @@ func (c *compiler) named(o *outField, n name) {
 		o.scalar = ir.String
 		if s, ok := builtins[t.name]; ok && t.builtin {
 			o.scalar = s
+		}
+		if !t.builtin {
+			o.custom = t
 		}
 	case enumForm:
 		o.scalar, o.decl = ir.EnumType, t.decl

@@ -11,14 +11,16 @@ import (
 // decl is a message or an enum before it has its full name and its place in
 // the module. Types point at it, so it exists before what is in it is known.
 type decl struct {
-	name     string // as the schema has it, before names are given
-	at, span source.Span
-	comment  string
-	options  []ir.Option
-	isEnum   bool
-	made     bool // nobody wrote it down: a request, a response, a list of lists
-	root     bool // a root type, which is kept only when a field holds it
-	parent   *decl
+	name       string // as the schema has it, before names are given
+	at, span   source.Span
+	comment    string
+	options    []ir.Option
+	isEnum     bool
+	made       bool    // nobody wrote it down: a request, a response, a list of lists
+	kind       string  // object, interface, input or union; empty for what kiln made
+	implements []*decl // the interfaces it implements
+	root       bool    // a root type, which is kept only when a field holds it
+	parent     *decl
 
 	fields []*outField
 	oneofs []string
@@ -43,6 +45,8 @@ type outField struct {
 	oneof    uint32
 	def      *value // the default
 	number   int32
+	custom   *typeDef    // the custom scalar it is declared with
+	args     []*outField // the arguments of a field below the root
 }
 
 // outValue is one value of an enum.
@@ -60,11 +64,10 @@ type outValue struct {
 func (c *compiler) lower() {
 	for _, t := range c.order {
 		if t.form == scalarForm {
-			c.rep.Drop(t.def.name.span, "the name of a custom scalar, so that its fields are strings")
 			continue
 		}
 		t.decl = &decl{name: t.name, at: t.def.name.span, span: t.def.span, comment: c.comment(t.def.desc, nil, nil),
-			isEnum: t.form == enumForm, root: t.op != ""}
+			isEnum: t.form == enumForm, root: t.op != "", kind: sourceKinds[t.form]}
 		c.decls = append(c.decls, t.decl)
 	}
 	for _, t := range c.order {
@@ -76,19 +79,27 @@ func (c *compiler) lower() {
 	c.keep()
 }
 
+// sourceKinds says what a type is, as ir.Message.SourceKind has it.
+var sourceKinds = map[form]string{objectForm: "object", interfaceForm: "interface", inputForm: "input", unionForm: "union"}
+
 // fill lowers what is in the type t.
 func (c *compiler) fill(t *typeDef) {
 	d := t.decl
 	for _, n := range t.implements {
-		c.rep.Drop(n.span, "the interfaces that a type implements")
+		if i := c.types[n.text]; i != nil && i.decl != nil {
+			d.implements = append(d.implements, i.decl)
+		}
 	}
 	switch t.form {
 	case objectForm, interfaceForm, inputForm:
 		for _, f := range t.fields {
-			d.fields = append(d.fields, c.slot(d, f, t.form == inputForm))
-			if len(f.args) > 0 && !d.root {
-				c.rep.Drop(f.args[0].span, "the arguments of a field that is not at the root")
+			o := c.slot(d, f, t.form == inputForm)
+			for _, a := range f.args {
+				if !d.root {
+					o.args = append(o.args, c.slotAs(d, a, true, f.name.text+"_"+a.name.text))
+				}
 			}
+			d.fields = append(d.fields, o)
 		}
 	case unionForm:
 		d.oneofs = []string{lower.Snake(t.name)}
