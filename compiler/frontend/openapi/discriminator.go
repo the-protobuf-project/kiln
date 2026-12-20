@@ -35,6 +35,9 @@ func (c *compiler) discriminator(u union, branches []branch) *tag {
 		return nil
 	}
 	c.take(u.tag)
+	if m, ok := u.tag.find("defaultMapping"); ok && c.editionOf(u.tag) == "3.2" {
+		c.rep.Drop(m.at, "defaultMapping of a discriminator")
+	}
 	out := &tag{property: property}
 	mapping := u.tag.get("mapping").members()
 	used := make([]bool, len(mapping))

@@ -1,0 +1,51 @@
+file api.json
+  package pet_store.v1
+  syntax openapi
+  edition 3.0
+  doc "Pets."
+  message pet_store.v1.ListPetsRequest
+    field tags 337046440 string card=repeated json=tags
+    field ids 13616494 int64 card=repeated json=ids
+    field x_request_id 494838562 string card=optional json=X-Request-Id
+    field limit 316332342 int32 card=optional json=limit
+  message pet_store.v1.ListPetsResponse
+    field body 464157052 .pet_store.v1.Pet card=repeated
+  message pet_store.v1.AddPetRequest
+    field body 464157052 .pet_store.v1.Pet card=optional behavior=required
+  message pet_store.v1.UploadPhotoRequest
+    field id 389573346 string card=optional json=id behavior=required
+    field body 464157052 .pet_store.v1.UploadPhotoRequest.Body card=optional
+    message pet_store.v1.UploadPhotoRequest.Body
+      field caption 252910701 string card=optional json=caption
+      field photo 19338984 bytes card=optional json=photo behavior=required
+  message pet_store.v1.Pet
+    field id 389573346 int64 card=optional json=id behavior=output_only
+    field name 221887979 string card=optional json=name behavior=required
+    field tags 337046440 string card=repeated json=tags
+    field born 76006149 string card=optional json=born
+  message pet_store.v1.Problem
+    field title 409318670 string card=optional json=title
+    field status 441153525 int32 card=optional json=status
+  service pet_store.v1.PetsService
+    host api.example.com
+    method ListPets
+      input .pet_store.v1.ListPetsRequest
+      output .pet_store.v1.ListPetsResponse
+      http GET /v1/pets response_body=body
+    method AddPet
+      input .pet_store.v1.AddPetRequest
+      output .pet_store.v1.Pet
+      http POST /v1/pets body=body
+    method UploadPhoto
+      input .pet_store.v1.UploadPhotoRequest
+      output .pet_store.v1.Pet
+      http POST /v1/pets/{id}/photo body=body
+---
+api.json:40:7-40:14 note openapi::dropped: the API graph has no place for style of a parameter
+  note: this is the first of 2 places
+api.json:41:7-41:16 note openapi::dropped: the API graph has no place for explode of a parameter
+  note: this is the first of 2 places
+api.json:70:7-70:20 note openapi::dropped: the API graph has no place for description of a response
+  note: this is the first of 3 places
+api.json:82:6-82:15 note openapi::dropped: the API graph has no place for a response that is an error
+api.json:142:7-142:28 warning openapi::unsupported: a body that is multipart/form-data is in the API graph as if it were JSON

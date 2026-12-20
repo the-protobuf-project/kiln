@@ -476,8 +476,8 @@ are counted in UTF-16, or in UTF-8 when the editor offers that.
 
 ## OpenAPI
 
-An OpenAPI 3.0 or 3.1 document, in YAML or JSON, is a second way in. It becomes
-the same API graph, so the facts, kiln's own lint rules, `--explain`,
+An OpenAPI 3.0, 3.1 or 3.2 document, or a Swagger 2.0 one, in YAML or JSON, is a
+second way in. It becomes the same API graph, so the facts, kiln's own lint rules, `--explain`,
 `--emit=ir`, `--emit=ir-json`, `--emit=facts` and `--against` work on it
 unchanged:
 
@@ -583,7 +583,7 @@ need read access to it. See [docs/claude.md](docs/claude.md).
 | Done | The API graph as versioned JSON for other programs | `kiln --emit=ir-json` |
 | Done | proto2, proto3 and the editions 2023 and 2024 in one graph, with extensions, defaults and reserved numbers | `kiln --emit=ir` |
 | Done | Editor support, and caching for large APIs | `kiln lsp` |
-| Done | OpenAPI 3.0 and 3.1 documents as a second front end | `kiln api.yaml` |
+| Done | Swagger 2.0 and OpenAPI 3.0, 3.1 and 3.2 documents as a second front end | `kiln api.yaml` |
 | Done | GraphQL schemas as a third front end | `kiln schema.graphql` |
 | Done | The plugin contract: the graph and facts sent to plugins, a Go module for plugins, descriptor sets as input | `kiln --emit=NAME=DIR` |
 | Done | Writing and testing plugins | `kiln plugin new`, `kiln plugin test` |

@@ -1,5 +1,5 @@
-// Package openapi is the OpenAPI front end: it turns OpenAPI 3.0 and 3.1
-// documents, in YAML or JSON, into the API graph.
+// Package openapi is the OpenAPI front end: it turns OpenAPI 3.0, 3.1 and 3.2
+// documents and Swagger 2.0 ones, in YAML or JSON, into the API graph.
 //
 // The graph is the one protos become, so everything after it works the same.
 // docs/openapi.md says what becomes what. In short, a document is a file, a
@@ -30,7 +30,7 @@ import (
 var ErrFailed = errors.New("openapi: compilation failed")
 
 // Syntax is the ir.File.Syntax of what this package makes. The edition is the
-// version of OpenAPI, "3.0" or "3.1".
+// version of OpenAPI, "3.0", "3.1" or "3.2", or "2.0" for Swagger.
 const Syntax = "openapi"
 
 // Options says what to compile.
@@ -136,7 +136,13 @@ func (c *compiler) document(d *doc) {
 	c.unusedKeep(d.root, "a document", documentKeys)
 	c.operations(d)
 	parts := d.root.get("components")
-	c.unused(parts, "components", componentKeys)
+	sections := []string{"parameters", "requestBodies", "responses"}
+	if d.edition == "3.2" {
+		c.unused(parts, "components", componentKeys32)
+		sections = append(sections, "mediaTypes")
+	} else {
+		c.unused(parts, "components", componentKeys)
+	}
 	for _, m := range parts.get("schemas").members() {
 		c.component(m)
 	}
@@ -145,7 +151,7 @@ func (c *compiler) document(d *doc) {
 		c.queue = c.queue[1:]
 		next()
 	}
-	for _, section := range []string{"parameters", "requestBodies", "responses"} {
+	for _, section := range sections {
 		for _, m := range parts.get(section).members() {
 			if !c.told[m.val] && m.val.get("$ref") == nil {
 				c.rep.Drop(m.span, "a part of components that no operation uses")

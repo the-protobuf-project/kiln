@@ -12,11 +12,17 @@ var infoKeys = keys("title version description summary termsOfService contact li
 
 var componentKeys = keys("schemas parameters requestBodies responses securitySchemes")
 
+// componentKeys32 is componentKeys with what OpenAPI 3.2 adds.
+var componentKeys32 = keys("schemas parameters requestBodies responses securitySchemes mediaTypes")
+
 var tagKeys = keys("name description")
 
 var serverKeys = keys("url description variables")
 
 var pathKeys = keys("$ref summary description servers parameters get put post delete options head patch trace")
+
+// pathKeys32 is pathKeys with what OpenAPI 3.2 adds.
+var pathKeys32 = keys("$ref summary description servers parameters get put post delete options head patch trace query additionalOperations")
 
 var operationKeys = keys("tags summary description operationId parameters requestBody responses deprecated servers security")
 

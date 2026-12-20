@@ -1,0 +1,27 @@
+swagger: "2.0"
+info: {title: Shop, version: "2"}
+basePath: /api/
+consumes: [application/json]
+parameters:
+  Order: {name: order, in: body, required: true, schema: {$ref: '#/definitions/Order'}}
+  Up: {name: file, in: formData, type: file, required: true}
+  Kind: {name: kind, in: query, type: string, enum: [a, b], default: a}
+paths:
+  /orders:
+    parameters: [{$ref: '#/parameters/Kind'}]
+    post:
+      parameters: [{$ref: '#/parameters/Order'}]
+      responses: {'200': {description: ok, schema: {$ref: '#/definitions/Order'}}}
+  /up:
+    post:
+      parameters: [{$ref: '#/parameters/Up'}, {name: note, in: formData, type: string}]
+      responses: {'204': {description: none}}
+securityDefinitions:
+  basic: {type: basic}
+definitions:
+  Order:
+    type: object
+    discriminator: kind
+    properties:
+      kind: {type: string}
+      blob: {type: file}

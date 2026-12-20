@@ -18,7 +18,7 @@ const (
 	// CodeDuplicateKey is a key that an object has twice.
 	CodeDuplicateKey = "openapi::duplicate-key"
 	// CodeVersion is a document of a version that kiln does not read, such as
-	// Swagger 2.0, or a file that is no OpenAPI document.
+	// Swagger 1.2 or OpenAPI 4.0, or a file that is no OpenAPI document.
 	CodeVersion = "openapi::version"
 	// CodeInvalid is a part of a document that is not what OpenAPI asks for.
 	CodeInvalid = "openapi::invalid"

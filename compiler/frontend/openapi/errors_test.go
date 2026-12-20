@@ -30,7 +30,7 @@ func TestErrors(t *testing.T) {
 		want             string // "line:col code" of the first error
 		says             string
 	}{
-		{"swagger", "api.yaml", "swagger: '2.0'\ninfo: {title: T}\n", "1:1 openapi::version", "Swagger 2.0"},
+		{"swagger", "api.yaml", "swagger: '1.2'\ninfo: {title: T}\n", "1:1 openapi::version", "Swagger 2.0"},
 		{"no version", "api.yaml", "info: {title: T}\n", "1:1 openapi::version", "not an OpenAPI document"},
 		{"version 4", "api.json", `{"openapi": "4.0.0"}`, "1:2 openapi::version", "not version \"4.0.0\""},
 		{"no info", "api.yaml", "openapi: 3.0.0\n", "1:1 openapi::invalid", "no info"},

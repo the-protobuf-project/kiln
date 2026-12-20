@@ -61,11 +61,18 @@ func (c *compiler) operations(d *doc) {
 		if item == nil || !c.expect(item, "a path", object) {
 			continue
 		}
-		c.unused(item, "a path", pathKeys)
-		for _, key := range []string{"summary", "description"} {
+		keys, dropped := pathKeys, []string{"summary", "description"}
+		if d.edition == "3.2" { // the others have no QUERY method nor additional operations
+			keys, dropped = pathKeys32, append(dropped, "additionalOperations")
+		}
+		c.unused(item, "a path", keys)
+		for _, key := range dropped {
 			if m, ok := item.find(key); ok {
 				c.rep.Drop(m.at, key+" of a path")
 			}
+		}
+		if m, ok := item.find("query"); ok && d.edition == "3.2" {
+			c.rep.Drop(m.at, "the QUERY method of a path")
 		}
 		for _, op := range item.members() {
 			if !verbs[op.key] {
@@ -142,7 +149,7 @@ func (c *compiler) method(d *doc, at member, item *node, op member) *method {
 	}
 	m.ext, m.security = c.attach(op.val), c.security(d, op.val)
 	m.route = c.base(d, item, op.val) + at.key
-	c.request(m, at, item, op)
+	c.request(d, m, at, item, op)
 	c.response(m, op)
 	return m
 }

@@ -1,0 +1,131 @@
+openapi: 3.2.0
+$self: https://example.com/api/library.yaml
+info:
+  title: Library
+  version: '1.0.0'
+  summary: A small library
+servers:
+  - url: https://api.example.com/v1
+    name: production
+    description: The live server
+tags:
+  - name: books
+    summary: Books
+    description: The books of the library.
+    kind: nav
+  - name: classics
+    parent: books
+    kind: audience
+security:
+  - key: []
+paths:
+  /books:
+    get:
+      operationId: searchBooks
+      tags: [books]
+      parameters:
+        - name: filter
+          in: querystring
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                type: object
+                required: [q]
+                properties:
+                  q: {type: string, description: Words to look for}
+                  limit: {type: integer, format: int32}
+                  tags: {type: array, items: {type: string}}
+                  window:
+                    type: object
+                    properties:
+                      from: {type: string}
+                  labels:
+                    type: object
+                    additionalProperties: {type: string}
+        - name: session
+          in: cookie
+          style: cookie
+          schema: {type: string}
+      responses:
+        '200':
+          description: The books found
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Book'}
+    post:
+      operationId: addBook
+      tags: [books]
+      requestBody:
+        content:
+          application/json:
+            $ref: '#/components/mediaTypes/BookBody'
+      responses:
+        '204': {description: added}
+    query:
+      operationId: queryBooks
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Book'}
+      responses:
+        '200': {description: found}
+    additionalOperations:
+      LINK:
+        operationId: linkBook
+        responses:
+          '204': {description: linked}
+  /books/feed:
+    get:
+      operationId: feedBooks
+      tags: [books]
+      responses:
+        '200':
+          description: One book on each line
+          content:
+            application/jsonl:
+              itemSchema: {$ref: '#/components/schemas/Book'}
+              itemEncoding: {contentType: application/json}
+components:
+  mediaTypes:
+    BookBody:
+      schema: {$ref: '#/components/schemas/Book'}
+  securitySchemes:
+    key: {type: apiKey, name: X-Key, in: header}
+    oauth:
+      type: oauth2
+      deprecated: true
+      oauth2MetadataUrl: https://auth.example.com/.well-known/oauth-authorization-server
+      flows:
+        authorizationCode:
+          authorizationUrl: https://auth.example.com/authorize
+          tokenUrl: https://auth.example.com/token
+          scopes: {read: Read books}
+        deviceAuthorization:
+          deviceAuthorizationUrl: https://auth.example.com/device
+          tokenUrl: https://auth.example.com/token
+          scopes: {read: Read books}
+  schemas:
+    Book:
+      type: object
+      required: [title]
+      properties:
+        title: {type: string}
+        kind:
+          oneOf:
+            - {$ref: '#/components/schemas/Novel'}
+            - {$ref: '#/components/schemas/Manual'}
+          discriminator:
+            propertyName: type
+            defaultMapping: '#/components/schemas/Novel'
+    Novel:
+      type: object
+      properties:
+        type: {type: string}
+        plot: {type: string}
+    Manual:
+      type: object
+      properties:
+        type: {type: string}
+        topic: {type: string}
