@@ -1,0 +1,132 @@
+file schema.json
+  package introspection
+  syntax graphql
+  doc "The shop's API."
+  message introspection.Node
+    doc "Something with an ID."
+    field id 389573346 string card=optional json=id behavior=required
+  message introspection.Product
+    doc "A thing for sale."
+    field id 389573346 string card=optional json=id behavior=required
+    field name 221887979 string card=optional json=name behavior=required
+      doc "What it is called."
+    field price 189023531 .introspection.Money card=optional json=price
+    field tags 337046440 string card=repeated json=tags behavior=required
+    field sizes 87418112 int32 card=repeated json=sizes
+    field grid 260512407 .introspection.Product.Grid card=repeated json=grid
+    field created_at 389580604 string card=optional json=createdAt
+      doc "The scalar DateTime is specified by https://www.rfc-editor.org/rfc/rfc3339."
+    field legacy_code 18139407 string card=optional json=legacyCode
+      doc "Deprecated: Use `id`."
+      option deprecated 3 01
+    field old_name 25050071 string card=optional json=oldName
+      option deprecated 3 01
+    field reviews 27876316 .introspection.Review card=repeated json=reviews behavior=required
+    field status 441153525 .introspection.Status card=optional json=status
+    field metadata 102912836 string card=optional json=metadata
+    message introspection.Product.Grid
+      field items 444150673 double card=repeated
+  message introspection.Priced
+    field price 189023531 .introspection.Money card=optional json=price
+  message introspection.Money
+    field amount 394645073 double card=optional json=amount behavior=required
+    field currency 502433341 string card=optional json=currency behavior=required
+  message introspection.Review
+    field stars 36372522 int32 card=optional json=stars behavior=required
+    field body 464157052 string card=optional json=body
+    field author 259701337 .introspection.User card=optional json=author
+  message introspection.User
+    field id 389573346 string card=optional json=id behavior=required
+    field user_name_2 503649308 string card=optional json=userName
+    field user_name 146858780 string card=optional json=user_name
+  message introspection.SearchResult
+    oneof search_result
+    field product 88621364 .introspection.Product card=optional oneof=search_result
+    field user 7888630 .introspection.User card=optional oneof=search_result
+  message introspection.ProductFilter
+    field status 441153525 .introspection.Status card=optional json=status default=STATUS_AVAILABLE
+    field min_price 125750790 double card=optional json=minPrice default=1
+    field max_price 508741946 double card=optional json=maxPrice
+    field tags 337046440 string card=repeated json=tags
+    field query 416183787 string card=optional json=query default=*
+    field owner 359091420 string card=optional json=owner behavior=required
+  message introspection.ProductRequest
+    field id 389573346 string card=optional json=id behavior=required
+  message introspection.ProductsRequest
+    field filter 132212862 .introspection.ProductFilter card=optional json=filter
+    field first 142727236 int32 card=optional json=first default=20
+  message introspection.ProductsResponse
+    field products 264169616 .introspection.Product card=repeated json=products behavior=required
+  message introspection.SearchRequest
+    field text 501632580 string card=optional json=text behavior=required
+  message introspection.SearchResponse
+    field search 3352750 .introspection.SearchResult card=repeated json=search behavior=required
+  message introspection.CountRequest
+  message introspection.CountResponse
+    field count 431087094 int32 card=optional json=count behavior=required
+  message introspection.StatusRequest
+    field id 389573346 string card=optional json=id behavior=required
+  message introspection.StatusResponse
+    field status 441153525 .introspection.Status card=optional json=status
+  message introspection.NodeRequest
+    field id 389573346 string card=optional json=id behavior=required
+  message introspection.CreateProductRequest
+    field name 221887979 string card=optional json=name behavior=required
+    field price 189023531 double card=optional json=price
+  message introspection.DeleteProductRequest
+    field id 389573346 string card=optional json=id behavior=required
+  message introspection.DeleteProductResponse
+    field delete_product 533505125 bool card=optional json=deleteProduct behavior=required
+  message introspection.PriceChangedRequest
+    field product_id 135817232 string card=optional json=productId behavior=required
+  enum introspection.Status closed
+    value STATUS_AVAILABLE 177892830 json=AVAILABLE
+      doc "On the shelf."
+    value STATUS_SOLD_OUT 211148677 json=SOLD_OUT
+    value STATUS_DISCONTINUED 471360904 json=DISCONTINUED
+      doc "Deprecated: We keep everything now."
+      option deprecated 1 01
+  service introspection.QueryService
+    method Product
+      doc "Finds one product."
+      option idempotency_level 34 01
+      input .introspection.ProductRequest
+      output .introspection.Product
+    method Products
+      option idempotency_level 34 01
+      input .introspection.ProductsRequest
+      output .introspection.ProductsResponse
+    method Search
+      option idempotency_level 34 01
+      input .introspection.SearchRequest
+      output .introspection.SearchResponse
+    method Count
+      option idempotency_level 34 01
+      input .introspection.CountRequest
+      output .introspection.CountResponse
+    method Status
+      option deprecated 33 01
+      option idempotency_level 34 01
+      input .introspection.StatusRequest
+      output .introspection.StatusResponse
+    method Node
+      option idempotency_level 34 01
+      input .introspection.NodeRequest
+      output .introspection.Node
+  service introspection.MutationService
+    method CreateProduct
+      input .introspection.CreateProductRequest
+      output .introspection.Product
+    method DeleteProduct
+      input .introspection.DeleteProductRequest
+      output .introspection.DeleteProductResponse
+  service introspection.SubscriptionService
+    method PriceChanged
+      option idempotency_level 34 01
+      input .introspection.PriceChangedRequest
+      output stream .introspection.Money
+---
+schema.json:157:27-161:18 note graphql::dropped: the API graph has no place for null as an item of a list
+schema.json:469:23-469:33 note graphql::renamed: this is called user_name_2 in the API graph, since user_name is taken
+schema.json:615:31-615:42 note graphql::dropped: the API graph has no place for a default that is a list or an object
+schema.json:1139:19-1139:24 note graphql::dropped: the API graph has no place for a directive that the schema defines

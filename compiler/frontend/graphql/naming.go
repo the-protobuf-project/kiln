@@ -40,6 +40,11 @@ func (c *compiler) names() {
 			m.full = c.claim(s.full, m.name, m.at, taken)
 		}
 	}
+	for _, t := range c.order {
+		if t.form == scalarForm {
+			t.full = c.claim(c.scope, lower.Camel(t.name), t.def.name.span, taken)
+		}
+	}
 }
 
 // claim returns the full name of something in scope that wants to be called
@@ -68,7 +73,25 @@ func (c *compiler) name(d *decl, scope, want string, taken map[string]bool) {
 		}
 		return
 	}
-	fields := slices.Clone(d.fields)
+	c.nameFields(d.full, d.fields, taken)
+	for _, f := range d.fields {
+		if len(f.args) > 0 {
+			c.nameFields(d.full+"."+f.name, f.args, taken)
+		}
+	}
+	for i, name := range d.oneofs {
+		d.oneofs[i] = lower.Unique(name, func(s string) bool { return taken[d.full+"."+s] })
+		taken[d.full+"."+d.oneofs[i]] = true
+	}
+	for _, n := range inOrder(d.nested) {
+		c.name(n, d.full, lower.Camel(n.name), taken)
+	}
+}
+
+// nameFields names the fields in the scope, then numbers them.
+func (c *compiler) nameFields(scope string, list []*outField, taken map[string]bool) {
+	numbers := map[int32]bool{}
+	fields := slices.Clone(list)
 	slices.SortStableFunc(fields, func(a, b *outField) int {
 		plain := func(f *outField) int {
 			if f.json == f.name {
@@ -83,18 +106,11 @@ func (c *compiler) name(d *decl, scope, want string, taken map[string]bool) {
 		if !at.IsValid() {
 			at = f.span
 		}
-		f.name = c.claim(d.full, f.name, at, taken)[len(d.full)+1:]
+		f.name = c.claim(scope, f.name, at, taken)[len(scope)+1:]
 	}
 	slices.SortStableFunc(fields, func(a, b *outField) int { return cmp.Compare(a.name, b.name) })
 	for _, f := range fields {
 		f.number = lower.Number(f.name, numbers)
-	}
-	for i, name := range d.oneofs {
-		d.oneofs[i] = lower.Unique(name, func(s string) bool { return taken[d.full+"."+s] })
-		taken[d.full+"."+d.oneofs[i]] = true
-	}
-	for _, n := range inOrder(d.nested) {
-		c.name(n, d.full, lower.Camel(n.name), taken)
 	}
 }
 

@@ -24,6 +24,7 @@ func (l *layout) file(name string) {
 			l.service(s)
 		}
 	}
+	l.scalars(f, name)
 	for _, to := range sortedKeys(l.refs[name]) {
 		f.Imports = append(f.Imports, l.ids[to])
 	}
@@ -41,27 +42,18 @@ func (l *layout) decl(d *decl, parent ir.Ref) {
 		l.enum(d, parent)
 		return
 	}
-	msg := ir.Message{Node: l.node(d.full, d.comment, d.at, d.span, d.options), Parent: parent}
+	msg := ir.Message{Node: l.node(d.full, d.comment, d.at, d.span, d.options), Parent: parent, SourceKind: d.kind}
+	for _, i := range d.implements {
+		if i.full != "" {
+			msg.Implements = append(msg.Implements, i.full)
+		}
+	}
 	msg.Fields = ir.Range{Start: uint32(len(l.m.Fields)), Len: uint32(len(d.fields))}
 	for _, name := range d.oneofs {
 		msg.Oneofs = append(msg.Oneofs, ir.Oneof{Name: name})
 	}
 	for _, f := range d.fields {
-		out := ir.Field{
-			Node:   l.node(d.full+"."+f.name, f.comment, f.at, f.span, f.options),
-			Parent: d.ref.Index, Number: f.number, Type: ir.Type{Scalar: f.scalar}, Card: f.card,
-			Oneof: f.oneof, JSONName: f.json, Behavior: f.behavior,
-		}
-		if f.decl != nil {
-			out.Type.Ref = f.decl.ref
-		}
-		if f.def != nil {
-			out.HasDefault, out.Default = true, f.def.text
-			if f.scalar == ir.EnumType {
-				out.Default = short(f.decl.value(f.def.text).assigned)
-			}
-		}
-		l.m.Fields = append(l.m.Fields, out)
+		l.m.Fields = append(l.m.Fields, l.field(d, d.full, f))
 	}
 	l.m.Messages = append(l.m.Messages, msg)
 	var nested, enums []uint32

@@ -22,7 +22,7 @@ var update = flag.Bool("update", false, "rewrite the golden files in testdata")
 func compile(t *testing.T, dir string) (*graphql.Result, []diag.Diagnostic, error) {
 	t.Helper()
 	var inputs []string
-	for _, end := range []string{"*.graphql", "*.graphqls", "*.gql"} {
+	for _, end := range []string{"*.graphql", "*.graphqls", "*.gql", "*.json"} {
 		found, _ := filepath.Glob(filepath.Join(dir, end))
 		inputs = append(inputs, found...)
 	}

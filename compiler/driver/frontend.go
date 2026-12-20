@@ -82,6 +82,9 @@ func frontEndOf(path string) frontEnd {
 	if path == descset.Stdin {
 		return frontEnds[slices.IndexFunc(frontEnds, func(f frontEnd) bool { return f.name == "descriptor sets" })]
 	}
+	if isIntrospection(path) {
+		return frontEnds[slices.IndexFunc(frontEnds, func(f frontEnd) bool { return f.name == "GraphQL schemas" })]
+	}
 	for _, f := range frontEnds {
 		if slices.ContainsFunc(f.ends, func(end string) bool { return strings.HasSuffix(strings.ToLower(path), end) }) && !isDir(path) {
 			return f
