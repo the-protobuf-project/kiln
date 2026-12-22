@@ -58,7 +58,7 @@ func compile(cmd *cobra.Command, paths []string, o options) error {
 	})
 	res, err := driver.Load(cmd.Context(), opts, sink)
 	if err == nil && question.key == "" {
-		err = driver.Lint(res, deny, sink)
+		err = driver.LintStored(res, opts, deny, sink, lintStore())
 	}
 	if err == nil && o.against != "" {
 		err = driver.Against(cmd.Context(), opts, res, o.against, sink)
