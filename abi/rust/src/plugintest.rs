@@ -1,8 +1,7 @@
 // Copyright 2026 Srikanth K.
 // SPDX-License-Identifier: Apache-2.0
 
-//! Runs a plugin's generator in a Rust test, on the request that kiln sends
-//! it.
+//! Runs a plugin's generator in a Rust test, on the request kiln sends it.
 //!
 //! [`request`] runs the kiln program on a directory of protos, as
 //! "kiln --emit=plugin-request" does, so the request is the one kiln makes,
@@ -15,6 +14,7 @@
 //! testdata/
 //!   NAME/        one case
 //!     proto/     the protos; each is a file to generate
+//!     imports/   protos that those import, and that are not generated (optional)
 //!     params     the parameter string, such as "lang=go" (optional)
 //!     golden/    what the plugin writes for them
 //! ```
@@ -27,7 +27,7 @@
 //! use kiln_abi::{golden, plugintest};
 //!
 //! for c in plugintest::cases("testdata") {
-//!     let req = plugintest::request(&c.protos, &c.param);
+//!     let req = plugintest::request_with(&c.protos, &c.param, &c.imports);
 //!     let got = plugintest::generate(&Options::default(), &req, generate);
 //!     golden::check(&c.golden, &got);
 //!     golden::same(&got, &plugintest::generate(&Options::default(), &req, generate));
@@ -47,8 +47,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// One test case: protos, a parameter, and the files the plugin should write
-/// for them.
+/// One test case: protos, a parameter, and the files the plugin should write.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Case {
     /// The case's directory name.
@@ -59,6 +58,9 @@ pub struct Case {
     pub param: String,
     /// The directory of the files the plugin should write.
     pub golden: PathBuf,
+    /// The directory of the protos that the case's protos import and that
+    /// are not files to generate, when the case has one.
+    pub imports: Option<PathBuf>,
 }
 
 /// Returns the cases under root, in name order: every directory in it that
@@ -81,24 +83,36 @@ pub fn cases(root: impl AsRef<Path>) -> Vec<Case> {
                 Err(e) => panic!("{}: {e}", dir.join("params").display()),
             };
             let name = dir.file_name().unwrap_or_default().to_string_lossy().into_owned();
-            Case { name, protos: dir.join("proto"), param, golden: dir.join("golden") }
+            let imports = Some(dir.join("imports")).filter(|d| d.is_dir());
+            Case { name, protos: dir.join("proto"), param, golden: dir.join("golden"), imports }
         })
         .collect()
 }
 
-/// Compiles the protos in dir with kiln and returns the encoded request that
-/// kiln sends a plugin for them, with param as its parameter. Every proto in
-/// dir is a file to generate. The Context names no version of kiln, as in
-/// "kiln plugin test", so golden files do not change with it. kiln runs in
-/// the current directory, so a kiln.yaml there applies. It panics when kiln
-/// is not installed, or the protos do not compile.
+/// Compiles the protos in dir with kiln and returns the encoded request kiln
+/// sends a plugin for them, with param as its parameter. Every proto in dir is
+/// a file to generate. The Context names no version of kiln, as in "kiln plugin
+/// test", so golden files do not change with it. kiln runs in the current
+/// directory, so a kiln.yaml there applies. It panics when kiln is not
+/// installed, or the protos do not compile.
 #[track_caller]
 pub fn request(dir: impl AsRef<Path>, param: &str) -> Vec<u8> {
+    request_with(dir, param, None::<&Path>)
+}
+
+/// Does what [`request`] does, and lets the protos import those in the
+/// directories imports, which are not generated; [`Case::imports`] fits as it is.
+#[track_caller]
+pub fn request_with(dir: impl AsRef<Path>, param: &str, imports: impl IntoIterator<Item: AsRef<Path>>) -> Vec<u8> {
     let kiln = find_kiln().unwrap_or_else(|e| panic!("{e}"));
     let tmp = sys::TempDir::new("kiln-plugintest-").unwrap_or_else(|e| panic!("{e}"));
     let out = tmp.path().join("request.binpb");
     let mut cmd = Command::new(&kiln);
-    cmd.arg(format!("--emit=plugin-request={}", out.display())).arg(dir.as_ref());
+    cmd.arg(format!("--emit=plugin-request={}", out.display()));
+    for i in imports {
+        cmd.arg("-I").arg(dir.as_ref()).arg("-I").arg(i.as_ref());
+    }
+    cmd.arg(dir.as_ref());
     match sys::run_merged(cmd) {
         (Ok(s), _) if s.success() => {}
         (status, said) => {

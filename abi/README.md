@@ -12,6 +12,7 @@ go/                                github.com/the-protobuf-project/kiln/abi/go
   pluginv1/                        the Go code of plugin.proto, generated
   plugintest/ golden/              running a generator in a Go test, golden files
   naming/ header/ templates/       identifiers, file headers, embedded templates
+  gonames/                         the Go names that protoc-gen-go writes
   scaffold/                        the files that "kiln plugin new" writes,
                                    in Go (skel/), Rust (rustskel/) and C (cskel/)
 rust/                              the crate kiln-abi, the same for Rust

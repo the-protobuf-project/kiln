@@ -65,6 +65,10 @@ type Field struct {
 	Required  bool       `json:"required,omitempty"`
 	Expanded  bool       `json:"expanded,omitempty"`
 	Delimited bool       `json:"delimited,omitempty"`
+	// Unverified is set for a string, or a map with strings as keys or
+	// values, that parsers do not check to be UTF-8: every string of proto2,
+	// and features.utf8_validation = NONE in an edition.
+	Unverified bool `json:"unverified,omitempty"`
 	// Location is where an OpenAPI parameter is: "path", "query", "header",
 	// "cookie" or "querystring".
 	Location string `json:"location,omitempty"`

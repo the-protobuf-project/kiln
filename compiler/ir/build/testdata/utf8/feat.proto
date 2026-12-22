@@ -1,0 +1,23 @@
+edition = "2023";
+
+package feat;
+
+option features.utf8_validation = NONE;
+option features.field_presence = IMPLICIT;
+
+message M {
+  string inherited = 1;
+  string verified = 2 [features.utf8_validation = VERIFY];
+  bytes raw = 3;
+  map<string, int32> counts = 4;
+  map<int32, int32> numbers = 5;
+  oneof kind {
+    string checked = 6 [features.utf8_validation = VERIFY];
+    string loose = 7;
+  }
+  message Inner {
+    string name = 1 [features.utf8_validation = VERIFY];
+    repeated string tags = 2;
+    map<string, string> labels = 3 [features.utf8_validation = VERIFY];
+  }
+}

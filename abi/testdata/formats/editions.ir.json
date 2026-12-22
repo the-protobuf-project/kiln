@@ -76,7 +76,8 @@
               "number": 1,
               "type": "string",
               "cardinality": "optional",
-              "json_name": "name"
+              "json_name": "name",
+              "unverified": true
             },
             {
               "name": "example.library.v1.Author.display_name",
@@ -108,7 +109,8 @@
               "number": 2,
               "type": "string",
               "cardinality": "optional",
-              "json_name": "displayName"
+              "json_name": "displayName",
+              "unverified": true
             }
           ]
         }

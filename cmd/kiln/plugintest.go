@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -10,7 +9,6 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/the-protobuf-project/kiln/compiler/diag"
 	"github.com/the-protobuf-project/kiln/compiler/driver"
 	"github.com/the-protobuf-project/kiln/plugin/protoc"
 )
@@ -23,7 +21,8 @@ func newPluginTest() *cobra.Command {
 		Short: "Build the plugin in DIR (default: .) and check its output on its test cases",
 		Long: "kiln plugin test builds the plugin in DIR and runs it through kiln on each\n" +
 			"case in DIR/testdata: NAME/proto holds the protos, NAME/params the parameter\n" +
-			"(optional), NAME/golden the files the plugin should write. It builds with go\n" +
+			"(optional), NAME/imports protos that are only imported (optional), NAME/golden\n" +
+			"the files the plugin should write. It builds with go\n" +
 			"when DIR has a go.mod, else with cargo when it has a Cargo.toml, else with\n" +
 			"CMake when its CMakeLists.txt adds a protoc-gen-NAME, else with Bazel when\n" +
 			"its BUILD.bazel has a cc_binary protoc-gen-NAME, else with go. It fails when\n" +
@@ -43,9 +42,10 @@ func newPluginTest() *cobra.Command {
 	return cmd
 }
 
-// testCase is one case of a plugin's testdata.
+// testCase is one case of a plugin's testdata. imports is the directory of
+// the protos that are imported and not generated, or "" when it has none.
 type testCase struct {
-	name, protos, param, golden string
+	name, protos, param, golden, imports string
 }
 
 // testPlugin builds the plugin in dir and runs each of its cases.
@@ -104,10 +104,14 @@ func pluginCases(dir string) ([]testCase, error) {
 		if err != nil && !os.IsNotExist(err) {
 			return nil, err
 		}
-		cases = append(cases, testCase{
+		c := testCase{
 			name: filepath.Base(caseDir), protos: protos,
 			param: strings.TrimSpace(string(param)), golden: filepath.Join(caseDir, "golden"),
-		})
+		}
+		if imports := filepath.Join(caseDir, "imports"); dirExists(imports) {
+			c.imports = imports
+		}
+		cases = append(cases, c)
 	}
 	return cases, nil
 }
@@ -154,35 +158,4 @@ func modulePath(dir string) string {
 		}
 	}
 	return ""
-}
-
-// compileCase compiles the protos of c as kiln does before it runs a
-// plugin, with kiln.yaml of the plugin's directory when it has one. Errors
-// are printed to w.
-func compileCase(cmd *cobra.Command, dir string, c testCase, w io.Writer) (*driver.Result, error) {
-	opts := driver.Options{Inputs: []string{c.protos}}
-	if config := filepath.Join(dir, "kiln.yaml"); fileExists(config) {
-		opts.Config = config
-	}
-	var found diag.Collector
-	res, err := driver.Load(cmd.Context(), opts, &found)
-	if err == nil && found.HasErrors() {
-		err = driver.ErrFailed
-	}
-	if err != nil && res != nil {
-		var errs []diag.Diagnostic
-		for _, d := range found.All() {
-			if d.Severity == diag.Error {
-				errs = append(errs, d)
-			}
-		}
-		formats["human"](w, res.Sources, errs)
-	}
-	return res, err
-}
-
-// fileExists reports whether path is a file.
-func fileExists(path string) bool {
-	info, err := os.Stat(path)
-	return err == nil && !info.IsDir()
 }

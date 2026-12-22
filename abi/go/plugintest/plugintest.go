@@ -15,6 +15,7 @@
 //	testdata/
 //	  NAME/        one case
 //	    proto/     the protos; each is a file to generate
+//	    imports/   protos that those import, and that are not generated (optional)
 //	    params     the parameter string, such as "lang=go" (optional)
 //	    golden/    what the plugin writes for them
 //
@@ -22,7 +23,7 @@
 //
 //	for _, c := range plugintest.Cases(t, "testdata") {
 //		t.Run(c.Name, func(t *testing.T) {
-//			req := plugintest.Request(t, c.Protos, c.Param)
+//			req := plugintest.Request(t, c.Protos, c.Param, c.Imports)
 //			got := plugintest.Generate(t, plugin.Options{}, req, generate)
 //			golden.Check(t, c.Golden, got)
 //		})
@@ -55,6 +56,9 @@ type Case struct {
 	Param string
 	// Golden is the directory of the files the plugin should write.
 	Golden string
+	// Imports is the directory of the protos that the case's protos import
+	// and that are not files to generate, or "" when the case has none.
+	Imports string
 }
 
 // Cases returns the cases under root, in name order: every directory in it
@@ -74,6 +78,9 @@ func Cases(t testing.TB, root string) []Case {
 			t.Fatal(err)
 		}
 		c.Param = strings.TrimSpace(string(param))
+		if info, err := os.Stat(filepath.Join(dir, "imports")); err == nil && info.IsDir() {
+			c.Imports = filepath.Join(dir, "imports")
+		}
 		out = append(out, c)
 	}
 	return out
@@ -81,11 +88,13 @@ func Cases(t testing.TB, root string) []Case {
 
 // Request compiles the protos in dir with kiln and returns the encoded
 // request that kiln sends a plugin for them, with param as its parameter.
-// Every proto in dir is a file to generate. The Context names no version of
-// kiln, as in "kiln plugin test", so golden files do not change with it. kiln runs in the current
-// directory, so a kiln.yaml there applies. When kiln is not installed, or
-// the protos do not compile, t fails.
-func Request(t testing.TB, dir, param string) []byte {
+// Every proto in dir is a file to generate. The protos in the directories
+// imports can be imported and are not generated; an empty name is skipped, so
+// Case.Imports can be given as it is. The Context names no version of kiln,
+// as in "kiln plugin test", so golden files do not change with it. kiln runs
+// in the current directory, so a kiln.yaml there applies. When kiln is not
+// installed, or the protos do not compile, t fails.
+func Request(t testing.TB, dir, param string, imports ...string) []byte {
 	t.Helper()
 	kiln, err := plugin.FindKiln()
 	if err != nil {
@@ -93,7 +102,13 @@ func Request(t testing.TB, dir, param string) []byte {
 	}
 	out := filepath.Join(t.TempDir(), "request.binpb")
 	var said bytes.Buffer
-	cmd := exec.Command(kiln, "--emit=plugin-request="+out, dir)
+	args := []string{"--emit=plugin-request=" + out}
+	for _, i := range imports {
+		if i != "" {
+			args = append(args, "-I", dir, "-I", i)
+		}
+	}
+	cmd := exec.Command(kiln, append(args, dir)...)
 	cmd.Stdout, cmd.Stderr = &said, &said
 	if err := cmd.Run(); err != nil {
 		t.Fatalf("%s could not compile %s (%v):\n%s", kiln, dir, err, said.String())

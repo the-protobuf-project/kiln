@@ -9,7 +9,7 @@ use kiln_abi::{golden, plugintest};
 fn cases() {
     crate::setup();
     for c in plugintest::cases("testdata") {
-        let req = plugintest::request(&c.protos, &c.param);
+        let req = plugintest::request_with(&c.protos, &c.param, &c.imports);
         let got = plugintest::generate(&crate::options(), &req, crate::generate::generate);
         golden::check(&c.golden, &got);
         // A second run must write the same.

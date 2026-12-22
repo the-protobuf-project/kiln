@@ -204,6 +204,7 @@ interface Field extends Node {
   required?: boolean; // "required" of proto2, not field_behavior
   expanded?: boolean; // a list of numbers that is not packed
   delimited?: boolean; // a group
+  unverified?: boolean; // strings that parsers do not check to be UTF-8; see below
   location?: string; // OpenAPI: where a parameter is, "path", "query", "header", "cookie" or "querystring"
   format?: string; // OpenAPI: the "format" as written, also when kiln maps it to a type
   nullable?: boolean; // OpenAPI: null is allowed
@@ -308,6 +309,15 @@ can come before one it imports, when the two refer to each other.
 A `map` is one field, and the entry message that protobuf makes for it is not
 listed. A name can be that of a declaration in an imported file, which is in
 `files` only with `--deps`.
+
+What an edition says with `features` is resolved, as it is for proto2 and
+proto3: field presence is in `cardinality`, and `expanded`, `delimited`,
+`closed` and `unverified` are the rest. A reader need not decode the raw
+`features` option, walk the parents or know the defaults of an edition.
+`unverified` is set for a string that parsers do not check to be UTF-8: every
+string of proto2, and in an edition the ones under
+`features.utf8_validation = NONE`, whether the field or its file says so. On
+a `map` it is set when the keys or the values are strings.
 
 ## What the source says
 
