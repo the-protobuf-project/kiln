@@ -14,7 +14,8 @@ import (
 // lintKey returns the key of the lint result of res, and false when there is
 // none because kiln cannot be found. It holds all that the rules can read:
 // which kiln it is, the level of every rule, the edition, the configuration,
-// the import paths and the roots in order, and the path and text of every
+// whether built-in files carry their comments, the import paths and the roots
+// in order, and the path and text of every
 // file that was read, which covers the imports and the text that replaced
 // a file. A descriptor set has no text, so its descriptors are in the key.
 func lintKey(rules []lint.Rule, res *Result, opts Options, levels *lint.Levels) (lintstore.Key, bool) {
@@ -31,6 +32,11 @@ func lintKey(rules []lint.Rule, res *Result, opts Options, levels *lint.Levels) 
 		edition = res.Config.Edition
 	}
 	b.Int(edition)
+	if builtinComments(opts) {
+		b.Int(1)
+	} else {
+		b.Int(0)
+	}
 	b.Int(len(opts.ImportPaths))
 	for _, p := range opts.ImportPaths {
 		b.String(p)

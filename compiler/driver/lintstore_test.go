@@ -100,6 +100,7 @@ func TestStoreKey(t *testing.T) {
 		{"kiln.yaml", nil, func() { tr.write("kiln.yaml", "lint: {core: deny}\n") }},
 		{"the edition", nil, func() { tr.opts.Edition = 2023 }},
 		{"the roots", nil, func() { tr.opts.Inputs = append(tr.opts.Inputs, filepath.Join(tr.dir, "src/two.proto")) }},
+		{"the built-in comments", nil, func() { on := true; tr.opts.BuiltinComments = &on }},
 		{"the import paths", nil, func() { tr.opts.ImportPaths = []string{tr.opts.ImportPaths[1], tr.opts.ImportPaths[0]} }},
 	} {
 		tc.apply()
