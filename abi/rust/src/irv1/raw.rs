@@ -20,6 +20,11 @@ pub(crate) fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Box<RawValu
     d.deserialize_newtype_struct(TOKEN, RawVisitor)
 }
 
+/// Reads a raw value that may be left out. A member that is there is a value.
+pub(crate) fn deserialize_option<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Box<RawValue>>, D::Error> {
+    deserialize(d).map(Some)
+}
+
 /// Reads the JSON text of a raw value.
 struct RawVisitor;
 

@@ -37,6 +37,7 @@ archives:
       - LICENSE
       - NOTICE
       - README.md
+      - compiler/frontend/proto/data/LICENSE
 
 checksum:
   name_template: SHA256SUMS

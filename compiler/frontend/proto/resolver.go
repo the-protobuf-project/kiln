@@ -25,6 +25,8 @@ type resolver struct {
 	rep     *report
 	cache   *Cache // may be nil
 	round   int    // of the compile, for cache
+	// comments says that built-in files carry their comments.
+	comments bool
 }
 
 // FindFileByPath implements protocompile.Resolver.
@@ -34,7 +36,7 @@ func (r *resolver) FindFileByPath(path string) (protocompile.SearchResult, error
 		return protocompile.SearchResult{}, err
 	}
 	if file == nil {
-		return findBuiltin(path)
+		return findBuiltin(path, r.comments)
 	}
 	tree, err := r.cache.parse(path, file.Content, r.rep, r.round)
 	if err != nil {
@@ -92,14 +94,18 @@ func isDir(err error) bool {
 // descriptors linked into this binary by builtin.go. Only paths under google/
 // and buf/validate/ are served, so what resolves does not depend on which
 // other generated packages a program happens to link in. The google/protobuf
-// files are added by protocompile.WithStandardImports.
-func findBuiltin(path string) (protocompile.SearchResult, error) {
-	if !strings.HasPrefix(path, "google/") && !strings.HasPrefix(path, "buf/validate/") {
+// files are added by protocompile.WithStandardImports. With comments, the
+// files come with the comments of their .proto text, see builtin_comments.go.
+func findBuiltin(path string, comments bool) (protocompile.SearchResult, error) {
+	if !inBuiltinTree(path) {
 		return protocompile.SearchResult{}, protoregistry.NotFound
 	}
 	fd, err := protoregistry.GlobalFiles.FindFileByPath(path)
 	if err != nil {
 		return protocompile.SearchResult{}, protoregistry.NotFound
+	}
+	if comments {
+		fd = commented(fd)
 	}
 	return protocompile.SearchResult{Desc: fd}, nil
 }

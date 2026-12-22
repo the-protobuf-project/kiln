@@ -11,6 +11,11 @@ $ kiln --emit=facts=facts.json
 As with every output, nothing is written when the protos have errors. Only the
 files you asked for are included; `--deps` adds the ones they import.
 
+The built-in files, such as `google/api/http.proto`, have no comments unless you
+ask for them with `--builtin-comments` or `builtins: comments: true` in
+`kiln.yaml`. Then their nodes, which `--deps` adds, can get `aip.description` and
+`aip.summary`. The facts of your own nodes do not change.
+
 ## Shape
 
 ```ts

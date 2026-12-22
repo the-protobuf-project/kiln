@@ -7,6 +7,7 @@ go_library(
         "irv1.go",
         "security.go",
         "source.go",
+        "upgrade.go",
     ],
     importpath = "github.com/the-protobuf-project/kiln/abi/go/irv1",
     visibility = ["//visibility:public"],

@@ -37,11 +37,11 @@ from a checkout with `go build ./cmd/kiln` or `bazel build //cmd/kiln`.
 Plugins depend on the contract, which is Apache-2.0:
 
 ```starlark
-bazel_dep(name = "tpp_kiln.abi", version = "0.3.0")
+bazel_dep(name = "tpp_kiln.abi", version = "0.4.0")
 ```
 
 ```console
-$ go get github.com/the-protobuf-project/kiln/abi/go@v0.3.0
+$ go get github.com/the-protobuf-project/kiln/abi/go@v0.4.0
 $ cargo add kiln-abi
 ```
 
@@ -118,6 +118,27 @@ These protos are built in, so they need no `-I` and no copy on disk:
 `buf/validate/validate.proto` from protovalidate
 (`v1.36.12-20260709200747-435963d16310.1` of the Go module, Apache-2.0). A
 file with the same path on an `-I` path wins over the built-in one.
+
+The built-in files come without their comments, as they are linked in as
+descriptors. To have them, add `--builtin-comments`, or put this in
+`kiln.yaml` (the flag wins over the file, and `--builtin-comments=false` turns
+the key off):
+
+```yaml
+builtins:
+  comments: true
+```
+
+Then `--emit=descriptors` and `--emit=plugin-request` write the built-in
+files with their source code info, and `--emit=ir` and `ir-json` hold their
+comments. Spans of a built-in file stay empty, as there is no text to point at,
+and lint reports the same. With `--deps`, the facts of built-in nodes may gain
+`aip.description` and `aip.summary`; those of your own nodes do not change.
+Off, the outputs are byte for byte what they were. The comments come from the
+.proto text of googleapis, protovalidate and protobuf, which
+`cmd/builtinsgen` compiled into `compiler/frontend/proto/data` (about 140 KB
+gzipped; kiln reads it only when asked). A test fails when a bump of a Go module
+makes the data differ from the linked files, and says how to make it again.
 
 kiln runs with zero configuration: every lint rule has a default level, and
 `kiln.yaml` is optional and holds only overrides.
@@ -250,6 +271,19 @@ An API written in an edition is still reported, as AIP-191 asks for proto3.
 
 For programs, `--error-format=json` prints the linter's own JSON and
 `--error-format=sarif` what code scanning reads, both to stderr.
+
+Every run that compiles also lints; no flag skips it. A tool that wants lint and
+an output can ask for both in one call, `kiln -D warnings --emit=descriptors=F`.
+With `-D warnings` a problem fails the run, so `F` is not written. A tool that
+lints first, `kiln -D warnings`, and emits after, `kiln --emit=descriptors=F`,
+does not pay for lint twice: kiln keeps the problems of a run in a store on disk
+(`kiln/lint` in the user's cache directory), and a run on the same files, with
+the same kiln, rule levels and `kiln.yaml`, reports them again, as they were
+reported, and does not run the rules again. A change to any file, any import,
+`kiln.yaml`, a level or the edition runs them. `KILN_LINT_CACHE=DIR` keeps the
+store in DIR, and `KILN_LINT_CACHE=off` turns it off, which makes the rules run
+every time; it does not skip lint. The loop of `--fix` and `kiln lsp` do not use it. See
+[docs/plugins.md](docs/plugins.md#the-lint-store).
 
 Each fix states how safe it is. Only the safe ones are applied automatically,
 and no file is written until the result has been compiled and linted again. A
@@ -453,7 +487,9 @@ some file has an error, they answer from the last compile without one, for a
 document that has not changed since; problems and their quick fixes are always
 those of the newest text.
 
-It takes `-I`, `--config`, `--edition` and `-D` as `kiln` does. Relative paths
+It takes `-I`, `--config`, `--edition`, `--builtin-comments` and `-D` as `kiln` does,
+and reads `builtins: comments` of `kiln.yaml`, so that hover shows the comments of
+`google.api` options. Relative paths
 are below the open folder. A directory called `lsp` is `./lsp`. What did not
 change since the last compile is kept in memory: in a workspace of 1170 files
 an edit shows its problems in about 0.3 seconds: 0.1 waiting for more typing
@@ -487,7 +523,7 @@ $ kiln api.yaml --against=main
 
 Schemas become messages and enums, operations become methods of a service for
 each tag, and what the graph has no place for is reported, never dropped in
-silence. OpenAPI has no field numbers, so kiln derives each from its field's
+silence. A `101` response is kept as `upgrade` of its method. OpenAPI has no field numbers, so kiln derives each from its field's
 name, and adding or reordering properties breaks nothing. Google's lint rules
 and `protoc` plugins need descriptors, which only protos have.
 [docs/openapi.md](docs/openapi.md) says what becomes what.
@@ -528,7 +564,8 @@ compiler/
                      ir/export writes it as JSON
   fact/ aip/         typed facts; the standard AIP ones
   config/ overlay/   the optional kiln.yaml
-  lint/              the AIP rules, kiln's own, and the edits that fix them
+  lint/              the AIP rules, kiln's own, and the edits that fix them;
+                     lint/store keeps the problems of a run on disk
   fix/               applies fixes, checked
   snapshot/ compat/  an earlier version from git; what the new one breaks
   driver/            runs the stages in order

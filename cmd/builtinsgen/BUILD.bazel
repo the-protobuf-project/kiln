@@ -1,0 +1,28 @@
+load("@rules_go//go:def.bzl", "go_binary", "go_library")
+
+go_library(
+    name = "builtinsgen_lib",
+    srcs = [
+        "generate.go",
+        "main.go",
+        "retention.go",
+    ],
+    importpath = "github.com/the-protobuf-project/kiln/cmd/builtinsgen",
+    visibility = ["//visibility:private"],
+    deps = [
+        "//compiler/diag",
+        "//compiler/frontend/proto",
+        "@org_golang_google_protobuf//proto",
+        "@org_golang_google_protobuf//reflect/protodesc",
+        "@org_golang_google_protobuf//reflect/protopath",
+        "@org_golang_google_protobuf//reflect/protorange",
+        "@org_golang_google_protobuf//reflect/protoreflect",
+        "@org_golang_google_protobuf//types/descriptorpb",
+    ],
+)
+
+go_binary(
+    name = "builtinsgen",
+    embed = [":builtinsgen_lib"],
+    visibility = ["//visibility:public"],
+)

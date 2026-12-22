@@ -130,7 +130,7 @@ func HasSource(inputs []string) bool {
 
 // compileProtos is the front end for protos.
 func compileProtos(ctx context.Context, opts Options, _ *Result, out diag.Sink) (*compiled, error) {
-	got, err := proto.Compile(ctx, proto.Options{Inputs: opts.Inputs, ImportPaths: opts.ImportPaths, Replace: opts.Replace, Cache: opts.Cache.front()}, out)
+	got, err := proto.Compile(ctx, proto.Options{Inputs: opts.Inputs, ImportPaths: opts.ImportPaths, Replace: opts.Replace, Cache: opts.Cache.front(), BuiltinComments: builtinComments(opts)}, out)
 	res := &compiled{sources: got.Sources, descriptors: got.Files}
 	if errors.Is(err, proto.ErrFailed) {
 		return res, ErrFailed

@@ -34,6 +34,10 @@ func (c *compiler) response(m *method, op member) {
 		best = one // the only one that can be a success
 	}
 	for _, one := range all.members() {
+		if one.key == upgradeCode && one.key != best.key {
+			c.upgrade(m, one)
+			continue
+		}
 		if one.key != best.key {
 			c.told[c.deref(one.val)] = true // it is used, and reported here
 		}

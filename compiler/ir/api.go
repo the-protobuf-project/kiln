@@ -40,6 +40,8 @@ type Method struct {
 	// Security are the alternatives in effect: the operation's own, else the
 	// document's.
 	Security []SecurityRequirement
+	// Upgrade is the 101 response of the operation, or nil.
+	Upgrade *Upgrade
 }
 
 // HTTPRule is one HTTP binding of a method.

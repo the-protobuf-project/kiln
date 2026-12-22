@@ -18,13 +18,15 @@ type inputs struct {
 	files []string // sorted, unique, slash-separated
 	// replace holds text to use instead of what is on disk, by path.
 	replace map[string][]byte
+	// comments says that built-in files carry their comments.
+	comments bool
 }
 
 // resolveInputs expands directories, picks the import roots and names every
 // requested file relative to a root. Problems are reported to rep under
 // CodeInput and the offending input is left out.
 func resolveInputs(opts Options, rep *report) inputs {
-	in := inputs{replace: opts.Replace}
+	in := inputs{replace: opts.Replace, comments: opts.BuiltinComments}
 	var found []string // absolute paths of the requested files
 	implicit := len(opts.ImportPaths) == 0
 	for _, p := range opts.ImportPaths {

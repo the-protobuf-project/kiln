@@ -2,7 +2,8 @@ package proto
 
 // These imports link the descriptors of the googleapis common protos and of
 // protovalidate into the binary, where findBuiltin looks them up. They come
-// without source info: there is no .proto text for them on disk.
+// without source info: there is no .proto text for them on disk. A compile
+// can ask for their comments, see builtin_comments.go.
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate" // buf/validate/validate.proto
 	_ "cloud.google.com/go/longrunning/autogen/longrunningpb"                   // google/longrunning

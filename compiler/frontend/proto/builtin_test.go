@@ -48,7 +48,7 @@ func TestProtovalidateImportPathWins(t *testing.T) {
 
 func TestProtovalidateNothingWider(t *testing.T) {
 	for _, path := range []string{"buf/other.proto", "buf/validate.proto", "bufx/validate/validate.proto"} {
-		if _, err := findBuiltin(path); err == nil {
+		if _, err := findBuiltin(path, false); err == nil {
 			t.Errorf("%s resolves", path)
 		}
 	}

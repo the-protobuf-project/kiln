@@ -149,11 +149,61 @@ same files reads it instead of running kiln:
 The Go, Rust and C helpers read and write the same entries, byte for byte
 (`abi/testdata/cache`), so plugins in all three share one cache.
 
+### The lint store
+
+Every run of kiln that compiles also lints, whatever it emits, and lint is
+most of the time of a large API. kiln has no flag that skips it: a rule is
+never turned off to save time. So that a tool that lints first and emits after
+does not pay twice, kiln keeps the problems that the rules found, and a run
+on the same files reports them again and does not run the rules again.
+
+```console
+$ kiln -D warnings                       # lints, and keeps what it found
+$ kiln --emit=descriptors=api.binpb      # reports the same, runs no rule
+$ kiln -D warnings --emit=descriptors=api.binpb   # lint and emit in one run
+```
+
+The last line is the one-call way. With `-D warnings` a run that reports a
+problem fails, and then no file is written, as for any error.
+
+- It is `kiln/lint` in the user's cache directory. `KILN_LINT_CACHE=DIR`
+  keeps it in DIR, and `KILN_LINT_CACHE=off` turns it off. Off does not skip
+  lint: the rules run on every call. The store is on by default.
+- One entry holds one whole run, because a rule may read across files. It is
+  kept under everything the problems depend on: the kiln program (its path,
+  size and time of change, so a new kiln misses), the level of every rule after
+  `kiln.yaml` and `-D` are applied, the bytes of `kiln.yaml`, the edition,
+  the import paths and the files asked for, in order, and the path and text
+  of every file that was read, which includes the imports and text that came
+  on stdin. For a descriptor set it is the descriptors. The key is a SHA-256
+  hash, and the entry holds it again, so an entry for another key is never used.
+- What is kept is what the rules reported, before `-D warnings` makes warnings
+  errors, so one entry serves a run with and without it. A hit reports the same
+  problems in the same order, so the output of `--error-format=human`, `json`
+  and `sarif` and the exit code are the same as without the store. Settings
+  that cannot be used are checked on every run and never kept.
+- An entry is written to a temporary file in the directory and renamed into
+  place. Each ends in a hash of its bytes; an entry that does not match it, or
+  does not decode, is removed and the rules run.
+- It holds at most 256 MiB. After a write, the entries used longest ago are
+  removed until it fits, and so are temporary files older than an hour.
+- A failure of the store, such as a directory that cannot be written, is never
+  an error. A run where a rule failed (`kiln::lint::rule-failed`) is not kept.
+- The loop of `kiln --fix` does not use it, and `kiln lsp` keeps its results in
+  memory.
+  `--against` is not affected.
+
 The graph is the same as under kiln, with three gaps, because a descriptor set
 has no source text: there are no spans, facts have no `at`, and the comments of
 files that are only imported are missing, as `protoc` sends source code info
 only for the files to generate. A plugin that writes the same output under
 both does not use them for its output.
+
+Under kiln, the built-in files (`google/api`, `google/type`, `google/rpc`,
+`google/longrunning`, `google/protobuf`, `buf/validate`) are in the request
+without source code info, and the graph has no comments for them. With
+`--builtin-comments`, or `builtins: comments: true` in `kiln.yaml`, they have
+both, as files from an `-I` directory do.
 
 ## Descriptor sets as input
 

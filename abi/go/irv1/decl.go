@@ -132,6 +132,8 @@ type Method struct {
 	// Security are the alternatives in effect: the operation's own, else the
 	// document's.
 	Security []SecurityRequirement `json:"security,omitempty"`
+	// Upgrade is the 101 response of the operation, as written.
+	Upgrade *Upgrade `json:"upgrade,omitempty"`
 }
 
 // HTTPRule is one HTTP binding of a method, from google.api.http.

@@ -3,10 +3,12 @@ load("@rules_go//go:def.bzl", "go_binary", "go_library", "go_test")
 go_library(
     name = "kiln_lib",
     srcs = [
+        "builtins.go",
         "compile.go",
         "emit.go",
         "explain.go",
         "lint.go",
+        "lintcache.go",
         "lsp.go",
         "main.go",
         "plugin.go",
@@ -31,6 +33,7 @@ go_library(
         "//compiler/ir",
         "//compiler/ir/export",
         "//compiler/ir/text",
+        "//compiler/lint/store",
         "//compiler/lsp",
         "//compiler/source",
         "//plugin/protoc",
@@ -52,6 +55,7 @@ go_test(
     srcs = [
         "accept_test.go",
         "against_test.go",
+        "builtins_test.go",
         "claude_test.go",
         "claudegen_test.go",
         "claudenames_test.go",
@@ -64,6 +68,7 @@ go_test(
         "graphql_test.go",
         "javafiles_test.go",
         "lint_test.go",
+        "lintcache_test.go",
         "lintscope_test.go",
         "lsp_test.go",
         "main_test.go",
@@ -76,6 +81,7 @@ go_test(
         "remote_test.go",
         "signature_test.go",
         "stdin_test.go",
+        "testmain_test.go",
     ],
     # keep: a test checks docs/facts.md
     data = glob(["testdata/**"]) + ["//docs:facts.md"],  # keep

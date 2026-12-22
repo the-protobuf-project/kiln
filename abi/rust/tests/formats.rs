@@ -68,6 +68,15 @@ fn source() {
     let method = &file.services[0].methods[0];
     assert_eq!((method.source_path.as_str(), method.tags.len(), method.security.len()), ("/pets/{id}", 2, 2));
     assert!(method.security[1].schemes.is_empty());
+    let up = method.upgrade.as_ref().unwrap();
+    assert_eq!((up.protocol.as_str(), up.frame.as_str(), up.headers.len()), ("websocket", "pets.Pet", 2));
+    assert!(up.headers[0].required && up.headers[1].deprecated && up.headers[1].schema.is_none());
+    let schema: serde_json::Value = serde_json::from_str(up.headers[0].schema.as_ref().unwrap().get()).unwrap();
+    assert_eq!(schema["enum"][0], "websocket");
+    let watch = file.services[0].methods[1].upgrade.as_ref().unwrap();
+    assert!(watch.frame.is_empty() && watch.frame_schema.is_some());
+    let own: irv1::Upgrade = serde_json::from_str(r#"{"frame_schema": {"a" :[1, 2.50]}}"#).unwrap();
+    assert_eq!(own.frame_schema.unwrap().get(), r#"{"a" :[1, 2.50]}"#);
 }
 
 #[test]
