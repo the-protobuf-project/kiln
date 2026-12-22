@@ -30,7 +30,7 @@ func (o *opener) Open(path string) (*next.File, error) {
 	if f, err := next.WKTs().Open(path); err == nil {
 		return f, nil
 	}
-	found, err := findBuiltin(path)
+	found, err := findBuiltin(path, false)
 	if err != nil {
 		return nil, fs.ErrNotExist
 	}

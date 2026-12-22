@@ -155,6 +155,12 @@ files that are only imported are missing, as `protoc` sends source code info
 only for the files to generate. A plugin that writes the same output under
 both does not use them for its output.
 
+Under kiln, the built-in files (`google/api`, `google/type`, `google/rpc`,
+`google/longrunning`, `google/protobuf`, `buf/validate`) are in the request
+without source code info, and the graph has no comments for them. With
+`--builtin-comments`, or `builtins: comments: true` in `kiln.yaml`, they have
+both, as files from an `-I` directory do.
+
 ## Descriptor sets as input
 
 Any file that ends in `.binpb` or `.pb` is read as an encoded

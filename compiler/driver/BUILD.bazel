@@ -5,6 +5,7 @@ go_library(
     srcs = [
         "accept.go",
         "against.go",
+        "builtins.go",
         "cache.go",
         "descset.go",
         "driver.go",
@@ -46,6 +47,7 @@ go_test(
         "against_syntax_test.go",
         "against_test.go",
         "against_versions_test.go",
+        "builtins_test.go",
         "cache_steps_test.go",
         "cache_test.go",
         "descset_test.go",

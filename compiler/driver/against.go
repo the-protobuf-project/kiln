@@ -76,7 +76,7 @@ func loadOld(ctx context.Context, opts Options, res *Result, rev string) (*oldVe
 		return v, nil
 	}
 	var found diag.Collector // what is wrong with the old version is history
-	old, err := front.compile(ctx, Options{Inputs: snap.Inputs, ImportPaths: snap.ImportPaths}, res, &found)
+	old, err := front.compile(ctx, Options{Inputs: snap.Inputs, ImportPaths: snap.ImportPaths, BuiltinComments: opts.BuiltinComments}, res, &found)
 	if err != nil && !errors.Is(err, ErrFailed) {
 		return nil, err
 	}

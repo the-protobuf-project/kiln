@@ -1,0 +1,20 @@
+edition = "2024";
+
+package acme.v1;
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/descriptor.proto";
+import "google/type/money.proto";
+import "buf/validate/validate.proto";
+
+// A thing.
+message Thing {
+  // The name.
+  string name = 1 [(google.api.field_behavior) = REQUIRED, (buf.validate.field).string.min_len = 1];
+
+  // The price.
+  google.type.Money price = 2;
+}

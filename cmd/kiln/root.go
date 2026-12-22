@@ -24,6 +24,7 @@ type options struct {
 	emit     []string
 	codegen  []string
 	deps     bool
+	builtin  bool
 	explain  string
 	print    string
 	deny     []string
@@ -101,6 +102,7 @@ func newRoot() *cobra.Command {
 	f.StringSliceVarP(&o.deny, "deny", "D", nil, "make the problems of a lint rule errors: a rule, a group such as core::0131, or warnings (repeatable)")
 	f.StringVar(&o.format, "error-format", "human", "how to print problems: human, json (as api-linter does) or sarif")
 	f.BoolVar(&o.deps, "deps", false, "with --emit=ir, ir-json or facts, also print the files the inputs import")
+	addBuiltinComments(root, &o.builtin)
 	f.StringVar(&o.explain, "explain", "", "explain a fact of a node, as KEY@NODE, or a lint rule")
 	f.StringVar(&o.print, "print", "", "print information and compile nothing: fact-keys, lints")
 	f.StringSliceVarP(&o.includes, "include", "I", nil, "directory to resolve imports against (repeatable)")

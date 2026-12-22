@@ -40,6 +40,10 @@ type Options struct {
 	// Edition selects the derivation rules. Zero means the configuration's
 	// edition, or the newest when that has none.
 	Edition int
+	// BuiltinComments says whether the files built into kiln carry the
+	// comments of their .proto text. Nil means what the configuration says,
+	// which is no unless it has builtins: comments: true.
+	BuiltinComments *bool
 	// Replace holds text to use instead of what is on disk, keyed by the
 	// path of a proto relative to an import root, or of the configuration.
 	// A key can also be an absolute path, and that file need not be on disk.
@@ -90,6 +94,7 @@ func Load(ctx context.Context, opts Options, out diag.Sink) (*Result, error) {
 	if !ok {
 		return &Result{Sources: source.NewSet(), cache: opts.Cache}, ErrFailed
 	}
+	opts = withBuiltins(opts)
 	compiled, err := front.compile(ctx, opts, nil, sink)
 	res := &Result{Sources: compiled.sources, cache: opts.Cache}
 	cfg, ok := config.Load(opts.Config, opts.Replace, res.Sources, sink)

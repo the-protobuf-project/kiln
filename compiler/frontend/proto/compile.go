@@ -18,7 +18,7 @@ import (
 // and keeps the files that are still good. The only error returned is the
 // context's. cache may be nil.
 func compileAll(ctx context.Context, in inputs, rep *report, cache *Cache) ([]protoreflect.FileDescriptor, error) {
-	found := &resolver{roots: in.roots, replace: in.replace, rep: rep}
+	found := &resolver{roots: in.roots, replace: in.replace, rep: rep, comments: in.comments}
 	if found.needsNext(in.files) {
 		return compileNext(ctx, in.files, found)
 	}

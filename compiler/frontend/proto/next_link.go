@@ -18,8 +18,8 @@ func (c *nextCompiler) descriptors(set *descriptorpb.FileDescriptorSet, files []
 		if text := c.rep.set.Get(f.GetName()); text != nil {
 			columns(f.GetSourceCodeInfo(), text)
 			inlineComments(f.GetSourceCodeInfo(), text)
-		} else {
-			f.SourceCodeInfo = nil // a file that is part of kiln
+		} else if f.SourceCodeInfo = nil; c.comments { // a file that is part of kiln
+			f.SourceCodeInfo = sourceInfo(f.GetName())
 		}
 	}
 	// Every option is an unknown field so far. Linking needs the features.
