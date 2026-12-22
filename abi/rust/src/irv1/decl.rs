@@ -121,6 +121,11 @@ pub struct Field {
     /// Set for a group.
     #[serde(default, skip_serializing_if = "is_false")]
     pub delimited: bool,
+    /// Set for a string, or a map with strings as keys or values, that
+    /// parsers do not check to be UTF-8: every string of proto2, and
+    /// `features.utf8_validation = NONE` in an edition.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub unverified: bool,
     /// Where an OpenAPI parameter is: "path", "query", "header", "cookie" or "querystring".
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub location: String,

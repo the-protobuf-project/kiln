@@ -19,6 +19,10 @@ type Encoding struct {
 	// Delimited says a message is written between two tags, as the groups of
 	// proto2 are, and not with its length before it.
 	Delimited bool
+	// Unverified says parsers do not check that a string, or the keys or
+	// values of a map that are strings, is UTF-8: every string of proto2,
+	// and "features.utf8_validation = NONE" in an edition.
+	Unverified bool
 }
 
 // Numbers is the numbers from First to Last, both included.

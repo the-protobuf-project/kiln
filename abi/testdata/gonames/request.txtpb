@@ -1,0 +1,120 @@
+# The request that abi/go/gonames is tested on. "go test ./gonames -update" in
+# abi/go puts descriptor.proto and go_features.proto before these files, and
+# writes request.binpb and names.json, the names that protogen gives.
+file_to_generate: "tricky/v1/tricky.proto"
+file_to_generate: "tricky/v1/ext.proto"
+file_to_generate: "tricky/v1/strip.proto"
+parameter: "Mtricky/v1/ext.proto=example.com/tricky/go-ext,other=1"
+proto_file {
+  name: "tricky/v1/tricky.proto"
+  package: "tricky.v1"
+  syntax: "proto3"
+  options { go_package: "example.com/tricky/v1;trickyv1" }
+  message_type {
+    name: "Book"
+    field { name: "reset" number: 1 label: LABEL_OPTIONAL type: TYPE_STRING }
+    field { name: "string" number: 2 label: LABEL_OPTIONAL type: TYPE_STRING }
+    field { name: "get_string_" number: 3 label: LABEL_OPTIONAL type: TYPE_STRING }
+    field { name: "descriptor" number: 4 label: LABEL_OPTIONAL type: TYPE_STRING }
+    field { name: "author_id" number: 5 label: LABEL_OPTIONAL type: TYPE_STRING }
+    field { name: "_private" number: 6 label: LABEL_OPTIONAL type: TYPE_STRING }
+    field { name: "foo_2bar" number: 7 label: LABEL_OPTIONAL type: TYPE_STRING }
+    field { name: "HTTPServer" number: 8 label: LABEL_OPTIONAL type: TYPE_STRING }
+    field { name: "x2y_z" number: 9 label: LABEL_OPTIONAL type: TYPE_STRING }
+    field { name: "text" number: 10 label: LABEL_OPTIONAL type: TYPE_STRING oneof_index: 0 }
+    field { name: "inner" number: 11 label: LABEL_OPTIONAL type: TYPE_MESSAGE type_name: ".tricky.v1.Book.Inner" oneof_index: 0 }
+    field { name: "Detail" number: 12 label: LABEL_OPTIONAL type: TYPE_MESSAGE type_name: ".tricky.v1.Book.detail" oneof_index: 0 }
+    field { name: "plain" number: 13 label: LABEL_OPTIONAL type: TYPE_BOOL oneof_index: 1 }
+    field { name: "note" number: 14 label: LABEL_OPTIONAL type: TYPE_STRING oneof_index: 2 proto3_optional: true }
+    field { name: "Kind" number: 15 label: LABEL_OPTIONAL type: TYPE_STRING }
+    field { name: "get_kind" number: 16 label: LABEL_OPTIONAL type: TYPE_STRING }
+    field { name: "labels" number: 17 label: LABEL_REPEATED type: TYPE_MESSAGE type_name: ".tricky.v1.Book.LabelsEntry" }
+    field { name: "color" number: 18 label: LABEL_OPTIONAL type: TYPE_ENUM type_name: ".tricky.v1.Color" }
+    nested_type {
+      name: "Inner"
+      field { name: "marshal" number: 1 label: LABEL_OPTIONAL type: TYPE_STRING }
+      nested_type { name: "deep_er" }
+    }
+    nested_type { name: "detail" }
+    nested_type { name: "Text" }
+    nested_type {
+      name: "LabelsEntry"
+      field { name: "key" number: 1 label: LABEL_OPTIONAL type: TYPE_STRING }
+      field { name: "value" number: 2 label: LABEL_OPTIONAL type: TYPE_STRING }
+      options { map_entry: true }
+    }
+    enum_type {
+      name: "Plain"
+      value { name: "PLAIN_UNSPECIFIED" number: 0 }
+      value { name: "hardcover" number: 1 }
+    }
+    oneof_decl { name: "kind" }
+    oneof_decl { name: "marshal" }
+    oneof_decl { name: "_note" }
+  }
+  message_type { name: "lower_case" }
+  enum_type {
+    name: "Color"
+    value { name: "COLOR_UNSPECIFIED" number: 0 }
+    value { name: "COLOR_RED" number: 1 }
+  }
+  enum_type {
+    name: "mode_kind"
+    value { name: "MODE_KIND_UNSPECIFIED" number: 0 }
+  }
+  service {
+    name: "library_service"
+    method { name: "get_book" input_type: ".tricky.v1.Book" output_type: ".tricky.v1.Book" }
+    method { name: "ListBooks" input_type: ".tricky.v1.Book" output_type: ".tricky.v1.lower_case" }
+  }
+}
+proto_file {
+  name: "tricky/v1/ext.proto"
+  package: "tricky.v1"
+  dependency: "google/protobuf/descriptor.proto"
+  dependency: "tricky/v1/tricky.proto"
+  message_type {
+    name: "Holder"
+    field { name: "book" number: 1 label: LABEL_OPTIONAL type: TYPE_MESSAGE type_name: ".tricky.v1.Book" }
+    field { name: "groupfield" number: 2 label: LABEL_OPTIONAL type: TYPE_GROUP type_name: ".tricky.v1.Holder.GroupField" }
+    nested_type {
+      name: "GroupField"
+      field { name: "on" number: 1 label: LABEL_OPTIONAL type: TYPE_BOOL }
+    }
+    extension { name: "scoped_hint" number: 50002 label: LABEL_OPTIONAL type: TYPE_STRING extendee: ".google.protobuf.MessageOptions" }
+  }
+  extension { name: "hint" number: 50001 label: LABEL_OPTIONAL type: TYPE_STRING extendee: ".google.protobuf.MessageOptions" }
+  extension { name: "_odd_name" number: 50003 label: LABEL_OPTIONAL type: TYPE_STRING extendee: ".google.protobuf.FieldOptions" }
+}
+proto_file {
+  name: "tricky/v1/strip.proto"
+  package: "tricky.strip"
+  dependency: "google/protobuf/go_features.proto"
+  syntax: "editions"
+  edition: EDITION_2023
+  options {
+    go_package: "example.com/tricky/go"
+    features { [pb.go] { strip_enum_prefix: STRIP_ENUM_PREFIX_STRIP } }
+  }
+  message_type {
+    name: "Shelf"
+    enum_type {
+      name: "Size"
+      value { name: "SIZE_UNSPECIFIED" number: 0 }
+      value { name: "SIZE_LARGE" number: 1 }
+      value { name: "OTHER" number: 2 }
+    }
+  }
+  enum_type {
+    name: "Both_Ways"
+    value { name: "BOTH_WAYS_UNSPECIFIED" number: 0 }
+    value { name: "BOTHWAYS_UP" number: 1 options { features { [pb.go] { strip_enum_prefix: STRIP_ENUM_PREFIX_KEEP } } } }
+    value { name: "BOTH_WAYS" number: 2 }
+    options { features { [pb.go] { strip_enum_prefix: STRIP_ENUM_PREFIX_GENERATE_BOTH } } }
+  }
+  enum_type {
+    name: "Kept"
+    value { name: "KEPT_UNSPECIFIED" number: 0 }
+    options { features { [pb.go] { strip_enum_prefix: STRIP_ENUM_PREFIX_KEEP } } }
+  }
+}

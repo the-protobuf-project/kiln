@@ -1,0 +1,8 @@
+syntax = "proto3";
+
+package three;
+
+message M {
+  string name = 1;
+  map<string, string> labels = 2;
+}

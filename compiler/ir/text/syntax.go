@@ -16,6 +16,7 @@ var flags = []struct {
 	{"required", func(e *ir.Encoding) *bool { return &e.Required }},
 	{"expanded", func(e *ir.Encoding) *bool { return &e.Expanded }},
 	{"delimited", func(e *ir.Encoding) *bool { return &e.Delimited }},
+	{"unverified", func(e *ir.Encoding) *bool { return &e.Unverified }},
 }
 
 // encodingText returns the names of what is set in e, joined by commas.

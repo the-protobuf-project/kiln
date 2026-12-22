@@ -69,7 +69,7 @@ func (w writer) field(f *ir.Field, oneofs []ir.Oneof) irv1.Field {
 		Node: w.node(&f.Node), Number: f.Number, JSONName: f.JSONName,
 		Type: f.Type.Scalar.String(), TypeName: w.name(f.Type.Ref), Cardinality: f.Card.String(),
 		Behavior: f.Behavior.Names(),
-		Required: f.Required, Expanded: f.Expanded, Delimited: f.Delimited,
+		Required: f.Required, Expanded: f.Expanded, Delimited: f.Delimited, Unverified: f.Unverified,
 		Location: f.Location, Format: f.Format, Nullable: f.Nullable, ScalarName: f.ScalarName,
 	}
 	for i := range f.Arguments {

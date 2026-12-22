@@ -2,6 +2,9 @@ edition = "2023";
 
 package ed;
 
+// proto2 does not check that a string is UTF-8.
+option features.utf8_validation = NONE;
+
 import public "public.proto";
 
 // What every syntax can say.

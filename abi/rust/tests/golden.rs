@@ -121,5 +121,17 @@ fn request_from_kiln() {
     assert_eq!(a.kiln_context.unwrap().kiln_version, "");
     assert_eq!((req.parameter(), req.file_to_generate.as_slice()), ("k=v", &["a.proto".to_owned()][..]));
     assert_eq!(req.proto_file.len(), 1);
+    // A proto in an imports directory is in the request and is not generated.
+    let imports = temp("request-imports");
+    std::fs::create_dir_all(&imports).unwrap();
+    std::fs::write(imports.join("b.proto"), "syntax = \"proto3\";\npackage b;\nmessage B {}\n").unwrap();
+    std::fs::write(
+        dir.join("a.proto"),
+        "syntax = \"proto3\";\npackage a;\nimport \"b.proto\";\nmessage A { b.B b = 1; }\n",
+    )
+    .unwrap();
+    let req = CodeGeneratorRequest::decode(plugintest::request_with(&dir, "", [&imports]).as_slice()).unwrap();
+    assert_eq!((req.file_to_generate.as_slice(), req.proto_file.len()), (&["a.proto".to_owned()][..], 2));
+    std::fs::remove_dir_all(&imports).unwrap();
     std::fs::remove_dir_all(&dir).unwrap();
 }

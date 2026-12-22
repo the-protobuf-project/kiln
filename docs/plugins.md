@@ -264,6 +264,7 @@ The Go module `github.com/the-protobuf-project/kiln/abi/go` has:
 | `plugintest` | Runs a generator in a Go test, on the request that kiln makes |
 | `golden` | Compares output with golden files in a Go test, and rewrites them with `-update` |
 | `naming`, `header`, `templates` | Identifiers and case, the header of a generated file, embedded templates |
+| `gonames` | The Go names of protoc-gen-go: import paths, packages and identifiers |
 | `scaffold` | The files that `kiln plugin new` writes |
 
 It never imports the rest of kiln; a test of the repository holds it to that.
@@ -502,6 +503,44 @@ from source has no version: give it `--abi=DIR`, the `abi/go` or `abi/rust`
 directory of its checkout. `go.mod` then gets a `replace` directive to it,
 and `Cargo.toml` a path dependency.
 
+## Naming what protoc-gen-go writes
+
+A Go plugin whose output uses the types of protoc-gen-go needs its exact
+names. The package `gonames` of `abi/go` gives them, so the plugin need not
+link `google.golang.org/protobuf/compiler/protogen` for that:
+
+```go
+names, err := gonames.New(g.Request)
+if err != nil {
+	return err
+}
+file, _ := names.File(fd.Path()) // ImportPath, PackageName, FilenamePrefix
+book := names.Message(md)        // {"example.com/library/v1", "Book"}
+field := names.Field(fd)         // "AuthorId"; the getter is "Get" + field
+```
+
+`New` reads what protoc-gen-go reads: the `go_package` option of each file,
+and the parameters `M<file>=<import path>[;<package>]`, `module=` and
+`paths=`. It skips every other parameter, and it fails where protoc-gen-go
+fails, as when a file has no Go import path.
+
+| Method | Gives |
+| --- | --- |
+| `File` | The import path, the package name, the name of the generated file without `.pb.go`, and the descriptor variable |
+| `Output` | The name to write a file under, with `module=` taken off |
+| `Message`, `Enum` | The Go type, also when nested: `Book_Chapter` |
+| `EnumValue`, `EnumValueAlias` | The constant, also under `features.(pb.go).strip_enum_prefix` |
+| `Field`, `Oneof` | The struct field, with the underscore of a clash: `Reset_` |
+| `OneofWrapper`, `OneofInterface` | The types of a oneof: `Book_Isbn`, `isBook_Kind` |
+| `Extension` | The variable: `E_Hint` |
+| `Service`, `Method` | The Go name: `LibraryService`, `GetBook` |
+
+`gonames.CamelCase` is the case of protoc-gen-go (`AuthorId`);
+`naming.GoName` writes Go's acronyms (`AuthorID`) and is for names that are
+the plugin's own. The names are those of protoc-gen-go v1.36: a test compares
+each with protogen's, on the request in `abi/testdata/gonames`
+(`request.binpb`, and `names.json` with the name of everything in it).
+
 ## Testing a plugin
 
 `kiln plugin test [DIR]` builds the plugin in `DIR` (by default `.`) and
@@ -515,12 +554,17 @@ directory with none of them is a package of a Go module, built with go:
 testdata/
   NAME/        one case
     proto/     the protos; each is a file to generate
+    imports/   protos that those import, and that are not generated (optional)
     params     the parameter string, such as "comments=true" (optional)
     golden/    the files the plugin should write
 ```
 
 For each case it compiles the protos as `kiln --emit=NAME=DIR` would, with
-`DIR/kiln.yaml` when there is one, and runs the plugin in `DIR`. It fails
+`DIR/kiln.yaml` when there is one, and runs the plugin in `DIR`. A proto in
+`imports/` is found by its path below that directory, as with
+`-I proto -I imports`. It is in the request's `proto_file` when a proto of the
+case imports it, and never in `file_to_generate`. Use it for a type that the
+plugin reaches through a file it must not write code for. It fails
 when:
 
 - the output differs from `golden/`: a file differs, is missing, or is new;
@@ -538,9 +582,8 @@ For the `protoc` run, kiln sends the same request with no Context, and the
 plugin runs kiln itself, the one `KILN` names or else the running kiln. It
 then reads the graph and the facts from descriptors, and three things are
 missing, as they are under `protoc` and `buf`: spans, the `at` of facts, and
-the comments of files that are only imported. (In a test case every proto is
-a file to generate, so this concerns imports from outside the case, such as
-`google/api`.)
+the comments of files that are only imported: the ones in `imports/` of a
+case, and those from outside it, such as `google/api`.
 
 kiln compares the two outputs whole. A plugin that writes one of the three
 writes other code under `protoc` than under kiln, which its users would not
@@ -557,7 +600,7 @@ running `kiln --emit=plugin-request` (it does not import kiln). The test that
 func TestCases(t *testing.T) {
 	for _, c := range plugintest.Cases(t, "testdata") {
 		t.Run(c.Name, func(t *testing.T) {
-			req := plugintest.Request(t, c.Protos, c.Param)
+			req := plugintest.Request(t, c.Protos, c.Param, c.Imports)
 			got := plugintest.Generate(t, options, req, generate)
 			golden.Check(t, c.Golden, got)
 			golden.Same(t, got, plugintest.Generate(t, options, req, generate))
@@ -585,7 +628,7 @@ cases:
 fn cases() {
     crate::setup();
     for c in plugintest::cases("testdata") {
-        let req = plugintest::request(&c.protos, &c.param);
+        let req = plugintest::request_with(&c.protos, &c.param, &c.imports);
         let got = plugintest::generate(&crate::options(), &req, crate::generate::generate);
         golden::check(&c.golden, &got);
         golden::same(&got, &plugintest::generate(&crate::options(), &req, crate::generate::generate));

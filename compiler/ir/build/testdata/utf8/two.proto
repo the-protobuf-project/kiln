@@ -1,0 +1,9 @@
+syntax = "proto2";
+
+package two;
+
+message M {
+  optional string name = 1;
+  optional int32 size = 2;
+  map<int32, string> labels = 3;
+}

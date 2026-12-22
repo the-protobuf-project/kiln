@@ -21,6 +21,7 @@ file ed.proto
   syntax editions
   edition 2023
   import public.proto public
+  option features 50 2003
   message ed.Item
     doc "What every syntax can say."
     extensions 100 199
@@ -28,12 +29,12 @@ file ed.proto
     reserved 50 50
     reserved 60 70
     reserved_name old
-    field name 1 string card=optional json=name wire=required
+    field name 1 string card=optional json=name wire=required,unverified
       doc "The name."
       option features 21 0803
     field size 2 int32 card=optional json=size default=5
-    field label 3 string card=optional json=label default="say \"hi\""
-    field blank 4 string card=optional json=blank default=""
+    field label 3 string card=optional json=label wire=unverified default="say \"hi\""
+    field blank 4 string card=optional json=blank wire=unverified default=""
     field color 5 .ed.Color card=optional json=color default=BLUE
     field raw 6 bytes card=optional json=raw default="\\001z"
     field most 7 double card=optional json=most default=inf
@@ -45,7 +46,7 @@ file ed.proto
       option features 21 2802
     message ed.Item.Extra
       field on 1 bool card=optional json=on default=true
-    extension ed.Item.inner 110 string card=optional extends=ed.Item json=[ed.Item.inner]
+    extension ed.Item.inner 110 string card=optional extends=ed.Item json=[ed.Item.inner] wire=unverified
   enum ed.Color closed
     option features 7 1002
     reserved 5 5
@@ -70,11 +71,11 @@ file two.proto
     reserved 50 50
     reserved 60 70
     reserved_name old
-    field name 1 string card=optional json=name wire=required
+    field name 1 string card=optional json=name wire=required,unverified
       doc "The name."
     field size 2 int32 card=optional json=size default=5
-    field label 3 string card=optional json=label default="say \"hi\""
-    field blank 4 string card=optional json=blank default=""
+    field label 3 string card=optional json=label wire=unverified default="say \"hi\""
+    field blank 4 string card=optional json=blank wire=unverified default=""
     field color 5 .two.Color card=optional json=color default=BLUE
     field raw 6 bytes card=optional json=raw default="\\001z"
     field most 7 double card=optional json=most default=inf
@@ -85,7 +86,7 @@ file two.proto
     field extra 11 .two.Item.Extra card=optional json=extra wire=delimited
     message two.Item.Extra
       field on 1 bool card=optional json=on default=true
-    extension two.Item.inner 110 string card=optional extends=two.Item json=[two.Item.inner]
+    extension two.Item.inner 110 string card=optional extends=two.Item json=[two.Item.inner] wire=unverified
   enum two.Color closed
     reserved 5 5
     reserved 7 9

@@ -19,7 +19,7 @@ import (
 
 func TestCases(t *testing.T) {
 	root := t.TempDir()
-	for _, dir := range []string{"b/proto", "a/proto", "notacase"} {
+	for _, dir := range []string{"b/proto", "b/imports", "a/proto", "notacase"} {
 		if err := os.MkdirAll(filepath.Join(root, dir), 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -28,7 +28,7 @@ func TestCases(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := Cases(t, root)
-	if len(got) != 2 || got[0].Name != "a" || got[1].Name != "b" || got[0].Param != "" || got[1].Param != "x=1" ||
+	if len(got) != 2 || got[0].Name != "a" || got[1].Name != "b" || got[0].Param != "" || got[1].Param != "x=1" || got[0].Imports != "" || got[1].Imports != filepath.Join(root, "b", "imports") ||
 		got[1].Golden != filepath.Join(root, "b", "golden") || got[1].Protos != filepath.Join(root, "b", "proto") {
 		t.Fatalf("%+v", got)
 	}
@@ -101,5 +101,22 @@ func TestRequest(t *testing.T) {
 	}
 	if req.GetParameter() != "k=v" || len(req.FileToGenerate) != 1 || req.FileToGenerate[0] != "a.proto" || len(req.ProtoFile) != 1 {
 		t.Fatalf("%v", req)
+	}
+	// A proto in an imports directory is in the request and is not generated.
+	imports := t.TempDir()
+	for path, text := range map[string]string{
+		filepath.Join(imports, "b.proto"): "syntax = \"proto3\";\npackage b;\nmessage B {}\n",
+		filepath.Join(dir, "a.proto"):     "syntax = \"proto3\";\npackage a;\nimport \"b.proto\";\nmessage A { b.B b = 1; }\n",
+	} {
+		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	req.Reset()
+	if err := proto.Unmarshal(Request(t, dir, "", "", imports), req); err != nil {
+		t.Fatal(err)
+	}
+	if len(req.FileToGenerate) != 1 || req.FileToGenerate[0] != "a.proto" || len(req.ProtoFile) != 2 {
+		t.Fatalf("with imports: %v, %d files", req.FileToGenerate, len(req.ProtoFile))
 	}
 }

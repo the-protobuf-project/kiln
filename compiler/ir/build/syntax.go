@@ -78,9 +78,10 @@ func local(d protoreflect.Descriptor) bool {
 // already worked out what its syntax, or the features of its edition, say.
 func encoding(fd protoreflect.FieldDescriptor) ir.Encoding {
 	return ir.Encoding{
-		Required:  fd.Cardinality() == protoreflect.Required,
-		Expanded:  fd.IsList() && packable(fd.Kind()) && !fd.IsPacked(),
-		Delimited: fd.Kind() == protoreflect.GroupKind,
+		Required:   fd.Cardinality() == protoreflect.Required,
+		Expanded:   fd.IsList() && packable(fd.Kind()) && !fd.IsPacked(),
+		Delimited:  fd.Kind() == protoreflect.GroupKind,
+		Unverified: unverified(fd),
 	}
 }
 

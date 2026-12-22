@@ -20,8 +20,9 @@
 //	      http GET /v1/{name=shelves/*/books/*}
 //
 // What only proto2 and the editions have is written the same way for both: on
-// a field "wire=required", "wire=expanded" and "wire=delimited" and its
-// default, on an enum "closed", and extensions as lines of their own.
+// a field "wire=required", "wire=expanded", "wire=delimited" and
+// "wire=unverified" and its default, on an enum "closed", and extensions as
+// lines of their own.
 //
 // Messages, enums, services and extensions are written with their full names. Fields,
 // enum values and methods are written with their short names. A type that
