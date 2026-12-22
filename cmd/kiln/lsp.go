@@ -25,7 +25,7 @@ func newLSP() *cobra.Command {
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			deny, strict := denied(o.deny)
 			return lsp.Serve(cmd.Context(), cmd.InOrStdin(), cmd.OutOrStdout(), lsp.Options{
-				Driver:       driver.Options{ImportPaths: o.includes, Config: o.config, Edition: o.edition},
+				Driver:       driver.Options{ImportPaths: o.includes, Config: o.config, Edition: o.edition, BuiltinComments: builtinComments(cmd, o.builtin)},
 				Deny:         deny,
 				DenyWarnings: strict,
 				Version:      version,
@@ -38,6 +38,7 @@ func newLSP() *cobra.Command {
 	f.StringSliceVarP(&o.includes, "include", "I", nil, "directory to resolve imports against (repeatable)")
 	f.StringVar(&o.config, "config", "", "configuration file (default: kiln.yaml in the folder, if any)")
 	f.IntVar(&o.edition, "edition", 0, "edition of the derivation rules (default: kiln.yaml's, else the newest)")
+	addBuiltinComments(cmd, &o.builtin)
 	f.StringSliceVarP(&o.deny, "deny", "D", nil, "make the problems of a lint rule errors: a rule, a group such as core::0131, or warnings (repeatable)")
 	f.BoolP("version", "V", false, "print the version")
 	return cmd

@@ -7,3 +7,8 @@ version 3 or later. See LICENSE.
 kiln links in the descriptor of buf/validate/validate.proto from protovalidate,
 Copyright 2023-2026 Buf Technologies, Inc., licensed under the Apache License,
 version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+
+kiln also embeds the comments of the built-in protos (compiler/frontend/proto/data),
+which come from the .proto files of googleapis and protovalidate, licensed under
+the Apache License, version 2.0, and of Protocol Buffers, licensed under the
+BSD 3-Clause licence. See compiler/frontend/proto/data/LICENSE.

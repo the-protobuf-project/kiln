@@ -10,6 +10,8 @@
 //	      aip.read_only: true
 //	lint:                    # raise the level of a lint rule
 //	  core::0192::has-comments: deny
+//	builtins:                # the files that are built into kiln
+//	  comments: true         # give them the comments of their .proto text
 //	against:                 # accept a breaking change that is meant
 //	  accept:
 //	    - break: renamed
@@ -61,6 +63,8 @@ type File struct {
 	// Accept lists the breaking changes that are meant, in the order
 	// written.
 	Accept []Accept
+	// Builtins says what to do with the files built into kiln.
+	Builtins Builtins
 }
 
 // Rule sets facts on the nodes a selector matches.

@@ -4,6 +4,7 @@ go_library(
     name = "config",
     srcs = [
         "against.go",
+        "builtins.go",
         "config.go",
         "delete.go",
         "lint.go",
@@ -22,6 +23,7 @@ go_test(
     name = "config_test",
     srcs = [
         "against_test.go",
+        "builtins_test.go",
         "config_test.go",
         "lint_test.go",
         "many_test.go",

@@ -42,7 +42,7 @@ func compile(cmd *cobra.Command, paths []string, o options) error {
 	if err != nil {
 		return err
 	}
-	opts := driver.Options{Inputs: paths, ImportPaths: o.includes, Config: o.config, Edition: o.edition, Replace: replace}
+	opts := driver.Options{Inputs: paths, ImportPaths: o.includes, Config: o.config, Edition: o.edition, BuiltinComments: builtinComments(cmd, o.builtin), Replace: replace}
 	deny, strict := denied(o.deny)
 	if o.fix != "" {
 		if err := applyFixes(cmd, opts, deny, o); err != nil {

@@ -45,6 +45,10 @@ type Options struct {
 	// Cache keeps what a compile parsed for the next one with the same
 	// Cache, which then parses only the files that changed. It may be nil.
 	Cache *Cache
+	// BuiltinComments gives the built-in files, such as google/api/http.proto,
+	// the comments of their .proto text in the source code info of the
+	// descriptors. Without it they have none. Nothing else changes.
+	BuiltinComments bool
 }
 
 // Result is what Compile produced.

@@ -3,6 +3,7 @@ load("@rules_go//go:def.bzl", "go_binary", "go_library", "go_test")
 go_library(
     name = "kiln_lib",
     srcs = [
+        "builtins.go",
         "compile.go",
         "emit.go",
         "explain.go",
@@ -52,6 +53,7 @@ go_test(
     srcs = [
         "accept_test.go",
         "against_test.go",
+        "builtins_test.go",
         "claude_test.go",
         "claudegen_test.go",
         "claudenames_test.go",
