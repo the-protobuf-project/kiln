@@ -1,6 +1,10 @@
 package openapi
 
-import "github.com/the-protobuf-project/kiln/compiler/ir"
+import (
+	"maps"
+
+	"github.com/the-protobuf-project/kiln/compiler/ir"
+)
 
 // upgradeCode is the key of the response that switches protocols and that the
 // graph keeps. The other 1xx responses are dropped.
@@ -35,7 +39,7 @@ func (c *compiler) upgrade(m *method, one member) {
 	if _, ok := reply.find("content"); ok {
 		if best, ok := c.pick(reply); ok {
 			if up.schema = best.val.get("schema"); up.schema != nil {
-				up.last = c.end(up.schema)
+				c.unnamed(func() { up.last = c.end(up.schema) })
 			}
 		}
 	}
@@ -54,7 +58,7 @@ func (c *compiler) frame(u *upgrade, m *ir.Module) *ir.Upgrade {
 	if u.schema == nil {
 		return &out
 	}
-	if d := c.byNode[u.last]; u.last != nil && d != nil && !d.isEnum && !d.made && d.parent == nil {
+	if d := c.byNode[u.last]; u.last != nil && d != nil && !d.isEnum && !d.made {
 		if n, _ := lookup(m, ir.KindMessage, d.full); n != nil {
 			out.Frame = d.full
 			return &out
@@ -62,4 +66,18 @@ func (c *compiler) frame(u *upgrade, m *ir.Module) *ir.Upgrade {
 	}
 	out.FrameSchema = compact(u.schema)
 	return &out
+}
+
+// unnamed runs read, which resolves the schema of a 101 response, and leaves
+// the names that declarations have as they were: a reference to
+// #/components/schemas/Outer/properties/inner must not move Outer.Inner to the
+// top level. Components still name themselves when they are lowered.
+func (c *compiler) unnamed(read func()) {
+	before := maps.Clone(c.named)
+	read()
+	for n := range c.named {
+		if _, had := before[n]; !had {
+			delete(c.named, n)
+		}
+	}
 }

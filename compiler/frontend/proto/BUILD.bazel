@@ -82,6 +82,7 @@ go_test(
         "builtin_comments_test.go",
         "builtin_next_test.go",
         "builtin_test.go",
+        "builtin_wrap_test.go",
         "link_test.go",
         "next_errors_test.go",
         "next_test.go",
@@ -100,6 +101,8 @@ go_test(
         "@org_golang_google_protobuf//reflect/protoreflect",
         "@org_golang_google_protobuf//reflect/protoregistry",
         "@org_golang_google_protobuf//types/descriptorpb",
+        "@org_golang_google_protobuf//types/known/durationpb",
+        "@org_golang_google_protobuf//types/known/timestamppb",
     ],
 )
 

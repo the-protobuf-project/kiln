@@ -93,6 +93,35 @@ func TestFailsQuietly(t *testing.T) {
 	Open(filepath.Join(file, "sub")).Put(keyOf("a"), nil) // a directory that cannot be made
 }
 
+// TestTrimLeavesOthers checks that trim removes only what the store wrote: not
+// old unrelated files, not a .lint file of another name, not a directory.
+func TestTrimLeavesOthers(t *testing.T) {
+	dir := t.TempDir()
+	s := Open(dir)
+	s.Put(keyOf("a"), []diag.Diagnostic{full()})
+	old := time.Now().Add(-2 * time.Hour)
+	others := []string{"report.txt", "notes.lint", "tmp-abc", "tmp-"}
+	for _, name := range others {
+		os.WriteFile(filepath.Join(dir, name), []byte("x"), 0o600)
+	}
+	dirs := []string{"tmp-7", "00112233445566778899aabbccddeeff.lint"}
+	for _, name := range dirs {
+		os.Mkdir(filepath.Join(dir, name), 0o700)
+	}
+	for _, name := range append(others, dirs...) {
+		os.Chtimes(filepath.Join(dir, name), old, old)
+	}
+	trim(dir, 0)
+	if _, ok := s.Get(keyOf("a")); ok {
+		t.Error("an entry is kept above the limit")
+	}
+	for _, name := range append(others, dirs...) {
+		if _, err := os.Stat(filepath.Join(dir, name)); err != nil {
+			t.Errorf("%s is not ours, and was removed: %v", name, err)
+		}
+	}
+}
+
 func TestTrim(t *testing.T) {
 	dir := t.TempDir()
 	s := Open(dir)

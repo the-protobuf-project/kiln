@@ -37,6 +37,7 @@ func lintStored(rules []lint.Rule, res *Result, opts Options, deny []string, out
 	if st != nil {
 		key, keyed = lintKey(rules, res, opts, levels)
 	}
+	var rec *recorder
 	if keyed {
 		if found, hit := st.Get(key); hit {
 			for _, d := range found {
@@ -44,17 +45,17 @@ func lintStored(rules []lint.Rule, res *Result, opts Options, deny []string, out
 			}
 			return nil
 		}
-		rec := &recorder{out: out}
+		rec = &recorder{out: out}
 		out = rec
-		defer func() {
-			if !rec.failed {
-				st.Put(key, rec.list)
-			}
-		}()
 	}
 	lint.Run(rules, levels, lint.Pass{
 		Files: res.Descriptors, Module: res.Module, Facts: res.Facts, Roots: res.Roots, Memo: res.cache.memo(),
 	}, out)
+	// Only a run that returned is whole: a panic in a rule or in the sink leaves
+	// a partial list, which is never kept.
+	if rec != nil && !rec.failed {
+		st.Put(key, rec.list)
+	}
 	return nil
 }
 

@@ -101,6 +101,11 @@ func TestStoreKey(t *testing.T) {
 		{"the edition", nil, func() { tr.opts.Edition = 2023 }},
 		{"the roots", nil, func() { tr.opts.Inputs = append(tr.opts.Inputs, filepath.Join(tr.dir, "src/two.proto")) }},
 		{"the built-in comments", nil, func() { on := true; tr.opts.BuiltinComments = &on }},
+		{"kiln.yaml builtins on", nil, func() {
+			tr.opts.BuiltinComments = nil
+			tr.write("kiln.yaml", "lint: {core: deny}\nbuiltins: {comments: true}\n")
+		}},
+		{"the flag against kiln.yaml", nil, func() { off := false; tr.opts.BuiltinComments = &off }},
 		{"the import paths", nil, func() { tr.opts.ImportPaths = []string{tr.opts.ImportPaths[1], tr.opts.ImportPaths[0]} }},
 	} {
 		tc.apply()
@@ -138,6 +143,21 @@ func TestStoreSkipsFailedRule(t *testing.T) {
 	}
 	if tr.entries() != 0 {
 		t.Error("the store holds a failed run")
+	}
+}
+
+// TestStoreSkipsPanic checks that a rule that panics leaves no entry.
+func TestStoreSkipsPanic(t *testing.T) {
+	tr := newTree(t)
+	tr.rules = append([]lint.Rule{{Code: "test::0002::panic", Default: lint.Warn, Check: func(*lint.Pass) {
+		panic("a rule broke")
+	}}}, tr.rules...)
+	func() {
+		defer func() { recover() }()
+		tr.lint()
+	}()
+	if tr.entries() != 0 {
+		t.Error("the store holds a run that panicked")
 	}
 }
 

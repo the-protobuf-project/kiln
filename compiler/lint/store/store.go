@@ -21,6 +21,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/the-protobuf-project/kiln/compiler/diag"
@@ -111,20 +112,41 @@ func (s *Store) Put(k Key, ds []diag.Diagnostic) {
 	trim(s.dir, Limit)
 }
 
+// isEntry reports whether name is that of an entry: 32 lower-case hex digits
+// and ext, as path makes it.
+func isEntry(name string) bool {
+	hash, ok := strings.CutSuffix(name, ext)
+	if _, err := hex.DecodeString(hash); !ok || err != nil || len(hash) != 32 || strings.ToLower(hash) != hash {
+		return false
+	}
+	return true
+}
+
+// isTemp reports whether name is that of a temporary file of Put: "tmp-" and
+// the digits that os.CreateTemp adds.
+func isTemp(name string) bool {
+	digits, ok := strings.CutPrefix(name, "tmp-")
+	return ok && digits != "" && strings.Trim(digits, "0123456789") == ""
+}
+
 // trim removes the entries of dir used longest ago until the rest hold at
-// most limit bytes, and files that a run left half written an hour ago.
+// most limit bytes, and temporary files that a run left half written an hour
+// ago. It touches nothing else: dir may be shared, and a directory is skipped.
 func trim(dir string, limit int64) {
 	entries, _ := os.ReadDir(dir)
 	var kept []fs.FileInfo
 	var total int64
 	for _, e := range entries {
+		if !e.Type().IsRegular() {
+			continue
+		}
 		info, err := e.Info()
 		switch {
 		case err != nil:
-		case filepath.Ext(e.Name()) == ext:
+		case isEntry(e.Name()):
 			kept = append(kept, info)
 			total += info.Size()
-		case time.Since(info.ModTime()) > time.Hour:
+		case isTemp(e.Name()) && time.Since(info.ModTime()) > time.Hour:
 			os.Remove(filepath.Join(dir, e.Name()))
 		}
 	}

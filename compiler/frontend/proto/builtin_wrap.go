@@ -40,7 +40,8 @@ func (i fileImports) Get(n int) protoreflect.FileImport { return i.list[n] }
 
 // locations are the source locations of one file.
 type locations struct {
-	protoreflect.SourceLocations // the linked file's, for what protoreflect keeps for itself
+	protoreflect.SourceLocations                             // the linked file's, for what protoreflect keeps for itself
+	file                         protoreflect.FileDescriptor // the file these locations are of
 	list                         []protoreflect.SourceLocation
 	once                         sync.Once
 	paths                        map[string]int
@@ -48,7 +49,7 @@ type locations struct {
 
 // newLocations converts info to what protoreflect gives.
 func newLocations(fd protoreflect.FileDescriptor, info *descriptorpb.SourceCodeInfo) *locations {
-	l := &locations{SourceLocations: fd.SourceLocations(), list: make([]protoreflect.SourceLocation, len(info.Location))}
+	l := &locations{SourceLocations: fd.SourceLocations(), file: fd, list: make([]protoreflect.SourceLocation, len(info.Location))}
 	for i, loc := range info.Location {
 		s := loc.Span
 		out := protoreflect.SourceLocation{
@@ -91,8 +92,12 @@ func (l *locations) ByPath(p protoreflect.SourcePath) protoreflect.SourceLocatio
 	return protoreflect.SourceLocation{}
 }
 
-// ByDescriptor implements protoreflect.SourceLocations.
+// ByDescriptor implements protoreflect.SourceLocations. A descriptor of
+// another file has no location here.
 func (l *locations) ByDescriptor(d protoreflect.Descriptor) protoreflect.SourceLocation {
+	if pf := d.ParentFile(); pf == nil || pf.Path() != l.file.Path() {
+		return protoreflect.SourceLocation{}
+	}
 	p, ok := pathOf(d)
 	if !ok {
 		return protoreflect.SourceLocation{}

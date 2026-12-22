@@ -14,7 +14,8 @@ import (
 // lintKey returns the key of the lint result of res, and false when there is
 // none because kiln cannot be found. It holds all that the rules can read:
 // which kiln it is, the level of every rule, the edition, the configuration,
-// whether built-in files carry their comments, the import paths and the roots
+// whether built-in files carry their comments (by the flag, else by the
+// configuration), the import paths and the roots
 // in order, and the path and text of every
 // file that was read, which covers the imports and the text that replaced
 // a file. A descriptor set has no text, so its descriptors are in the key.
@@ -32,7 +33,7 @@ func lintKey(rules []lint.Rule, res *Result, opts Options, levels *lint.Levels) 
 		edition = res.Config.Edition
 	}
 	b.Int(edition)
-	if builtinComments(opts) {
+	if effectiveComments(res, opts) {
 		b.Int(1)
 	} else {
 		b.Int(0)
@@ -55,6 +56,15 @@ func lintKey(rules []lint.Rule, res *Result, opts Options, levels *lint.Levels) 
 		addDescriptors(b, res.Descriptors)
 	}
 	return b.Key(), true
+}
+
+// effectiveComments reports whether built-in files carried their comments in
+// the build of res: as the flag said, or else as the configuration says.
+func effectiveComments(res *Result, opts Options) bool {
+	if opts.BuiltinComments != nil {
+		return *opts.BuiltinComments
+	}
+	return res.Config.Builtins.Comments
 }
 
 // addDescriptors adds every descriptor of files and of what they import, as

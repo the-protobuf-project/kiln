@@ -83,6 +83,7 @@ go_test(
         "swagger_test.go",
         "tag_summary_test.go",
         "upgrade_forms_test.go",
+        "upgrade_names_test.go",
         "upgrade_test.go",
         "v32_errors_test.go",
         "v32_same_test.go",

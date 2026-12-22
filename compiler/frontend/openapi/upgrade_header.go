@@ -49,7 +49,7 @@ func (c *compiler) headers(all *node) (out []ir.ResponseHeader, protocol string)
 		}
 		switch name := strings.ToLower(h.key); {
 		case name == "upgrade" && !upgraded:
-			if protocol = stated(c.deref(schema)); protocol != "" {
+			if protocol = c.protocolOf(schema); protocol != "" {
 				upgraded = true
 			}
 		case webSocket[name]:
@@ -60,6 +60,22 @@ func (c *compiler) headers(all *node) (out []ir.ResponseHeader, protocol string)
 		protocol = "websocket"
 	}
 	return out, strings.ToLower(protocol)
+}
+
+// protocolOf returns the protocol that the schema of an Upgrade header states.
+// What the schema says beside its $ref (OpenAPI 3.1) comes first, and else what
+// the schema it refers to says. Resolving it names no declaration. schema may be
+// nil.
+func (c *compiler) protocolOf(schema *node) string {
+	if schema == nil {
+		return ""
+	}
+	if own := stated(schema); own != "" || schema.get("$ref") == nil {
+		return own
+	}
+	var out string
+	c.unnamed(func() { out = stated(c.deref(schema)) })
+	return out
 }
 
 // headerSchema returns the schema of the header n as written, or nil. In
