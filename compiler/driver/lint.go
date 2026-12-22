@@ -24,21 +24,7 @@ var LintRules = sync.OnceValue(func() []lint.Rule {
 // problems are errors. The error is nil or ErrFailed, for a setting that
 // cannot be used; problems that a rule finds are only reported.
 func Lint(res *Result, deny []string, out diag.Sink) error {
-	var set []lint.Setting
-	for _, l := range res.Config.Lint {
-		set = append(set, lint.Setting{Rule: l.Rule, Level: l.Level, Reason: l.Reason, Span: l.Span})
-	}
-	for _, name := range deny {
-		set = append(set, lint.Setting{Rule: name, Level: lint.Deny.String()})
-	}
-	levels, ok := lint.Configure(LintRules(), set, out)
-	if !ok {
-		return ErrFailed
-	}
-	lint.Run(LintRules(), levels, lint.Pass{
-		Files: res.Descriptors, Module: res.Module, Facts: res.Facts, Roots: res.Roots, Memo: res.cache.memo(),
-	}, out)
-	return nil
+	return LintStored(res, Options{}, deny, out, nil)
 }
 
 // Fix applies the suggestions of everything Load and Lint report for opts,

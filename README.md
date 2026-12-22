@@ -272,6 +272,19 @@ An API written in an edition is still reported, as AIP-191 asks for proto3.
 For programs, `--error-format=json` prints the linter's own JSON and
 `--error-format=sarif` what code scanning reads, both to stderr.
 
+Every run that compiles also lints; no flag skips it. A tool that wants lint and
+an output can ask for both in one call, `kiln -D warnings --emit=descriptors=F`.
+With `-D warnings` a problem fails the run, so `F` is not written. A tool that
+lints first, `kiln -D warnings`, and emits after, `kiln --emit=descriptors=F`,
+does not pay for lint twice: kiln keeps the problems of a run in a store on disk
+(`kiln/lint` in the user's cache directory), and a run on the same files, with
+the same kiln, rule levels and `kiln.yaml`, reports them again, as they were
+reported, and does not run the rules again. A change to any file, any import,
+`kiln.yaml`, a level or the edition runs them. `KILN_LINT_CACHE=DIR` keeps the
+store in DIR, and `KILN_LINT_CACHE=off` turns it off, which makes the rules run
+every time; it does not skip lint. The loop of `--fix` and `kiln lsp` do not use it. See
+[docs/plugins.md](docs/plugins.md#the-lint-store).
+
 Each fix states how safe it is. Only the safe ones are applied automatically,
 and no file is written until the result has been compiled and linted again. A
 fix that makes anything worse is taken back, and kiln says why.
@@ -551,7 +564,8 @@ compiler/
                      ir/export writes it as JSON
   fact/ aip/         typed facts; the standard AIP ones
   config/ overlay/   the optional kiln.yaml
-  lint/              the AIP rules, kiln's own, and the edits that fix them
+  lint/              the AIP rules, kiln's own, and the edits that fix them;
+                     lint/store keeps the problems of a run on disk
   fix/               applies fixes, checked
   snapshot/ compat/  an earlier version from git; what the new one breaks
   driver/            runs the stages in order
