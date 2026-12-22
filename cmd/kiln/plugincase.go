@@ -28,6 +28,9 @@ func runCase(cmd *cobra.Command, gen protoc.Generator, c testCase, self string, 
 	if err != nil {
 		return []string{"the protos in " + c.protos + " do not compile"}, nil
 	}
+	if len(res.Descriptors) == 0 {
+		return []string{"there is no .proto file in " + c.protos + ", so the plugin has nothing to generate"}, nil
+	}
 	// The Context names no version, so that a header that names the
 	// compiler is the same under kiln and protoc, and golden files do not
 	// change with kiln's version. See plugin.Gen.Compiler in abi/go.
@@ -38,6 +41,11 @@ func runCase(cmd *cobra.Command, gen protoc.Generator, c testCase, self string, 
 	gen.Param, gen.Context = c.param, ctx
 	run := func(g protoc.Generator) (map[string]string, error) {
 		files, err := g.Run(cmd.Context(), res.Descriptors, stderr)
+		if err == nil {
+			if files, err = protoc.Merge(files); err != nil {
+				err = fmt.Errorf("protoc-gen-%s %w", g.Name, err)
+			}
+		}
 		out := map[string]string{}
 		for _, f := range files {
 			out[f.Name] = string(f.Content)

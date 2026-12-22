@@ -119,19 +119,46 @@ func below(dir, path string) (string, bool) {
 	return rel, true
 }
 
-// walk returns the .proto files under dir at any depth.
+// walk returns the .proto files under dir at any depth. It follows a
+// symbolic link to a directory, dir itself too, and names the files by the
+// link's path. A link to a directory it is already in is not followed again.
 func walk(dir string) ([]string, error) {
 	var out []string
-	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+	inside := map[string]bool{}
+	var visit func(dir string) error
+	visit = func(dir string) error {
+		real, err := filepath.EvalSymlinks(dir)
 		if err != nil {
 			return err
 		}
-		if !d.IsDir() && strings.HasSuffix(d.Name(), ".proto") {
-			out = append(out, path)
+		if inside[real] {
+			return nil
+		}
+		inside[real] = true
+		defer delete(inside, real)
+		entries, err := os.ReadDir(dir)
+		if err != nil {
+			return err
+		}
+		for _, e := range entries {
+			path := filepath.Join(dir, e.Name())
+			isDir := e.IsDir()
+			if e.Type()&fs.ModeSymlink != 0 {
+				info, err := os.Stat(path)
+				isDir = err == nil && info.IsDir()
+			}
+			switch {
+			case isDir:
+				if err := visit(path); err != nil {
+					return err
+				}
+			case strings.HasSuffix(e.Name(), ".proto"):
+				out = append(out, path)
+			}
 		}
 		return nil
-	})
-	return out, err
+	}
+	return out, visit(dir)
 }
 
 // unwrapPath strips the operation and path from a file system error, since

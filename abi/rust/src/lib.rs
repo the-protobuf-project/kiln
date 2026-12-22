@@ -35,6 +35,7 @@
 //! | [`pluginv1`], [`google`] | The messages of `plugin.proto`, `descriptor.proto` and the compiler's `plugin.proto` |
 //! | [`plugintest`], [`golden`] | Running a generator in a Rust test, on the request kiln makes; golden files |
 //! | [`naming`], [`header`] | Identifiers and case, the header of a generated file |
+//! | [`gonames`] | The Go names of protoc-gen-go: import paths, packages and identifiers |
 //!
 //! docs/plugins.md in the kiln repository describes the contract. The crate
 //! never depends on kiln: it runs the `kiln` program when it needs it.
@@ -42,6 +43,7 @@
 
 pub mod factsv1;
 pub mod golden;
+pub mod gonames;
 pub mod google;
 pub mod header;
 pub mod irv1;

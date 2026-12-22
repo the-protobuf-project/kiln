@@ -22,6 +22,17 @@ it can have any licence.
 
 ## Under kiln
 
+kiln runs the plugins of `--emit` in the order given, and writes their files
+once all have succeeded. A plugin can answer with an insertion point, as
+under `protoc`: its content goes into the file of that name that a plugin
+before it wrote into the same output directory, above the line that holds
+`@@protoc_insertion_point(NAME)`, with that line's indentation.
+protoc-gen-tonic does this with the file of protoc-gen-prost, so
+`--emit=prost=out --emit=tonic=out` works as it does with `protoc`. When no
+plugin before it wrote the file, or the file has no such point, the run fails
+with `kiln::generator-failed` and says which. In `kiln plugin test` a plugin
+can insert only into a file of its own.
+
 kiln sends the usual request, as `protoc` would, and attaches a
 `kiln.plugin.v1.Context` to it:
 
@@ -316,7 +327,7 @@ memory, so a plugin does not change it.
 The crate `kiln-abi`, in `abi/rust`, gives a Rust plugin the same as `abi/go`
 gives a Go plugin. Its modules are `plugin`, `irv1`, `factsv1`, `pluginv1`
 (with `google`, the messages of `descriptor.proto` and of protoc's
-`plugin.proto`), `plugintest`, `golden`, `naming` and `header`.
+`plugin.proto`), `plugintest`, `golden`, `naming`, `gonames` and `header`.
 
 ```rust
 use kiln_abi::plugin::{self, Gen, GenResult};
@@ -541,6 +552,12 @@ the plugin's own. The names are those of protoc-gen-go v1.36: a test compares
 each with protogen's, on the request in `abi/testdata/gonames`
 (`request.binpb`, and `names.json` with the name of everything in it).
 
+The crate `kiln-abi` has the same in its module `gonames`, tested on the
+same names. What is declared is named by its full protobuf name there:
+`Names::new(g.raw())?`, then `names.message("library.v1.Book")` and
+`names.field("library.v1.Book", "author_id")`. `naming::go_pb_name` is the
+case of protoc-gen-go, and `naming::go_name` the one with acronyms.
+
 ## Testing a plugin
 
 `kiln plugin test [DIR]` builds the plugin in `DIR` (by default `.`) and
@@ -561,6 +578,9 @@ testdata/
 
 For each case it compiles the protos as `kiln --emit=NAME=DIR` would, with
 `DIR/kiln.yaml` when there is one, and runs the plugin in `DIR`. A proto in
+`proto/` can be a symbolic link to a directory, so that two cases with
+different `params` share their protos; links below it are followed too. A
+case with no `.proto` file fails, and says so. A proto in
 `imports/` is found by its path below that directory, as with
 `-I proto -I imports`. It is in the request's `proto_file` when a proto of the
 case imports it, and never in `file_to_generate`. Use it for a type that the
