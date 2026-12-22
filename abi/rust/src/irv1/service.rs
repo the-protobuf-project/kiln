@@ -3,7 +3,7 @@
 
 //! The services, methods and resources of `kiln.ir.v1`.
 
-use super::{Node, SecurityRequirement, is_false};
+use super::{Node, SecurityRequirement, Upgrade, is_false};
 use serde::{Deserialize, Serialize};
 
 /// A service and its methods.
@@ -63,6 +63,9 @@ pub struct Method {
     /// The alternatives in effect: the operation's own, else the document's.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub security: Vec<SecurityRequirement>,
+    /// The 101 response of the operation, as written.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub upgrade: Option<Upgrade>,
 }
 
 /// One HTTP binding of a method, from `google.api.http`.

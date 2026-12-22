@@ -21,7 +21,7 @@ func (c *compiler) source(m *ir.Module) {
 				x := &m.Methods[r.Index]
 				x.SourcePath, x.Tags, x.Security = one.srcPath, one.tags, one.security
 				x.Summary, x.Description = one.summary, one.description
-				n.SourceExtensions = one.ext
+				n.SourceExtensions, x.Upgrade = one.ext, c.frame(one.up, m)
 			}
 		}
 	}

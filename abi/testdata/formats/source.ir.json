@@ -159,7 +159,44 @@
                   ]
                 },
                 {}
-              ]
+              ],
+              "upgrade": {
+                "protocol": "websocket",
+                "description": "Switching.",
+                "headers": [
+                  {
+                    "name": "Upgrade",
+                    "description": "The protocol.",
+                    "required": true,
+                    "schema": {
+                      "type": "string",
+                      "enum": [
+                        "websocket"
+                      ]
+                    }
+                  },
+                  {
+                    "name": "X-Old",
+                    "deprecated": true
+                  }
+                ],
+                "frame": "pets.Pet"
+              }
+            },
+            {
+              "name": "pets.Pets.Watch",
+              "input": "pets.ListPetsRequest",
+              "output": "pets.Pet",
+              "upgrade": {
+                "frame_schema": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
             }
           ]
         }

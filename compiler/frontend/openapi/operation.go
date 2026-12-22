@@ -37,7 +37,9 @@ type method struct {
 	path map[string]*field
 	// body and reply are the fields that the bodies are, or nil.
 	body, reply *field
-	full        string
+	// up is the 101 response, or nil.
+	up   *upgrade
+	full string
 }
 
 // operations lowers the paths of a document.

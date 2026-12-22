@@ -30,6 +30,9 @@ const sourceText = `file pets.yaml
     method ListPets
       input .pets.ListPetsRequest
       output .pets.Pet
+    method Watch
+      input .pets.ListPetsRequest
+      output .pets.Pet
 `
 
 // sourceModule returns a module with every source-only member set.
@@ -64,6 +67,15 @@ func sourceModule(t *testing.T) *ir.Module {
 		{Schemes: []ir.SchemeUse{{Name: "oauth", Scopes: []string{"read:pets"}}, {Name: "key"}}},
 		{},
 	}
+	mt.Upgrade = &ir.Upgrade{
+		Protocol: "websocket", Description: "Switching.", Frame: "pets.Pet",
+		Headers: []ir.ResponseHeader{
+			{Name: "Upgrade", Description: "The protocol.", Required: true, Schema: []byte(`{"type":"string","enum":["websocket"]}`)},
+			{Name: "X-Old", Deprecated: true},
+		},
+	}
+	watch, _ := m.Lookup("pets.Pets.Watch")
+	m.Methods[watch.Index].Upgrade = &ir.Upgrade{FrameSchema: []byte(`{"type":"object","properties":{"text":{"type":"string"}}}`)}
 	file := &m.Files[0]
 	file.Info = &ir.Info{
 		Title: "Pets", Version: "1.2.0", Summary: "Pets.", Description: "The pet store.", TermsOfService: "https://pets.example/terms",
@@ -113,7 +125,7 @@ func TestSourceMembers(t *testing.T) {
 	}
 	f := doc.Files[0]
 	pet, req := f.Messages[0], f.Messages[1]
-	mt := f.Services[0].Methods[0]
+	mt, watch := f.Services[0].Methods[0], f.Services[0].Methods[1]
 	checks := map[string]bool{
 		"info":                    f.Info.Contact.Email == "pets@pets.example" && f.Info.License.Identifier == "Apache-2.0",
 		"servers":                 len(f.Servers) == 2 && f.Servers[0].Variables[0].Enum[1] == "test",
@@ -126,6 +138,8 @@ func TestSourceMembers(t *testing.T) {
 		"field":                   pet.Fields[1].Location == "query" && pet.Fields[1].Format == "uuid" && pet.Fields[1].Nullable && pet.Fields[1].ScalarName == "pets.UUID",
 		"arguments":               len(pet.Fields[1].Arguments) == 1 && pet.Fields[1].Arguments[0].Format == "int32",
 		"method":                  mt.SourcePath == "/pets/{id}" && len(mt.Tags) == 2 && mt.Summary == "List pets." && mt.Description == "All the pets.",
+		"upgrade":                 mt.Upgrade.Protocol == "websocket" && mt.Upgrade.Frame == "pets.Pet" && len(mt.Upgrade.Headers) == 2 && mt.Upgrade.Headers[0].Required && mt.Upgrade.Headers[1].Deprecated && mt.Upgrade.Headers[1].Schema == nil,
+		"upgrade schema":          watch.Upgrade.Frame == "" && compact(watch.Upgrade.FrameSchema) == `{"type":"object","properties":{"text":{"type":"string"}}}` && watch.Upgrade.Protocol == "",
 		"security":                len(mt.Security) == 2 && mt.Security[0].Schemes[0].Scopes[0] == "read:pets" && len(mt.Security[1].Schemes) == 0,
 		"empty alternative as {}": strings.Contains(string(got), "{},\n") || strings.Contains(string(got), "{}\n"),
 	}

@@ -56,7 +56,7 @@ func TestSource(t *testing.T) {
 	}
 	f := doc.Files[0]
 	pet := f.Messages[0]
-	mt := f.Services[0].Methods[0]
+	mt, watch := f.Services[0].Methods[0], f.Services[0].Methods[1]
 	var owner bytes.Buffer
 	if err := json.Compact(&owner, pet.SourceExtensions[1].Value); err != nil {
 		t.Fatal(err)
@@ -74,6 +74,10 @@ func TestSource(t *testing.T) {
 		t.Errorf("oneof or arguments: %+v", pet)
 	case mt.SourcePath != "/pets/{id}" || len(mt.Security) != 2 || len(mt.Security[1].Schemes) != 0:
 		t.Errorf("method: %+v", mt)
+	case mt.Upgrade.Protocol != "websocket" || mt.Upgrade.Frame != "pets.Pet" || len(mt.Upgrade.Headers) != 2 || !mt.Upgrade.Headers[0].Required || mt.Upgrade.Headers[0].Schema == nil:
+		t.Errorf("upgrade: %+v", mt.Upgrade)
+	case watch.Upgrade.Frame != "" || len(watch.Upgrade.FrameSchema) == 0 || mt.Upgrade.Headers[1].Schema != nil:
+		t.Errorf("upgrade frame schema: %+v", watch.Upgrade)
 	}
 	again, err := json.MarshalIndent(doc, "", "  ")
 	if err != nil {

@@ -125,6 +125,7 @@ func (w writer) method(i uint32) irv1.Method {
 		ClientStreaming: m.ClientStreaming, ServerStreaming: m.ServerStreaming, Signatures: signatures(m.Signatures),
 		SourcePath: m.SourcePath, Tags: m.Tags, Summary: m.Summary, Description: m.Description, Security: security(m.Security),
 	}
+	out.Upgrade = upgrade(m.Upgrade)
 	for _, h := range m.HTTP {
 		out.HTTP = append(out.HTTP, irv1.HTTPRule(h))
 	}

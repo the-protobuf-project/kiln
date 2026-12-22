@@ -126,9 +126,30 @@ func variables(path string) []string {
 // the first. It returns nil when there is no content. A body that has no
 // schema, as of a file, is bytes.
 func (c *compiler) media(body *node) *node {
+	best, ok := c.pick(body)
+	if !ok {
+		return nil
+	}
+	schema := best.val.get("schema")
+	if !isJSON(best.key) {
+		c.rep.Count(CodeUnsupported, best.at, "a body that is "+best.key+" is in the API graph as if it were JSON")
+	}
+	if schema == nil && !isJSON(best.key) {
+		return bytesSchema(best)
+	}
+	if schema == nil {
+		return newObject(best.val.span, nil) // any value
+	}
+	return schema
+}
+
+// pick returns the media type of the content of body that the graph holds: the
+// JSON one, and else the first. The others are reported as dropped, and so is
+// what the one has besides its schema. It returns false when there is none.
+func (c *compiler) pick(body *node) (member, bool) {
 	content := body.get("content")
 	if !c.expect(content, "content", object) || len(content.members()) == 0 {
-		return nil
+		return member{}, false
 	}
 	list := content.members()
 	best := list[0]
@@ -144,21 +165,11 @@ func (c *compiler) media(body *node) *node {
 	}
 	if c.editionOf(body) == "3.2" { // only 3.2 has a media type to refer to
 		if best.val = c.deref(best.val); best.val == nil {
-			return nil
+			return member{}, false
 		}
 	}
 	c.unused(best.val, "a media type", mediaKeys)
-	schema := best.val.get("schema")
-	if !isJSON(best.key) {
-		c.rep.Count(CodeUnsupported, best.at, "a body that is "+best.key+" is in the API graph as if it were JSON")
-	}
-	if schema == nil && !isJSON(best.key) {
-		return bytesSchema(best)
-	}
-	if schema == nil {
-		return newObject(best.val.span, nil) // any value
-	}
-	return schema
+	return best, true
 }
 
 // bytesSchema returns the schema of bytes, for the body m.

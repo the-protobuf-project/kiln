@@ -22,12 +22,14 @@ mod raw;
 mod security;
 mod service;
 mod source;
+mod upgrade;
 
 pub use decl::*;
 pub use security::*;
 use serde::{Deserialize, Serialize};
 pub use service::*;
 pub use source::*;
+pub use upgrade::*;
 
 /// The name of the format.
 pub const VERSION: &str = "kiln.ir.v1";
