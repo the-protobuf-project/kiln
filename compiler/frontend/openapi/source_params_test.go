@@ -93,8 +93,8 @@ paths:
 	check(t, nodes, "repro.v1.DefaultService.Other", "tags")
 }
 
-// TestInformational is issue 42, in part: a 1xx response is no error, and the
-// method keeps its shape.
+// TestInformational is issue 42, in part: a 101 response is no error, and is
+// kept as the upgrade of the method, which keeps its shape.
 func TestInformational(t *testing.T) {
 	const doc = `openapi: 3.0.3
 info: {title: Chat, version: 1.0.0}
@@ -111,9 +111,12 @@ paths:
         "404": {description: none}
 `
 	_, diags, _ := compileText(t, "api.yaml", doc)
-	if got := notes(diags); !strings.Contains(got, "a response that switches protocols") || strings.Count(got, "a response that is an error") != 1 {
+	if got := notes(diags); !strings.Contains(got, "the 101 response is kept") || strings.Contains(got, "switches protocols") || strings.Count(got, "a response that is an error") != 1 {
 		t.Errorf("notes:\n%s", got)
 	}
 	nodes := members(t, "api.yaml", doc)
-	check(t, nodes, "chat.v1.DefaultService.StreamRoom", "output=google.protobuf.Empty")
+	check(t, nodes, "chat.v1.DefaultService.StreamRoom", "output=google.protobuf.Empty", "server_streaming")
+	if got := js(nodes["chat.v1.DefaultService.StreamRoom"]["upgrade"]); !strings.Contains(got, `"frame_schema":`) {
+		t.Errorf("upgrade = %s", got)
+	}
 }

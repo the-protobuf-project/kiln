@@ -249,6 +249,25 @@ interface Method extends Node {
   summary?: string; // OpenAPI: as written
   description?: string; // OpenAPI: as written
   security?: SecurityRequirement[]; // OpenAPI: the alternatives in effect; see below
+  upgrade?: Upgrade; // OpenAPI: the 101 response of the operation; see below
+}
+
+/** The 101 response of an OpenAPI operation, which switches protocols. Input, output and streaming of the method do not change. */
+interface Upgrade {
+  protocol?: string; // in lower case, only when the document states it; see below
+  description?: string; // the description of the response, as written
+  headers?: ResponseHeader[]; // the headers of the response in document order, as written
+  frame?: string; // the name of the message that the content schema is, when it is one in the graph
+  frame_schema?: any; // else the content schema as written, as JSON
+}
+
+/** One header of a response, as written. */
+interface ResponseHeader {
+  name: string;
+  description?: string;
+  required?: boolean;
+  deprecated?: boolean;
+  schema?: any; // its schema as written, as JSON
 }
 
 /** All its schemes are needed together. One with no schemes means no authentication. */
@@ -307,6 +326,16 @@ text form of `--emit=ir`.
   OpenAPI; `flow` is the key as written.
 - `security` of a method is the alternatives in effect: its own, else those of
   the document. An alternative with no schemes stays in the list, as `{}`.
+- `upgrade` of a method is its `101` response, such as the switch to a
+  WebSocket. `protocol` is set only when the document states it: the `Upgrade`
+  header of the response (name in any case) has a schema with `const`, with
+  one `enum` value, or with a `default`, and else a header named
+  `Sec-WebSocket-Accept`, `Sec-WebSocket-Protocol` or
+  `Sec-WebSocket-Extensions` says `websocket`. It is never read from a
+  description. `frame` is the message that the content schema refers to, when
+  that is one in the graph, and else `frame_schema` is the schema as written. No
+  node is made for it. `headers` keep `Upgrade` too. The input, the output and
+  the streaming of the method are as without it.
 - `arguments` of a GraphQL field are fields too, but they are not among the
   fields of a message: they are written only here.
 

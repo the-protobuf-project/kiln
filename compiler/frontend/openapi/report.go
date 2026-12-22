@@ -40,6 +40,9 @@ const (
 	CodeDropped = "openapi::dropped"
 	// CodeRenamed is a name that was taken, so that the graph has another.
 	CodeRenamed = "openapi::renamed"
+	// CodeKept is something that the graph keeps in a member of its own, such
+	// as the 101 response of an operation, and not as the rest of the document.
+	CodeKept = "openapi::kept"
 )
 
 // report is the shared report, and what only documents have.

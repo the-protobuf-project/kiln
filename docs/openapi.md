@@ -65,6 +65,7 @@ to the document and refer to that. A URL as an input is an error too
 | The verb and the path | The HTTP rule. The path of the first server comes first, with its variables at their defaults, and a variable of the path is called as its field |
 | The first response from 200 to 299, else `default` | The output. When its body is not an object, the output is a message `ListPetsResponse` whose field `body` is the body |
 | No body in that response | `google.protobuf.Empty` |
+| The `101` response of an operation | `upgrade` of the method: its description, headers, the protocol it states and the frame. The output and the streaming do not change; `openapi::kept` says so |
 | The host of the first server, with its variables at their defaults | The default host of the services |
 | `servers` of the document | `servers` of the file, all of them as written |
 | `components.securitySchemes` | `security_schemes` of the file |
@@ -303,7 +304,7 @@ warns is decided by the old version, as for protos: in `1.0.0-beta` it does.
 ## What is dropped
 
 The graph has no place for some of what a document says, such as `examples`,
-responses that are errors or switch protocols, headers of responses, `x-`
+responses that are errors or are 1xx other than `101`, headers of responses that are not a `101`, `x-`
 extensions of objects that make no node. A `format`, `nullable` or `null` of a schema that is no property and no parameter, such as the value of a map, has no place either, and an entry of a `discriminator` mapping that names no branch. This holds for each use: a `format` that a field has in one place and a map value, a nested list item or a union of several branches has not, is reported. So is a `discriminator` that no `oneof` has. Each is reported once
 as `openapi::dropped`, with the number of
 places it is in, so nothing is lost in silence.
@@ -322,6 +323,7 @@ places it is in, so nothing is lost in silence.
 | `openapi::conflict` | warning | Parts of an `allOf` that disagree |
 | `openapi::dropped` | note | Something the graph has no place for |
 | `openapi::renamed` | note | A name that was taken |
+| `openapi::kept` | note | Something kept in a member of its own, such as a `101` response |
 
 Every node of the graph points at the exact text of the document it comes from,
 in YAML as in JSON.

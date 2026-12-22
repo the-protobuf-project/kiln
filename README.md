@@ -487,7 +487,7 @@ $ kiln api.yaml --against=main
 
 Schemas become messages and enums, operations become methods of a service for
 each tag, and what the graph has no place for is reported, never dropped in
-silence. OpenAPI has no field numbers, so kiln derives each from its field's
+silence. A `101` response is kept as `upgrade` of its method. OpenAPI has no field numbers, so kiln derives each from its field's
 name, and adding or reordering properties breaks nothing. Google's lint rules
 and `protoc` plugins need descriptors, which only protos have.
 [docs/openapi.md](docs/openapi.md) says what becomes what.

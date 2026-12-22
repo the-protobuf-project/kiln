@@ -13,6 +13,7 @@ go_library(
         "source.go",
         "syntax.go",
         "types.go",
+        "upgrade.go",
         "verify.go",
         "verify_decl.go",
     ],
