@@ -21,11 +21,12 @@
 //!
 //! It reads what protoc-gen-go reads: the go_package option of a file, and
 //! the parameters `M<file>=<import path>[;<package>]`, `module=` and
-//! `paths=`. The names are those of protoc-gen-go v1.36, and of the package
-//! `abi/go/gonames`: both are tested on abi/testdata/gonames, whose names
-//! come from protogen. What is declared is named by its full protobuf name.
+//! `paths=`, and refuses what it refuses, in its words. The names are those
+//! of protoc-gen-go v1.36, and of the package `abi/go/gonames`: both are
+//! tested on abi/testdata/gonames, whose names come from protogen. What is declared is named by its full protobuf name.
 
 mod params;
+mod refuse;
 mod strip;
 mod walk;
 
@@ -91,7 +92,7 @@ impl Names {
     /// to generate, or a file one of them imports, has no Go import path,
     /// when an import path has neither a dot nor a slash, when two files of
     /// one import path name different packages, and when the parameter asks
-    /// for what cannot be.
+    /// for what cannot be; the errors have the texts of protoc-gen-go.
     pub fn new(raw: &[u8]) -> Result<Names, Error> {
         let req = CodeGeneratorRequest::decode(raw)
             .map_err(|e| Error::msg(format!("the request is no CodeGeneratorRequest: {e}")))?;

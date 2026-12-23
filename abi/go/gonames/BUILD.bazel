@@ -8,6 +8,7 @@ go_library(
         "gonames.go",
         "member.go",
         "params.go",
+        "refusals.go",
     ],
     importpath = "github.com/the-protobuf-project/kiln/abi/go/gonames",
     visibility = ["//visibility:public"],
@@ -24,6 +25,7 @@ go_test(
     name = "gonames_test",
     srcs = [
         "gonames_test.go",
+        "refusals_test.go",
         "walk_test.go",
     ],
     data = ["//testdata"],  # keep: the request and the names a port can share

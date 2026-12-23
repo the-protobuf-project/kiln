@@ -1,0 +1,11 @@
+{
+  "": "unable to determine Go import path for \"tricky/v1/ext.proto\"\n\nPlease specify either:\n\t• a \"go_package\" option in the .proto source file, or\n\t• a \"M\" argument on the command line.\n\nSee https://protobuf.dev/reference/go/go-generated#package for more information.\n",
+  "Mtricky/v1/ext.proto=a/b,annotate_code=yes": "bad value for parameter \"annotate_code\": want \"true\" or \"false\"",
+  "Mtricky/v1/ext.proto=a/b,apilevelMtricky/v1/ext.proto=open": "unknown API level \"open\" for parameter \"apilevelMtricky/v1/ext.proto\": want \"API_OPEN\", \"API_HYBRID\" or \"API_OPAQUE\"",
+  "Mtricky/v1/ext.proto=a/b,default_api_level": "unknown API level \"\" for parameter \"default_api_level\": want \"API_OPEN\", \"API_HYBRID\" or \"API_OPAQUE\"",
+  "Mtricky/v1/ext.proto=a/b,default_api_level=OPAQUE": "unknown API level \"OPAQUE\" for parameter \"default_api_level\": want \"API_OPEN\", \"API_HYBRID\" or \"API_OPAQUE\"",
+  "Mtricky/v1/ext.proto=a/b,module=a,paths=source_relative": "cannot use module= with paths=source_relative",
+  "Mtricky/v1/ext.proto=a/b,paths": "unknown path type \"\": want \"import\" or \"source_relative\"",
+  "Mtricky/v1/ext.proto=a/b,paths=nowhere": "unknown path type \"nowhere\": want \"import\" or \"source_relative\"",
+  "Mtricky/v1/ext.proto=ext": "invalid Go import path \"ext\" for \"tricky/v1/ext.proto\"\n\nThe import path must contain at least one period ('.') or forward slash ('/') character.\n\nSee https://protobuf.dev/reference/go/go-generated#package for more information.\n"
+}

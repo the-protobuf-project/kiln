@@ -65,7 +65,7 @@ type Names struct {
 // fails when a file to generate, or a file one of them imports, has no Go
 // import path, when an import path has neither a dot nor a slash, when two
 // files of one import path name different packages, and when the parameter
-// asks for what cannot be.
+// asks for what cannot be; the errors have the texts of protoc-gen-go.
 func New(req *pluginpb.CodeGeneratorRequest) (*Names, error) {
 	p, err := parse(req.GetParameter())
 	if err != nil {

@@ -11,10 +11,8 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strings"
 	"testing"
 
-	"google.golang.org/protobuf/compiler/protogen"
 	"google.golang.org/protobuf/encoding/prototext"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protodesc"
@@ -26,7 +24,7 @@ import (
 	"google.golang.org/protobuf/types/pluginpb"
 )
 
-var update = flag.Bool("update", false, "rewrite request.binpb and names.json in abi/testdata/gonames")
+var update = flag.Bool("update", false, "rewrite request.binpb, names.json and refusals.json in abi/testdata/gonames")
 
 const testdata = "../../testdata/gonames"
 
@@ -127,22 +125,8 @@ func TestParameters(t *testing.T) {
 	t.Run("google", func(t *testing.T) { same(t, ours(t, req), theirs(t, req)) })
 }
 
-// TestErrors checks that New refuses what protoc-gen-go refuses.
-func TestErrors(t *testing.T) {
-	for param, want := range map[string]string{
-		"":                                    "has no Go import path",
-		"Mtricky/v1/ext.proto=ext":            "neither a dot nor a slash",
-		"Mtricky/v1/ext.proto=a/b,paths=both": "unknown path type",
-		"Mtricky/v1/ext.proto=a/b,module=a,paths=source_relative": "module= cannot be used",
-		"Mtricky/v1/ext.proto=example.com/tricky/v1":              "has two names",
-	} {
-		req := request(t)
-		req.Parameter = proto.String(param)
-		_, err := New(req)
-		if _, theirs := (protogen.Options{}).New(req); err == nil || theirs == nil || !strings.Contains(err.Error(), want) {
-			t.Errorf("%q: gonames says %v, protogen says %v; want %q", param, err, theirs, want)
-		}
-	}
+// TestOutput checks where a file that the plugin names is written.
+func TestOutput(t *testing.T) {
 	n, err := New(request(t))
 	if err != nil {
 		t.Fatal(err)
