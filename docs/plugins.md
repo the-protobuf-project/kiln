@@ -282,8 +282,10 @@ It never imports the rest of kiln; a test of the repository holds it to that.
 It needs Go 1.27 or later, as it decodes the graph and the facts with
 `encoding/json/v2`, which is about twice as fast as `encoding/json` for them.
 Building with `GOEXPERIMENT=nojsonv2` leaves that package out, so it is not
-supported. With Bazel, register a Go SDK of 1.27 or later (`go_sdk` of
-rules_go), as `abi/e2e/MODULE.bazel` does.
+supported. With Bazel, `tpp_kiln.abi` declares a Go SDK of 1.27, which is
+used when the root module declares none; a root module that declares its own
+(`go_sdk` of rules_go) must declare 1.27 or later, as `abi/e2e/MODULE.bazel`
+does.
 
 ```go
 package main
@@ -532,8 +534,13 @@ field := names.Field(fd)         // "AuthorId"; the getter is "Get" + field
 
 `New` reads what protoc-gen-go reads: the `go_package` option of each file,
 and the parameters `M<file>=<import path>[;<package>]`, `module=` and
-`paths=`. It skips every other parameter, and it fails where protoc-gen-go
-fails, as when a file has no Go import path.
+`paths=`. It skips every other parameter. It fails where protoc-gen-go
+fails, and with its words, so a plugin that moves from protogen keeps its
+error output: a file with no Go import path, an import path with neither a
+dot nor a slash, two package names for one import path, a bad value of
+`paths`, `annotate_code`, `default_api_level` or `apilevelM<file>`, and
+`module=` with `paths=source_relative`. `refusals.json` in
+`abi/testdata/gonames` has those texts, from protogen.
 
 | Method | Gives |
 | --- | --- |

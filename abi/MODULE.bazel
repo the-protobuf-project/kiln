@@ -24,8 +24,11 @@ go_deps = use_extension("@gazelle//:extensions.bzl", "go_deps")
 go_deps.from_file(go_mod = "//go:go.mod")
 use_repo(go_deps, "org_golang_google_protobuf")
 
-# The Go toolchain, when this module is the root (building abi/ on its own).
-go_sdk = use_extension("@rules_go//go:extensions.bzl", "go_sdk", dev_dependency = True)
+# The Go toolchain. go/ needs Go 1.27 or later (encoding/json/v2), and the SDK
+# that rules_go picks by default is older, so this is not a dev dependency: a
+# module that depends on this one and declares no Go SDK builds go/ with this
+# one. A root module that declares its own must declare 1.27 or later.
+go_sdk = use_extension("@rules_go//go:extensions.bzl", "go_sdk")
 go_sdk.from_file(go_mod = "//go:go.mod")
 
 # The crates that rust/Cargo.toml requires, for Bazel. Keep these specs as

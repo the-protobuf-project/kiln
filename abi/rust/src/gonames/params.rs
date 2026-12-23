@@ -3,6 +3,7 @@
 
 //! The parameters and the go_package options, read as protoc-gen-go does.
 
+use super::refuse::{bad_import_path, check_annotate, check_api_level, no_import_path, path_type};
 use super::{File, Ident};
 use crate::google::protobuf::FileDescriptorProto;
 use crate::google::protobuf::compiler::CodeGeneratorRequest;
@@ -20,8 +21,8 @@ pub(super) struct Params {
     packages: HashMap<String, String>,
 }
 
-/// Reads the parameters that protoc-gen-go knows, and skips the rest, which
-/// are the plugin's own.
+/// Reads the parameters that protoc-gen-go knows, refuses the values that it
+/// refuses, and skips the rest, which are the plugin's own.
 pub(super) fn parse(parameter: &str) -> Result<Params, Error> {
     let mut p = Params::default();
     for param in parameter.split(',') {
@@ -30,10 +31,9 @@ pub(super) fn parse(parameter: &str) -> Result<Params, Error> {
             ("module", _) => p.module = value.to_owned(),
             ("paths", "import") => p.source_relative = false,
             ("paths", "source_relative") => p.source_relative = true,
-            ("paths", _) => {
-                let said = format!("unknown path type {value:?}: paths= takes \"import\" or \"source_relative\"");
-                return Err(Error::msg(said));
-            }
+            ("paths", _) => return Err(path_type(value)),
+            ("annotate_code", _) => check_annotate(key, value)?,
+            ("default_api_level", _) => check_api_level(key, value)?,
             _ if key.starts_with('M') => {
                 let (import_path, package) = split(value);
                 if !package.is_empty() {
@@ -43,11 +43,12 @@ pub(super) fn parse(parameter: &str) -> Result<Params, Error> {
                     p.import_paths.insert(key[1..].to_owned(), import_path.to_owned());
                 }
             }
+            _ if key.starts_with("apilevelM") => check_api_level(key, value)?,
             _ => {}
         }
     }
     if !p.module.is_empty() && p.source_relative {
-        return Err(Error::msg("module= cannot be used with paths=source_relative"));
+        return Err(Error::msg("cannot use module= with paths=source_relative"));
     }
     Ok(p)
 }
@@ -83,14 +84,10 @@ impl Params {
             let import_path = self.import_paths.get(name).map_or(own, String::as_str);
             let mut package = self.packages.get(name).map_or(own_name, String::as_str).to_owned();
             if import_path.is_empty() {
-                return Err(Error::msg(format!(
-                    "{name} has no Go import path: give the file a go_package option, or the plugin the parameter M{name}=IMPORT_PATH"
-                )));
+                return Err(no_import_path(name));
             }
             if !import_path.contains(['.', '/']) {
-                return Err(Error::msg(format!(
-                    "{name} has the Go import path {import_path:?}, which has neither a dot nor a slash: it must be an import path, not a package name"
-                )));
+                return Err(bad_import_path(import_path, name));
             }
             if package.is_empty() {
                 // The name comes from go_package when that has a path, also
@@ -122,7 +119,7 @@ fn consistent(files: &BTreeMap<String, File>) -> Result<(), Error> {
         let (was, package) = *first.entry(&f.import_path).or_insert((name, &f.package_name));
         if package != f.package_name {
             return Err(Error::msg(format!(
-                "the Go package {:?} has two names: {package} ({was}) and {} ({name})",
+                "Go package {:?} has inconsistent names {package} ({was}) and {} ({name})",
                 f.import_path, f.package_name
             )));
         }

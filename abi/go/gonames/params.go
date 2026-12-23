@@ -21,8 +21,8 @@ type params struct {
 	importPaths, packages map[string]string
 }
 
-// parse reads the parameters that protoc-gen-go knows, and skips the rest,
-// which are the plugin's own.
+// parse reads the parameters that protoc-gen-go knows, refuses the values
+// that it refuses, and skips the rest, which are the plugin's own.
 func parse(parameter string) (*params, error) {
 	p := &params{importPaths: map[string]string{}, packages: map[string]string{}}
 	for param := range strings.SplitSeq(parameter, ",") {
@@ -35,7 +35,15 @@ func parse(parameter string) (*params, error) {
 		case key == "paths" && value == "source_relative":
 			p.sourceRelative = true
 		case key == "paths":
-			return nil, fmt.Errorf("unknown path type %q: paths= takes \"import\" or \"source_relative\"", value)
+			return nil, fmt.Errorf(`unknown path type %q: want "import" or "source_relative"`, value)
+		case key == "annotate_code":
+			if err := checkAnnotate(key, value); err != nil {
+				return nil, err
+			}
+		case key == "default_api_level":
+			if err := checkAPILevel(key, value); err != nil {
+				return nil, err
+			}
 		case strings.HasPrefix(key, "M"):
 			importPath, pkg := split(value)
 			if pkg != "" {
@@ -44,10 +52,14 @@ func parse(parameter string) (*params, error) {
 			if importPath != "" {
 				p.importPaths[key[1:]] = importPath
 			}
+		case strings.HasPrefix(key, "apilevelM"):
+			if err := checkAPILevel(key, value); err != nil {
+				return nil, err
+			}
 		}
 	}
 	if p.module != "" && p.sourceRelative {
-		return nil, fmt.Errorf("module= cannot be used with paths=source_relative")
+		return nil, fmt.Errorf("cannot use module= with paths=source_relative")
 	}
 	return p, nil
 }
@@ -75,9 +87,9 @@ func (p *params) resolve(req *pluginpb.CodeGeneratorRequest) (map[string]File, e
 		}
 		switch {
 		case importPath == "":
-			return nil, fmt.Errorf("%s has no Go import path: give the file a go_package option, or the plugin the parameter M%s=IMPORT_PATH", name, name)
+			return nil, noImportPath(name)
 		case !strings.ContainsAny(importPath, "./"):
-			return nil, fmt.Errorf("%s has the Go import path %q, which has neither a dot nor a slash: it must be an import path, not a package name", name, importPath)
+			return nil, badImportPath(importPath, name)
 		case pkg == "":
 			// The name comes from go_package when that has a path, also
 			// when an M parameter gives another path.
@@ -116,7 +128,7 @@ func consistent(files map[string]File) error {
 		if !seen {
 			first[f.ImportPath] = name
 		} else if a := files[was].PackageName; a != f.PackageName {
-			return fmt.Errorf("the Go package %q has two names: %s (%s) and %s (%s)", f.ImportPath, a, was, f.PackageName, name)
+			return fmt.Errorf("Go package %q has inconsistent names %v (%v) and %v (%v)", f.ImportPath, a, was, f.PackageName, name)
 		}
 	}
 	return nil

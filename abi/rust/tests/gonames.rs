@@ -72,17 +72,33 @@ fn parameters() {
     assert_eq!(n.output(&format!("{}.pb.go", f.filename_prefix)).unwrap(), "v1/tricky.pb.go");
     assert!(n.output("example.org/other/x.pb.go").is_err());
     assert!(n.file("not/there.proto").is_none() && n.message("tricky.v1.Nobody").is_none());
+}
 
-    for (param, want) in [
-        ("", "has no Go import path"),
-        ("Mtricky/v1/ext.proto=ext", "neither a dot nor a slash"),
-        ("Mtricky/v1/ext.proto=a/b,paths=both", "unknown path type"),
-        ("Mtricky/v1/ext.proto=a/b,module=a,paths=source_relative", "module= cannot be used"),
-        ("Mtricky/v1/ext.proto=example.com/tricky/v1", "has two names"),
-    ] {
-        let err = Names::new(&with(param)).err().map(|e| e.to_string()).unwrap_or_default();
-        assert!(err.contains(want), "{param:?}: {err:?}, want {want:?}");
+/// Returns what gonames says to the request with a parameter: "" when it
+/// accepts it.
+fn refusal(param: &str) -> String {
+    Names::new(&with(param)).err().map(|e| e.to_string()).unwrap_or_default()
+}
+
+/// The refusals are those of protoc-gen-go, word for word: abi/go wrote
+/// them into refusals.json from protogen.
+#[test]
+fn refusals_of_protogen() {
+    let text = std::fs::read_to_string(common::testdata("gonames/refusals.json")).unwrap();
+    let want: BTreeMap<String, String> = serde_json::from_str(&text).unwrap();
+    assert!(want.len() >= 9, "only {} refusals", want.len());
+    for (param, want) in &want {
+        assert_eq!(&refusal(param), want, "{param:?}");
     }
+    for param in [
+        "annotate_code",
+        "annotate_code=false,default_api_level=API_HYBRID",
+        "apilevelMnot/there.proto=API_OPAQUE,,paths=import",
+    ] {
+        assert_eq!(refusal(&format!("Mtricky/v1/ext.proto=a/b,{param}")), "", "{param:?}");
+    }
+    let two = refusal("Mtricky/v1/ext.proto=example.com/tricky/v1");
+    assert!(two.starts_with("Go package \"example.com/tricky/v1\" has inconsistent names "), "{two:?}");
 }
 
 #[test]

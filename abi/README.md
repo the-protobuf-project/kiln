@@ -43,9 +43,10 @@ user's would.
 the crate `kiln-abi` at `X.Y.Z` to crates.io; see its section "Versions".
 
 The Go module needs Go 1.27 or later: it decodes with `encoding/json/v2`, so
-`GOEXPERIMENT=nojsonv2` is not supported, and Bazel needs a Go SDK of 1.27 or
-later (`abi/MODULE.bazel` registers one only for its own tests; see
-`e2e/MODULE.bazel`).
+`GOEXPERIMENT=nojsonv2` is not supported. With Bazel, `abi/MODULE.bazel`
+declares a Go SDK of that version, so a module that declares none builds
+`@tpp_kiln.abi//go/...` as it is. A root module that declares its own Go SDK
+must declare 1.27 or later, as `e2e/MODULE.bazel` does.
 
 The Go, Rust and C code behave the same, and their tests share the cases in
 `testdata/`: naming and header cases (`naming.json`, `header.json`, which
