@@ -4,6 +4,7 @@ go_library(
     name = "protoc",
     srcs = [
         "context.go",
+        "insert.go",
         "protoc.go",
         "run.go",
     ],
@@ -31,6 +32,7 @@ go_test(
     srcs = [
         "context_test.go",
         "edition_test.go",
+        "insert_test.go",
         "protoc_test.go",
         "range_test.go",
         "run_test.go",

@@ -26,9 +26,42 @@ const GO_ACRONYMS: &[(&str, &str)] = &[
     ("uid", "UID"),
 ];
 
+/// Turns a protobuf name into the Go name that protoc-gen-go writes:
+/// "author_id" is "AuthorId", "_x" is "XX" and "foo_2bar" is "Foo_2Bar". A
+/// word starts at an underscore or a capital letter. An underscore before a
+/// small letter is dropped, and one at the start becomes "X". A dot, as in
+/// the name of a nested message, becomes an underscore, or nothing before a
+/// small letter. It has no acronyms; [`go_name`] has. [`crate::gonames`]
+/// gives the names that protoc-gen-go builds on this one.
+pub fn go_pb_name(s: &str) -> String {
+    let b = s.as_bytes();
+    let lower = |i: usize| b.get(i).is_some_and(u8::is_ascii_lowercase);
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        match b[i] {
+            b'.' if lower(i + 1) => {}
+            b'.' => out.push(b'_'),
+            b'_' if i == 0 || b[i - 1] == b'.' => out.push(b'X'),
+            b'_' if lower(i + 1) => {}
+            c @ b'0'..=b'9' => out.push(c),
+            c => {
+                out.push(c.to_ascii_uppercase());
+                while lower(i + 1) {
+                    i += 1;
+                    out.push(b[i]);
+                }
+            }
+        }
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
 /// Turns snake_case into a Go PascalCase name, with Go's acronyms:
 /// "author_id" is "AuthorID", "isbn" is "ISBN", "display_name" is
-/// "DisplayName".
+/// "DisplayName". This is for names that are the plugin's own: protoc-gen-go
+/// writes "AuthorId", which is [`go_pb_name`].
 pub fn go_name(s: &str) -> String {
     let mut out = String::new();
     for part in s.split('_') {

@@ -17,7 +17,8 @@ var goAcronyms = map[string]string{
 
 // GoName turns snake_case into a Go PascalCase name, with Go's acronyms:
 // "author_id" is "AuthorID", "isbn" is "ISBN", "display_name" is
-// "DisplayName".
+// "DisplayName". It is for names that are the plugin's own: protoc-gen-go
+// writes "AuthorId", which is gonames.CamelCase.
 func GoName(s string) string {
 	var b strings.Builder
 	for _, part := range strings.Split(s, "_") {

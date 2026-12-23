@@ -367,7 +367,9 @@ $ kiln --emit=go=gen,go-grpc=gen -C go.paths=source_relative
 ```
 
 A plugin runs only when the protos have no errors, and files are written only
-when every plugin succeeded. A plugin lives in its own repository and has its
+when every plugin succeeded. Plugins run in the order given, and one can put
+lines into a file that one before it wrote into the same directory, at an
+insertion point, as under `protoc`: `--emit=prost=gen --emit=tonic=gen`. A plugin lives in its own repository and has its
 own releases; kiln has no registry. kiln sends each plugin the request that
 `protoc` would, plus the API graph and the facts of its files, in a field that
 plugins which do not know kiln skip. A plugin that says which editions it

@@ -42,6 +42,10 @@ type File struct {
 	// directory and with forward slashes. It never leaves that directory.
 	Name    string
 	Content []byte
+	// InsertionPoint, when set, says Content is not a file of its own: it
+	// goes into the file Name, which was made before, at this point. See
+	// Insert.
+	InsertionPoint string
 }
 
 // Find looks for protoc-gen-NAME on PATH.
@@ -142,15 +146,14 @@ func usesOptional(msgs []*descriptorpb.DescriptorProto) bool {
 }
 
 // collect reads the files out of a response. A file with no name continues
-// the one before it.
+// the one before it. A file with an insertion point is kept as it is, for
+// Merge or Insert, and a name can have many of them.
 func collect(resp *pluginpb.CodeGeneratorResponse) ([]File, error) {
 	var out []File
 	seen := map[string]bool{}
 	for _, f := range resp.GetFile() {
 		name := f.GetName()
 		switch {
-		case f.GetInsertionPoint() != "":
-			return nil, fmt.Errorf("inserts into %s, which kiln does not support", name)
 		case name == "" && len(out) == 0:
 			return nil, errors.New("returned a file with no name")
 		case name == "":
@@ -159,6 +162,9 @@ func collect(resp *pluginpb.CodeGeneratorResponse) ([]File, error) {
 			continue
 		case !filepath.IsLocal(filepath.FromSlash(name)):
 			return nil, fmt.Errorf("wants to write %q, which is outside the output directory", name)
+		case f.GetInsertionPoint() != "":
+			out = append(out, File{Name: name, Content: []byte(f.GetContent()), InsertionPoint: f.GetInsertionPoint()})
+			continue
 		case seen[name]:
 			return nil, fmt.Errorf("returned %s twice", name)
 		}

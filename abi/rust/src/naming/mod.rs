@@ -12,7 +12,7 @@ mod gofile;
 mod keyword;
 mod plural;
 
-pub use case::{camel, go_name, go_package, ident, lower_first, snake, upper_snake};
+pub use case::{camel, go_name, go_package, go_pb_name, ident, lower_first, snake, upper_snake};
 pub use gofile::{go_doc, go_file, unique};
 pub use keyword::{go_keyword, rust_ident, rust_keyword, ts_keyword};
 pub use plural::{plural, snake_plural};

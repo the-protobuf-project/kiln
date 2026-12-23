@@ -22,6 +22,7 @@ rust/                              the crate kiln-abi, the same for Rust
                                    protoc's plugin.proto by prost-build
   src/plugintest.rs src/golden.rs  running a generator in a Rust test, golden files
   src/naming/ src/header.rs        identifiers, file headers
+  src/gonames/                     the Go names that protoc-gen-go writes
   tools/gen/                       regenerates src/pb
 c/                                 the C library, kiln_abi, on upb
   include/kiln/abi.h               its one header, with the ABI promise

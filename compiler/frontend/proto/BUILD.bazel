@@ -83,6 +83,7 @@ go_test(
         "builtin_next_test.go",
         "builtin_test.go",
         "builtin_wrap_test.go",
+        "inputs_link_test.go",
         "link_test.go",
         "next_errors_test.go",
         "next_test.go",

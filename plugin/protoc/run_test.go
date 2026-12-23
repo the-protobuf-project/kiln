@@ -77,9 +77,9 @@ func plugin(how string) {
 		c := a.GetKilnContext()
 		resp.File = append(resp.File, file("ctx.txt", fmt.Sprintf("%s %s %d", c.GetKilnVersion(), c.GetIrFormat(), len(c.GetFiles()))))
 	case "insert":
-		f := file("a.txt", "x")
-		f.InsertionPoint = proto.String("imports")
-		resp.File = append(resp.File, f)
+		first, second := file("a.txt", "x\n"), file("a.txt", "y")
+		first.InsertionPoint, second.InsertionPoint = proto.String("imports"), proto.String("imports")
+		resp.File = append(resp.File, file("a.txt", "// @@protoc_insertion_point(imports)"), first, second, file("", " z\n"))
 	}
 	out, _ := proto.Marshal(resp)
 	os.Stdout.Write(out)
@@ -120,7 +120,6 @@ func TestRunProblems(t *testing.T) {
 		{"escape", optional, `"../a.txt", which is outside the output directory`},
 		{"twice", optional, "returned a.txt twice"},
 		{"unnamed", optional, "returned a file with no name"},
-		{"insert", optional, "inserts into a.txt, which kiln does not support"},
 	} {
 		_, stderr, err := generate(t, c.how, c.src)
 		if err == nil || !strings.Contains(err.Error(), c.want) {

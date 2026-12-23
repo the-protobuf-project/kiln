@@ -61,6 +61,13 @@ fn varint(data: &[u8], pos: &mut usize) -> Result<u64, String> {
     Err("a varint is too long".into())
 }
 
+/// Returns the value of a field that is a varint, and None for other types.
+pub(crate) fn varint_value(f: &Field<'_>) -> Option<u64> {
+    let mut pos = 0;
+    let key = varint(f.raw, &mut pos).ok()?;
+    if key & 7 != 0 { None } else { varint(f.raw, &mut pos).ok() }
+}
+
 /// Appends a length-delimited field.
 pub(crate) fn put_bytes(out: &mut Vec<u8>, number: u32, payload: &[u8]) {
     put_varint(out, (u64::from(number) << 3) | 2);

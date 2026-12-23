@@ -19,9 +19,13 @@ import (
 const codeGenerator = "kiln::generator-failed"
 
 // artifact is one thing to write: a file, or stdout when path is empty.
+// With point set it is no file of its own: the plugin by wants data put
+// into the file at path, at that insertion point.
 type artifact struct {
 	path string
 	data []byte
+	// point is the insertion point, and by the plugin that asked for it.
+	point, by string
 }
 
 // produce runs o and returns what it made. A plugin that fails is reported
@@ -29,7 +33,7 @@ type artifact struct {
 func (o output) produce(cmd *cobra.Command, res *driver.Result, deps bool, out diag.Sink) ([]artifact, error) {
 	if o.gen == nil {
 		data, err := emitters[o.kind](res, deps)
-		return []artifact{{o.path, data}}, err
+		return []artifact{{path: o.path, data: data}}, err
 	}
 	files, err := o.gen.Run(cmd.Context(), res.Descriptors, cmd.ErrOrStderr())
 	if err != nil {
@@ -38,7 +42,7 @@ func (o output) produce(cmd *cobra.Command, res *driver.Result, deps bool, out d
 	}
 	var made []artifact
 	for _, f := range files {
-		made = append(made, artifact{filepath.Join(o.path, filepath.FromSlash(f.Name)), f.Content})
+		made = append(made, artifact{path: filepath.Join(o.path, filepath.FromSlash(f.Name)), data: f.Content, point: f.InsertionPoint, by: o.gen.Name})
 	}
 	return made, nil
 }

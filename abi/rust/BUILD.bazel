@@ -56,6 +56,7 @@ rust_doc_test(
     "fallback",
     "formats",
     "golden",
+    "gonames",
     "header",
     "naming",
     "plugin",

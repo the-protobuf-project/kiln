@@ -97,6 +97,11 @@ func produceAll(cmd *cobra.Command, res *driver.Result, q question, outputs []ou
 	if found.HasErrors() {
 		return driver.ErrFailed
 	}
+	files, err := insertAll(files)
+	if err != nil {
+		found.Report(diag.New(codeGenerator, diag.Error, source.Span{}, "%v", err))
+		return driver.ErrFailed
+	}
 	return writeAll(cmd.OutOrStdout(), files)
 }
 
