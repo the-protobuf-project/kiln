@@ -480,7 +480,9 @@ kiln uses (37.0):
 On Windows the library cannot yet run kiln itself (and is not yet tested
 there): under
 `protoc` there, `kiln_ir` and `kiln_facts` return `KILN_ERR_UNSUPPORTED`.
-Under kiln they work everywhere.
+Under kiln they work everywhere, but for a plugin made from a request that
+`kiln_strip_context` stripped, which has no Context to read: there it is
+`KILN_ERR_UNSUPPORTED` on Windows too.
 
 ## Starting a plugin
 

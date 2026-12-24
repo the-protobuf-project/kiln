@@ -204,7 +204,9 @@ KILN_API kiln_status kiln_plugin_read_stdin(kiln_plugin *plugin);
  * another program sends this. A plugin that changed its request, such as by
  * adding files, reads this into a new plugin with kiln_plugin_read: that
  * plugin then has kiln make a Context for every file of it, when first
- * asked (abi/go's NewGen). Free *out with kiln_free. Added in 1.2. */
+ * asked (abi/go's NewGen). On Windows, where the library cannot yet run
+ * kiln, that plugin's kiln_ir and kiln_facts are KILN_ERR_UNSUPPORTED. Free
+ * *out with kiln_free. Added in 1.2. */
 KILN_API kiln_status kiln_strip_context(const uint8_t *data, size_t len, uint8_t **out, size_t *out_len);
 
 /* ---- The request ---- */
