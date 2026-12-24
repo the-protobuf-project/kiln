@@ -569,7 +569,13 @@
               "http": [
                 {
                   "verb": "GET",
-                  "path": "/v1/{name=shelves/*/books/*}"
+                  "path": "/v1/{name=shelves/*/books/*}",
+                  "variables": [
+                    {
+                      "field": "name",
+                      "template": "shelves/*/books/*"
+                    }
+                  ]
                 }
               ],
               "signatures": [
@@ -610,7 +616,13 @@
               "http": [
                 {
                   "verb": "GET",
-                  "path": "/v1/{parent=shelves/*}/books"
+                  "path": "/v1/{parent=shelves/*}/books",
+                  "variables": [
+                    {
+                      "field": "parent",
+                      "template": "shelves/*"
+                    }
+                  ]
                 }
               ],
               "signatures": [

@@ -11,12 +11,12 @@
 // The keys, by the kind of node they apply to:
 //
 //	method    aip.classification aip.method_class aip.custom_verb aip.resource
-//	          aip.read_only aip.idempotent aip.destructive
+//	          aip.read_only aip.idempotent aip.destructive aip.pagination
 //	message   aip.stored aip.primary_key aip.timestamps aip.soft_delete
 //	          aip.holds_sensitive
 //	field     aip.required aip.wire_required aip.output_only aip.immutable
 //	          aip.references aip.bounds aip.sensitive
-//	resource  aip.parent
+//	resource  aip.parent aip.parents
 //	service   aip.error_domain
 //	any       aip.description aip.summary
 //
@@ -42,10 +42,10 @@ func rule[T any](id string, derive func(q *fact.Query, r ir.Ref) (T, bool)) []fa
 func Keys() []fact.Registered {
 	return []fact.Registered{
 		Classification, MethodClass, CustomVerb, Resource,
-		ReadOnly, Idempotent, Destructive,
+		ReadOnly, Idempotent, Destructive, Pagination,
 		Stored, PrimaryKey, Timestamps, SoftDelete, HoldsSensitive,
 		Required, WireRequired, OutputOnly, Immutable, References, Bounds, Sensitive,
-		Parent,
+		Parent, Parents,
 		ErrorDomain,
 		Description, Summary,
 	}

@@ -46,6 +46,25 @@ func (s *shape) ofPath(f *ir.Field) Result {
 	return Result{Message: s.m.Resources[r.Index].Message, Resource: r}
 }
 
+// ofChildren returns a Result for the resource whose collection the method
+// acts on: the one the child_type of the request's parent field names, as
+// for "ImportBooks" on "/v1/{parent=shelves/*}/books:import". It returns
+// the zero Result when the request has no such field, and when the resource
+// is not in the module.
+func (s *shape) ofChildren() Result {
+	f := s.find(s.in, func(f *ir.Field) bool {
+		return f.Short() == "parent" && f.Type.Scalar == ir.String && single(f) && f.Reference.ChildType != ""
+	})
+	if f == nil {
+		return Result{}
+	}
+	r, ok := s.m.ResourceFrom(f.Reference.ChildType, s.pkg)
+	if !ok {
+		return Result{}
+	}
+	return Result{Message: s.m.Resources[r.Index].Message, Resource: r}
+}
+
 // binding returns what the path template binds to the field called name, as
 // a resource pattern: "shelves/{0}/books/{1}" for "shelves/*/books/*". It
 // returns false when the template does not bind the field, and when it binds

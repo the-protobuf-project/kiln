@@ -73,7 +73,8 @@ with `--deps`.
 | `aip.classification` | method | `{class, verb?, message?, resource?}`: the three facts below it and the resource message, in one |
 | `aip.method_class` | method | `"get"`, `"list"`, `"create"`, `"update"`, `"delete"`, `"undelete"`, `"batch_get"`, `"batch_create"`, `"batch_update"`, `"batch_delete"` or `"custom"` |
 | `aip.custom_verb` | method | The verb, such as `"archive"`, or `""` |
-| `aip.resource` | method | The resource it operates on, or `null`. For a custom method it is the one its request's name field refers to, or else the one whose pattern its HTTP path binds to that field |
+| `aip.resource` | method | The resource it operates on, or `null`. For a custom method it is the one its request's name field refers to, or else the one whose pattern its HTTP path binds to that field, or else the one the `child_type` of its request's `parent` field names |
+| `aip.pagination` | method | `null`, or the fields that page it: `{page_size, page_token, skip?, next_page_token, items?}`, see below |
 | `aip.read_only` | method | Whether it changes nothing |
 | `aip.idempotent` | method | Whether calling it twice is the same as calling it once |
 | `aip.destructive` | method | Whether it removes data |
@@ -89,7 +90,8 @@ with `--deps`.
 | `aip.references` | field | The resource whose name it holds, or `null` |
 | `aip.bounds` | field | `{length?, bytes?, items?, value?, each?}`, see below |
 | `aip.sensitive` | field | Whether it must not be logged |
-| `aip.parent` | resource | The resource that owns it, or `null` |
+| `aip.parent` | resource | The resource that owns it, or `null`. For a resource with several patterns it is the parent of the first pattern that has one: the first of `aip.parents` |
+| `aip.parents` | resource | Every resource that owns it: the parent of each of its patterns, in the order written, each once. `[]` for none |
 | `aip.error_domain` | service | The domain of its errors, or `""` |
 | `aip.description` | any | The comment, or `""` |
 | `aip.summary` | any | The first sentence of the comment, or `""` |
@@ -100,6 +102,14 @@ In `aip.bounds`, `length` (characters), `bytes` and `items` are
 so that no 64-bit number loses digits, and `open` means that the bound itself is
 not allowed. `each` holds the bounds of every element of a list. A member that
 is absent means no bound, and `{}` none at all.
+
+`aip.pagination` is `null` for a method that is not paged (AIP-158). A method
+is paged when its request has an `int32` field `page_size` and a `string`
+field `page_token`, and its response a `string` field `next_page_token`: a
+standard List, and a custom method such as a search alike. The value then
+names those three fields, `skip` when the request has an `int32` field of
+that name, and `items`, the first repeated field of the response. Each is a
+field as elsewhere in the facts: `{kind, name, file}`.
 
 ## Changes
 

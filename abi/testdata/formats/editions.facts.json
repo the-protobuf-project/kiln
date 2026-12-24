@@ -696,6 +696,10 @@
           "source": "derived",
           "rule": "aip/class-from-shape"
         },
+        "aip.pagination": {
+          "value": null,
+          "source": "default"
+        },
         "aip.read_only": {
           "value": true,
           "source": "derived",
@@ -730,6 +734,11 @@
           "value": null,
           "source": "derived",
           "rule": "aip/parent-from-pattern"
+        },
+        "aip.parents": {
+          "value": [],
+          "source": "derived",
+          "rule": "aip/parents-from-patterns"
         },
         "aip.summary": {
           "value": "",

@@ -141,8 +141,11 @@ func Detach(t testing.TB, req []byte) []byte {
 	if err := proto.Unmarshal(req, r); err != nil {
 		t.Fatal(err)
 	}
-	r.ProtoReflect().SetUnknown(nil)
-	return marshal(t, r)
+	out, err := plugin.StripContext(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
 }
 
 // Generate runs f on req as a plugin with o runs, and returns the files it

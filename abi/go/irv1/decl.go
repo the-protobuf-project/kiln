@@ -150,6 +150,17 @@ type HTTPRule struct {
 	Path         string `json:"path"`
 	Body         string `json:"body,omitempty"`
 	ResponseBody string `json:"response_body,omitempty"`
+	// Variables is what the path binds, in the order written.
+	Variables []PathVariable `json:"variables,omitempty"`
+}
+
+// PathVariable is one variable of the path of an HTTPRule.
+type PathVariable struct {
+	// Field is the request field it binds, "book.name" for a nested one.
+	Field string `json:"field"`
+	// Template is what it matches, as written after "=": "shelves/*/books/*".
+	// It is "*" for a variable with no "=".
+	Template string `json:"template"`
 }
 
 // LongRunning is the google.longrunning.operation_info of a method.

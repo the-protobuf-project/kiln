@@ -81,6 +81,19 @@ pub struct HttpRule {
     /// The field that is the response body.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub response_body: String,
+    /// What the path binds, in the order written.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub variables: Vec<PathVariable>,
+}
+
+/// One variable of the path of an [`HttpRule`].
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PathVariable {
+    /// The request field it binds, "book.name" for a nested one.
+    pub field: String,
+    /// What it matches, as written after "=": "shelves/*/books/*". It is "*"
+    /// for a variable with no "=".
+    pub template: String,
 }
 
 /// The `google.longrunning.operation_info` of a method.
