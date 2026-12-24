@@ -53,6 +53,12 @@ type Options struct {
 	// DefaultMaximumEdition. protoc, buf and kiln refuse to run the plugin
 	// on a file outside the range.
 	MinimumEdition, MaximumEdition descriptorpb.Edition
+	// NoEditions says the plugin does not support editions at all. The
+	// response then leaves out FEATURE_SUPPORTS_EDITIONS and both editions,
+	// as a plugin written before editions does, and protoc, buf and kiln
+	// refuse to run it on a file of any edition, in their words for that.
+	// proto2 and proto3 files are not affected.
+	NoEditions bool
 }
 
 // Run reads the request from stdin, calls f, and writes the response to
@@ -72,7 +78,11 @@ func (o Options) Run(f func(*Gen) error) {
 	}
 }
 
-// Serve is Run with other streams, for tests.
+// Serve is Run with other streams, for tests. It returns an error only when
+// in cannot be read, holds no request, or out cannot be written. An error
+// that f returns, and one that Gen records, such as a file written twice,
+// goes into the error of the response written to out, and Serve returns
+// nil: a test must decode the response to see that the plugin failed.
 func (o Options) Serve(in io.Reader, out io.Writer, f func(*Gen) error) error {
 	data, err := io.ReadAll(in)
 	if err != nil {
@@ -83,9 +93,12 @@ func (o Options) Serve(in io.Reader, out io.Writer, f func(*Gen) error) error {
 		return err
 	}
 	resp := &pluginpb.CodeGeneratorResponse{
-		SupportedFeatures: proto.Uint64(uint64(pluginpb.CodeGeneratorResponse_FEATURE_PROTO3_OPTIONAL | pluginpb.CodeGeneratorResponse_FEATURE_SUPPORTS_EDITIONS)),
-		MinimumEdition:    proto.Int32(int32(or(o.MinimumEdition, DefaultMinimumEdition))),
-		MaximumEdition:    proto.Int32(int32(or(o.MaximumEdition, DefaultMaximumEdition))),
+		SupportedFeatures: proto.Uint64(uint64(pluginpb.CodeGeneratorResponse_FEATURE_PROTO3_OPTIONAL)),
+	}
+	if !o.NoEditions {
+		*resp.SupportedFeatures |= uint64(pluginpb.CodeGeneratorResponse_FEATURE_SUPPORTS_EDITIONS)
+		resp.MinimumEdition = proto.Int32(int32(or(o.MinimumEdition, DefaultMinimumEdition)))
+		resp.MaximumEdition = proto.Int32(int32(or(o.MaximumEdition, DefaultMaximumEdition)))
 	}
 	if err := f(g); err != nil {
 		resp.Error = proto.String(err.Error())

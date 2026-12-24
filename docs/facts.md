@@ -90,7 +90,7 @@ with `--deps`.
 | `aip.references` | field | The resource whose name it holds, or `null` |
 | `aip.bounds` | field | `{length?, bytes?, items?, value?, each?}`, see below |
 | `aip.sensitive` | field | Whether it must not be logged |
-| `aip.parent` | resource | The resource that owns it, or `null`. For a resource with several patterns it is the parent of the first pattern that has one: the first of `aip.parents` |
+| `aip.parent` | resource | The resource that owns it, or `null`. It is found by the shape of the pattern; see below. For a resource with several patterns it is the parent of the first pattern that has one: the first of `aip.parents` |
 | `aip.parents` | resource | Every resource that owns it: the parent of each of its patterns, in the order written, each once. `[]` for none |
 | `aip.error_domain` | service | The domain of its errors, or `""` |
 | `aip.description` | any | The comment, or `""` |
@@ -102,6 +102,26 @@ In `aip.bounds`, `length` (characters), `bytes` and `items` are
 so that no 64-bit number loses digits, and `open` means that the bound itself is
 not allowed. `each` holds the bounds of every element of a list. A member that
 is absent means no bound, and `{}` none at all.
+
+`aip.method_class` names a standard method only when the method has its
+whole shape, and is `"custom"` otherwise. A List (AIP-132) is a method
+`ListBooks(ListBooksRequest) returns (ListBooksResponse)`, served with GET
+if it has an HTTP rule, whose response has a repeated message field, and
+which has all three paging fields: `page_size` and `page_token` in the
+request and `next_page_token` in the response. A method named and bound as a
+List without them is `"custom"` with `aip.custom_verb` `"list"`, which is
+how to tell it from a real custom method; `aip.classification` still gives
+its message and resource. Lint goes by the name of the method, so it calls
+the same method a List and reports the missing fields
+(`core::0158::request-page-size-field` and its neighbours).
+
+The parent of a resource is the resource with a pattern of the shape of the
+child's pattern less its last collection: the same literals, and variables
+in the same places. The names of the variables do not have to agree, so
+`shelves/{shelf_id}` owns `shelves/{shelf}/books/{book}`. When several
+resources have such a pattern, which AIP-123 does not allow, those that name
+the variables as the child does go first, then the one whose package is
+nearest to the child's, then the one declared first.
 
 `aip.pagination` is `null` for a method that is not paged (AIP-158). A method
 is paged when its request has an `int32` field `page_size` and a `string`

@@ -12,7 +12,9 @@ import (
 // Parent is the resource that owns a resource (AIP-122), as the Ref of an
 // ir.Resource. It is found from the name patterns: the parent of
 // "shelves/{shelf}/books/{book}" is the resource with a pattern that
-// matches "shelves/{shelf}", whatever its variable is called.
+// matches "shelves/{shelf}", whatever its variable is called. Of two
+// resources with such a pattern, the one that calls the variable "shelf"
+// too is the parent.
 //
 // A resource with several patterns can have several parents, and this is
 // the first of them only: the first of Parents. It is the zero Ref for a
@@ -67,11 +69,13 @@ func owners(m *ir.Module, r ir.Ref) ([]ir.Ref, bool) {
 }
 
 // withPattern returns the resource of m, other than the one at index skip,
-// that has a pattern matching want, and the one nearest to skip when there
-// are several. It returns the zero Ref when there is none.
+// that has a pattern matching want. When there are several, those that name
+// their variables as want does go before the others, then the nearest to
+// skip does, then the first declared. It returns the zero Ref when there
+// is none.
 func withPattern(m *ir.Module, want pattern.Pattern, skip uint32) ir.Ref {
 	slashes := len(want.Segments) - 1
-	var found []ir.Ref
+	var found, same []ir.Ref
 	for i := range m.Resources {
 		if uint32(i) == skip {
 			continue
@@ -82,10 +86,27 @@ func withPattern(m *ir.Module, want pattern.Pattern, skip uint32) ir.Ref {
 				continue
 			}
 			if p, err := pattern.Parse(text); err == nil && p.Matches(want) {
-				found = append(found, ir.Ref{Kind: ir.KindResource, Index: uint32(i)})
+				ref := ir.Ref{Kind: ir.KindResource, Index: uint32(i)}
+				if found = append(found, ref); sameNames(p, want) {
+					same = append(same, ref)
+				}
 				break
 			}
 		}
 	}
+	if len(same) > 0 {
+		found = same
+	}
 	return m.Nearest(found, m.PackageOf(ir.Ref{Kind: ir.KindResource, Index: skip}))
+}
+
+// sameNames reports whether p and o, which match, also name their variables
+// alike.
+func sameNames(p, o pattern.Pattern) bool {
+	for i, s := range p.Segments {
+		if s.Text != o.Segments[i].Text {
+			return false
+		}
+	}
+	return true
 }

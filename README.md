@@ -30,6 +30,11 @@ $ brew install --cask the-protobuf-project/tap/kiln
 $ kiln --version
 ```
 
+To stay on one version, install the cask of that version, which no later
+release changes: `brew install --cask the-protobuf-project/tap/kiln@X.Y.Z`.
+The tap has one for each release from 0.4.3 on. It installs the same `kiln`
+binary, so remove the other cask first.
+
 Or take a binary for your platform from the
 [releases](https://github.com/the-protobuf-project/kiln/releases), or build
 from a checkout with `go build ./cmd/kiln` or `bazel build //cmd/kiln`.
