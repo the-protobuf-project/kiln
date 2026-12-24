@@ -24,6 +24,7 @@ rust/                              the crate kiln-abi, the same for Rust
   src/plugintest.rs src/golden.rs  running a generator in a Rust test, golden files
   src/naming/ src/header.rs        identifiers, file headers
   src/gonames/                     the Go names that protoc-gen-go writes
+  src/httprule/                    the path templates of google.api.http
   tools/gen/                       regenerates src/pb
 c/                                 the C library, kiln_abi, on upb
   include/kiln/abi.h               its one header, with the ABI promise
@@ -52,8 +53,9 @@ takes the SDK of the root module, or the default of rules_go, whatever
 consumer has, and in whatever order it lists its dependencies.
 
 The Go, Rust and C code behave the same, and their tests share the cases in
-`testdata/`: naming and header cases (`naming.json`, `header.json`, which
-all three read), the request and response that the Go
+`testdata/`: naming, header and path template cases (`naming.json`,
+`header.json`, `httprule.json`), the names of protoc-gen-go (`gonames/`),
+which all three read, the request and response that the Go
 code writes for the Rust code to read and match byte for byte (`plugin/`), and
 kiln's own output in `kiln.ir.v1` and `kiln.facts.v1` (`formats/`). To
 rewrite them after a deliberate change, run `go test ./plugin -update` in

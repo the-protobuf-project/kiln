@@ -38,6 +38,7 @@ fn main() {
 | `plugintest`, `golden` | Running a generator in a Rust test, on the request that kiln makes; golden files |
 | `naming`, `header` | Identifiers and case, the header of a generated file |
 | `gonames` | The Go names of protoc-gen-go: import paths, packages and identifiers |
+| `httprule` | The path templates of `google.api.http`: parsing, matching, conflicts and order |
 
 Under kiln the graph comes with the request. Under `protoc` or `buf` the
 crate runs `kiln` on the request's descriptors to get the same graph, so kiln

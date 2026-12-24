@@ -53,3 +53,15 @@ func TestStripContext(t *testing.T) {
 		t.Error("NewGen took a request that asks for a file it does not hold")
 	}
 }
+
+// TestStripContextGroup: an unknown group stays, as any unknown field does.
+func TestStripContextGroup(t *testing.T) {
+	data := []byte{0x12, 0x01, 'x', 0xa3, 0x01, 0xa4, 0x01} // parameter "x", then group 20
+	req := &pluginpb.CodeGeneratorRequest{}
+	if err := proto.Unmarshal(data, req); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := StripContext(req); err != nil || string(got) != string(data) {
+		t.Errorf("StripContext = %x, %v; want %x", got, err, data)
+	}
+}

@@ -134,3 +134,25 @@ char *kiln_naming_go_doc(const char *s) {
   }
   return kiln_buf_finish(&b);
 }
+
+/* As naming::go_pb_name in Rust and gonames.CamelCase in Go. */
+char *kiln_naming_go_pb_name(const char *s) {
+  if (!s) return NULL;
+  kiln_buf b = {0};
+  for (size_t i = 0; s[i]; i++) {
+    char c = s[i];
+    if (c == '.') {
+      if (!lower(s[i + 1])) kiln_buf_addc(&b, '_');
+    } else if (c == '_' && (i == 0 || s[i - 1] == '.')) {
+      kiln_buf_addc(&b, 'X');
+    } else if (c == '_' && lower(s[i + 1])) {
+      /* dropped: the next letter starts a word */
+    } else if (c >= '0' && c <= '9') {
+      kiln_buf_addc(&b, c);
+    } else {
+      kiln_buf_addc(&b, to_upper(c));
+      while (lower(s[i + 1])) kiln_buf_addc(&b, s[++i]);
+    }
+  }
+  return kiln_buf_finish(&b);
+}

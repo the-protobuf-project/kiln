@@ -25,6 +25,12 @@ pub struct Options {
     /// The newest edition the plugin supports, included. `Edition::Unknown`
     /// means [`DEFAULT_MAXIMUM_EDITION`].
     pub maximum_edition: Edition,
+    /// Says the plugin supports no editions at all. The response then has
+    /// neither `FEATURE_SUPPORTS_EDITIONS` nor a range, as that of a plugin
+    /// written before editions, and protoc, buf and kiln refuse a file of an
+    /// edition in their words for that. proto2 and proto3 files are not
+    /// affected.
+    pub no_editions: bool,
 }
 
 /// Reads the request from stdin, calls f, and writes the response to stdout,
@@ -55,12 +61,13 @@ impl Options {
         let mut data = Vec::new();
         input.read_to_end(&mut data).map_err(|e| Error::msg(e.to_string()))?;
         let g = Gen::new(data)?;
-        let mut resp = CodeGeneratorResponse {
-            supported_features: Some(Feature::Proto3Optional as u64 | Feature::SupportsEditions as u64),
-            minimum_edition: Some(or(self.minimum_edition, DEFAULT_MINIMUM_EDITION) as i32),
-            maximum_edition: Some(or(self.maximum_edition, DEFAULT_MAXIMUM_EDITION) as i32),
-            ..Default::default()
-        };
+        let mut resp =
+            CodeGeneratorResponse { supported_features: Some(Feature::Proto3Optional as u64), ..Default::default() };
+        if !self.no_editions {
+            resp.supported_features = Some(Feature::Proto3Optional as u64 | Feature::SupportsEditions as u64);
+            resp.minimum_edition = Some(or(self.minimum_edition, DEFAULT_MINIMUM_EDITION) as i32);
+            resp.maximum_edition = Some(or(self.maximum_edition, DEFAULT_MAXIMUM_EDITION) as i32);
+        }
         let result = f(&g);
         let out = g.out.into_inner();
         match (result, out.err) {

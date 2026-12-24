@@ -28,6 +28,7 @@
 mod params;
 mod refuse;
 mod strip;
+mod unicode;
 mod walk;
 
 pub use params::sanitized;

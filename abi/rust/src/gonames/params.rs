@@ -4,6 +4,7 @@
 //! The parameters and the go_package options, read as protoc-gen-go does.
 
 use super::refuse::{bad_import_path, check_annotate, check_api_level, no_import_path, path_type};
+use super::unicode::{is_digit, is_letter};
 use super::{File, Ident};
 use crate::google::protobuf::FileDescriptorProto;
 use crate::google::protobuf::compiler::CodeGeneratorRequest;
@@ -69,8 +70,30 @@ fn base(path: &str) -> &str {
 /// of Go, or a name that does not start with a letter, gets an underscore
 /// before it. "my-pkg" is "my_pkg" and "go" is "_go".
 pub fn sanitized(s: &str) -> String {
-    let s: String = s.chars().map(|c| if c.is_alphabetic() || c.is_ascii_digit() { c } else { '_' }).collect();
-    if go_keyword(&s) || !s.chars().next().is_some_and(char::is_alphabetic) { format!("_{s}") } else { s }
+    let s: String = s.chars().map(|c| if is_letter(c) || is_digit(c) { c } else { '_' }).collect();
+    if go_keyword(&s) || !s.chars().next().is_some_and(is_letter) { format!("_{s}") } else { s }
+}
+
+/// Cleans a slash-separated path as Go's path.Clean does: no empty or "."
+/// parts, and a ".." takes the part before it away.
+fn clean(path: &str) -> String {
+    let rooted = path.starts_with('/');
+    let mut parts: Vec<&str> = Vec::new();
+    for part in path.split('/') {
+        match part {
+            "" | "." => {}
+            ".." if parts.last().is_some_and(|p| *p != "..") => {
+                parts.pop();
+            }
+            ".." if rooted => {}
+            _ => parts.push(part),
+        }
+    }
+    match (rooted, parts.join("/")) {
+        (true, s) => format!("/{s}"),
+        (false, s) if s.is_empty() => ".".to_owned(),
+        (false, s) => s,
+    }
 }
 
 impl Params {
@@ -100,7 +123,7 @@ impl Params {
             let stem = name.strip_suffix(".proto").or_else(|| name.strip_suffix(".protodevel")).unwrap_or(name);
             let filename_prefix = match self.source_relative {
                 true => stem.to_owned(),
-                false => format!("{}/{}", import_path.trim_end_matches('/'), base(stem)),
+                false => clean(&format!("{import_path}/{}", base(stem))),
             };
             let descriptor = Ident { import_path: import_path.to_owned(), name: format!("File_{}", sanitized(name)) };
             let file = File { import_path: import_path.to_owned(), package_name: package, filename_prefix, descriptor };

@@ -21,7 +21,9 @@ cc_library(
     name = "kiln_abi",
     srcs = glob(["src/*.c"]) + [
         "src/cache.h",
+        "src/gonames.h",
         "src/internal.h",
+        "src/route.h",
     ],
     hdrs = ["include/kiln/abi.h"],
     copts = select({
@@ -101,7 +103,11 @@ cc_test(
     data = [
         "//testdata:cache/entry.bin",
         "//testdata:cache/name.txt",
+        "//testdata:gonames/names.json",
+        "//testdata:gonames/refusals.json",
+        "//testdata:gonames/request.binpb",
         "//testdata:header.json",
+        "//testdata:httprule.json",
         "//testdata:naming.json",
     ],
     deps = [

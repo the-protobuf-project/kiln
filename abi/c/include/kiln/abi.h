@@ -60,7 +60,7 @@
 /* The version of this header: major, minor and patch, and the three as one
  * number, 10000 * major + 100 * minor + patch. */
 #define KILN_ABI_VERSION_MAJOR 1
-#define KILN_ABI_VERSION_MINOR 1
+#define KILN_ABI_VERSION_MINOR 2
 #define KILN_ABI_VERSION_PATCH 0
 #define KILN_ABI_VERSION \
   (KILN_ABI_VERSION_MAJOR * 10000 + KILN_ABI_VERSION_MINOR * 100 + KILN_ABI_VERSION_PATCH)
@@ -80,7 +80,8 @@ typedef enum kiln_status {
   KILN_ERR_NO_KILN = 6,          /* the plugin needs kiln, and it is not installed */
   KILN_ERR_KILN_FAILED = 7,      /* kiln ran, and failed or wrote no Context */
   KILN_ERR_FORMAT = 8,           /* kiln sent a graph or facts in a format this library does not know */
-  KILN_ERR_UNSUPPORTED = 9       /* not possible on this platform */
+  KILN_ERR_UNSUPPORTED = 9,      /* not possible on this platform */
+  KILN_ERR_NO_MATCH = 10         /* a path does not match a route; added in 1.2 */
 } kiln_status;
 
 /* kiln_edition has the values of google.protobuf.Edition. */
@@ -116,6 +117,40 @@ typedef struct kiln_header kiln_header;
 
 /* kiln_naming_set is a set of names already taken; see kiln_naming_unique. */
 typedef struct kiln_naming_set kiln_naming_set;
+
+/* kiln_gonames is the Go names that protoc-gen-go writes for one request;
+ * see kiln_gonames_new. Added in 1.2. */
+typedef struct kiln_gonames kiln_gonames;
+
+/* kiln_gonames_kind names what kiln_gonames_name looks up. */
+typedef enum kiln_gonames_kind {
+  KILN_GONAMES_MESSAGE = 0,   /* the Go type: "Book", "Book_Chapter" */
+  KILN_GONAMES_ENUM = 1,      /* the Go type, named as a message is */
+  KILN_GONAMES_VALUE = 2,     /* the constant of an enum value: "Color_COLOR_RED" */
+  KILN_GONAMES_FIELD = 3,     /* the struct field, and as ident its oneof wrapper */
+  KILN_GONAMES_ONEOF = 4,     /* the struct field, and as ident its interface */
+  KILN_GONAMES_EXTENSION = 5, /* the Go name, and as ident its variable: "E_Hint" */
+  KILN_GONAMES_SERVICE = 6,   /* the Go name of a service */
+  KILN_GONAMES_METHOD = 7     /* the Go name of a method */
+} kiln_gonames_kind;
+
+/* kiln_route is a path template of google.api.http, compiled for matching;
+ * see kiln_route_parse. Added in 1.2. */
+typedef struct kiln_route kiln_route;
+
+/* kiln_route_segment is the kind of one segment of a compiled route. */
+typedef enum kiln_route_segment {
+  KILN_ROUTE_LITERAL = 0, /* a fixed path component */
+  KILN_ROUTE_SINGLE = 1,  /* "*": one path component */
+  KILN_ROUTE_MULTI = 2    /* "**": zero or more, only last */
+} kiln_route_segment;
+
+/* kiln_route_pair is two routes of a set, by index, and a path that both
+ * match; see kiln_routes_conflicts. */
+typedef struct kiln_route_pair {
+  size_t first, second;
+  char *example;
+} kiln_route_pair;
 
 /* kiln_generate_fn is the plugin's code for kiln_run. It returns 0 when it
  * succeeds; any other value fails the run, with the message given to
@@ -162,6 +197,17 @@ KILN_API kiln_status kiln_plugin_read(kiln_plugin *plugin, const uint8_t *data, 
 
 /* kiln_plugin_read_stdin reads the request from stdin. */
 KILN_API kiln_status kiln_plugin_read_stdin(kiln_plugin *plugin);
+
+/* kiln_strip_context returns, in *out and *out_len, the request of len
+ * bytes at data without kiln's Context, and with every other field as it
+ * is: the request as protoc sends it. A plugin that hands its request to
+ * another program sends this. A plugin that changed its request, such as by
+ * adding files, reads this into a new plugin with kiln_plugin_read: that
+ * plugin then has kiln make a Context for every file of it, when first
+ * asked (abi/go's NewGen). On Windows, where the library cannot yet run
+ * kiln, that plugin's kiln_ir and kiln_facts are KILN_ERR_UNSUPPORTED. Free
+ * *out with kiln_free. Added in 1.2. */
+KILN_API kiln_status kiln_strip_context(const uint8_t *data, size_t len, uint8_t **out, size_t *out_len);
 
 /* ---- The request ---- */
 
@@ -278,6 +324,12 @@ KILN_API kiln_status kiln_context_file(kiln_plugin *plugin, size_t index, const 
  * KILN_EDITION_UNKNOWN keeps the default: proto2 to 2024. */
 KILN_API kiln_status kiln_set_editions(kiln_plugin *plugin, kiln_edition minimum, kiln_edition maximum);
 
+/* kiln_set_no_editions says the plugin supports no editions at all. The
+ * response then has neither FEATURE_SUPPORTS_EDITIONS nor a range, as that
+ * of a plugin written before editions, and protoc, buf and kiln refuse a
+ * file of an edition in their words for that. Added in 1.2. */
+KILN_API kiln_status kiln_set_no_editions(kiln_plugin *plugin);
+
 /* kiln_write adds a file to the response: name, relative to the output
  * directory with forward slashes, and len bytes of content. Both are
  * copied. Writing one name twice fails the run. */
@@ -367,6 +419,11 @@ KILN_API char *kiln_naming_go_doc(const char *s);
  * "r#type", "self" is "self_". */
 KILN_API char *kiln_naming_rust_ident(const char *s);
 
+/* kiln_naming_go_pb_name returns the Go name that protoc-gen-go writes,
+ * without acronyms: "author_id" is "AuthorId", "Book.Inner" is
+ * "Book_Inner". gonames.CamelCase in abi/go. Added in 1.2. */
+KILN_API char *kiln_naming_go_pb_name(const char *s);
+
 /* kiln_naming_go_keyword, kiln_naming_rust_keyword and
  * kiln_naming_ts_keyword return 1 when s is a keyword of Go, of Rust 2024,
  * or of TypeScript and strict JavaScript, and 0 when not. */
@@ -390,6 +447,134 @@ KILN_API char *kiln_naming_unique(kiln_naming_set *used, const char *base);
  * constraint, guard is added ("foo_windows_enum.go"); the name is made
  * unique in used. */
 KILN_API char *kiln_naming_go_file(const char *name, const char *guard, kiln_naming_set *used);
+
+/* ---- Path templates of google.api.http ----
+ *
+ * The same as abi/go/httprule and the module httprule of kiln-abi, held to
+ * the same answers by abi/testdata/httprule.json. Added in 1.2. */
+
+/* kiln_route_parse parses and compiles a path template into *out, which
+ * kiln_route_free frees. A template that does not parse is KILN_ERR_PARSE,
+ * with the byte offset of what is wrong in *error_pos and a message, with
+ * the template and a caret, in *error, which kiln_free frees. error_pos and
+ * error may be NULL. Besides the grammar it holds that "**" is last, that a
+ * variable holds no variable, and that no field is captured twice. */
+KILN_API kiln_status kiln_route_parse(const char *tmpl, kiln_route **out, size_t *error_pos, char **error);
+
+/* kiln_route_free frees a route. NULL is fine. */
+KILN_API void kiln_route_free(kiln_route *route);
+
+/* kiln_route_template returns the template as written, kiln_route_string
+ * its source form ("{name}" for "{name=*}"; free it with kiln_free), and
+ * kiln_route_verb the custom verb without its colon, or "". */
+KILN_API const char *kiln_route_template(const kiln_route *route);
+KILN_API char *kiln_route_string(const kiln_route *route);
+KILN_API const char *kiln_route_verb(const kiln_route *route);
+
+/* kiln_route_segment_count and kiln_route_segment_at give the segments to
+ * match, variables expanded; *literal is set for a literal. */
+KILN_API size_t kiln_route_segment_count(const kiln_route *route);
+KILN_API kiln_route_segment kiln_route_segment_at(const kiln_route *route, size_t index, const char **literal);
+
+/* kiln_route_capture_count and kiln_route_capture give where each variable
+ * is: its field path, dotted, is returned, and it captures segments *start
+ * up to *end, or to the end of the path when *end is -1. */
+KILN_API size_t kiln_route_capture_count(const kiln_route *route);
+KILN_API const char *kiln_route_capture(const kiln_route *route, size_t index, size_t *start, ptrdiff_t *end);
+
+/* kiln_route_set_method sets the HTTP method, such as "GET", and
+ * kiln_route_set_source where the route comes from, which messages and the
+ * order of kiln_routes_sort use. Routes of other methods never overlap.
+ * Both are "" until set, and both are copied. */
+KILN_API kiln_status kiln_route_set_method(kiln_route *route, const char *method);
+KILN_API kiln_status kiln_route_set_source(kiln_route *route, const char *source);
+KILN_API const char *kiln_route_method(const kiln_route *route);
+KILN_API const char *kiln_route_source(const kiln_route *route);
+
+/* kiln_route_match matches the count segments of a path, split on "/" and
+ * still percent-encoded, and the custom verb, "" or NULL for none. values
+ * has a slot for each capture, which gets its value: as written, or
+ * percent-decoded but for %2F when decode is nonzero. Free each with
+ * kiln_free. lengths, which may be NULL, gets the length of each value,
+ * which a decoded %00 makes longer than strlen says. A path that does not
+ * match is KILN_ERR_NO_MATCH, and a value that does not decode is
+ * KILN_ERR_PARSE, with the capture in *bad_capture (bad_capture may be
+ * NULL). Whatever the result, a slot that gets no value is NULL. */
+KILN_API kiln_status kiln_route_match(const kiln_route *route, const char *const *segs, size_t count, const char *verb,
+                                      int decode, char **values, size_t *lengths, size_t *bad_capture);
+
+/* kiln_decode_segment percent-decodes one segment into *out, which kiln_free
+ * frees, and its length into *out_len, which may be NULL; %00 decodes to a
+ * NUL byte inside it. %2F stays as written. A bad escape, or bytes that are
+ * not UTF-8, are KILN_ERR_PARSE. */
+KILN_API kiln_status kiln_decode_segment(const char *segment, char **out, size_t *out_len);
+
+/* kiln_route_overlaps returns 1 when one request could match both routes,
+ * and 0 when not. kiln_route_compare returns -1 when a is the more
+ * specific, 1 when b is, and 0 when neither: the first position where they
+ * differ decides, a literal before "*", before the end of the route, before
+ * "**"; then a custom verb goes first. */
+KILN_API int kiln_route_overlaps(const kiln_route *a, const kiln_route *b);
+KILN_API int kiln_route_compare(const kiln_route *a, const kiln_route *b);
+
+/* kiln_routes_conflicts lists the pairs of routes that overlap with
+ * nothing to decide between them, and kiln_routes_shadowed those that
+ * overlap where one wins, which is first. Free *pairs with
+ * kiln_route_pairs_free. */
+KILN_API kiln_status kiln_routes_conflicts(kiln_route *const *routes, size_t n, kiln_route_pair **pairs, size_t *count);
+KILN_API kiln_status kiln_routes_shadowed(kiln_route *const *routes, size_t n, kiln_route_pair **pairs, size_t *count);
+KILN_API void kiln_route_pairs_free(kiln_route_pair *pairs, size_t count);
+
+/* kiln_routes_sort sorts routes the more specific first, the order to
+ * match in, and routes that compare equal by their source. */
+KILN_API void kiln_routes_sort(kiln_route **routes, size_t n);
+
+/* ---- The Go names of protoc-gen-go ----
+ *
+ * The same as abi/go/gonames and the module gonames of kiln-abi, held to the
+ * names of protoc-gen-go v1.36 by abi/testdata/gonames. Added in 1.2. */
+
+/* kiln_gonames_new reads the parameter and the files of an encoded request,
+ * such as kiln_request_raw gives, into *out, which kiln_gonames_free frees.
+ * It reads what protoc-gen-go reads: go_package, and the parameters
+ * M<file>=<import path>[;<package>], module= and paths=. Where
+ * protoc-gen-go refuses, it is KILN_ERR_PARSE with protoc-gen-go's words in
+ * *error, which kiln_free frees; error may be NULL. */
+KILN_API kiln_status kiln_gonames_new(const uint8_t *request, size_t len, kiln_gonames **out, char **error);
+
+/* kiln_gonames_free frees the names. NULL is fine. */
+KILN_API void kiln_gonames_free(kiln_gonames *names);
+
+/* kiln_gonames_file returns 1 and what protoc-gen-go decides for the file at
+ * path: the import path and the name of its Go package, the name of its
+ * generated files without ".pb.go", and the variable of its descriptor,
+ * such as "File_library_v1_book_proto", in that package. It returns 0 for a
+ * file that is neither generated nor imported by one. Any out argument may
+ * be NULL; the strings live as long as names. */
+KILN_API int kiln_gonames_file(const kiln_gonames *names, const char *path, const char **import_path,
+                               const char **package_name, const char **filename_prefix, const char **descriptor);
+
+/* kiln_gonames_output returns in *out, which kiln_free frees, the name to
+ * write a generated file under: with module=, the module and a slash taken
+ * off. A name outside the module is KILN_ERR_INVALID_ARGUMENT. */
+KILN_API kiln_status kiln_gonames_output(const kiln_gonames *names, const char *name, char **out);
+
+/* kiln_gonames_name returns the Go name of what full_name declares, or NULL:
+ * a message, enum, extension or service by its full protobuf name, and an
+ * enum value, field, oneof or method by the full name of what holds it, a
+ * dot, and its own name ("library.v1.Book.author_id"). *ident gets the type
+ * or variable made for it, which is the name itself where there is none,
+ * and *import_path its package. ident and import_path may be NULL. */
+KILN_API const char *kiln_gonames_name(const kiln_gonames *names, kiln_gonames_kind kind, const char *full_name,
+                                       const char **ident, const char **import_path);
+
+/* kiln_gonames_alias returns the second constant that protoc-gen-go writes
+ * for an enum value under STRIP_ENUM_PREFIX_GENERATE_BOTH, or NULL. */
+KILN_API const char *kiln_gonames_alias(const kiln_gonames *names, const char *value_full_name);
+
+/* kiln_gonames_sanitized returns s as protoc-gen-go makes a package name of
+ * it: "my-pkg" is "my_pkg" and "go" is "_go". Free it with kiln_free. */
+KILN_API char *kiln_gonames_sanitized(const char *s);
 
 #ifdef __cplusplus
 }

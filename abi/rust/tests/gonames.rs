@@ -72,6 +72,15 @@ fn parameters() {
     assert_eq!(n.output(&format!("{}.pb.go", f.filename_prefix)).unwrap(), "v1/tricky.pb.go");
     assert!(n.output("example.org/other/x.pb.go").is_err());
     assert!(n.file("not/there.proto").is_none() && n.message("tricky.v1.Nobody").is_none());
+
+    // The prefix is path.Join of the import path and the base, so clean, as in
+    // abi/go; the import path is as given.
+    let n = Names::new(&with("Mtricky/v1/ext.proto=example.com/a/../b//c/.;cp")).unwrap();
+    let f = n.file("tricky/v1/ext.proto").unwrap();
+    assert_eq!(
+        (f.import_path.as_str(), f.filename_prefix.as_str()),
+        ("example.com/a/../b//c/.", "example.com/b/c/ext")
+    );
 }
 
 /// Returns what gonames says to the request with a parameter: "" when it

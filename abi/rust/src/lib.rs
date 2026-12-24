@@ -36,6 +36,7 @@
 //! | [`plugintest`], [`golden`] | Running a generator in a Rust test, on the request kiln makes; golden files |
 //! | [`naming`], [`header`] | Identifiers and case, the header of a generated file |
 //! | [`gonames`] | The Go names of protoc-gen-go: import paths, packages and identifiers |
+//! | [`httprule`] | The path templates of `google.api.http`: parsing, matching, conflicts and order |
 //!
 //! docs/plugins.md in the kiln repository describes the contract. The crate
 //! never depends on kiln: it runs the `kiln` program when it needs it.
@@ -46,6 +47,7 @@ pub mod golden;
 pub mod gonames;
 pub mod google;
 pub mod header;
+pub mod httprule;
 pub mod irv1;
 pub mod naming;
 pub mod plugin;

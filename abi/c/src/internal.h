@@ -79,6 +79,7 @@ struct kiln_plugin {
   kiln_context context;
   /* The response. */
   kiln_edition min_edition, max_edition;
+  bool no_editions;
   kiln_out_file *out;
   size_t out_count, out_cap;
   char *failure, *write_error;
@@ -139,5 +140,11 @@ void kiln_cache_put(kiln_cache *c, const uint8_t *value, size_t len);
 void kiln_cache_drop(kiln_cache *c);
 void kiln_cache_free(kiln_cache *c);
 #endif
+
+/* kiln_wire_varint reads a varint at *pos, below len, and moves past it. */
+bool kiln_wire_varint(const uint8_t *data, size_t len, size_t *pos, uint64_t *v);
+/* kiln_wire_field_end returns where the field at start ends, a group with
+ * all it holds, and sets *number; 0 when it does not decode (wire.c). */
+size_t kiln_wire_field_end(const uint8_t *data, size_t len, size_t start, uint32_t *number);
 
 #endif

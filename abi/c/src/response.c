@@ -16,13 +16,20 @@
 #include "google/protobuf/compiler/plugin.upb.h"
 #include "internal.h"
 
-/* FEATURE_PROTO3_OPTIONAL | FEATURE_SUPPORTS_EDITIONS */
-#define FEATURES 3
+/* FEATURE_PROTO3_OPTIONAL, and FEATURE_SUPPORTS_EDITIONS */
+#define PROTO3_OPTIONAL 1
+#define SUPPORTS_EDITIONS 2
 
 kiln_status kiln_set_editions(kiln_plugin *p, kiln_edition minimum, kiln_edition maximum) {
   if (!p) return KILN_ERR_INVALID_ARGUMENT;
   p->min_edition = minimum;
   p->max_edition = maximum;
+  return kiln_ok(p);
+}
+
+kiln_status kiln_set_no_editions(kiln_plugin *p) {
+  if (!p) return KILN_ERR_INVALID_ARGUMENT;
+  p->no_editions = true;
   return kiln_ok(p);
 }
 
@@ -79,9 +86,12 @@ kiln_status kiln_response(kiln_plugin *p, const uint8_t **data, size_t *len) {
   kiln_status s = KILN_OK;
   if (!r) s = KILN_ERR_NO_MEMORY;
   if (s == KILN_OK) {
-    google_protobuf_compiler_CodeGeneratorResponse_set_supported_features(r, FEATURES);
-    google_protobuf_compiler_CodeGeneratorResponse_set_minimum_edition(r, p->min_edition ? p->min_edition : KILN_EDITION_PROTO2);
-    google_protobuf_compiler_CodeGeneratorResponse_set_maximum_edition(r, p->max_edition ? p->max_edition : KILN_EDITION_2024);
+    google_protobuf_compiler_CodeGeneratorResponse_set_supported_features(
+        r, p->no_editions ? PROTO3_OPTIONAL : PROTO3_OPTIONAL | SUPPORTS_EDITIONS);
+    if (!p->no_editions) {
+      google_protobuf_compiler_CodeGeneratorResponse_set_minimum_edition(r, p->min_edition ? p->min_edition : KILN_EDITION_PROTO2);
+      google_protobuf_compiler_CodeGeneratorResponse_set_maximum_edition(r, p->max_edition ? p->max_edition : KILN_EDITION_2024);
+    }
     if (failure) google_protobuf_compiler_CodeGeneratorResponse_set_error(r, view(failure, strlen(failure)));
     for (size_t i = 0; !failure && i < p->out_count && s == KILN_OK; i++) {
       google_protobuf_compiler_CodeGeneratorResponse_File *f = google_protobuf_compiler_CodeGeneratorResponse_add_file(r, a);

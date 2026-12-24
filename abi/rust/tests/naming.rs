@@ -24,7 +24,7 @@ fn shared() -> Value {
 #[test]
 fn conversions() {
     let s = shared();
-    let funcs: [Conversion; 11] = [
+    let funcs: [Conversion; 13] = [
         ("go_name", naming::go_name),
         ("camel", naming::camel),
         ("lower_first", naming::lower_first),
@@ -36,6 +36,8 @@ fn conversions() {
         ("plural", naming::plural),
         ("go_doc", naming::go_doc),
         ("rust_ident", naming::rust_ident),
+        ("go_pb_name", naming::go_pb_name),
+        ("go_sanitized", kiln_abi::gonames::sanitized),
     ];
     for (name, f) in funcs {
         let cases = s[name].as_array().unwrap_or_else(|| panic!("no cases for {name}"));
