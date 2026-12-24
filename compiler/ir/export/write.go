@@ -127,7 +127,7 @@ func (w writer) method(i uint32) irv1.Method {
 	}
 	out.Upgrade = upgrade(m.Upgrade)
 	for _, h := range m.HTTP {
-		out.HTTP = append(out.HTTP, irv1.HTTPRule(h))
+		out.HTTP = append(out.HTTP, httpRule(h))
 	}
 	if m.LongRunning != nil {
 		out.LongRunning = &irv1.LongRunning{ResponseType: m.LongRunning.ResponseType, MetadataType: m.LongRunning.MetadataType}

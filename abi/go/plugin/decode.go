@@ -46,7 +46,8 @@ func (g *Gen) Facts() (*factsv1.Document, error) {
 }
 
 // IRFile returns kiln's graph of the file at path, as IR has it, or nil when
-// the request has no such file. When the Context says where each file is, as
+// the request has no such file, or the plugin added the file to the request
+// after kiln sent it (see NewGen). When the Context says where each file is, as
 // a Context from a newer kiln does, only that file is decoded, so a plugin
 // that reads the files it generates does not pay for those it imports. What
 // IR, IRFile, Facts and FactsFile return may share memory: do not change it.

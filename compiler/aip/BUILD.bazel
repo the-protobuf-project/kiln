@@ -10,6 +10,7 @@ go_library(
         "field.go",
         "message.go",
         "method.go",
+        "paging.go",
         "resource.go",
         "sensitive.go",
         "validate.go",

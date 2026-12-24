@@ -1,6 +1,7 @@
 package aip
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/the-protobuf-project/kiln/compiler/aip/pattern"
@@ -13,33 +14,56 @@ import (
 // "shelves/{shelf}/books/{book}" is the resource with a pattern that
 // matches "shelves/{shelf}", whatever its variable is called.
 //
-// A resource with several patterns can have several parents. The patterns
-// are tried in the order written and the first one with a parent in the
-// module decides. When several resources have the pattern looked for, the one
-// whose package is nearest is used; see ir.Module.Nearest. Parent is the zero Ref for a top-level resource,
-// and for one whose parent is not in the module.
+// A resource with several patterns can have several parents, and this is
+// the first of them only: the first of Parents. It is the zero Ref for a
+// top-level resource, and for one whose parent is not in the module.
 var Parent = &fact.Key[ir.Ref]{
 	ID: "aip.parent", Kind: ir.KindResource,
 	Rules: rule("aip/parent-from-pattern", func(q *fact.Query, r ir.Ref) (ir.Ref, bool) {
-		m := q.Module()
-		if r.Kind != ir.KindResource || !m.Has(r) {
-			return ir.Ref{}, false
+		owners, ok := owners(q.Module(), r)
+		if !ok || len(owners) == 0 {
+			return ir.Ref{}, ok
 		}
-		for _, text := range m.Resources[r.Index].Patterns {
-			p, err := pattern.Parse(text)
-			if err != nil {
-				continue
-			}
-			want, ok := p.Parent()
-			if !ok {
-				continue
-			}
-			if owner := withPattern(m, want, r.Index); !owner.IsZero() {
-				return owner, true
-			}
-		}
-		return ir.Ref{}, true
+		return owners[0], true
 	}),
+}
+
+// Parents is every resource that owns a resource (AIP-122): the parent of
+// each of its patterns, in the order the patterns are written, each once.
+// A document under "projects/{project}/documents/{document}" and under
+// "folders/{folder}/documents/{document}" has the two. It is empty for a
+// top-level resource. A pattern whose parent is not in the module adds
+// nothing. When several resources have the pattern looked for, the one whose
+// package is nearest is used; see ir.Module.Nearest.
+var Parents = &fact.Key[[]ir.Ref]{
+	ID: "aip.parents", Kind: ir.KindResource, Default: []ir.Ref{},
+	Rules: rule("aip/parents-from-patterns", func(q *fact.Query, r ir.Ref) ([]ir.Ref, bool) {
+		return owners(q.Module(), r)
+	}),
+}
+
+// owners returns the parent of each pattern of the resource at r that has
+// one in m, in the order of the patterns and each once. It returns false
+// when r is not a resource of m.
+func owners(m *ir.Module, r ir.Ref) ([]ir.Ref, bool) {
+	if r.Kind != ir.KindResource || !m.Has(r) {
+		return nil, false
+	}
+	out := []ir.Ref{}
+	for _, text := range m.Resources[r.Index].Patterns {
+		p, err := pattern.Parse(text)
+		if err != nil {
+			continue
+		}
+		want, ok := p.Parent()
+		if !ok {
+			continue
+		}
+		if owner := withPattern(m, want, r.Index); !owner.IsZero() && !slices.Contains(out, owner) {
+			out = append(out, owner)
+		}
+	}
+	return out, true
 }
 
 // withPattern returns the resource of m, other than the one at index skip,

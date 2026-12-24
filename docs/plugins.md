@@ -120,7 +120,10 @@ in `.binpb`, run `kiln --emit=plugin-context=OUT IN.binpb` and read `OUT`,
 as they did before.
 
 The Go, Rust and C helpers do this (see below). They find kiln in the `KILN`
-environment variable, or else on `PATH`. When kiln is not installed, it fails with a
+environment variable, or else on `PATH`. kiln sets `KILN` to itself for the
+plugins it runs, unless the caller set it, so a plugin that runs kiln under
+`kiln --emit=NAME` finds the kiln that runs it, also when kiln is not on
+`PATH`. When kiln is not installed, it fails with a
 message that says how to install it. Running kiln does not put kiln's licence
 on the plugin; importing kiln's Go packages would.
 
@@ -204,17 +207,22 @@ problem fails, and then no file is written, as for any error.
   memory.
   `--against` is not affected.
 
-The graph is the same as under kiln, with three gaps, because a descriptor set
-has no source text: there are no spans, facts have no `at`, and the comments of
-files that are only imported are missing, as `protoc` sends source code info
-only for the files to generate. A plugin that writes the same output under
-both does not use them for its output.
+The graph is the same as under kiln, with two gaps, because a descriptor set
+has no source text: there are no spans, and facts have no `at`. A plugin that
+writes the same output under both does not use them for its output. Comments
+are there for every file whose source code info the request has, and
+`protoc` 37 and `buf` 1.76 send it for the files that are only imported
+too.
 
 Under kiln, the built-in files (`google/api`, `google/type`, `google/rpc`,
 `google/longrunning`, `google/protobuf`, `buf/validate`) are in the request
 without source code info, and the graph has no comments for them. With
 `--builtin-comments`, or `builtins: comments: true` in `kiln.yaml`, they have
-both, as files from an `-I` directory do.
+both, as files from an `-I` directory do. Under `protoc` those files come
+from its include directory with their comments, so this is where the
+comments of the two can differ: a plugin that writes the comment of
+`google.protobuf.Duration` writes it under `protoc`, and under kiln only with
+`--builtin-comments`.
 
 ## Descriptor sets as input
 
@@ -277,6 +285,13 @@ The Go module `github.com/the-protobuf-project/kiln/abi/go` has:
 | `naming`, `header`, `templates` | Identifiers and case, the header of a generated file, embedded templates |
 | `gonames` | The Go names of protoc-gen-go: import paths, packages and identifiers |
 | `scaffold` | The files that `kiln plugin new` writes |
+
+The Context that kiln sends covers the files kiln saw. A plugin that adds
+files to its request, such as those of a reference image, gets their graph
+and facts from `plugin.NewGen(req)`: a `Gen` for the changed request, which
+has kiln make a Context from its files, as under `protoc`. A plugin that
+hands its request to another program sends `plugin.StripContext(req)`, the
+request as `protoc` sends it, with no Context and every other field.
 
 It never imports the rest of kiln; a test of the repository holds it to that.
 Its `go.mod` asks for Go 1.27, where it decodes the graph and the facts with
@@ -607,12 +622,10 @@ that differs in each file, and exits with 1 when a case fails.
 
 For the `protoc` run, kiln sends the same request with no Context, and the
 plugin runs kiln itself, the one `KILN` names or else the running kiln. It
-then reads the graph and the facts from descriptors, and three things are
-missing, as they are under `protoc` and `buf`: spans, the `at` of facts, and
-the comments of files that are only imported: the ones in `imports/` of a
-case, and those from outside it, such as `google/api`.
+then reads the graph and the facts from descriptors, and two things are
+missing, as they are under `protoc` and `buf`: spans, and the `at` of facts.
 
-kiln compares the two outputs whole. A plugin that writes one of the three
+kiln compares the two outputs whole. A plugin that writes one of the two
 writes other code under `protoc` than under kiln, which its users would not
 expect; so the test fails, and says why. Use spans and `at` for messages, not
 for output.

@@ -650,6 +650,10 @@
           "source": "derived",
           "rule": "aip/class-from-shape"
         },
+        "aip.pagination": {
+          "value": null,
+          "source": "default"
+        },
         "aip.read_only": {
           "value": true,
           "source": "derived",
@@ -718,6 +722,32 @@
           "source": "derived",
           "rule": "aip/class-from-shape"
         },
+        "aip.pagination": {
+          "value": {
+            "items": {
+              "kind": "field",
+              "name": "acme.library.v1.ListBooksResponse.books",
+              "file": "acme/library/v1/library.proto"
+            },
+            "next_page_token": {
+              "kind": "field",
+              "name": "acme.library.v1.ListBooksResponse.next_page_token",
+              "file": "acme/library/v1/library.proto"
+            },
+            "page_size": {
+              "kind": "field",
+              "name": "acme.library.v1.ListBooksRequest.page_size",
+              "file": "acme/library/v1/library.proto"
+            },
+            "page_token": {
+              "kind": "field",
+              "name": "acme.library.v1.ListBooksRequest.page_token",
+              "file": "acme/library/v1/library.proto"
+            }
+          },
+          "source": "derived",
+          "rule": "aip/pagination-from-fields"
+        },
         "aip.read_only": {
           "value": true,
           "source": "derived",
@@ -752,6 +782,11 @@
           "value": null,
           "source": "derived",
           "rule": "aip/parent-from-pattern"
+        },
+        "aip.parents": {
+          "value": [],
+          "source": "derived",
+          "rule": "aip/parents-from-patterns"
         },
         "aip.summary": {
           "value": "",

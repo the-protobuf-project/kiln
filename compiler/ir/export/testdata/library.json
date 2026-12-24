@@ -151,7 +151,13 @@
               "http": [
                 {
                   "verb": "GET",
-                  "path": "/v1/{name=books/*}"
+                  "path": "/v1/{name=books/*}",
+                  "variables": [
+                    {
+                      "field": "name",
+                      "template": "books/*"
+                    }
+                  ]
                 }
               ],
               "signatures": [

@@ -20,5 +20,18 @@ package main
 import "os"
 
 func main() {
+	tellPlugins()
 	os.Exit(run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
+}
+
+// tellPlugins sets KILN to this program for the plugins it runs, unless the
+// caller set it: a plugin that runs kiln itself then finds the kiln that
+// runs it, also when kiln is not on PATH.
+func tellPlugins() {
+	if os.Getenv("KILN") != "" {
+		return
+	}
+	if exe, err := os.Executable(); err == nil {
+		os.Setenv("KILN", exe)
+	}
 }

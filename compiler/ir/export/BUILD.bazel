@@ -4,6 +4,7 @@ go_library(
     name = "export",
     srcs = [
         "export.go",
+        "http.go",
         "list.go",
         "source.go",
         "upgrade.go",
@@ -22,6 +23,7 @@ go_test(
     name = "export_test",
     srcs = [
         "export_test.go",
+        "http_test.go",
         "source_test.go",
     ],
     # keep: a test checks docs/ir.md

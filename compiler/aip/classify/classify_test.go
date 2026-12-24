@@ -101,7 +101,7 @@ func TestNearMiss(t *testing.T) {
 		{"Library.BatchUpdateShelves", Custom, "batch", "", ""},              // lists no Update requests
 		{"Library.BatchDeleteShelves", Custom, "batchDelete", "", ""},        // served with DELETE
 		{"Odd.GetBook", Custom, "get", "Book", bookType},                     // streams its response
-		{"Odd.ListBooks", Custom, "list", "", ""},                            // served with POST
+		{"Odd.ListBooks", Custom, "list", "Book", bookType},                  // served with POST; the child_type of parent names the Book
 		{"Odd.DeleteBook", Custom, "delete", "Book", bookType},               // request is GetBookRequest
 		{"Odd.CreateShelf", Custom, "create", "", ""},                        // Operation with no operation_info
 		{"Odd.Getaway", Custom, "getaway", "Book", bookType},                 // "Get" is not a word of the name

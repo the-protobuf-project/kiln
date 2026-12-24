@@ -289,6 +289,13 @@ interface HttpRule {
   path: string; // such as "/v1/{name=shelves/*/books/*}"
   body?: string; // a field of the request, or "*" for all of it
   response_body?: string;
+  variables?: PathVariable[]; // what the path binds, in the order written
+}
+
+/** One variable of a path: {name=shelves/*} binds "name" to "shelves/*". */
+interface PathVariable {
+  field: string; // the request field, "book.name" for a nested one
+  template: string; // as written after "=", and "*" when there is none
 }
 
 interface LongRunning {

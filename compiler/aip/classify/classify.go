@@ -107,7 +107,8 @@ type Result struct {
 // response of a Get, the repeated field of a List response, and so on. The
 // resource of a Custom method is the one the resource_reference of its
 // request's name field names, or else the one whose pattern its HTTP path
-// binds to that field.
+// binds to that field, or else the one the child_type of its request's
+// parent field names.
 func Method(m *ir.Module, r ir.Ref) Result {
 	if r.Kind != ir.KindMethod || !m.Has(r) {
 		return Result{}
@@ -133,6 +134,9 @@ func Method(m *ir.Module, r ir.Ref) Result {
 	res := s.ofField(name)
 	if res.Resource.IsZero() {
 		res = s.ofPath(name)
+	}
+	if res.Resource.IsZero() {
+		res = s.ofChildren()
 	}
 	res.Class, res.Verb = Custom, s.customVerb()
 	return res

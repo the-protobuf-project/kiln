@@ -27,6 +27,11 @@ func (t *Table) Format(v any) string {
 	rv := reflect.ValueOf(v)
 	var parts []string
 	switch rv.Kind() {
+	case reflect.Pointer:
+		if rv.IsNil() {
+			return "none"
+		}
+		return t.Format(rv.Elem().Interface())
 	case reflect.Struct:
 		for i := range rv.NumField() {
 			if f := rv.Type().Field(i); f.IsExported() && !rv.Field(i).IsZero() {
