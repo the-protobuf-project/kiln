@@ -1,6 +1,7 @@
 file public.proto
   package open
   syntax proto3
+  json_format legacy_best_effort
   message open.Plain
     doc "A proto3 file: nothing here differs from the defaults of the IR."
     reserved 9 536870911
@@ -20,8 +21,9 @@ file ed.proto
   package ed
   syntax editions
   edition 2023
+  json_format legacy_best_effort
   import public.proto public
-  option features 50 2003
+  option features 50 20033002
   message ed.Item
     doc "What every syntax can say."
     extensions 100 199
@@ -63,6 +65,7 @@ file ed.proto
 file two.proto
   package two
   syntax proto2
+  json_format legacy_best_effort
   import public.proto public
   message two.Item
     doc "What every syntax can say."

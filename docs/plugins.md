@@ -279,13 +279,13 @@ The Go module `github.com/the-protobuf-project/kiln/abi/go` has:
 | `scaffold` | The files that `kiln plugin new` writes |
 
 It never imports the rest of kiln; a test of the repository holds it to that.
-It needs Go 1.27 or later, as it decodes the graph and the facts with
+Its `go.mod` asks for Go 1.27, where it decodes the graph and the facts with
 `encoding/json/v2`, which is about twice as fast as `encoding/json` for them.
-Building with `GOEXPERIMENT=nojsonv2` leaves that package out, so it is not
-supported. With Bazel, `tpp_kiln.abi` declares a Go SDK of 1.27, which is
-used when the root module declares none; a root module that declares its own
-(`go_sdk` of rules_go) must declare 1.27 or later, as `abi/e2e/MODULE.bazel`
-does.
+Where the toolchain has no `encoding/json/v2` it decodes with
+`encoding/json`, with the same result: under `GOEXPERIMENT=nojsonv2`, and
+under Bazel with an older Go SDK. Bazel does not read `go.mod` for the SDK:
+it takes the one the root module declares, or the default of rules_go, so
+`@tpp_kiln.abi//go/...` builds with either.
 
 ```go
 package main

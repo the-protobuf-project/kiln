@@ -1,5 +1,5 @@
 {
-  "checksum": "26cfcdb25a2f42cde656087bffa967383a1cf0b0d99518d5c454b2e3cee22893",
+  "checksum": "1903b463f6bb36dcc0f976538d4ec26798c4a1e3a132458b07f79f79695dcb2d",
   "conditions": {
     "aarch64-apple-darwin": [
       "aarch64-apple-darwin"
@@ -13,6 +13,9 @@
     ],
     "wasm32-wasip1": [
       "wasm32-wasip1"
+    ],
+    "x86_64-apple-darwin": [
+      "x86_64-apple-darwin"
     ],
     "x86_64-pc-windows-msvc": [
       "x86_64-pc-windows-msvc"

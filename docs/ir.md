@@ -67,6 +67,7 @@ interface File extends Node {
   package?: string;
   syntax: string; // "proto2", "proto3", "editions", "openapi" or "graphql"
   edition?: string; // such as "2024", or the version of OpenAPI, such as "3.1"
+  json_format?: "allow" | "legacy_best_effort"; // protobuf: features.json_format in the file; see below
   imports?: FileImport[];
   messages?: Message[];
   enums?: Enum[];
@@ -152,6 +153,7 @@ interface FileImport {
 
 interface Message extends Node {
   local?: boolean; // other files cannot use it
+  json_format?: "allow" | "legacy_best_effort"; // set when it is not that of the file
   resource?: Resource; // its google.api.resource
   fields?: Field[];
   oneofs?: Oneof[];
@@ -221,6 +223,7 @@ interface Reference {
 interface Enum extends Node {
   local?: boolean;
   closed?: boolean; // numbers that are none of its values are refused
+  json_format?: "allow" | "legacy_best_effort"; // set when it is not that of the file
   values?: EnumValue[];
   reserved?: Numbers[];
   reserved_names?: string[];
@@ -318,6 +321,14 @@ proto3: field presence is in `cardinality`, and `expanded`, `delimited`,
 string of proto2, and in an edition the ones under
 `features.utf8_validation = NONE`, whether the field or its file says so. On
 a `map` it is set when the keys or the values are strings.
+
+`json_format` of a file is `features.json_format` as it holds there:
+`legacy_best_effort` for every file of proto2 and proto3, where two fields
+of a message may have one JSON name, and `allow` for an edition unless the
+file says otherwise. A message or an enum has the member only when another
+value holds for it than for its file, because it or a message around it says
+so. So the value for a declaration is its own `json_format`, or else that of
+its file.
 
 ## What the source says
 

@@ -5,6 +5,7 @@ go_library(
     srcs = [
         "batch.go",
         "classify.go",
+        "path.go",
         "shape.go",
         "standard.go",
         "verb.go",

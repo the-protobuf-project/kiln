@@ -10,8 +10,8 @@ bazel_dep(name = "protobuf", version = "37.0")
 bazel_dep(name = "rules_cc", version = "0.2.26")
 bazel_dep(name = "rules_rust", version = "0.75.0")
 
-# tpp_kiln.abi's Go decodes with encoding/json/v2, which needs Go 1.27 or
-# later; the SDK that rules_go picks by default is older.
+# The Go SDK of go.mod. tpp_kiln.abi builds with an older one too, as the
+# default of rules_go is; its Go then decodes with encoding/json.
 go_sdk = use_extension("@rules_go//go:extensions.bzl", "go_sdk")
 go_sdk.from_file(go_mod = "//:go.mod")
 

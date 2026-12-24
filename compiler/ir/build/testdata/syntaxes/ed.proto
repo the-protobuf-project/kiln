@@ -4,6 +4,8 @@ package ed;
 
 // proto2 does not check that a string is UTF-8.
 option features.utf8_validation = NONE;
+// proto2 lets two fields of a message have one JSON name.
+option features.json_format = LEGACY_BEST_EFFORT;
 
 import public "public.proto";
 

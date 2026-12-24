@@ -92,7 +92,11 @@ type File struct {
 	Syntax string `json:"syntax"`
 	// Edition is set when Syntax is "editions", such as "2023" or "2024",
 	// and for OpenAPI it is the version, such as "3.1".
-	Edition    string       `json:"edition,omitempty"`
+	Edition string `json:"edition,omitempty"`
+	// JSONFormat is features.json_format as it holds in a protobuf file,
+	// after the defaults of its syntax: "allow" or "legacy_best_effort". A
+	// message or an enum for which another holds says so itself.
+	JSONFormat string       `json:"json_format,omitempty"`
 	Imports    []FileImport `json:"imports,omitempty"`
 	Messages   []Message    `json:"messages,omitempty"`
 	Enums      []Enum       `json:"enums,omitempty"`

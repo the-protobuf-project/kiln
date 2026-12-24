@@ -88,23 +88,23 @@ func TestStandard(t *testing.T) {
 
 func TestNearMiss(t *testing.T) {
 	check(t, load(t), []want{
-		{"Library.GetShelf", Custom, "get", "", ""},                    // returns GetShelfResponse
-		{"Library.GetIamPolicy", Custom, "getIamPolicy", "", ""},       // no name field, not a resource
-		{"Library.GetPage", Custom, "get", "", ""},                     // no name field
-		{"Library.ListShelves", Custom, "list", "", ""},                // no page_token
-		{"Library.CreateNote", Custom, "create", "", ""},               // the request holds no Note
-		{"Library.UpdateShelf", Custom, "update", "", ""},              // update_mask is a string
-		{"Library.DeletePage", Custom, "delete", "", ""},               // returns DeletePageResponse
-		{"Library.UndeleteBook", Custom, "undelete", "Book", bookType}, // returns Empty
-		{"Library.BatchGetShelves", Custom, "batchGet", "", ""},        // lists no names
-		{"Library.BatchCreateShelves", Custom, "batch", "", ""},        // response has no repeated field
-		{"Library.BatchUpdateShelves", Custom, "batch", "", ""},        // lists no Update requests
-		{"Library.BatchDeleteShelves", Custom, "batchDelete", "", ""},  // served with DELETE
-		{"Odd.GetBook", Custom, "get", "Book", bookType},               // streams its response
-		{"Odd.ListBooks", Custom, "list", "", ""},                      // served with POST
-		{"Odd.DeleteBook", Custom, "delete", "Book", bookType},         // request is GetBookRequest
-		{"Odd.CreateShelf", Custom, "create", "", ""},                  // Operation with no operation_info
-		{"Odd.Getaway", Custom, "getaway", "Book", bookType},           // "Get" is not a word of the name
+		{"Library.GetShelf", Custom, "get", "Shelf", shelfType},              // returns GetShelfResponse; the path binds name to a Shelf
+		{"Library.GetIamPolicy", Custom, "getIamPolicy", "Shelf", shelfType}, // the path binds resource to a Shelf
+		{"Library.GetPage", Custom, "get", "", ""},                           // no name field
+		{"Library.ListShelves", Custom, "list", "", ""},                      // no page_token
+		{"Library.CreateNote", Custom, "create", "", ""},                     // the request holds no Note
+		{"Library.UpdateShelf", Custom, "update", "", ""},                    // update_mask is a string
+		{"Library.DeletePage", Custom, "delete", "", ""},                     // returns DeletePageResponse
+		{"Library.UndeleteBook", Custom, "undelete", "Book", bookType},       // returns Empty
+		{"Library.BatchGetShelves", Custom, "batchGet", "", ""},              // lists no names
+		{"Library.BatchCreateShelves", Custom, "batch", "", ""},              // response has no repeated field
+		{"Library.BatchUpdateShelves", Custom, "batch", "", ""},              // lists no Update requests
+		{"Library.BatchDeleteShelves", Custom, "batchDelete", "", ""},        // served with DELETE
+		{"Odd.GetBook", Custom, "get", "Book", bookType},                     // streams its response
+		{"Odd.ListBooks", Custom, "list", "", ""},                            // served with POST
+		{"Odd.DeleteBook", Custom, "delete", "Book", bookType},               // request is GetBookRequest
+		{"Odd.CreateShelf", Custom, "create", "", ""},                        // Operation with no operation_info
+		{"Odd.Getaway", Custom, "getaway", "Book", bookType},                 // "Get" is not a word of the name
 	})
 }
 
@@ -112,6 +112,8 @@ func TestCustom(t *testing.T) {
 	m := load(t)
 	check(t, m, []want{
 		{"Library.ArchiveBook", Custom, "archive", "Book", bookType},
+		{"Library.PurgeBook", Custom, "purge", "Book", bookType}, // no reference: the path binds name to a pattern of Book
+		{"Library.PurgeNote", Custom, "purge", "", ""},           // no resource has the pattern notes/*
 		{"Library.SearchBooks", Custom, "search", "", ""},
 		{"Library.TranslateText", Custom, "translate", "", ""},
 	})

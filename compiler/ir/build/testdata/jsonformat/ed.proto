@@ -1,0 +1,35 @@
+edition = "2023";
+
+package jf.v1;
+
+option features.json_format = LEGACY_BEST_EFFORT;
+
+message A {
+  string x = 1;
+  enum Inside {
+    INSIDE_UNSPECIFIED = 0;
+  }
+}
+
+message B {
+  option features.json_format = ALLOW;
+
+  string y = 1;
+  message Nested {
+    string z = 1;
+  }
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+  }
+  enum Legacy {
+    option features.json_format = LEGACY_BEST_EFFORT;
+
+    LEGACY_UNSPECIFIED = 0;
+  }
+}
+
+enum Top {
+  option features.json_format = ALLOW;
+
+  TOP_UNSPECIFIED = 0;
+}

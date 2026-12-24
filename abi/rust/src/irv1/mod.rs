@@ -132,6 +132,10 @@ pub struct File {
     /// it is the version, such as "3.1".
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub edition: String,
+    /// `features.json_format` as it holds in a protobuf file: "allow" or
+    /// "legacy_best_effort". A message or an enum says its own when another holds.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub json_format: String,
     /// The imports.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub imports: Vec<FileImport>,

@@ -1,6 +1,7 @@
 file acme/shared/options.proto
   package acme.shared
   syntax proto2
+  json_format legacy_best_effort
   import google/protobuf/descriptor.proto
   message acme.shared.Display
     doc "How a field is shown."
@@ -41,6 +42,7 @@ file acme/shared/options.proto
 file acme/shop/shop.proto
   package acme.shop
   syntax proto3
+  json_format legacy_best_effort
   import acme/shared/options.proto
   message acme.shop.Item
     doc "One thing for sale."

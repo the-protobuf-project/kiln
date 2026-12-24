@@ -8,6 +8,8 @@ go_library(
         "compiler.go",
         "decode.go",
         "gen.go",
+        "json_v1.go",
+        "json_v2.go",
         "kiln.go",
         "run.go",
         "spawn.go",

@@ -1,6 +1,7 @@
 file acme/library/v1/library.proto
   package acme.library.v1
   syntax proto3
+  json_format legacy_best_effort
   import google/api/annotations.proto
   import google/api/client.proto
   import google/api/field_behavior.proto

@@ -271,6 +271,11 @@
           "value": "The resource name of the author, such as \"authors/42\".",
           "source": "derived",
           "rule": "aip/summary-from-description"
+        },
+        "aip.wire_required": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/wire-required-from-label"
         }
       }
     },
@@ -315,6 +320,11 @@
           "value": "The name to show for the author.",
           "source": "derived",
           "rule": "aip/summary-from-description"
+        },
+        "aip.wire_required": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/wire-required-from-label"
         }
       }
     },
@@ -359,6 +369,11 @@
           "value": "The books on the shelf, by their resource names.",
           "source": "derived",
           "rule": "aip/summary-from-description"
+        },
+        "aip.wire_required": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/wire-required-from-label"
         }
       }
     },
@@ -403,6 +418,11 @@
           "value": "The authors with a book on the shelf.",
           "source": "derived",
           "rule": "aip/summary-from-description"
+        },
+        "aip.wire_required": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/wire-required-from-label"
         }
       }
     },
@@ -447,6 +467,11 @@
           "value": "The resource name of the book.",
           "source": "derived",
           "rule": "aip/summary-from-description"
+        },
+        "aip.wire_required": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/wire-required-from-label"
         }
       }
     },
@@ -491,6 +516,11 @@
           "value": "The title of the book.",
           "source": "derived",
           "rule": "aip/summary-from-description"
+        },
+        "aip.wire_required": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/wire-required-from-label"
         }
       }
     },
@@ -535,6 +565,11 @@
           "value": "The resource name of the author.",
           "source": "derived",
           "rule": "aip/summary-from-description"
+        },
+        "aip.wire_required": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/wire-required-from-label"
         }
       }
     },
@@ -584,6 +619,11 @@
           "value": "The name of the book to get.",
           "source": "derived",
           "rule": "aip/summary-from-description"
+        },
+        "aip.wire_required": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/wire-required-from-label"
         }
       }
     },

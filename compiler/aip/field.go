@@ -16,12 +16,25 @@ func behavior(id string, want ir.Behavior) []fact.Rule[bool] {
 
 // Required says a field must be set by the caller: it is marked REQUIRED
 // (AIP-203), or is a required field of proto2, without which a message is not
-// valid at all.
+// valid at all. WireRequired tells the two apart.
 var Required = &fact.Key[bool]{
 	ID: "aip.required", Kind: ir.KindField,
 	Rules: rule("aip/required-from-behavior", func(q *fact.Query, r ir.Ref) (bool, bool) {
 		f := field(q, r)
 		return f != nil && (f.Behavior.Has(ir.Required) || f.Encoding.Required), f != nil
+	}),
+}
+
+// WireRequired says the wire format demands a field: it has the label
+// "required" of proto2, or features.field_presence = LEGACY_REQUIRED in an
+// edition, so a message without it does not parse. A field that is only
+// marked REQUIRED (AIP-203) is the API's contract, and is not this: of two
+// fields with aip.required, this key says which kind each is.
+var WireRequired = &fact.Key[bool]{
+	ID: "aip.wire_required", Kind: ir.KindField,
+	Rules: rule("aip/wire-required-from-label", func(q *fact.Query, r ir.Ref) (bool, bool) {
+		f := field(q, r)
+		return f != nil && f.Encoding.Required, f != nil
 	}),
 }
 

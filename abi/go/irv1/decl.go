@@ -7,7 +7,10 @@ package irv1
 type Message struct {
 	Node
 	// Local is set for a message that is only visible in its file.
-	Local         bool      `json:"local,omitempty"`
+	Local bool `json:"local,omitempty"`
+	// JSONFormat is set when features.json_format of the message is not
+	// that of its File: "allow" or "legacy_best_effort".
+	JSONFormat    string    `json:"json_format,omitempty"`
 	Resource      *Resource `json:"resource,omitempty"`
 	Fields        []Field   `json:"fields,omitempty"`
 	Oneofs        []Oneof   `json:"oneofs,omitempty"`
@@ -95,6 +98,7 @@ type Enum struct {
 	Node
 	Local         bool        `json:"local,omitempty"`
 	Closed        bool        `json:"closed,omitempty"`
+	JSONFormat    string      `json:"json_format,omitempty"` // as that of a Message
 	Values        []EnumValue `json:"values,omitempty"`
 	Reserved      []Numbers   `json:"reserved,omitempty"`
 	ReservedNames []string    `json:"reserved_names,omitempty"`

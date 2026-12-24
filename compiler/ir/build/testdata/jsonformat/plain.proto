@@ -1,0 +1,7 @@
+edition = "2023";
+
+package jf.v1;
+
+message Plain {
+  string p = 1;
+}

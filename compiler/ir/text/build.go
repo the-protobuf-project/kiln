@@ -47,6 +47,8 @@ func (b *builder) file(ln *line) {
 			f.Syntax = b.arg(k, 0)
 		case "edition":
 			f.Edition = b.arg(k, 0)
+		case "json_format":
+			f.JSONFormat = b.arg(k, 0)
 		case "import":
 			b.imports = append(b.imports, pending{index: uint32(id), name: b.arg(k, 0), at: k})
 		case "resource":

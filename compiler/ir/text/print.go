@@ -99,6 +99,9 @@ func (p *printer) file(f *ir.File) {
 	if f.Edition != "" {
 		p.line(1, "edition", atom(f.Edition))
 	}
+	if f.JSONFormat != "" {
+		p.line(1, "json_format", atom(f.JSONFormat))
+	}
 	for _, id := range f.Imports {
 		public := ""
 		if slices.Contains(f.Public, id) {

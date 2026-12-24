@@ -53,7 +53,7 @@ type writer struct {
 // file returns f with everything declared in it.
 func (w writer) file(f *ir.File) irv1.File {
 	w.in = f.File
-	out := irv1.File{Node: w.node(&f.Node), Package: f.Package, Syntax: f.Syntax, Edition: f.Edition}
+	out := irv1.File{Node: w.node(&f.Node), Package: f.Package, Syntax: f.Syntax, Edition: f.Edition, JSONFormat: f.JSONFormat}
 	public := map[ir.FileID]bool{}
 	for _, id := range f.Public {
 		public[id] = true

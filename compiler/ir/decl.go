@@ -9,6 +9,11 @@ type File struct {
 	Package string
 	// Syntax is "proto2", "proto3" or "editions", or "openapi" or "graphql".
 	Syntax string
+	// JSONFormat is features.json_format as it holds in the file, after the
+	// defaults of its syntax: "allow", or "legacy_best_effort" (every file
+	// of proto2 and proto3), where JSON names need not be unique. It is ""
+	// for a file that is not protobuf.
+	JSONFormat string
 	// Edition is the edition, such as "2023", when Syntax is "editions", and
 	// the version, such as "3.1", when it is "openapi".
 	Edition string
@@ -43,6 +48,9 @@ type Message struct {
 	Node
 	// Parent is the enclosing message, or the zero Ref at the top level.
 	Parent Ref
+	// JSONFormat is features.json_format as it holds for the message, when
+	// that is not what its file has, and "" otherwise.
+	JSONFormat string
 	// Fields is the message's fields in the order written.
 	Fields Range
 	// Oneofs lists the message's oneofs, real and synthetic.
@@ -146,6 +154,8 @@ type Enum struct {
 	Node
 	// Parent is the enclosing message, or the zero Ref at the top level.
 	Parent Ref
+	// JSONFormat is as that of a Message.
+	JSONFormat string
 	// Values is the enum's values in the order written.
 	Values Range
 	// Closed says a number that is not one of the values is not accepted,

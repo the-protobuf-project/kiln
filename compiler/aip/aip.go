@@ -14,8 +14,8 @@
 //	          aip.read_only aip.idempotent aip.destructive
 //	message   aip.stored aip.primary_key aip.timestamps aip.soft_delete
 //	          aip.holds_sensitive
-//	field     aip.required aip.output_only aip.immutable aip.references
-//	          aip.bounds aip.sensitive
+//	field     aip.required aip.wire_required aip.output_only aip.immutable
+//	          aip.references aip.bounds aip.sensitive
 //	resource  aip.parent
 //	service   aip.error_domain
 //	any       aip.description aip.summary
@@ -44,7 +44,7 @@ func Keys() []fact.Registered {
 		Classification, MethodClass, CustomVerb, Resource,
 		ReadOnly, Idempotent, Destructive,
 		Stored, PrimaryKey, Timestamps, SoftDelete, HoldsSensitive,
-		Required, OutputOnly, Immutable, References, Bounds, Sensitive,
+		Required, WireRequired, OutputOnly, Immutable, References, Bounds, Sensitive,
 		Parent,
 		ErrorDomain,
 		Description, Summary,

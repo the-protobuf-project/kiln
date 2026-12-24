@@ -12,6 +12,7 @@ import (
 
 // syntax sets how f is written, and its edition.
 func syntax(f *ir.File, fd protoreflect.FileDescriptor) {
+	f.JSONFormat = jsonFormat(fd)
 	switch fd.Syntax() {
 	case protoreflect.Proto2:
 		f.Syntax = "proto2"

@@ -4,22 +4,11 @@
 package plugin
 
 import (
-	"encoding/json/jsontext"
-	"encoding/json/v2"
 	"fmt"
 
 	"github.com/the-protobuf-project/kiln/abi/go/factsv1"
 	"github.com/the-protobuf-project/kiln/abi/go/irv1"
 	"github.com/the-protobuf-project/kiln/abi/go/pluginv1"
-)
-
-// decodeOptions make encoding/json/v2 read JSON as encoding/json does: names
-// match without regard to case, and a name twice or bad UTF-8 is not an
-// error. kiln writes neither, so only a hand-made Context could tell.
-var decodeOptions = json.JoinOptions(
-	json.MatchCaseInsensitiveNames(true),
-	jsontext.AllowDuplicateNames(true),
-	jsontext.AllowInvalidUTF8(true),
 )
 
 // IR returns kiln's API graph of every file of the request. It decodes the
@@ -31,7 +20,7 @@ func (g *Gen) IR() (*irv1.Document, error) {
 			return nil, err
 		}
 		var doc irv1.Document
-		if err := json.Unmarshal(c.GetIr(), &doc, decodeOptions); err != nil {
+		if err := unmarshal(c.GetIr(), &doc); err != nil {
 			return nil, fmt.Errorf("kiln sent an API graph that does not decode: %w", err)
 		}
 		g.ir = &doc
@@ -48,7 +37,7 @@ func (g *Gen) Facts() (*factsv1.Document, error) {
 			return nil, err
 		}
 		var doc factsv1.Document
-		if err := json.Unmarshal(c.GetFacts(), &doc, decodeOptions); err != nil {
+		if err := unmarshal(c.GetFacts(), &doc); err != nil {
 			return nil, fmt.Errorf("kiln sent facts that do not decode: %w", err)
 		}
 		g.facts = &doc
@@ -150,5 +139,5 @@ func decodeRange(data []byte, r *pluginv1.Range, wrap string, v any) error {
 	if wrap != "" {
 		part = append(append([]byte{wrap[0]}, part...), wrap[1])
 	}
-	return json.Unmarshal(part, v, decodeOptions)
+	return unmarshal(part, v)
 }
