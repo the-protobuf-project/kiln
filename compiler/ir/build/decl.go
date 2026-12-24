@@ -67,6 +67,7 @@ func (b *builder) message(file ir.FileID, md protoreflect.MessageDescriptor, par
 	b.nMsg++
 	msg := &m.Messages[idx]
 	msg.Name, msg.File, msg.Parent = string(md.FullName()), file, parent
+	msg.JSONFormat = ownJSONFormat(md)
 	b.options(&msg.Node, md.Options(), ownMessage, idx)
 
 	oneofs := md.Oneofs()

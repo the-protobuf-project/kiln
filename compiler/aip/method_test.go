@@ -66,8 +66,8 @@ func TestMethodKeys(t *testing.T) {
 func TestCatalogue(t *testing.T) {
 	f := load(t, 0)
 	ids := f.table.Keys()
-	if len(ids) != len(Keys()) || len(ids) != 22 {
-		t.Fatalf("%d keys registered from %d, want 22: %v", len(ids), len(Keys()), ids)
+	if len(ids) != len(Keys()) || len(ids) != 23 {
+		t.Fatalf("%d keys registered from %d, want 23: %v", len(ids), len(Keys()), ids)
 	}
 	get := f.ref("Library.GetBook")
 	for _, id := range ids {

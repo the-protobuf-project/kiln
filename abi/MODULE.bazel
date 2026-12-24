@@ -24,10 +24,10 @@ go_deps = use_extension("@gazelle//:extensions.bzl", "go_deps")
 go_deps.from_file(go_mod = "//go:go.mod")
 use_repo(go_deps, "org_golang_google_protobuf")
 
-# The Go toolchain. go/ needs Go 1.27 or later (encoding/json/v2), and the SDK
-# that rules_go picks by default is older, so this is not a dev dependency: a
-# module that depends on this one and declares no Go SDK builds go/ with this
-# one. A root module that declares its own must declare 1.27 or later.
+# The Go toolchain of go/go.mod, for a root module that declares none and
+# lists no rules_go before this module. Any other consumer builds go/ with
+# its own SDK or the default of rules_go, which can be older: go/ builds
+# with those too (go/plugin/json_v1.go).
 go_sdk = use_extension("@rules_go//go:extensions.bzl", "go_sdk")
 go_sdk.from_file(go_mod = "//go:go.mod")
 
@@ -64,5 +64,17 @@ crate.from_specs(
     name = "kiln_abi_crates",
     cargo_lockfile = "//rust:bazel/Cargo.lock",
     lockfile = "//rust:bazel/Cargo.Bazel.lock",
+    # What rules_rust takes when this is not set, and x86_64-apple-darwin:
+    # without it the crates do not build on a Mac with an Intel processor.
+    supported_platform_triples = [
+        "aarch64-apple-darwin",
+        "aarch64-unknown-linux-gnu",
+        "wasm32-unknown-unknown",
+        "wasm32-wasip1",
+        "x86_64-apple-darwin",
+        "x86_64-pc-windows-msvc",
+        "x86_64-unknown-linux-gnu",
+        "x86_64-unknown-nixos-gnu",
+    ],
 )
 use_repo(crate, "kiln_abi_crates")

@@ -73,7 +73,7 @@ with `--deps`.
 | `aip.classification` | method | `{class, verb?, message?, resource?}`: the three facts below it and the resource message, in one |
 | `aip.method_class` | method | `"get"`, `"list"`, `"create"`, `"update"`, `"delete"`, `"undelete"`, `"batch_get"`, `"batch_create"`, `"batch_update"`, `"batch_delete"` or `"custom"` |
 | `aip.custom_verb` | method | The verb, such as `"archive"`, or `""` |
-| `aip.resource` | method | The resource it operates on, or `null` |
+| `aip.resource` | method | The resource it operates on, or `null`. For a custom method it is the one its request's name field refers to, or else the one whose pattern its HTTP path binds to that field |
 | `aip.read_only` | method | Whether it changes nothing |
 | `aip.idempotent` | method | Whether calling it twice is the same as calling it once |
 | `aip.destructive` | method | Whether it removes data |
@@ -83,6 +83,7 @@ with `--deps`.
 | `aip.soft_delete` | message | Whether deleting it only marks it deleted |
 | `aip.holds_sensitive` | message | Whether a field in it, at any depth, is sensitive |
 | `aip.required` | field | Whether the caller must set it: by `field_behavior`, or `required` in proto2 |
+| `aip.wire_required` | field | Whether the wire format demands it: `required` in proto2, or `LEGACY_REQUIRED` in an edition. With `aip.required` and not this, it is the API's contract only (`field_behavior = REQUIRED`) |
 | `aip.output_only` | field | Whether only the service sets it |
 | `aip.immutable` | field | Whether it cannot change later |
 | `aip.references` | field | The resource whose name it holds, or `null` |

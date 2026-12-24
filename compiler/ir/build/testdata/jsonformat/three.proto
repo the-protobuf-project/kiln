@@ -1,0 +1,7 @@
+syntax = "proto3";
+
+package jf.v1;
+
+message Three {
+  string z = 1;
+}

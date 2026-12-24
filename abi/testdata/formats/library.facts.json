@@ -226,6 +226,11 @@
           "value": "The name of the book.",
           "source": "derived",
           "rule": "aip/summary-from-description"
+        },
+        "aip.wire_required": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/wire-required-from-label"
         }
       }
     },
@@ -270,6 +275,11 @@
           "value": "What is on the cover.",
           "source": "derived",
           "rule": "aip/summary-from-description"
+        },
+        "aip.wire_required": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/wire-required-from-label"
         }
       }
     },
@@ -319,6 +329,11 @@
           "value": "The name of the book to retrieve.",
           "source": "derived",
           "rule": "aip/summary-from-description"
+        },
+        "aip.wire_required": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/wire-required-from-label"
         }
       }
     },
@@ -363,6 +378,11 @@
           "value": "The shelf whose books to list.",
           "source": "derived",
           "rule": "aip/summary-from-description"
+        },
+        "aip.wire_required": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/wire-required-from-label"
         }
       }
     },
@@ -407,6 +427,11 @@
           "value": "How many books to return at most.",
           "source": "derived",
           "rule": "aip/summary-from-description"
+        },
+        "aip.wire_required": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/wire-required-from-label"
         }
       }
     },
@@ -451,6 +476,11 @@
           "value": "The next_page_token of the call before.",
           "source": "derived",
           "rule": "aip/summary-from-description"
+        },
+        "aip.wire_required": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/wire-required-from-label"
         }
       }
     },
@@ -495,6 +525,11 @@
           "value": "The books.",
           "source": "derived",
           "rule": "aip/summary-from-description"
+        },
+        "aip.wire_required": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/wire-required-from-label"
         }
       }
     },
@@ -539,6 +574,11 @@
           "value": "What to send to get the next page.",
           "source": "derived",
           "rule": "aip/summary-from-description"
+        },
+        "aip.wire_required": {
+          "value": false,
+          "source": "derived",
+          "rule": "aip/wire-required-from-label"
         }
       }
     },

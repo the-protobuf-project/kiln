@@ -17,6 +17,7 @@
       },
       "package": "example.library.v1",
       "syntax": "proto2",
+      "json_format": "legacy_best_effort",
       "messages": [
         {
           "name": "example.library.v1.Author",
@@ -133,6 +134,7 @@
       "package": "example.library.v1",
       "syntax": "editions",
       "edition": "2024",
+      "json_format": "allow",
       "imports": [
         {
           "path": "author.proto"
@@ -252,6 +254,7 @@
       },
       "package": "example.library.v1",
       "syntax": "proto3",
+      "json_format": "legacy_best_effort",
       "imports": [
         {
           "path": "google/api/field_behavior.proto"
@@ -432,6 +435,7 @@
       "package": "example.library.v1",
       "syntax": "editions",
       "edition": "2023",
+      "json_format": "allow",
       "imports": [
         {
           "path": "book.proto"

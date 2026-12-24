@@ -1,6 +1,7 @@
 file spans.proto
   package spans
   syntax proto3
+  json_format legacy_best_effort
   message spans.Plain
     doc "Ünïcödé in a comment does not move anything."
     field tabbed 1 string json=tabbed

@@ -54,6 +54,22 @@ func word(w string, on bool) string {
 	return ""
 }
 
+// pair returns "key=value" when value is set, and "" otherwise.
+func pair(key, value string) string {
+	return word(key+"="+value, value != "")
+}
+
+// value returns what follows "key=" in an argument of ln after the first,
+// or "" when none starts so.
+func (ln *line) value(key string) string {
+	for _, arg := range ln.args[min(1, len(ln.args)):] {
+		if v, ok := strings.CutPrefix(arg, key+"="); ok {
+			return v
+		}
+	}
+	return ""
+}
+
 // has reports whether w is an argument of ln after the first.
 func (ln *line) has(w string) bool {
 	return len(ln.args) > 1 && slices.Contains(ln.args[1:], w)

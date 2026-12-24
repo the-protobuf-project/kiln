@@ -114,6 +114,10 @@ file lib/service.proto
   message lib.ArchiveBookRequest
     field name 1 string ref=lib.example.com/Book
   message lib.ArchiveBookResponse
+  message lib.PurgeBookRequest
+    field name 1 string
+  message lib.PurgeNoteRequest
+    field name 1 string
   message lib.SearchBooksRequest
     field query 1 string
   message lib.SearchBooksResponse
@@ -229,6 +233,14 @@ file lib/service.proto
       input .lib.ArchiveBookRequest
       output .lib.ArchiveBookResponse
       http POST /v1/{name=shelves/*/books/*}:archive body=*
+    method PurgeBook
+      input .lib.PurgeBookRequest
+      output .google.protobuf.Empty
+      http POST /v1/{name=publishers/*/books/*}:purge body=*
+    method PurgeNote
+      input .lib.PurgeNoteRequest
+      output .google.protobuf.Empty
+      http POST /v1/{name=notes/*}:purge body=*
     method SearchBooks
       input .lib.SearchBooksRequest
       output .lib.SearchBooksResponse

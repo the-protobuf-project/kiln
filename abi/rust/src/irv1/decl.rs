@@ -15,6 +15,9 @@ pub struct Message {
     /// Set for a message that is only visible in its file.
     #[serde(default, skip_serializing_if = "is_false")]
     pub local: bool,
+    /// Set when its `features.json_format` is not that of its file.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub json_format: String,
     /// Its `google.api.resource`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub resource: Option<Resource>,
@@ -166,6 +169,9 @@ pub struct Enum {
     /// Set for a closed enum: numbers that are none of its values are refused.
     #[serde(default, skip_serializing_if = "is_false")]
     pub closed: bool,
+    /// As that of a message.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub json_format: String,
     /// Its values.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub values: Vec<EnumValue>,

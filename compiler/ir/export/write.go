@@ -38,7 +38,7 @@ func spanOf(s source.Span) *irv1.Span {
 func (w writer) message(i uint32) irv1.Message {
 	m := &w.m.Messages[i]
 	out := irv1.Message{
-		Node: w.node(&m.Node), Local: m.Local,
+		Node: w.node(&m.Node), Local: m.Local, JSONFormat: m.JSONFormat,
 		Fields:     run(m.Fields, func(i uint32) irv1.Field { return w.field(&w.m.Fields[i], m.Oneofs) }),
 		Messages:   each(m.Nested, w.message),
 		Enums:      each(m.Enums, w.enum),
@@ -100,7 +100,7 @@ func (w writer) extension(i uint32) irv1.Field {
 func (w writer) enum(i uint32) irv1.Enum {
 	e := &w.m.Enums[i]
 	return irv1.Enum{
-		Node: w.node(&e.Node), Local: e.Local, Closed: e.Closed,
+		Node: w.node(&e.Node), Local: e.Local, Closed: e.Closed, JSONFormat: e.JSONFormat,
 		Values: run(e.Values, func(i uint32) irv1.EnumValue {
 			v := &w.m.EnumValues[i]
 			out := irv1.EnumValue{Node: w.node(&v.Node), Number: v.Number}

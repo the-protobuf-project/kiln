@@ -70,6 +70,7 @@
       },
       "package": "acme.library.v1",
       "syntax": "proto3",
+      "json_format": "legacy_best_effort",
       "imports": [
         {
           "path": "google/api/annotations.proto"

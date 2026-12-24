@@ -11,7 +11,7 @@ import (
 func (b *builder) message(ln *line, file int, parent ir.Ref) uint32 {
 	idx := uint32(len(b.m.Messages))
 	msg := ir.Message{Node: ir.Node{Name: b.arg(ln, 0), File: ir.FileID(file)}, Parent: parent}
-	msg.Local = ln.has("local")
+	msg.Local, msg.JSONFormat = ln.has("local"), ln.value("json")
 	for _, k := range ln.kids {
 		if k.key == "oneof" {
 			o := ir.Oneof{Name: b.arg(k, 0), Synthetic: len(k.args) == 2 && k.args[1] == "synthetic"}
@@ -146,7 +146,7 @@ func (b *builder) behavior(f *ir.Field, list string) bool {
 func (b *builder) enum(ln *line, file int, parent ir.Ref) uint32 {
 	idx := uint32(len(b.m.Enums))
 	e := ir.Enum{Node: ir.Node{Name: b.arg(ln, 0), File: ir.FileID(file)}, Parent: parent}
-	e.Closed, e.Local = ln.has("closed"), ln.has("local")
+	e.Closed, e.Local, e.JSONFormat = ln.has("closed"), ln.has("local"), ln.value("json")
 	e.Values.Start = uint32(len(b.m.EnumValues))
 	// A value is scoped beside its enum, not inside it.
 	scope := e.Name[:max(strings.LastIndex(e.Name, "."), 0)]
