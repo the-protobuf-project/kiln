@@ -563,7 +563,8 @@ httprule.SortBySpecificity(routes) // the order every runtime matches in
 | `Overlaps`, `Compare` | Whether two routes can match one request, and which is more specific |
 | `Conflicts`, `Shadowed` | The pairs that cannot be told apart, and the routes that an earlier one always wins over |
 | `SortBySpecificity` | The order to match in |
-| `Route.Match`, `Route.MatchPath`, `DecodeSegment` | The captures of a path, percent-decoded |
+| `Route.Match`, `DecodeSegment` | The captures of a path, percent-decoded, but for `%2F`, which stays as written |
+| `Route.MatchPath` | The captures of a path as written, not decoded |
 
 Under `protoc` and buf kiln's lint does not run, so the plugin is the one
 place that can refuse a conflict. The package is for Go only; the crate

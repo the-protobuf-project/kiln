@@ -57,30 +57,22 @@ func Overlaps(a, b *Route) bool {
 //
 // A 0 between two overlapping routes is an ambiguity, because it means no rule
 // decides which one a shared request belongs to.
+//
+// The routes are compared position by position, and the first position where
+// they differ decides: a literal beats a "*", which beats the end of the
+// route, which beats a "**". So a route that pins more segments comes first,
+// and so does one that stops where the other goes on with a "**". Only a
+// custom verb is left to tell two routes of the same shape apart. Because the
+// first difference alone decides, the order has no cycles, and a table sorts
+// the same whatever order its routes came in.
 func Compare(a, b *Route) int {
-	n := min(len(a.Segments), len(b.Segments))
-	for i := 0; i < n; i++ {
-		ra, rb := a.Segments[i].Kind.rank(), b.Segments[i].Kind.rank()
-		if ra != rb {
+	for i := 0; i < len(a.Segments) || i < len(b.Segments); i++ {
+		if ra, rb := a.rankAt(i), b.rankAt(i); ra != rb {
 			if ra < rb {
 				return -1
 			}
 			return 1
 		}
-	}
-
-	// Every position they share is equally specific; fall back to the shape.
-	if am, bm := a.HasMulti(), b.HasMulti(); am != bm {
-		if !am {
-			return -1 // a pins its length, b does not
-		}
-		return 1
-	}
-	if len(a.Segments) != len(b.Segments) {
-		if len(a.Segments) > len(b.Segments) {
-			return -1 // more segments pinned
-		}
-		return 1
 	}
 	if av, bv := a.Verb != "", b.Verb != ""; av != bv {
 		if av {
@@ -89,4 +81,16 @@ func Compare(a, b *Route) int {
 		return 1
 	}
 	return 0
+}
+
+// rankAt ranks what r has at position i for Compare: 0 for a literal, 1 for a
+// "*", 2 for the end of the route, and 3 for a "**".
+func (r *Route) rankAt(i int) int {
+	if i >= len(r.Segments) {
+		return 2
+	}
+	if rank := r.Segments[i].Kind.rank(); rank < 2 {
+		return rank
+	}
+	return 3
 }

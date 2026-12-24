@@ -43,6 +43,9 @@ func (e *DecodeError) Error() string {
 // See README §1.2 in the gateway repository.
 func DecodeSegment(s string) (string, error) {
 	if !strings.ContainsRune(s, '%') {
+		if !utf8.ValidString(s) {
+			return "", &DecodeError{Segment: s, Reason: "is not valid UTF-8"}
+		}
 		return s, nil
 	}
 

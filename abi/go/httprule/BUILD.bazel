@@ -23,6 +23,7 @@ go_test(
         "conflict_test.go",
         "example_test.go",
         "match_test.go",
+        "order_test.go",
         "parse_test.go",
     ],
     embed = [":httprule"],
