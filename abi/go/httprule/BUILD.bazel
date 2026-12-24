@@ -28,6 +28,7 @@ go_test(
         "shared_inputs_test.go",
         "shared_test.go",
     ],
+    data = ["//testdata:httprule.json"],  # keep: the cases the Rust and C tests share
     embed = [":httprule"],
     deps = ["//go/golden"],
 )
