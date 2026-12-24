@@ -2,8 +2,7 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * features.(pb.go).strip_enum_prefix, read from the encoded request: it is
- * an extension, which the decoded descriptors do not keep. And
- * gn_quote and kiln_gonames_sanitized.
+ * an extension, which the decoded descriptors do not keep. And gn_quote.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -21,44 +20,25 @@ typedef struct field {
   bool is_varint;
 } field;
 
-static bool varint(const uint8_t *d, size_t len, size_t *pos, uint64_t *v) {
-  *v = 0;
-  for (int shift = 0; shift < 64; shift += 7) {
-    if (*pos >= len) return false;
-    uint8_t b = d[(*pos)++];
-    *v |= (uint64_t)(b & 0x7f) << shift;
-    if (b < 0x80) return true;
-  }
-  return false;
-}
-
-/* next reads the field at *pos. */
+/* next reads the field at *pos, a group whole, as kiln-abi's wire does. */
 static bool next(const uint8_t *d, size_t len, size_t *pos, field *f) {
+  size_t start = *pos, end = kiln_wire_field_end(d, len, start, &f->number), at = start;
   uint64_t key, n;
-  if (!varint(d, len, pos, &key) || (key >> 3) > UINT32_MAX) return false;
-  *f = (field){.number = (uint32_t)(key >> 3)};
-  switch (key & 7) {
-    case 0:
-      f->is_varint = true;
-      return varint(d, len, pos, &f->varint);
-    case 1:
-      *pos += 8;
-      return *pos <= len;
-    case 2:
-      if (!varint(d, len, pos, &n) || n > len - *pos) return false;
-      f->payload = d + *pos;
-      f->len = (size_t)n;
-      *pos += (size_t)n;
-      return true;
-    case 5:
-      *pos += 4;
-      return *pos <= len;
+  if (!end || !kiln_wire_varint(d, len, &at, &key)) return false;
+  f->payload = NULL;
+  f->len = 0;
+  f->is_varint = (key & 7) == 0 && kiln_wire_varint(d, len, &at, &f->varint);
+  if ((key & 7) == 2 && kiln_wire_varint(d, len, &at, &n)) {
+    f->payload = d + at;
+    f->len = (size_t)n;
   }
-  return false;
+  *pos = end;
+  return true;
 }
 
 /* valid reports whether every field of the message decodes; one that does
- * not makes the message count as empty, as in kiln-abi. */
+ * not counts as empty, as in kiln-abi. The walks below call it once for a
+ * message, before they go through it. */
 static bool valid(const uint8_t *d, size_t len) {
   field f;
   for (size_t pos = 0; pos < len;) {
@@ -71,7 +51,8 @@ static bool valid(const uint8_t *d, size_t len) {
 static bool last(const uint8_t *d, size_t len, uint32_t number, field *out) {
   bool found = false;
   field f;
-  for (size_t pos = 0; valid(d, len) && pos < len && next(d, len, &pos, &f);) {
+  if (!valid(d, len)) return false;
+  for (size_t pos = 0; pos < len && next(d, len, &pos, &f);) {
     if (f.number == number) {
       *out = f;
       found = true;
@@ -87,12 +68,26 @@ static const char *text(kiln_gonames *n, const uint8_t *d, size_t len, uint32_t 
 }
 
 /* own returns strip_enum_prefix as a declaration's options, field number
- * options, set it with their features, field number features; 0 when not. */
+ * options, set it with their features, field number features; 0 when not.
+ * A message given more than once is merged, as a decoder does: the last
+ * value wins. */
 static uint64_t own(const uint8_t *d, size_t len, uint32_t options, uint32_t features) {
-  field o, fs, go, v;
-  if (!last(d, len, options, &o) || !o.payload || !last(o.payload, o.len, features, &fs) || !fs.payload) return 0;
-  if (!last(fs.payload, fs.len, 1002, &go) || !go.payload || !last(go.payload, go.len, 3, &v)) return 0;
-  return v.is_varint ? v.varint : 0;
+  uint64_t v = 0;
+  field o, fs, go, x;
+  if (!valid(d, len)) return 0;
+  for (size_t a = 0; a < len && next(d, len, &a, &o);) {
+    if (o.number != options || !o.payload || !valid(o.payload, o.len)) continue;
+    for (size_t b = 0; b < o.len && next(o.payload, o.len, &b, &fs);) {
+      if (fs.number != features || !fs.payload || !valid(fs.payload, fs.len)) continue;
+      for (size_t c = 0; c < fs.len && next(fs.payload, fs.len, &c, &go);) {
+        if (go.number != 1002 || !go.payload || !valid(go.payload, go.len)) continue;
+        for (size_t e = 0; e < go.len && next(go.payload, go.len, &e, &x);) {
+          if (x.number == 3 && x.is_varint) v = x.varint;
+        }
+      }
+    }
+  }
+  return v;
 }
 
 static void enumeration(kiln_gonames *n, const uint8_t *d, size_t len, const char *scope, uint64_t inherited) {
@@ -100,7 +95,8 @@ static void enumeration(kiln_gonames *n, const uint8_t *d, size_t len, const cha
   uint64_t mode = own(d, len, 3, 7);
   if (!mode) mode = inherited;
   field f;
-  for (size_t pos = 0; valid(d, len) && pos < len && next(d, len, &pos, &f);) {
+  if (!valid(d, len)) return;
+  for (size_t pos = 0; pos < len && next(d, len, &pos, &f);) {
     if (f.number != 2 || !f.payload) continue;
     uint64_t m = own(f.payload, f.len, 3, 2);
     if (!m) m = mode;
@@ -115,7 +111,8 @@ static void message(kiln_gonames *n, const uint8_t *d, size_t len, const char *s
   uint64_t mode = own(d, len, 7, 12);
   if (!mode) mode = inherited;
   field f;
-  for (size_t pos = 0; valid(d, len) && pos < len && next(d, len, &pos, &f);) {
+  if (!valid(d, len)) return;
+  for (size_t pos = 0; pos < len && next(d, len, &pos, &f);) {
     if (f.number == 3 && f.payload) message(n, f.payload, f.len, name, mode);
     if (f.number == 4 && f.payload) enumeration(n, f.payload, f.len, name, mode);
   }
@@ -123,11 +120,12 @@ static void message(kiln_gonames *n, const uint8_t *d, size_t len, const char *s
 
 void gn_strip(kiln_gonames *n, const uint8_t *raw, size_t len) {
   field f, d;
-  for (size_t pos = 0; valid(raw, len) && pos < len && next(raw, len, &pos, &f);) {
-    if (f.number != 15 || !f.payload) continue;
+  if (!valid(raw, len)) return;
+  for (size_t pos = 0; pos < len && next(raw, len, &pos, &f);) {
+    if (f.number != 15 || !f.payload || !valid(f.payload, f.len)) continue;
     const char *package = text(n, f.payload, f.len, 2);
     uint64_t mode = own(f.payload, f.len, 8, 50);
-    for (size_t p = 0; valid(f.payload, f.len) && p < f.len && next(f.payload, f.len, &p, &d);) {
+    for (size_t p = 0; p < f.len && next(f.payload, f.len, &p, &d);) {
       if (d.number == 4 && d.payload) message(n, d.payload, d.len, package, mode);
       if (d.number == 5 && d.payload) enumeration(n, d.payload, d.len, package, mode);
     }
@@ -166,22 +164,4 @@ uint64_t gn_mode_of(const kiln_gonames *n, const char *key) {
     if (strcmp(n->modes[i].key, key) == 0) return n->modes[i].mode;
   }
   return GN_KEEP;
-}
-
-char *kiln_gonames_sanitized(const char *s) {
-  if (!s) return NULL;
-  kiln_buf b = {0};
-  kiln_buf_addc(&b, '_'); /* taken off below unless needed */
-  for (const unsigned char *c = (const unsigned char *)s; *c; c++) {
-    /* A byte past ASCII is part of a letter: what is not a letter there is
-     * rare in a package name, and Go's table of letters is not at hand. */
-    bool keep = (*c >= 'a' && *c <= 'z') || (*c >= 'A' && *c <= 'Z') || (*c >= '0' && *c <= '9') || *c >= 0x80;
-    kiln_buf_addc(&b, keep ? (char)*c : '_');
-  }
-  char *out = kiln_buf_finish(&b);
-  if (!out) return NULL;
-  char first = out[1];
-  bool letter = (first >= 'a' && first <= 'z') || (first >= 'A' && first <= 'Z') || (unsigned char)first >= 0x80;
-  if (letter && !kiln_naming_go_keyword(out + 1)) memmove(out, out + 1, strlen(out));
-  return out;
 }

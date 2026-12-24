@@ -92,6 +92,9 @@ fn strip_and_new_gen() {
     assert_eq!(strip_context(&stripped).unwrap(), stripped);
     assert!(!new_gen(&req).unwrap().attached());
     assert!(strip_context(b"\xff").is_err());
+    // An unknown group stays, as any unknown field does, and as in abi/go.
+    let group = [0x12, 0x01, b'x', 0xa3, 0x01, 0xa4, 0x01];
+    assert_eq!(strip_context(&group).unwrap(), group);
 }
 
 #[test]

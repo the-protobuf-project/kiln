@@ -493,16 +493,19 @@ KILN_API const char *kiln_route_source(const kiln_route *route);
  * still percent-encoded, and the custom verb, "" or NULL for none. values
  * has a slot for each capture, which gets its value: as written, or
  * percent-decoded but for %2F when decode is nonzero. Free each with
- * kiln_free. A path that does not match is KILN_ERR_NO_MATCH, and a value
- * that does not decode is KILN_ERR_PARSE, with the capture in *bad_capture
- * (bad_capture may be NULL); the values are then all NULL. */
+ * kiln_free. lengths, which may be NULL, gets the length of each value,
+ * which a decoded %00 makes longer than strlen says. A path that does not
+ * match is KILN_ERR_NO_MATCH, and a value that does not decode is
+ * KILN_ERR_PARSE, with the capture in *bad_capture (bad_capture may be
+ * NULL). Whatever the result, a slot that gets no value is NULL. */
 KILN_API kiln_status kiln_route_match(const kiln_route *route, const char *const *segs, size_t count, const char *verb,
-                                      int decode, char **values, size_t *bad_capture);
+                                      int decode, char **values, size_t *lengths, size_t *bad_capture);
 
 /* kiln_decode_segment percent-decodes one segment into *out, which kiln_free
- * frees, and leaves %2F as written. A bad escape, or bytes that are not
- * UTF-8, are KILN_ERR_PARSE. */
-KILN_API kiln_status kiln_decode_segment(const char *segment, char **out);
+ * frees, and its length into *out_len, which may be NULL; %00 decodes to a
+ * NUL byte inside it. %2F stays as written. A bad escape, or bytes that are
+ * not UTF-8, are KILN_ERR_PARSE. */
+KILN_API kiln_status kiln_decode_segment(const char *segment, char **out, size_t *out_len);
 
 /* kiln_route_overlaps returns 1 when one request could match both routes,
  * and 0 when not. kiln_route_compare returns -1 when a is the more

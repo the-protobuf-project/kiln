@@ -54,6 +54,7 @@ void test_naming(void) {
   pairs(doc, "go_doc", kiln_naming_go_doc);
   pairs(doc, "rust_ident", kiln_naming_rust_ident);
   pairs(doc, "go_pb_name", kiln_naming_go_pb_name);
+  pairs(doc, "go_sanitized", kiln_gonames_sanitized);
   bools(doc, "go_keyword", kiln_naming_go_keyword);
   bools(doc, "rust_keyword", kiln_naming_rust_keyword);
   bools(doc, "ts_keyword", kiln_naming_ts_keyword);

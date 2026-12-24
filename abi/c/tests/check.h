@@ -33,6 +33,7 @@ void test_header(void);
 void test_naming(void);
 void test_parts(void);
 void test_route(void);
+void test_route_order(void);
 void test_gonames(void);
 
 #endif

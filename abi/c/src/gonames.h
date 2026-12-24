@@ -69,6 +69,15 @@ const char *gn_join(kiln_gonames *n, const char *scope, const char *name);
 
 typedef const google_protobuf_FileDescriptorProto fdp;
 
+/* gn_base is Go's path.Base, but "" for "" and a slash alone; gn_path_join
+ * is path.Join of a directory and a name, cleaned (gonames_text.c). */
+const char *gn_base(kiln_gonames *n, const char *path);
+const char *gn_path_join(kiln_gonames *n, const char *dir, const char *name);
+/* gn_is_letter and gn_is_digit are unicode.IsLetter and unicode.IsDigit of
+ * Go (gonames_unicode.c, generated). */
+bool gn_is_letter(uint32_t r);
+bool gn_is_digit(uint32_t r);
+
 /* gn_needed returns the files to generate and, before each, the files it
  * imports, *nout of them; with no file to generate, every file. Free it. */
 fdp **gn_needed(kiln_gonames *n, const google_protobuf_compiler_CodeGeneratorRequest *req, size_t *nout);

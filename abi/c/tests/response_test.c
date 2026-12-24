@@ -85,6 +85,13 @@ void test_response(void) {
   CHECK(n == 3 && memcmp(out, req, 3) == 0);
   kiln_free(out);
   CHECK(kiln_strip_context((const uint8_t *)"\xff", 1, &out, &n) == KILN_ERR_PARSE);
+  /* An unknown group stays, as any unknown field does, and as in abi/go. */
+  static const uint8_t group[] = {0x12, 0x01, 'x', 0xa3, 0x01, 0xab, 0x01, 0xac, 0x01, 0xa4, 0x01};
+  CHECK(kiln_strip_context(group, sizeof group, &out, &n) == KILN_OK && n == sizeof group &&
+        memcmp(out, group, n) == 0);
+  kiln_free(out);
+  static const uint8_t unended[] = {0xa3, 0x01, 0xac, 0x01};
+  CHECK(kiln_strip_context(unended, sizeof unended, &out, &n) == KILN_ERR_PARSE);
   CHECK(kiln_strip_context(NULL, 0, &out, &n) == KILN_OK && n == 0);
   kiln_free(out);
 }

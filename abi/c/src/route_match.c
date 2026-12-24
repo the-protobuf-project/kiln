@@ -48,9 +48,10 @@ static int hex(char c) {
   return -1;
 }
 
-kiln_status kiln_decode_segment(const char *s, char **out) {
+kiln_status kiln_decode_segment(const char *s, char **out, size_t *out_len) {
   if (!s || !out) return KILN_ERR_INVALID_ARGUMENT;
   *out = NULL;
+  if (out_len) *out_len = 0;
   size_t n = strlen(s), len = 0;
   char *buf = malloc(n + 1);
   if (!buf) return KILN_ERR_NO_MEMORY;
@@ -79,12 +80,17 @@ kiln_status kiln_decode_segment(const char *s, char **out) {
   }
   buf[len] = 0;
   *out = buf;
+  if (out_len) *out_len = len;
   return KILN_OK;
 }
 
 kiln_status kiln_route_match(const kiln_route *r, const char *const *segs, size_t count, const char *verb, int decode,
-                             char **values, size_t *bad_capture) {
+                             char **values, size_t *lengths, size_t *bad_capture) {
   if (!r || (!segs && count) || (!values && r->ncaps)) return KILN_ERR_INVALID_ARGUMENT;
+  for (size_t c = 0; c < r->ncaps; c++) {
+    values[c] = NULL;
+    if (lengths) lengths[c] = 0;
+  }
   if (!matches(r, segs, count, verb)) return KILN_ERR_NO_MATCH;
   for (size_t c = 0; c < r->ncaps; c++) {
     size_t end = r->caps[c].end < 0 ? count : (size_t)r->caps[c].end;
@@ -93,16 +99,25 @@ kiln_status kiln_route_match(const kiln_route *r, const char *const *segs, size_
     for (size_t i = r->caps[c].start; i < end && s == KILN_OK; i++) {
       if (i > r->caps[c].start) kiln_buf_addc(&b, '/');
       char *part = NULL;
-      s = decode ? kiln_decode_segment(segs[i], &part) : KILN_OK;
-      kiln_buf_adds(&b, decode ? (part ? part : "") : segs[i]);
+      size_t n = 0;
+      s = decode ? kiln_decode_segment(segs[i], &part, &n) : KILN_OK;
+      /* By length: a decoded value can hold a NUL byte. */
+      if (decode) {
+        kiln_buf_add(&b, part ? part : "", n);
+      } else {
+        kiln_buf_adds(&b, segs[i]);
+      }
       free(part);
     }
+    size_t len = b.len;
     values[c] = kiln_buf_finish(&b);
+    if (lengths) lengths[c] = values[c] ? len : 0;
     if (s == KILN_OK && !values[c]) s = KILN_ERR_NO_MEMORY;
     if (s != KILN_OK) {
       for (size_t k = 0; k <= c; k++) {
         free(values[k]);
         values[k] = NULL;
+        if (lengths) lengths[k] = 0;
       }
       if (s == KILN_ERR_PARSE && bad_capture) *bad_capture = c;
       return s;

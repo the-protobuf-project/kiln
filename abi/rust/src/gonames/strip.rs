@@ -59,10 +59,20 @@ fn enumeration(data: &[u8], scope: &str, inherited: Option<u64>, out: &mut HashM
 
 /// Returns strip_enum_prefix as the options of a declaration set it: the
 /// options are its field number options, and their features the field
-/// number features.
+/// number features. A message that comes more than once is merged, as a
+/// decoder does: the last value wins, and 0 is not set.
 fn own(decl: &[Field<'_>], options: u32, features: u32) -> Option<u64> {
-    let go = wire::last_bytes(wire::last_bytes(last(decl, options)?, features)?, 1002)?;
-    fields(go).iter().rev().find(|f| f.number == 3).and_then(wire::varint_value).filter(|v| *v != 0)
+    let mut value = None;
+    for o in decl.iter().filter(|f| f.number == options) {
+        for fs in fields(o.payload).iter().filter(|f| f.number == features) {
+            for go in fields(fs.payload).iter().filter(|f| f.number == 1002) {
+                for v in fields(go.payload).iter().filter(|f| f.number == 3) {
+                    value = wire::varint_value(v).or(value);
+                }
+            }
+        }
+    }
+    value.filter(|v| *v != 0)
 }
 
 fn fields(data: &[u8]) -> Vec<Field<'_>> {

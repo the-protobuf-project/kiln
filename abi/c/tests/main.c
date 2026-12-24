@@ -55,6 +55,7 @@ int main(int argc, char **argv) {
       {"misc", test_misc},         {"request", test_request}, {"context", test_context}, {"kiln", test_kiln},
       {"response", test_response}, {"header", test_header},   {"naming", test_naming},
       {"parts", test_parts},       {"route", test_route},
+      {"route_order", test_route_order},
       {"gonames", test_gonames},
   };
   for (size_t i = 0; i < sizeof tests / sizeof tests[0]; i++) {

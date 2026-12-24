@@ -14,7 +14,7 @@ var parseInputs = []string{
 	"/v1/{a=**}/x", "/v1/{a}/{a}", "/v1/{a={b}}", "/v1:", "/v1/x:y:z", "/v1/a=b", "/v1/{a}}", "/v1/x*",
 }
 
-var decodeInputs = []string{"abc", "a%20b", "a%2Fb", "a%2fb", "%E2%9C%93", "%", "a%2", "%zz", "%FF", "%C3%A9t%C3%A9", "%41%42"}
+var decodeInputs = []string{"abc", "a%20b", "a%2Fb", "a%2fb", "%E2%9C%93", "%", "a%2", "%zz", "%FF", "%C3%A9t%C3%A9", "%41%42", "a%00b"}
 
 // matchInputs are template, path and verb.
 var matchInputs = [][3]string{
@@ -25,6 +25,7 @@ var matchInputs = [][3]string{
 	{"/v1/{name}", "/v1/a%20b", ""},
 	{"/v1/{name}", "/v1/a%2Fb", ""},
 	{"/v1/{name}", "/v1/%zz", ""},
+	{"/v1/{name}", "/v1/a%00b", ""},
 	{"/v1/{name=shelves/*/books/*}", "/v1/shelves/s1/books/b%201", ""},
 	{"/v1/{name=shelves/*/books/*}", "/v1/shelves/s1/notes/b1", ""},
 	{"/v1/{name=**}", "/v1", ""},

@@ -26,6 +26,7 @@ go_test(
     srcs = [
         "gonames_test.go",
         "refusals_test.go",
+        "unicode_test.go",
         "walk_test.go",
     ],
     data = ["//testdata"],  # keep: the request and the names a port can share

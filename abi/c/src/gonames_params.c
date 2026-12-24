@@ -81,15 +81,6 @@ static bool parse(kiln_gonames *n, params *p, const char *parameter, const char 
   return true;
 }
 
-/* base returns the last part of a slash-separated path. */
-static const char *base(kiln_gonames *n, const char *path) {
-  size_t len = strlen(path);
-  while (len && path[len - 1] == '/') len--;
-  size_t start = len;
-  while (start && path[start - 1] != '/') start--;
-  return gn_printf(n, "%.*s", (int)(len - start), path + start);
-}
-
 static bool resolve(kiln_gonames *n, params *p, fdp *f, const char **error) {
   const char *name = gn_view(n, google_protobuf_FileDescriptorProto_name(f));
   const google_protobuf_FileOptions *opts = google_protobuf_FileDescriptorProto_options(f);
@@ -117,7 +108,7 @@ static bool resolve(kiln_gonames *n, params *p, fdp *f, const char **error) {
     return false;
   }
   if (!package[0]) {
-    char *s = kiln_gonames_sanitized(base(n, own[0] ? own : import_path));
+    char *s = kiln_gonames_sanitized(gn_base(n, own[0] ? own : import_path));
     package = s ? gn_printf(n, "%s", s) : (n->oom = true, "");
     free(s);
   }
@@ -125,17 +116,14 @@ static bool resolve(kiln_gonames *n, params *p, fdp *f, const char **error) {
   size_t stem = len >= 6 && strcmp(name + len - 6, ".proto") == 0          ? len - 6
                 : len >= 11 && strcmp(name + len - 11, ".protodevel") == 0 ? len - 11
                                                                            : len;
-  const char *stem_s = gn_printf(n, "%.*s", (int)stem, name), *trimmed = import_path;
-  size_t ip = strlen(import_path);
-  while (ip && import_path[ip - 1] == '/') ip--;
-  trimmed = gn_printf(n, "%.*s", (int)ip, import_path);
+  const char *stem_s = gn_printf(n, "%.*s", (int)stem, name);
   char *file_var = kiln_gonames_sanitized(name);
   if (!file_var || !gn_grow(n, (void **)&n->files, &n->files_cap, n->nfiles, sizeof(gn_file))) {
     free(file_var);
     return !(n->oom = true);
   }
   n->files[n->nfiles++] = (gn_file){name, import_path, package,
-                                    p->source_relative ? stem_s : gn_printf(n, "%s/%s", trimmed, base(n, stem_s)),
+                                    p->source_relative ? stem_s : gn_path_join(n, import_path, gn_base(n, stem_s)),
                                     gn_printf(n, "File_%s", file_var)};
   free(file_var);
   return true;

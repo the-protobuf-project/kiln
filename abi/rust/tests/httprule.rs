@@ -77,7 +77,7 @@ fn matching() {
         assert_eq!(json!(r.match_path(&segs(path), verb)), c["raw"], "{s} {path}");
         match r.match_decoded(&segs(path), verb) {
             Ok(m) => assert_eq!(json!(m), c["decoded"], "{s} {path}"),
-            Err(MatchError::NoMatch) => assert!(c["raw"].is_null(), "{s} {path}"),
+            Err(MatchError::NoMatch) => assert!(c["raw"].is_null() && c["bad_field"].is_null(), "{s} {path}"),
             Err(MatchError::Decode(e)) => assert_eq!(json!(e.field), c["bad_field"], "{s} {path}"),
         }
     }
@@ -97,8 +97,15 @@ fn pairs() {
             (c["overlaps"].clone(), c["compare"].clone()),
             "{c}"
         );
-        if let [only] = httprule::conflicts(&[a.clone(), b.clone()]).as_slice() {
-            assert_eq!(json!(only.example), c["example"], "{c}");
+        let both = [a.clone(), b.clone()];
+        let (conflicts, shadowed) = (httprule::conflicts(&both), httprule::shadowed(&both));
+        assert_eq!(
+            (json!(conflicts.len()), json!(shadowed.len())),
+            (c["conflicts"].clone(), c["shadowed"].clone()),
+            "{c}"
+        );
+        for example in conflicts.iter().map(|x| &x.example).chain(shadowed.iter().map(|x| &x.example)) {
+            assert_eq!(json!(example), c["example"], "{c}");
         }
     }
 }

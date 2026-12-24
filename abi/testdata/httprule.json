@@ -322,6 +322,10 @@
     [
       "%41%42",
       "AB"
+    ],
+    [
+      "a%00b",
+      "a\u0000b"
     ]
   ],
   "match": [
@@ -381,6 +385,16 @@
       },
       "decoded": null,
       "bad_field": "name"
+    },
+    {
+      "template": "/v1/{name}",
+      "path": "/v1/a%00b",
+      "raw": {
+        "name": "a%00b"
+      },
+      "decoded": {
+        "name": "a\u0000b"
+      }
     },
     {
       "template": "/v1/{name=shelves/*/books/*}",
@@ -490,105 +504,137 @@
       "b": "/v1/books",
       "overlaps": true,
       "compare": 0,
-      "example": "/v1/books"
+      "example": "/v1/books",
+      "conflicts": 1,
+      "shadowed": 0
     },
     {
       "a": "/v1/books",
       "b": "/v1/*",
       "overlaps": true,
       "compare": -1,
-      "example": "/v1/books"
+      "example": "/v1/books",
+      "conflicts": 0,
+      "shadowed": 1
     },
     {
       "a": "/v1/*",
       "b": "/v1/**",
       "overlaps": true,
       "compare": -1,
-      "example": "/v1/x"
+      "example": "/v1/x",
+      "conflicts": 0,
+      "shadowed": 1
     },
     {
       "a": "/v1",
       "b": "/v1/**",
       "overlaps": true,
       "compare": -1,
-      "example": "/v1"
+      "example": "/v1",
+      "conflicts": 0,
+      "shadowed": 1
     },
     {
       "a": "/v1",
       "b": "/v1/books/**",
       "overlaps": false,
-      "compare": 1
+      "compare": 1,
+      "conflicts": 0,
+      "shadowed": 0
     },
     {
       "a": "/v1/books/**",
       "b": "/v1/*",
       "overlaps": true,
       "compare": -1,
-      "example": "/v1/books"
+      "example": "/v1/books",
+      "conflicts": 0,
+      "shadowed": 1
     },
     {
       "a": "/v1/{name=books/*}",
       "b": "/v1/books:batchGet",
       "overlaps": false,
-      "compare": -1
+      "compare": -1,
+      "conflicts": 0,
+      "shadowed": 0
     },
     {
       "a": "/v1/{name=books/*}",
       "b": "/v1/{other=books/*}",
       "overlaps": true,
       "compare": 0,
-      "example": "/v1/books/x"
+      "example": "/v1/books/x",
+      "conflicts": 1,
+      "shadowed": 0
     },
     {
       "a": "/v1/{a=**}",
       "b": "/v1/{b=**}",
       "overlaps": true,
       "compare": 0,
-      "example": "/v1/x"
+      "example": "/v1/x",
+      "conflicts": 1,
+      "shadowed": 0
     },
     {
       "a": "/v1/x",
       "b": "/v1/y",
       "overlaps": false,
-      "compare": 0
+      "compare": 0,
+      "conflicts": 0,
+      "shadowed": 0
     },
     {
       "a": "/v1/a/*",
       "b": "/v1/*/b",
       "overlaps": true,
       "compare": -1,
-      "example": "/v1/a/b"
+      "example": "/v1/a/b",
+      "conflicts": 0,
+      "shadowed": 1
     },
     {
       "a": "/v1/*:run",
       "b": "/v1/*:stop",
       "overlaps": false,
-      "compare": 0
+      "compare": 0,
+      "conflicts": 0,
+      "shadowed": 0
     },
     {
       "a": "/v1/*:run",
       "b": "/v1/*",
       "overlaps": false,
-      "compare": -1
+      "compare": -1,
+      "conflicts": 0,
+      "shadowed": 0
     },
     {
       "a": "/v1/*",
       "b": "/v1/*:run",
       "overlaps": false,
-      "compare": 1
+      "compare": 1,
+      "conflicts": 0,
+      "shadowed": 0
     },
     {
       "a": "/v1/x/y",
       "b": "/v1/**",
       "overlaps": true,
       "compare": -1,
-      "example": "/v1/x/y"
+      "example": "/v1/x/y",
+      "conflicts": 0,
+      "shadowed": 1
     },
     {
       "a": "/a/b/c",
       "b": "/a/b",
       "overlaps": false,
-      "compare": -1
+      "compare": -1,
+      "conflicts": 0,
+      "shadowed": 0
     }
   ],
   "tables": [

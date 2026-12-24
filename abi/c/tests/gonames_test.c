@@ -101,6 +101,15 @@ static void parameters(const uint8_t *req, size_t len) {
   kiln_free(out);
   CHECK(kiln_gonames_output(names, "example.org/other/x.pb.go", &out) == KILN_ERR_INVALID_ARGUMENT);
   CHECK(!kiln_gonames_file(names, "not/there.proto", NULL, NULL, NULL, NULL));
+  kiln_gonames_free(names);
+  /* The prefix is path.Join of the import path and the base, so clean, as in
+   * abi/go; the import path is as given. */
+  d = with(req, len, "Mtricky/v1/ext.proto=example.com/a/../b//c/.;cp", a, &n);
+  CHECK(d && kiln_gonames_new(d, n, &names, NULL) == KILN_OK);
+  const char *ip;
+  CHECK(kiln_gonames_file(names, "tricky/v1/ext.proto", &ip, NULL, &prefix, NULL));
+  CHECK_STR(ip, "example.com/a/../b//c/.");
+  CHECK_STR(prefix, "example.com/b/c/ext");
   CHECK(!kiln_gonames_name(names, KILN_GONAMES_MESSAGE, "tricky.v1.Nobody", NULL, NULL));
   kiln_gonames_free(names);
   upb_Arena_Free(a);

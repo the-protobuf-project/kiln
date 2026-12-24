@@ -72,6 +72,10 @@ type sharedPair struct {
 	Overlaps bool   `json:"overlaps"`
 	Compare  int    `json:"compare"`
 	Example  string `json:"example,omitempty"`
+	// Conflicts and Shadowed are how many pairs Conflicts and Shadowed give
+	// for the two routes, a then b.
+	Conflicts int `json:"conflicts"`
+	Shadowed  int `json:"shadowed"`
 }
 
 type sharedTable struct {
@@ -146,7 +150,8 @@ func shared() sharedDoc {
 	for _, c := range pairInputs {
 		a, b := MustCompile(c[0]), MustCompile(c[1])
 		a.HTTPMethod, b.HTTPMethod = "GET", "GET"
-		p := sharedPair{A: c[0], B: c[1], Overlaps: Overlaps(a, b), Compare: Compare(a, b)}
+		p := sharedPair{A: c[0], B: c[1], Overlaps: Overlaps(a, b), Compare: Compare(a, b),
+			Conflicts: len(Conflicts([]*Route{a, b})), Shadowed: len(Shadowed([]*Route{a, b}))}
 		if p.Overlaps {
 			p.Example = example(a, b)
 		}

@@ -66,7 +66,9 @@ static void mark(walk *w, used *u, const char *name, bool getter) {
 /* unique adds underscores to a name until it is free. A oneof counts as
  * having no getter, which is not so; protoc-gen-go keeps it so. */
 static const char *unique(walk *w, used *u, const char *name, bool getter) {
-  while (find(u, name) || (getter && find(u, gn_printf(w->n, "Get%s", name)))) name = gn_printf(w->n, "%s_", name);
+  /* Each pass makes the name longer, or fails and stops on oom. */
+  while (!w->n->oom && (find(u, name) || (getter && find(u, gn_printf(w->n, "Get%s", name)))))
+    name = gn_printf(w->n, "%s_", name);
   mark(w, u, name, true);
   mark(w, u, gn_printf(w->n, "Get%s", name), getter);
   return name;
@@ -114,7 +116,7 @@ static void message(walk *w, const char *package, const char *below, const googl
         const char *goname = unique(w, &u, gn_pb_name(n, oname), false);
         put(w, "oneof", gn_printf(n, "%s.%s", full, oname), goname, gn_printf(n, "is%s_%s", typ, goname), NULL);
       }
-      while (find(&taken, wrapper)) wrapper = gn_printf(n, "%s_", wrapper);
+      while (!n->oom && find(&taken, wrapper)) wrapper = gn_printf(n, "%s_", wrapper);
     }
     put(w, "field", gn_printf(n, "%s.%s", full, fname), name, wrapper, NULL);
   }
