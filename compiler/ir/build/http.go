@@ -10,8 +10,8 @@ import (
 var verbs = [...]string{2: "GET", 3: "PUT", 4: "POST", 5: "DELETE", 6: "PATCH"}
 
 // http decodes a google.api.HttpRule into x: the rule itself, then each of
-// its additional bindings. Bindings nested inside a binding are not valid
-// and are left out.
+// its additional bindings. A binding nested inside a binding is not valid
+// (google/api/http.proto), so it is an error, and is left out.
 func (b *builder) http(x *ir.Method, val []byte) {
 	n := 1
 	for w := (wire{buf: val}); w.next(); {
@@ -25,7 +25,14 @@ func (b *builder) http(x *ir.Method, val []byte) {
 	x.HTTP = append(x.HTTP, b.rule(x, val))
 	for w := (wire{buf: val}); w.next(); {
 		if w.is(11) {
-			x.HTTP = append(x.HTTP, b.rule(x, w.val))
+			at := b.rule(x, w.val)
+			x.HTTP = append(x.HTTP, at)
+			for in := (wire{buf: w.val}); in.next(); {
+				if in.is(11) {
+					inner := b.rule(x, in.val)
+					b.errorf(CodeOption, "google.api.http of %s has an additional_bindings inside the additional_bindings of %s %s, which google/api/http.proto does not allow: move %s %s up beside it", x.Name, at.Verb, at.Path, inner.Verb, inner.Path)
+				}
+			}
 		}
 	}
 }

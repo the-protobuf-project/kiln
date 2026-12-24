@@ -284,6 +284,7 @@ The Go module `github.com/the-protobuf-project/kiln/abi/go` has:
 | `golden` | Compares output with golden files in a Go test, and rewrites them with `-update` |
 | `naming`, `header`, `templates` | Identifiers and case, the header of a generated file, embedded templates |
 | `gonames` | The Go names of protoc-gen-go: import paths, packages and identifiers |
+| `httprule` | The path templates of `google.api.http`: parsing, matching, conflicts and order |
 | `scaffold` | The files that `kiln plugin new` writes |
 
 The Context that kiln sends covers the files kiln saw. A plugin that adds
@@ -530,6 +531,43 @@ Apache License, and the plugin can have any licence. The plugin requires the
 from source has no version: give it `--abi=DIR`, the `abi/go` or `abi/rust`
 directory of its checkout. `go.mod` then gets a `replace` directive to it,
 and `Cargo.toml` a path dependency.
+
+## Routing by google.api.http
+
+The graph gives each HTTP rule as a verb, a path and the variables of the
+path. A plugin that builds a route table needs more: whether two paths can
+match the same request, and which of them wins. The package `httprule` of
+`abi/go` answers that, so plugins need not each carry a copy and drift:
+
+```go
+t, err := httprule.Parse(rule.Path) // a *SyntaxError names the position
+if err != nil {
+	return err
+}
+route, err := httprule.Compile(t) // segments and captures, ready to match
+if err != nil {
+	return err
+}
+route.HTTPMethod, route.Source = rule.Verb, method.Name
+routes = append(routes, route)
+// ... and after the last rule:
+for _, c := range httprule.Conflicts(routes) {
+	return c // two routes match c.Example, and neither is more specific
+}
+httprule.SortBySpecificity(routes) // the order every runtime matches in
+```
+
+| Function | Gives |
+| --- | --- |
+| `Parse`, `Compile`, `MustCompile` | A template as segments (literal, `*`, `**`, variable, `:verb`), then as a route |
+| `Overlaps`, `Compare` | Whether two routes can match one request, and which is more specific |
+| `Conflicts`, `Shadowed` | The pairs that cannot be told apart, and the routes that an earlier one always wins over |
+| `SortBySpecificity` | The order to match in |
+| `Route.Match`, `Route.MatchPath`, `DecodeSegment` | The captures of a path, percent-decoded |
+
+Under `protoc` and buf kiln's lint does not run, so the plugin is the one
+place that can refuse a conflict. The package is for Go only; the crate
+`kiln-abi` and the C library do not have it.
 
 ## Naming what protoc-gen-go writes
 

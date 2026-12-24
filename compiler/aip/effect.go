@@ -13,7 +13,8 @@ import (
 //     for a query of GraphQL;
 //   - a Get (AIP-131), a List (AIP-132) and a BatchGet (AIP-231);
 //   - a custom method served with HTTP GET, which AIP-136 keeps for
-//     methods that only retrieve data;
+//     methods that only retrieve data, or with HEAD, which HTTP defines as
+//     safe too (RFC 9110, 9.2.1);
 //   - a custom method whose verb is "search", which AIP-136 allows to be
 //     served with POST when the query is too long for a URL.
 //
@@ -32,7 +33,8 @@ var ReadOnly = &fact.Key[bool]{
 		case classify.Get, classify.List, classify.BatchGet:
 			return true, true
 		case classify.Custom:
-			return httpVerb(q, r) == "GET" || fact.Get(q, CustomVerb, r).V == "search", true
+			verb := httpVerb(q, r)
+			return verb == "GET" || verb == "HEAD" || fact.Get(q, CustomVerb, r).V == "search", true
 		}
 		return false, true
 	}),
@@ -43,8 +45,8 @@ var ReadOnly = &fact.Key[bool]{
 //
 //   - a method that is ReadOnly;
 //   - a method whose idempotency_level is IDEMPOTENT;
-//   - a method served with HTTP GET, PUT or DELETE, which HTTP defines as
-//     idempotent;
+//   - a method served with HTTP GET, HEAD, PUT or DELETE, which HTTP
+//     defines as idempotent;
 //   - a Delete (AIP-135) with no HTTP rule, since DELETE is what it would
 //     be served with.
 //
@@ -62,7 +64,7 @@ var Idempotent = &fact.Key[bool]{
 			return true, true
 		}
 		switch httpVerb(q, r) {
-		case "GET", "PUT", "DELETE":
+		case "GET", "HEAD", "PUT", "DELETE":
 			return true, true
 		case "":
 			return class == classify.Delete, true

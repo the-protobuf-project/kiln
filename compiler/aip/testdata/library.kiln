@@ -156,6 +156,10 @@ file lib/service.proto
       input .lib.CountBooksRequest
       output .lib.CountBooksResponse
       http GET /v1/{parent=shelves/*}/books:count
+    method ProbeBook
+      input .lib.ArchiveBookRequest
+      output .lib.Book
+      http HEAD /v1/{name=shelves/*/books/*}:probe
     method PeekBook
       option idempotency_level 34 01
       input .lib.ArchiveBookRequest

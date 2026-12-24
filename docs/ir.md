@@ -245,7 +245,7 @@ interface Method extends Node {
   output: string;
   client_streaming?: boolean;
   server_streaming?: boolean;
-  http?: HttpRule[]; // google.api.http, then its additional bindings
+  http?: HttpRule[]; // google.api.http, then its additional bindings; a binding inside a binding is an error (kiln::ir-build::bad-option)
   signatures?: string[][]; // google.api.method_signature, as lists of fields
   long_running?: LongRunning; // google.longrunning.operation_info
   source_path?: string; // OpenAPI: the path as written under "paths"
