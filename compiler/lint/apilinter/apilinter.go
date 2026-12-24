@@ -47,7 +47,7 @@ func Rules() []lint.Rule {
 	}
 	var out []lint.Rule
 	for name, rule := range registry {
-		rule = javaFiles(rule)
+		rule = emptySegments(javaFiles(rule))
 		code := string(name)
 		r := lint.Rule{
 			Code: code, About: about(code), Default: lint.Warn, Lowerable: code == Exempt,

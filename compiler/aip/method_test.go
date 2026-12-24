@@ -29,10 +29,11 @@ func TestMethodKeys(t *testing.T) {
 		{"BatchDeleteBooks", classify.BatchDelete, destr, "batchDelete", "Book"}, // POST
 		{"ArchiveBook", classify.Custom, 0, "archive", "Book"},                   // verb from the name
 		{"ExpungeBook", classify.Custom, destr, "expunge", "Book"},
-		{"SearchBooks", classify.Custom, ro | idem, "search", ""}, // POST, read-only by its verb
-		{"CountBooks", classify.Custom, ro | idem, "count", ""},   // GET
-		{"PeekBook", classify.Custom, ro | idem, "peek", "Book"},  // NO_SIDE_EFFECTS, no HTTP rule
-		{"TouchBook", classify.Custom, idem, "touch", "Book"},     // IDEMPOTENT, POST
+		{"SearchBooks", classify.Custom, ro | idem, "search", ""},  // POST, read-only by its verb
+		{"CountBooks", classify.Custom, ro | idem, "count", ""},    // GET
+		{"ProbeBook", classify.Custom, ro | idem, "probe", "Book"}, // HEAD, safe as GET is
+		{"PeekBook", classify.Custom, ro | idem, "peek", "Book"},   // NO_SIDE_EFFECTS, no HTTP rule
+		{"TouchBook", classify.Custom, idem, "touch", "Book"},      // IDEMPOTENT, POST
 	}
 	f := load(t, 0)
 	for _, tt := range tests {

@@ -42,6 +42,7 @@ go_test(
         "bench_test.go",
         "golden_test.go",
         "helpers_test.go",
+        "http_test.go",
         "jsonformat_test.go",
         "local_test.go",
         "odd_test.go",

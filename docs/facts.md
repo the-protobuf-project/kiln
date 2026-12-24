@@ -75,8 +75,8 @@ with `--deps`.
 | `aip.custom_verb` | method | The verb, such as `"archive"`, or `""` |
 | `aip.resource` | method | The resource it operates on, or `null`. For a custom method it is the one its request's name field refers to, or else the one whose pattern its HTTP path binds to that field, or else the one the `child_type` of its request's `parent` field names |
 | `aip.pagination` | method | `null`, or the fields that page it: `{page_size, page_token, skip?, next_page_token, items?}`, see below |
-| `aip.read_only` | method | Whether it changes nothing |
-| `aip.idempotent` | method | Whether calling it twice is the same as calling it once |
+| `aip.read_only` | method | Whether it changes nothing. A custom method served with GET or HEAD, both safe in HTTP, is read-only |
+| `aip.idempotent` | method | Whether calling it twice is the same as calling it once: a read-only method, and one served with GET, HEAD, PUT or DELETE |
 | `aip.destructive` | method | Whether it removes data |
 | `aip.stored` | message | Whether it is a resource |
 | `aip.primary_key` | message | The field that holds its name, or `null` |
