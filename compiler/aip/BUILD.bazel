@@ -35,6 +35,7 @@ go_test(
         "method_test.go",
         "node_test.go",
         "option_test.go",
+        "parent_test.go",
         "versions_test.go",
     ],
     data = glob(["testdata/**"]),

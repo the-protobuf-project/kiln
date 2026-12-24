@@ -137,6 +137,11 @@ func TestOptionsAndErrors(t *testing.T) {
 	if !strings.Contains(resp.GetError(), "wrote a twice") || len(resp.File) != 0 {
 		t.Errorf("error %q", resp.GetError())
 	}
+	// A plugin without editions answers as one written before them did.
+	resp = serve(t, Options{NoEditions: true, MaximumEdition: descriptorpb.Edition_EDITION_2023}, request(t, nil), summary)
+	if resp.GetSupportedFeatures() != uint64(pluginpb.CodeGeneratorResponse_FEATURE_PROTO3_OPTIONAL) || resp.MinimumEdition != nil || resp.MaximumEdition != nil {
+		t.Errorf("without editions: features %d, editions %v to %v", resp.GetSupportedFeatures(), resp.MinimumEdition, resp.MaximumEdition)
+	}
 	if err := (Options{}).Serve(strings.NewReader("garbage"), &bytes.Buffer{}, summary); err == nil {
 		t.Error("garbage was read as a request")
 	}

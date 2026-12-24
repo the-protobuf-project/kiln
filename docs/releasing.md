@@ -33,7 +33,9 @@ The workflow `.github/workflows/release.yaml` then:
    `BCR_PUBLISH_TOKEN` is not set;
 6. publishes the draft;
 7. as walle, commits the cask to the-protobuf-project/homebrew-tap, so
-   `brew install --cask the-protobuf-project/tap/kiln` installs it;
+   `brew install --cask the-protobuf-project/tap/kiln` installs it, and the
+   same cask as `Casks/kiln@X.Y.Z.rb`, which later releases leave alone, so
+   that `kiln@X.Y.Z` pins that version;
 8. as walle, publishes the crate `kiln-abi` (`abi/rust`) to crates.io: the
    first time with walle's token, after that with Trusted Publishing (see
    below); skipped until crates.io is set up, and when the version is on

@@ -306,14 +306,24 @@ jobs:
           private-key: ${{ secrets.WALLE_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: homebrew-tap
-      - name: Commit Casks/kiln.rb
+      # Casks/kiln.rb is the latest release. Casks/kiln@X.Y.Z.rb is the same
+      # cask under the name kiln@X.Y.Z, which no later release overwrites, so
+      # that "brew install --cask the-protobuf-project/tap/kiln@X.Y.Z" pins.
+      - name: Commit Casks/kiln.rb and Casks/kiln@X.Y.Z.rb
         env:
           GH_TOKEN: ${{ steps.walle.outputs.token }}
         run: |
           set -euo pipefail
-          path=Casks/kiln.rb
+          version="${GITHUB_REF_NAME#v}"
+          sed "s/^cask \"kiln\" do$/cask \"kiln@${version}\" do/" kiln.rb > pinned.rb
+          grep -q "^cask \"kiln@${version}\" do$" pinned.rb
           repo="${GITHUB_REPOSITORY_OWNER}/homebrew-tap"
-          sha="$(gh api "repos/$repo/contents/$path" --jq .sha 2>/dev/null || true)"
-          args=(-f message="kiln ${GITHUB_REF_NAME}" -f content="$(base64 -w0 kiln.rb)")
-          [[ -n "$sha" ]] && args+=(-f sha="$sha")
-          gh api -X PUT "repos/$repo/contents/$path" "${args[@]}" --jq .commit.html_url
+          put() { # put FILE PATH
+            local sha args
+            sha="$(gh api "repos/$repo/contents/$2" --jq .sha 2>/dev/null || true)"
+            args=(-f message="${2#Casks/} ${GITHUB_REF_NAME}" -f content="$(base64 -w0 "$1")")
+            [[ -n "$sha" ]] && args+=(-f sha="$sha")
+            gh api -X PUT "repos/$repo/contents/$2" "${args[@]}" --jq .commit.html_url
+          }
+          put kiln.rb Casks/kiln.rb
+          put pinned.rb "Casks/kiln@${version}.rb"

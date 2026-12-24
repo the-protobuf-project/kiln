@@ -338,7 +338,15 @@ ranges of the Context, which costs a fraction of `IR` and `Facts` when the
 files to generate import much more than they are; `kiln plugin new` writes a
 generator that uses them. What they and `IR` and `Facts` return may share
 memory, so a plugin does not change it.
-`plugin.Options{MaximumEdition: ...}.Run` narrows the editions.
+`plugin.Options{MaximumEdition: ...}.Run` narrows the editions, and
+`plugin.Options{NoEditions: true}` says the plugin supports none: the
+response then has neither `FEATURE_SUPPORTS_EDITIONS` nor a range, as that
+of a plugin written before editions, and `protoc` and kiln refuse a file of
+an edition in their words for such a plugin.
+
+`Options.Serve` is `Run` on other streams. An error of the generator goes
+into the response's `error` and `Serve` returns nil, so a test that calls it
+decodes the response to see a failure; `plugintest` does that for you.
 
 ## Writing a plugin in Rust
 
@@ -509,6 +517,15 @@ it as the version of `protoc`; its own version is the Context's
 `kiln_version`. The requests of `kiln plugin test` and `plugintest` name no
 version, so in golden files the line is `protoc (unknown)` under kiln and
 `protoc` alike, and it does not change with kiln's version.
+
+A plugin that hands its request on to `protoc-gen-go`, or to
+`compiler/protogen`, gets that program's header: `protoc (unknown)` under
+kiln and under buf, which leave `compiler_version` empty too, and
+`protoc v7.37.0` under `protoc`. kiln names no version to put there, because
+any would claim a `protoc` that did not run. For output that is the same
+under every driver, clear the field before handing the request on, which
+gives `(unknown)` everywhere; to match `protoc`, set it to the version of
+the `protoc` your project pins.
 
 A C plugin has the same test case, on the C library:
 
