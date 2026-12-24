@@ -1,5 +1,5 @@
 {
-  "about": "Inputs and outputs of the naming helpers. The tests of abi/go, abi/rust and abi/c all read this file, so that the three give the same names. Each pair is [input, output]. go_file and unique are lists of calls that share one set of names.",
+  "about": "Inputs and outputs of the naming helpers. go_pb_name is the case of protoc-gen-go: gonames.CamelCase in Go, naming::go_pb_name in Rust, kiln_naming_go_pb_name in C. The tests of abi/go, abi/rust and abi/c all read this file, so that the three give the same names. Each pair is [input, output]. go_file and unique are lists of calls that share one set of names.",
   "go_name": [
     ["author_id","AuthorID"],
     ["isbn","ISBN"],
@@ -204,5 +204,25 @@
       {"base":"","want":""},
       {"base":"","want":"2"}
     ]
+  ],
+  "go_pb_name": [
+    ["author_id","AuthorId"],
+    ["_x","XX"],
+    ["foo_2bar","Foo_2Bar"],
+    ["Book.detail","BookDetail"],
+    ["Book.Inner","Book_Inner"],
+    ["a__b","A_B"],
+    ["x","X"],
+    ["",""],
+    ["ID","ID"],
+    ["http_server","HttpServer"],
+    ["foo_","Foo_"],
+    ["_","X"],
+    ["a1b","A1B"],
+    ["snake_case_9x","SnakeCase_9X"],
+    ["Outer._inner","Outer_XInner"],
+    ["lower.Upper.lower","Lower_UpperLower"],
+    ["URLPath","URLPath"],
+    ["v2_alpha","V2Alpha"]
   ]
 }

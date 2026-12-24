@@ -64,5 +64,27 @@ void test_response(void) {
   r = respond(p, a);
   CHECK(r && is(google_protobuf_compiler_CodeGeneratorResponse_error(r), "no good"));
   kiln_plugin_free(p);
+
+  /* No editions: the response of a plugin written before them. */
+  CHECK(kiln_plugin_new(&p) == KILN_OK);
+  CHECK(kiln_plugin_read(p, NULL, 0) == KILN_OK);
+  CHECK(kiln_set_editions(p, KILN_EDITION_PROTO3, KILN_EDITION_2023) == KILN_OK);
+  CHECK(kiln_set_no_editions(p) == KILN_OK);
+  r = respond(p, a);
+  CHECK(r && google_protobuf_compiler_CodeGeneratorResponse_supported_features(r) == 1);
+  CHECK(r && !google_protobuf_compiler_CodeGeneratorResponse_has_minimum_edition(r));
+  CHECK(r && !google_protobuf_compiler_CodeGeneratorResponse_has_maximum_edition(r));
+  kiln_plugin_free(p);
   upb_Arena_Free(a);
+
+  /* kiln_strip_context keeps the parameter "x" and drops the Context. */
+  static const uint8_t req[] = {0x12, 0x01, 'x', 0xfa, 0xff, 0xff, 0xff, 0x0f, 0x01, 0x00};
+  uint8_t *out;
+  size_t n;
+  CHECK(kiln_strip_context(req, sizeof req, &out, &n) == KILN_OK);
+  CHECK(n == 3 && memcmp(out, req, 3) == 0);
+  kiln_free(out);
+  CHECK(kiln_strip_context((const uint8_t *)"\xff", 1, &out, &n) == KILN_ERR_PARSE);
+  CHECK(kiln_strip_context(NULL, 0, &out, &n) == KILN_OK && n == 0);
+  kiln_free(out);
 }

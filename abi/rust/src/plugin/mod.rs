@@ -39,11 +39,13 @@ mod kiln;
 mod link;
 mod run;
 mod spawn;
+mod strip;
 
 pub use cache::{CACHE_ENV, CACHE_LIMIT};
 pub use error::{Error, GenResult, NO_KILN};
 pub use kiln::{KILN_ENV, find_kiln};
 pub use run::{DEFAULT_MAXIMUM_EDITION, DEFAULT_MINIMUM_EDITION, Options, run};
+pub use strip::{new_gen, strip_context};
 
 use crate::factsv1;
 use crate::google::protobuf::compiler::{CodeGeneratorRequest, code_generator_response};

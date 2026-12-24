@@ -27,7 +27,9 @@ include(cmake/upb.cmake)
 
 set(KILN_ABI_SOURCES
   src/accessors.c src/context.c src/header.c src/naming.c src/plugin.c src/request.c
-  src/response.c src/spawn.c src/util.c src/words.c src/cache.c src/cacheentry.c src/parts.c src/pipe.c
+  src/response.c src/spawn.c src/util.c src/words.c src/cache.c src/cacheentry.c src/parts.c src/pipe.c src/strip.c
+  src/route.c src/route_parse.c src/route_match.c src/route_order.c
+  src/gonames.c src/gonames_params.c src/gonames_walk.c src/gonames_strip.c src/gonames_enum.c
   gen/google/protobuf/compiler/plugin.upb_minitable.c
   gen/kiln/plugin/v1/plugin.upb_minitable.c)
 

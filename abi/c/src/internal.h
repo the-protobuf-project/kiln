@@ -79,6 +79,7 @@ struct kiln_plugin {
   kiln_context context;
   /* The response. */
   kiln_edition min_edition, max_edition;
+  bool no_editions;
   kiln_out_file *out;
   size_t out_count, out_cap;
   char *failure, *write_error;

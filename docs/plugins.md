@@ -353,7 +353,8 @@ decodes the response to see a failure; `plugintest` does that for you.
 The crate `kiln-abi`, in `abi/rust`, gives a Rust plugin the same as `abi/go`
 gives a Go plugin. Its modules are `plugin`, `irv1`, `factsv1`, `pluginv1`
 (with `google`, the messages of `descriptor.proto` and of protoc's
-`plugin.proto`), `plugintest`, `golden`, `naming`, `gonames` and `header`.
+`plugin.proto`), `plugintest`, `golden`, `naming`, `gonames`, `httprule`
+and `header`.
 
 ```rust
 use kiln_abi::plugin::{self, Gen, GenResult};
@@ -385,7 +386,9 @@ byte. `Gen` has `request`, `files`, `files_to_generate`, `param`,
 A `File` of `pluginv1` built in Rust code needs `..Default::default()`, as
 the message grows fields within v1;
 `plugin::Options { maximum_edition: ..., ..Default::default() }.run` narrows
-the editions.
+the editions, and `no_editions: true` says the plugin supports none, as
+`NoEditions` does in Go. `plugin::new_gen(req)` and
+`plugin::strip_context(req)` are `NewGen` and `StripContext`.
 
 The messages are prost types. The crate depends on `prost`, `serde` and
 `serde_json` only, and re-exports `prost`. It has no template engine: Rust's
@@ -440,6 +443,16 @@ and `kiln_facts_file` (since 1.1) give one file's part as JSON of the same
 formats; as the library cannot cut JSON without the ranges, they return
 `KILN_ERR_UNSUPPORTED` for a Context of a kiln older than them, where the
 plugin reads `kiln_ir` and `kiln_facts` instead.
+
+Since 1.2 the library has the rest of what the Go module and the crate give
+a plugin, in their behaviour and their words: `kiln_set_no_editions` is
+`NoEditions`, `kiln_strip_context` is `StripContext` (a plugin that adds
+files makes a new `kiln_plugin` from the changed request, as `NewGen`
+does), `kiln_naming_go_pb_name` is the case of protoc-gen-go, and
+`kiln_route_*` and `kiln_gonames_*` are `httprule` and `gonames` (see
+below). Only the Go and Rust test helpers, `plugintest` and `golden`, have
+no C form: a C plugin is tested as a program, with `kiln plugin test` and
+its golden files.
 
 The promise of the ABI, in the header: within major version 1, functions and
 enum values are only added, never removed or changed, so a plugin built
@@ -584,8 +597,17 @@ httprule.SortBySpecificity(routes) // the order every runtime matches in
 | `Route.MatchPath` | The captures of a path as written, not decoded |
 
 Under `protoc` and buf kiln's lint does not run, so the plugin is the one
-place that can refuse a conflict. The package is for Go only; the crate
-`kiln-abi` and the C library do not have it.
+place that can refuse a conflict.
+
+The crate `kiln-abi` has the same in its module `httprule` (`parse`,
+`compile`, `Route::match_decoded` and `match_path`, `overlaps`,
+`compare`, `conflicts`, `shadowed`, `sort_by_specificity`,
+`decode_segment`), and the C library since 1.2 as `kiln_route_parse`,
+`kiln_route_match`, `kiln_route_overlaps`, `kiln_route_compare`,
+`kiln_routes_conflicts`, `kiln_routes_shadowed`, `kiln_routes_sort` and
+`kiln_decode_segment`. The three give the same answers, refusals included:
+their tests read the cases of `abi/testdata/httprule.json`, which the Go
+code writes (`go test ./httprule -update` in `abi/go`).
 
 ## Naming what protoc-gen-go writes
 
@@ -635,6 +657,14 @@ same names. What is declared is named by its full protobuf name there:
 `Names::new(g.raw())?`, then `names.message("library.v1.Book")` and
 `names.field("library.v1.Book", "author_id")`. `naming::go_pb_name` is the
 case of protoc-gen-go, and `naming::go_name` the one with acronyms.
+
+The C library has it since 1.2: `kiln_gonames_new(kiln_request_raw(...))`,
+then `kiln_gonames_file`, `kiln_gonames_output`, and
+`kiln_gonames_name(names, KILN_GONAMES_FIELD, "library.v1.Book.author_id",
+&wrapper, &import_path)`, which gives a name with the type or variable made
+for it; `kiln_gonames_alias` gives the second constant of
+`STRIP_ENUM_PREFIX_GENERATE_BOTH`. Its test reads the same `names.json`
+and `refusals.json`.
 
 ## Testing a plugin
 

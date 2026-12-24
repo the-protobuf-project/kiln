@@ -9,7 +9,9 @@ mod common;
 use common::{canned, env_lock, request, serve, set_env, summary};
 use kiln_abi::google::protobuf::compiler::{CodeGeneratorRequest, Version};
 use kiln_abi::google::protobuf::{DescriptorProto, Edition, FieldDescriptorProto, FileDescriptorProto};
-use kiln_abi::plugin::{DEFAULT_MAXIMUM_EDITION, DEFAULT_MINIMUM_EDITION, Error, NO_KILN, Options};
+use kiln_abi::plugin::{
+    DEFAULT_MAXIMUM_EDITION, DEFAULT_MINIMUM_EDITION, Error, NO_KILN, Options, new_gen, strip_context,
+};
 use prost::Message;
 
 #[test]
@@ -68,6 +70,28 @@ fn options_and_errors() {
     bad.ir_format = "kiln.ir.v2".into();
     let resp = serve(&Options::default(), &request(Some(&bad)), summary);
     assert!(resp.error().contains("kiln 9 sent kiln.ir.v2"), "{:?}", resp.error());
+}
+
+#[test]
+fn no_editions() {
+    let o = Options { no_editions: true, maximum_edition: Edition::Edition2023, ..Options::default() };
+    let resp = serve(&o, &request(None), |_| Ok(()));
+    assert_eq!(resp.supported_features(), 1);
+    assert_eq!((resp.minimum_edition, resp.maximum_edition), (None, None));
+}
+
+#[test]
+fn strip_and_new_gen() {
+    let req = request(Some(&canned("attached")));
+    let stripped = strip_context(&req).unwrap();
+    assert!(stripped.len() < req.len());
+    assert_eq!(
+        CodeGeneratorRequest::decode(stripped.as_slice()).unwrap(),
+        CodeGeneratorRequest::decode(req.as_slice()).unwrap()
+    );
+    assert_eq!(strip_context(&stripped).unwrap(), stripped);
+    assert!(!new_gen(&req).unwrap().attached());
+    assert!(strip_context(b"\xff").is_err());
 }
 
 #[test]

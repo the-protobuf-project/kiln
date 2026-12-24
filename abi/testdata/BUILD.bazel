@@ -14,7 +14,11 @@ exports_files(
     [
         "cache/entry.bin",
         "cache/name.txt",
+        "gonames/names.json",
+        "gonames/refusals.json",
+        "gonames/request.binpb",
         "header.json",
+        "httprule.json",
         "naming.json",
     ],
     visibility = ["//:__subpackages__"],

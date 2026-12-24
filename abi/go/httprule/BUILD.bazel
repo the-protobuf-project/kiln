@@ -25,6 +25,9 @@ go_test(
         "match_test.go",
         "order_test.go",
         "parse_test.go",
+        "shared_inputs_test.go",
+        "shared_test.go",
     ],
     embed = [":httprule"],
+    deps = ["//go/golden"],
 )

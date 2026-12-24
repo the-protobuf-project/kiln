@@ -26,6 +26,7 @@ const char *kiln_status_name(kiln_status status) {
     case KILN_ERR_KILN_FAILED: return "KILN_ERR_KILN_FAILED";
     case KILN_ERR_FORMAT: return "KILN_ERR_FORMAT";
     case KILN_ERR_UNSUPPORTED: return "KILN_ERR_UNSUPPORTED";
+    case KILN_ERR_NO_MATCH: return "KILN_ERR_NO_MATCH";
   }
   return "KILN_ERR_UNKNOWN";
 }

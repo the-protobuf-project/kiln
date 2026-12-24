@@ -148,6 +148,26 @@ func TestOutput(t *testing.T) {
 	}
 }
 
+// TestSharedCase checks CamelCase on the go_pb_name cases of
+// abi/testdata/naming.json, which the Rust and C tests read too.
+func TestSharedCase(t *testing.T) {
+	data, err := os.ReadFile("../../testdata/naming.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var shared struct {
+		GoPbName [][2]string `json:"go_pb_name"`
+	}
+	if err := json.Unmarshal(data, &shared); err != nil || len(shared.GoPbName) == 0 {
+		t.Fatalf("naming.json: %v, %d cases", err, len(shared.GoPbName))
+	}
+	for _, c := range shared.GoPbName {
+		if got := CamelCase(c[0]); got != c[1] {
+			t.Errorf("CamelCase(%q) = %q, want %q", c[0], got, c[1])
+		}
+	}
+}
+
 func TestCase(t *testing.T) {
 	for in, want := range map[string]string{"author_id": "AuthorId", "_x": "XX", "foo_2bar": "Foo_2Bar", "Book.detail": "BookDetail", "Book.Inner": "Book_Inner", "a__b": "A_B"} {
 		if got := CamelCase(in); got != want {
