@@ -164,9 +164,7 @@ fn validate(t: &Template) -> Result<(), SyntaxError> {
             s => kinds.push(*s == Segment::Multi),
         }
     }
-    if let Some(at) = kinds.iter().position(|&multi| multi)
-        && at != kinds.len() - 1
-    {
+    if let Some(at) = kinds.iter().position(|&multi| multi).filter(|&at| at != kinds.len() - 1) {
         return Err(err(format!("\"**\" must be the final segment, but {} more follow it", kinds.len() - 1 - at)));
     }
     Ok(())
