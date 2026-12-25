@@ -42,11 +42,11 @@ from a checkout with `go build ./cmd/kiln` or `bazel build //cmd/kiln`.
 Plugins depend on the contract, which is Apache-2.0:
 
 ```starlark
-bazel_dep(name = "tpp_kiln.abi", version = "0.4.3")
+bazel_dep(name = "tpp_kiln.abi", version = "0.4.4")
 ```
 
 ```console
-$ go get github.com/the-protobuf-project/kiln/abi/go@v0.4.3
+$ go get github.com/the-protobuf-project/kiln/abi/go@v0.4.4
 $ cargo add kiln-abi
 ```
 
