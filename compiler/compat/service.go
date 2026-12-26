@@ -40,7 +40,7 @@ func (c *comparison) method(was, now *ir.Method) {
 			changed(CodeMethodType, "method %s %s %s, which was %s", name, t.verb, t.now, t.was)
 		}
 	}
-	if a, b := was.LongRunning, now.LongRunning; a != nil && (b == nil || *a != *b) {
+	if a, b := was.LongRunning, now.LongRunning; a != nil && (b == nil || !c.sameOperation(a, b)) {
 		changed(CodeMethodType, "the operation of method %s resolves to something else", name)
 	}
 	for _, h := range was.HTTP {
@@ -68,6 +68,19 @@ func named(m *ir.Module, r ir.Ref, stream bool) string {
 		return "stream " + m.Node(r).Name
 	}
 	return m.Node(r).Name
+}
+
+// sameOperation reports whether two operation_info options name the same
+// types: by full name where both modules resolve a type, as the indexes of
+// a Ref change when other messages come or go, and else as written.
+func (c *comparison) sameOperation(a, b *ir.LongRunning) bool {
+	same := func(wasRef, nowRef ir.Ref, wasName, nowName string) bool {
+		if !wasRef.IsZero() && !nowRef.IsZero() {
+			return c.old.Node(wasRef).Name == c.new.Node(nowRef).Name
+		}
+		return wasName == nowName
+	}
+	return same(a.Response, b.Response, a.ResponseType, b.ResponseType) && same(a.Metadata, b.Metadata, a.MetadataType, b.MetadataType)
 }
 
 // part names the field that an HTTP rule puts in a body.

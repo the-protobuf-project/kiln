@@ -60,9 +60,15 @@ type HTTPRule struct {
 }
 
 // LongRunning names the types a long-running method resolves to.
+// ResponseType and MetadataType are as written in operation_info: a name
+// relative to the method's package unless it is fully qualified. Response
+// and Metadata are the messages they name, resolved as protobuf resolves a
+// type name, or the zero Ref when no message of the module has the name.
 type LongRunning struct {
 	ResponseType string
 	MetadataType string
+	Response     Ref
+	Metadata     Ref
 }
 
 // Resource is a google.api.resource declaration. Its Node.Name is the
@@ -76,6 +82,15 @@ type Resource struct {
 	// Singular and Plural are the declared nouns, or "" when not declared.
 	Singular string
 	Plural   string
+	// NameField is the field that holds the name, as written, or "" when
+	// not set: then it is "name" (AIP-122).
+	NameField string
+	// History is the enum name of the declared history, such as
+	// "ORIGINALLY_SINGLE_PATTERN", or "" when not set.
+	History string
+	// Style is the enum names of the declared styles, such as
+	// "DECLARATIVE_FRIENDLY", in the order written.
+	Style []string
 	// Message is the message annotated as this resource, or the zero Ref
 	// for a file-level resource_definition.
 	Message Ref

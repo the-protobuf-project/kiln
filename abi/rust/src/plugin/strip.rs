@@ -36,5 +36,16 @@ pub fn strip_context(req: &[u8]) -> Result<Vec<u8>, Error> {
 /// Use it to read. What is written to it is not part of the plugin's
 /// response.
 pub fn new_gen(req: &[u8]) -> Result<Gen, Error> {
-    Gen::new(strip_context(req)?)
+    super::Options::default().new_gen(req)
+}
+
+impl super::Options {
+    /// Is [`new_gen`] with the plugin's options: its Context is checked
+    /// against [`minimum_kiln`](super::Options::minimum_kiln), as that of
+    /// [`serve`](super::Options::serve) is.
+    pub fn new_gen(&self, req: &[u8]) -> Result<Gen, Error> {
+        let mut g = Gen::new(strip_context(req)?)?;
+        g.min_kiln = self.minimum_kiln;
+        Ok(g)
+    }
 }

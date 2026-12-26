@@ -111,6 +111,7 @@ func Module(files []protoreflect.FileDescriptor, sources *source.Set, out diag.S
 	for i, fd := range b.files {
 		b.file(ir.FileID(i), fd)
 	}
+	b.late()
 	return m
 }
 

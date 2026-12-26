@@ -81,6 +81,12 @@ func (b *builder) resource(ln *line, file int, msg ir.Ref) uint32 {
 			r.Singular = b.arg(k, 0)
 		case "plural":
 			r.Plural = b.arg(k, 0)
+		case "name_field":
+			r.NameField = b.arg(k, 0)
+		case "history":
+			r.History = b.arg(k, 0)
+		case "style":
+			r.Style = append(r.Style, b.arg(k, 0))
 		default:
 			if !b.common(&r.Node, k) {
 				b.unknown(k, "resource")

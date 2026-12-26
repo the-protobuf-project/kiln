@@ -60,7 +60,7 @@
 /* The version of this header: major, minor and patch, and the three as one
  * number, 10000 * major + 100 * minor + patch. */
 #define KILN_ABI_VERSION_MAJOR 1
-#define KILN_ABI_VERSION_MINOR 2
+#define KILN_ABI_VERSION_MINOR 3
 #define KILN_ABI_VERSION_PATCH 0
 #define KILN_ABI_VERSION \
   (KILN_ABI_VERSION_MAJOR * 10000 + KILN_ABI_VERSION_MINOR * 100 + KILN_ABI_VERSION_PATCH)
@@ -81,7 +81,8 @@ typedef enum kiln_status {
   KILN_ERR_KILN_FAILED = 7,      /* kiln ran, and failed or wrote no Context */
   KILN_ERR_FORMAT = 8,           /* kiln sent a graph or facts in a format this library does not know */
   KILN_ERR_UNSUPPORTED = 9,      /* not possible on this platform */
-  KILN_ERR_NO_MATCH = 10         /* a path does not match a route; added in 1.2 */
+  KILN_ERR_NO_MATCH = 10,        /* a path does not match a route; added in 1.2 */
+  KILN_ERR_OLD_KILN = 11         /* kiln is older than the plugin's minimum; added in 1.3 */
 } kiln_status;
 
 /* kiln_edition has the values of google.protobuf.Edition. */
@@ -329,6 +330,26 @@ KILN_API kiln_status kiln_set_editions(kiln_plugin *plugin, kiln_edition minimum
  * of a plugin written before editions, and protoc, buf and kiln refuse a
  * file of an edition in their words for that. Added in 1.2. */
 KILN_API kiln_status kiln_set_no_editions(kiln_plugin *plugin);
+
+/* kiln_set_minimum_kiln sets the oldest kiln the plugin works with, such as
+ * "0.5.0": the first kiln that sends every member of the graph and facts it
+ * reads. Members added to kiln.ir.v1 and kiln.facts.v1 keep the format, so
+ * an older kiln sends the format the plugin reads without them. Call it
+ * before the Context is loaded. The Context of an older kiln then fails to
+ * load, and kiln_ir, kiln_facts and the others return KILN_ERR_OLD_KILN,
+ * with both versions in kiln_last_error. A Context with no version, as
+ * kiln plugin test makes, passes, and so does one from a kiln built from a
+ * checkout, whose version is 0.0.0 with a pre-release ("0.0.0-dev"). NULL or "" checks nothing; a
+ * minimum that is no version is KILN_ERR_INVALID_ARGUMENT. The string is
+ * copied. Options.MinimumKiln in abi/go. Added in 1.3. */
+KILN_API kiln_status kiln_set_minimum_kiln(kiln_plugin *plugin, const char *minimum);
+
+/* kiln_check_kiln is the check of kiln_set_minimum_kiln, for a plugin that
+ * reads a Context itself: KILN_ERR_OLD_KILN when kiln, a version that kiln
+ * sent, is older than minimum, KILN_ERR_INVALID_ARGUMENT when minimum is no
+ * version, and KILN_OK otherwise, also for a kiln version that is NULL,
+ * empty or no version. plugin.CheckKiln in abi/go. Added in 1.3. */
+KILN_API kiln_status kiln_check_kiln(const char *kiln, const char *minimum);
 
 /* kiln_write adds a file to the response: name, relative to the output
  * directory with forward slashes, and len bytes of content. Both are

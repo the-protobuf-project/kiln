@@ -31,6 +31,16 @@ pub struct Options {
     /// edition in their words for that. proto2 and proto3 files are not
     /// affected.
     pub no_editions: bool,
+    /// The oldest kiln the plugin works with, such as "0.5.0": the first kiln
+    /// that sends every member of the graph and facts it reads. Members added
+    /// to kiln.ir.v1 and kiln.facts.v1 keep the format, so an older kiln sends
+    /// the format the plugin reads without them. When it is set,
+    /// [`Gen::context`], and so everything that reads the graph or facts,
+    /// fails with an error that names both versions when an older kiln made
+    /// the Context. A Context with no version, as `kiln plugin test` makes,
+    /// passes, and so does one from a kiln built from a checkout. "" checks
+    /// nothing. See [`check_kiln`](super::check_kiln).
+    pub minimum_kiln: &'static str,
 }
 
 /// Reads the request from stdin, calls f, and writes the response to stdout,
@@ -60,7 +70,8 @@ impl Options {
     ) -> Result<(), Error> {
         let mut data = Vec::new();
         input.read_to_end(&mut data).map_err(|e| Error::msg(e.to_string()))?;
-        let g = Gen::new(data)?;
+        let mut g = Gen::new(data)?;
+        g.min_kiln = self.minimum_kiln;
         let mut resp =
             CodeGeneratorResponse { supported_features: Some(Feature::Proto3Optional as u64), ..Default::default() };
         if !self.no_editions {

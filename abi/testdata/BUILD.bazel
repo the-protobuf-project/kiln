@@ -19,6 +19,7 @@ exports_files(
         "gonames/request.binpb",
         "header.json",
         "httprule.json",
+        "kilnversion.json",
         "naming.json",
     ],
     visibility = ["//:__subpackages__"],

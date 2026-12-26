@@ -52,6 +52,8 @@ static kiln_status keep(kiln_plugin *p, const kiln_plugin_v1_Context *c) {
                           "kiln %s sent %.*s and %.*s, and this plugin reads %s and %s: use a plugin made for that kiln",
                           k->kiln_version, (int)irf.size, irf.data, (int)ff.size, ff.data, IR_FORMAT, FACTS_FORMAT);
   }
+  kiln_status old = kiln_check_minimum(p, k->kiln_version);
+  if (old != KILN_OK) return old;
   upb_StringView ir = kiln_plugin_v1_Context_ir(c), facts = kiln_plugin_v1_Context_facts(c);
   k->ir = (const uint8_t *)str(p, ir);
   k->facts = (const uint8_t *)str(p, facts);

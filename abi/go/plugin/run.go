@@ -59,6 +59,16 @@ type Options struct {
 	// refuse to run it on a file of any edition, in their words for that.
 	// proto2 and proto3 files are not affected.
 	NoEditions bool
+	// MinimumKiln is the oldest kiln the plugin works with, such as "0.5.0":
+	// the first kiln that sends every member of the graph and facts it reads.
+	// Members added to kiln.ir.v1 and kiln.facts.v1 keep the format, so an
+	// older kiln sends the format the plugin reads without them. When it is
+	// set, Gen.Context, and so everything that reads the graph or facts,
+	// fails with an error that names both versions when an older kiln made
+	// the Context. A Context with no version, as kiln plugin test makes,
+	// passes, and so does one from a kiln built from a checkout, whose
+	// version is no version. "" checks nothing.
+	MinimumKiln string
 }
 
 // Run reads the request from stdin, calls f, and writes the response to
@@ -92,6 +102,7 @@ func (o Options) Serve(in io.Reader, out io.Writer, f func(*Gen) error) error {
 	if err != nil {
 		return err
 	}
+	g.minKiln = o.MinimumKiln
 	resp := &pluginpb.CodeGeneratorResponse{
 		SupportedFeatures: proto.Uint64(uint64(pluginpb.CodeGeneratorResponse_FEATURE_PROTO3_OPTIONAL)),
 	}

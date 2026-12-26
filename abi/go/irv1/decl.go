@@ -164,9 +164,14 @@ type PathVariable struct {
 }
 
 // LongRunning is the google.longrunning.operation_info of a method.
+// ResponseType and MetadataType are as written, relative to the method's
+// package unless fully qualified; the Name members are the full names of
+// the messages they resolve to, left out when none does.
 type LongRunning struct {
-	ResponseType string `json:"response_type,omitempty"`
-	MetadataType string `json:"metadata_type,omitempty"`
+	ResponseType     string `json:"response_type,omitempty"`
+	MetadataType     string `json:"metadata_type,omitempty"`
+	ResponseTypeName string `json:"response_type_name,omitempty"`
+	MetadataTypeName string `json:"metadata_type_name,omitempty"`
 }
 
 // Resource is a google.api.resource, declared on a message or in a file.
@@ -175,4 +180,9 @@ type Resource struct {
 	Patterns []string `json:"patterns,omitempty"`
 	Singular string   `json:"singular,omitempty"`
 	Plural   string   `json:"plural,omitempty"`
+	// NameField is as written, left out when not set: then it is "name".
+	NameField string `json:"name_field,omitempty"`
+	// History and Style are the enum names as written.
+	History string   `json:"history,omitempty"`
+	Style   []string `json:"style,omitempty"`
 }

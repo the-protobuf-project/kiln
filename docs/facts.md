@@ -79,7 +79,7 @@ with `--deps`.
 | `aip.idempotent` | method | Whether calling it twice is the same as calling it once: a read-only method, and one served with GET, HEAD, PUT or DELETE |
 | `aip.destructive` | method | Whether it removes data |
 | `aip.stored` | message | Whether it is a resource |
-| `aip.primary_key` | message | The field that holds its name, or `null` |
+| `aip.primary_key` | message | The field that holds its name, or `null`: the field that the resource's `name_field` names, else the one marked `IDENTIFIER`, else the string field `name` |
 | `aip.timestamps` | message | A list of `"create_time"`, `"update_time"`, `"delete_time"` and `"expire_time"` |
 | `aip.soft_delete` | message | Whether deleting it only marks it deleted |
 | `aip.holds_sensitive` | message | Whether a field in it, at any depth, is sensitive |

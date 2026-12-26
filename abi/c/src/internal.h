@@ -80,6 +80,8 @@ struct kiln_plugin {
   /* The response. */
   kiln_edition min_edition, max_edition;
   bool no_editions;
+  /* min_kiln is the oldest kiln the plugin works with, or NULL. */
+  const char *min_kiln;
   kiln_out_file *out;
   size_t out_count, out_cap;
   char *failure, *write_error;
@@ -97,6 +99,9 @@ kiln_status kiln_set_error(kiln_plugin *p, kiln_status status, const char *fmt, 
     ;
 /* kiln_ok clears the last error and returns KILN_OK. */
 kiln_status kiln_ok(kiln_plugin *p);
+/* kiln_check_minimum fails with KILN_ERR_OLD_KILN when kiln, the version of
+ * a Context, is older than the plugin's minimum (version.c). */
+kiln_status kiln_check_minimum(kiln_plugin *p, const char *kiln);
 
 /* kiln_arena_str copies n bytes into the arena and adds a NUL. */
 const char *kiln_arena_str(upb_Arena *a, const char *s, size_t n);

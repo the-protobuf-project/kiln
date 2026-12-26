@@ -57,6 +57,7 @@ int main(int argc, char **argv) {
       {"parts", test_parts},       {"route", test_route},
       {"route_order", test_route_order},
       {"gonames", test_gonames},
+      {"kiln_version", test_kiln_version},
   };
   for (size_t i = 0; i < sizeof tests / sizeof tests[0]; i++) {
     int before = check_failures;

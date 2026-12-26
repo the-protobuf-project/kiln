@@ -89,58 +89,6 @@ func (b *builder) typed(own owner, idx uint32, n *ir.Node, w *wire) bool {
 	return true
 }
 
-// resource decodes a google.api.ResourceDescriptor, adds it to the module
-// and returns its index. msg is the message it annotates, or the zero Ref.
-// A resource with no type, or with a type that another message of the package
-// has, is reported and gives none.
-func (b *builder) resource(file ir.FileID, msg ir.Ref, val []byte) uint32 {
-	patterns := 0
-	for w := (wire{buf: val}); w.next(); {
-		if w.is(2) {
-			patterns++
-		}
-	}
-	r := ir.Resource{Message: msg}
-	r.File = file
-	if patterns > 0 {
-		r.Patterns = make([]string, 0, patterns)
-	}
-	w := wire{buf: val}
-	for w.next() {
-		switch {
-		case w.is(1):
-			r.Name = w.str()
-		case w.is(2):
-			r.Patterns = append(r.Patterns, w.str())
-		case w.is(5):
-			r.Plural = w.str()
-		case w.is(6):
-			r.Singular = w.str()
-		}
-	}
-	// Another package may declare the type too, as each version of an API
-	// does, and so may a resource_definition.
-	claim := b.m.Files[file].Package + "\x00" + r.Name
-	_, taken := b.types[claim]
-	switch {
-	case w.bad:
-		b.errorf(CodeOption, "a resource descriptor in %s is not valid wire format", b.path)
-	case r.Name == "":
-		b.errorf(CodeOption, "a resource descriptor in %s has no type", b.path)
-	case taken && !msg.IsZero():
-		b.errorf(CodeDuplicate, "two messages of package %s are the resource %s; the first is kept", b.m.Files[file].Package, r.Name)
-	default:
-		idx := uint32(len(b.m.Resources))
-		b.m.Resources = append(b.m.Resources, r)
-		if !msg.IsZero() {
-			b.types[claim] = struct{}{}
-			b.m.Messages[msg.Index].Resource = ir.Ref{Kind: ir.KindResource, Index: idx}
-		}
-		return idx
-	}
-	return none
-}
-
 // behaviors maps a google.api.FieldBehavior number to its bit.
 var behaviors = [...]ir.Behavior{
 	1: ir.OptionalBehavior, 2: ir.Required, 3: ir.OutputOnly, 4: ir.InputOnly,

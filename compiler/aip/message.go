@@ -19,9 +19,11 @@ var Stored = &fact.Key[bool]{
 }
 
 // PrimaryKey is the field that holds the name of a resource message: the
-// field marked IDENTIFIER (AIP-203), or else the string field called "name"
-// (AIP-122). It is the Ref of that field, and the zero Ref for a message
-// that is not Stored or has neither field.
+// field that the resource's name_field names, when it is set and the
+// message has that field, as lint reads it; else the field marked
+// IDENTIFIER (AIP-203), or else the string field called "name" (AIP-122).
+// It is the Ref of that field, and the zero Ref for a message that is not
+// Stored or has none of them.
 var PrimaryKey = &fact.Key[ir.Ref]{
 	ID: "aip.primary_key", Kind: ir.KindMessage,
 	Rules: rule("aip/primary-key-from-name", func(q *fact.Query, r ir.Ref) (ir.Ref, bool) {
@@ -29,8 +31,15 @@ var PrimaryKey = &fact.Key[ir.Ref]{
 		if msg == nil || !fact.Get(q, Stored, r).V {
 			return ir.Ref{}, false
 		}
-		var marked, named ir.Ref
+		nameField := ""
+		if m := q.Module(); m.Has(msg.Resource) {
+			nameField = m.Resources[msg.Resource.Index].NameField
+		}
+		var declared, marked, named ir.Ref
 		fields(q, msg, func(at ir.Ref, f *ir.Field) {
+			if nameField != "" && f.Short() == nameField {
+				declared = at
+			}
 			if marked.IsZero() && f.Behavior.Has(ir.Identifier) {
 				marked = at
 			}
@@ -38,10 +47,12 @@ var PrimaryKey = &fact.Key[ir.Ref]{
 				named = at
 			}
 		})
-		if marked.IsZero() {
-			marked = named
+		for _, r := range []ir.Ref{declared, marked, named} {
+			if !r.IsZero() {
+				return r, true
+			}
 		}
-		return marked, !marked.IsZero()
+		return ir.Ref{}, false
 	}),
 }
 

@@ -108,6 +108,7 @@ cc_test(
         "//testdata:gonames/request.binpb",
         "//testdata:header.json",
         "//testdata:httprule.json",
+        "//testdata:kilnversion.json",
         "//testdata:naming.json",
     ],
     deps = [

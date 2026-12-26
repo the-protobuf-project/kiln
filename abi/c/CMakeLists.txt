@@ -30,6 +30,7 @@ set(KILN_ABI_SOURCES
   src/response.c src/spawn.c src/util.c src/words.c src/cache.c src/cacheentry.c src/parts.c src/pipe.c src/strip.c
   src/route.c src/route_parse.c src/route_match.c src/route_order.c
   src/gonames.c src/gonames_params.c src/gonames_walk.c src/gonames_strip.c src/gonames_enum.c src/gonames_text.c src/gonames_unicode.c src/wire.c
+  src/version.c
   gen/google/protobuf/compiler/plugin.upb_minitable.c
   gen/kiln/plugin/v1/plugin.upb_minitable.c)
 

@@ -47,6 +47,21 @@ func TestMessageKeys(t *testing.T) {
 	f.clean()
 }
 
+// TestPrimaryKeyNameField checks that the field that name_field names is the
+// primary key, before one marked IDENTIFIER, and that a name_field that
+// names no field of the message changes nothing.
+func TestPrimaryKeyNameField(t *testing.T) {
+	f := load(t, 0)
+	f.m.Resources[f.resource("Book").Index].NameField = "isbn"
+	f.m.Resources[f.resource("Shelf").Index].NameField = "missing"
+	for msg, key := range map[string]string{"Book": "isbn", "Shelf": "name"} {
+		if v := fact.Get(f.q, PrimaryKey, f.ref(msg)); v.V != f.ref(msg+"."+key) {
+			t.Errorf("%s: primary_key = %+v, want %s", msg, v, key)
+		}
+	}
+	f.clean()
+}
+
 func TestFieldKeys(t *testing.T) {
 	tests := []struct {
 		field                       string

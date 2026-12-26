@@ -40,12 +40,14 @@ mod link;
 mod run;
 mod spawn;
 mod strip;
+mod version;
 
 pub use cache::{CACHE_ENV, CACHE_LIMIT};
 pub use error::{Error, GenResult, NO_KILN};
 pub use kiln::{KILN_ENV, find_kiln};
 pub use run::{DEFAULT_MAXIMUM_EDITION, DEFAULT_MINIMUM_EDITION, Options, run};
 pub use strip::{new_gen, strip_context};
+pub use version::check_kiln;
 
 use crate::factsv1;
 use crate::google::protobuf::compiler::{CodeGeneratorRequest, code_generator_response};
@@ -61,6 +63,7 @@ pub struct Gen {
     request: CodeGeneratorRequest,
     to_generate: Vec<usize>,
     raw: Vec<u8>,
+    min_kiln: &'static str,
     sent: OnceCell<Option<Context>>,
     context: OnceCell<Result<Context, Error>>,
     ir: OnceCell<Result<irv1::Document, Error>>,
@@ -98,6 +101,7 @@ impl Gen {
             request,
             to_generate,
             raw,
+            min_kiln: "",
             sent: OnceCell::new(),
             context: OnceCell::new(),
             ir: OnceCell::new(),
