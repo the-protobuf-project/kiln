@@ -1,7 +1,7 @@
 // Copyright 2026 Srikanth K.
 // SPDX-License-Identifier: Apache-2.0
 
-// The lexicon kiln, its plugins and onramp share to name things and to write
+// The lexicon kiln, its plugins and adopt share to name things and to write
 // docs, the way a compiler uses a grammar: words, their classes and forms,
 // synonym groups, relations between words, closed word classes and
 // abbreviations, and the rules that make regular forms. Every word list and
