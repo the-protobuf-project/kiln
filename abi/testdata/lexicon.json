@@ -1,5 +1,5 @@
 {
- "about": "Inputs and outputs of the lexicon and of the naming rules (abi/go/lexicon/data/lexicon.binpb). Every reader of the lexicon, in any language, passes these cases. Pairs are [input, output]; lemma is [word, class, lemma]; split is [identifier, words]; naming gives a request and the name and rule ids the rules give. Names come from the onramp outputs of the APIs in lexicon_apilinter.json.",
+ "about": "Inputs and outputs of the lexicon and of the naming rules (abi/go/lexicon/data/lexicon.binpb). Every reader of the lexicon, in any language, passes these cases. Pairs are [input, output]; lemma is [word, class, lemma]; split is [identifier, words]; naming gives a request and the name and rule ids the rules give. Names come from the adopt outputs of the APIs in lexicon_apilinter.json.",
  "lemma": [
   ["completed","verb","complete"],
   ["created","verb","create"],

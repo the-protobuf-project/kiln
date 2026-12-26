@@ -1,5 +1,5 @@
 {
- "about": "kiln's lexicon against api-linter v2.4.1 (go-pluralize v0.2.1, its preposition list, its AIP-142 mistakes) on every name in the onramp outputs of the APIs listed. Built by lexcmp; each case has both answers. The words are taken as they are written in the protos; prepositions lists only the words that some preposition list of the lexicon has.",
+ "about": "kiln's lexicon against api-linter v2.4.1 (go-pluralize v0.2.1, its preposition list, its AIP-142 mistakes) on every name in the adopt outputs of the APIs listed. Built by lexcmp; each case has both answers. The words are taken as they are written in the protos; prepositions lists only the words that some preposition list of the lexicon has.",
  "apis": [
   "asana",
   "booking",
