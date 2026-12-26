@@ -23,7 +23,7 @@ func (l *layout) decl(d *decl, parent ir.Ref, uses func(typ)) {
 	msg := ir.Message{Node: l.node(d.full, d.comment, d.at, d.span, d.options), Parent: parent}
 	msg.Fields = ir.Range{Start: uint32(len(l.m.Fields)), Len: uint32(len(d.fields))}
 	for _, name := range d.oneofs {
-		msg.Oneofs = append(msg.Oneofs, ir.Oneof{Name: name})
+		msg.Oneofs = append(msg.Oneofs, ir.Oneof{Node: ir.Node{Name: name}})
 	}
 	for _, f := range d.fields {
 		uses(f.typ)

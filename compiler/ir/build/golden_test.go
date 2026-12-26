@@ -103,10 +103,10 @@ func TestShape(t *testing.T) {
 		t.Error("a map entry message is stored")
 	}
 	book := m.Messages[field("isbn").Parent]
-	if f := field("isbn"); f.Card != ir.Optional || book.Oneofs[f.Oneof-1] != (ir.Oneof{Name: "kind"}) {
+	if f := field("isbn"); f.Card != ir.Optional || (book.Oneofs[f.Oneof-1].Name != "kind" || book.Oneofs[f.Oneof-1].Synthetic) {
 		t.Errorf("isbn = %+v in %+v", f, book.Oneofs)
 	}
-	if f := field("subtitle"); f.Card != ir.Optional || book.Oneofs[f.Oneof-1] != (ir.Oneof{Name: "_subtitle", Synthetic: true}) {
+	if f := field("subtitle"); f.Card != ir.Optional || (book.Oneofs[f.Oneof-1].Name != "_subtitle" || !book.Oneofs[f.Oneof-1].Synthetic) {
 		t.Errorf("subtitle = %+v in %+v", f, book.Oneofs)
 	}
 	if f := field("title"); f.Card != ir.Singular || f.Oneof != 0 || f.Behavior != ir.Required {

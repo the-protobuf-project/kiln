@@ -28,11 +28,12 @@ type Gen struct {
 	// Generate holds the files to generate code for, in the request's order.
 	Generate []protoreflect.FileDescriptor
 
-	raw     []byte
-	minKiln string
-	kiln    *pluginv1.Context
-	loaded  bool
-	loadErr error
+	raw      []byte
+	minKiln  string
+	keepDups bool
+	kiln     *pluginv1.Context
+	loaded   bool
+	loadErr  error
 	// sentContext is the Context that came with the request, once sentRead.
 	sentContext *pluginv1.Context
 	sentRead    bool
@@ -106,9 +107,10 @@ func (g *Gen) Edition(path string) descriptorpb.Edition {
 
 // Write adds a file to the response. name is relative to the output
 // directory and uses forward slashes. Writing one name twice is an error,
-// which the response reports.
+// which the response reports, unless Options.KeepDuplicates says to leave
+// it to the host.
 func (g *Gen) Write(name string, content []byte) {
-	if g.written[name] && g.err == nil {
+	if g.written[name] && g.err == nil && !g.keepDups {
 		g.err = fmt.Errorf("the plugin wrote %s twice", name)
 	}
 	g.written[name] = true

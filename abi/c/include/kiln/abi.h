@@ -344,6 +344,13 @@ KILN_API kiln_status kiln_set_no_editions(kiln_plugin *plugin);
  * copied. Options.MinimumKiln in abi/go. Added in 1.3. */
 KILN_API kiln_status kiln_set_minimum_kiln(kiln_plugin *plugin, const char *minimum);
 
+/* kiln_set_keep_duplicates hands back every file that the plugin writes
+ * under a name it wrote before, and leaves the name to the host, as a plugin
+ * made with protogen does: protoc fails the run, buf warns and keeps the
+ * first. Without it, a name written twice fails the run in the plugin's
+ * words. Options.KeepDuplicates in abi/go. Added in 1.3. */
+KILN_API kiln_status kiln_set_keep_duplicates(kiln_plugin *plugin);
+
 /* kiln_check_kiln is the check of kiln_set_minimum_kiln, for a plugin that
  * reads a Context itself: KILN_ERR_OLD_KILN when kiln, a version that kiln
  * sent, is older than minimum, KILN_ERR_INVALID_ARGUMENT when minimum is no
@@ -353,7 +360,8 @@ KILN_API kiln_status kiln_check_kiln(const char *kiln, const char *minimum);
 
 /* kiln_write adds a file to the response: name, relative to the output
  * directory with forward slashes, and len bytes of content. Both are
- * copied. Writing one name twice fails the run. */
+ * copied. Writing one name twice fails the run, unless
+ * kiln_set_keep_duplicates says to leave it to the host. */
 KILN_API kiln_status kiln_write(kiln_plugin *plugin, const char *name, const uint8_t *content, size_t len);
 
 /* kiln_fail fails the run with message, which protoc, buf and kiln print.

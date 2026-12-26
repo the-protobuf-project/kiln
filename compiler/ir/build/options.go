@@ -19,6 +19,9 @@ const (
 	ownValue
 	ownService
 	ownMethod
+	// ownOneof is a oneof; idx is its index in its message. None of its
+	// options has a typed field in the IR.
+	ownOneof
 )
 
 // optionsOf names the options message of each owner.
@@ -33,6 +36,7 @@ var optionsOf = [...]protoreflect.FullName{
 	ownValue:     "google.protobuf.EnumValueOptions",
 	ownService:   "google.protobuf.ServiceOptions",
 	ownMethod:    "google.protobuf.MethodOptions",
+	ownOneof:     "google.protobuf.OneofOptions",
 }
 
 // reading is the options message being read and the node it belongs to.

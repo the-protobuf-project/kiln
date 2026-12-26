@@ -27,7 +27,8 @@ type inputs struct {
 // CodeInput and the offending input is left out.
 func resolveInputs(opts Options, rep *report) inputs {
 	in := inputs{replace: opts.Replace, comments: opts.BuiltinComments}
-	var found []string // absolute paths of the requested files
+	var found []string    // absolute paths of the requested files
+	var builtins []string // built-in files asked for by their import path
 	implicit := len(opts.ImportPaths) == 0
 	for _, p := range opts.ImportPaths {
 		in.addRoot(p)
@@ -46,6 +47,8 @@ func resolveInputs(opts Options, rep *report) inputs {
 				in.addRoot(filepath.Dir(abs))
 			}
 			found = append(found, abs)
+		case err != nil && isBuiltin(p):
+			builtins = append(builtins, filepath.ToSlash(filepath.Clean(p)))
 		case err != nil:
 			rep.inputError(p, "cannot read input: %v", unwrapPath(err))
 		case info.IsDir():
@@ -76,6 +79,12 @@ func resolveInputs(opts Options, rep *report) inputs {
 			rep.inputError(abs, "file is not under any import path")
 			continue
 		}
+		if !seen[name] {
+			seen[name] = true
+			in.files = append(in.files, name)
+		}
+	}
+	for _, name := range builtins {
 		if !seen[name] {
 			seen[name] = true
 			in.files = append(in.files, name)

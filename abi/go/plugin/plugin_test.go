@@ -137,6 +137,10 @@ func TestOptionsAndErrors(t *testing.T) {
 	if !strings.Contains(resp.GetError(), "wrote a twice") || len(resp.File) != 0 {
 		t.Errorf("error %q", resp.GetError())
 	}
+	resp = serve(t, Options{KeepDuplicates: true}, request(t, nil), func(g *Gen) error { g.Write("a", nil); g.Write("a", nil); return nil })
+	if resp.Error != nil || len(resp.File) != 2 {
+		t.Errorf("KeepDuplicates: error %q, %d files", resp.GetError(), len(resp.File))
+	}
 	// A plugin without editions answers as one written before them did.
 	resp = serve(t, Options{NoEditions: true, MaximumEdition: descriptorpb.Edition_EDITION_2023}, request(t, nil), summary)
 	if resp.GetSupportedFeatures() != uint64(pluginpb.CodeGeneratorResponse_FEATURE_PROTO3_OPTIONAL) || resp.MinimumEdition != nil || resp.MaximumEdition != nil {

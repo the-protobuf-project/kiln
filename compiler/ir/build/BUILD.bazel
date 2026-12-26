@@ -19,6 +19,7 @@ go_library(
         "pos.go",
         "resource.go",
         "spans.go",
+        "spans_api.go",
         "syntax.go",
         "typed.go",
         "types.go",
@@ -44,6 +45,7 @@ go_test(
     name = "build_test",
     srcs = [
         "bench_test.go",
+        "comments_test.go",
         "golden_test.go",
         "helpers_test.go",
         "http_test.go",

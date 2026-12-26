@@ -84,6 +84,7 @@ func Compile(ctx context.Context, opts Options, sink diag.Sink) (*Result, error)
 			return res, err
 		}
 		res.Files = files
+		checkOpenEnums(files, rep)
 	}
 	if rep.flush(sink) {
 		return res, ErrFailed

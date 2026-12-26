@@ -64,6 +64,7 @@ pub struct Gen {
     to_generate: Vec<usize>,
     raw: Vec<u8>,
     min_kiln: &'static str,
+    keep_duplicates: bool,
     sent: OnceCell<Option<Context>>,
     context: OnceCell<Result<Context, Error>>,
     ir: OnceCell<Result<irv1::Document, Error>>,
@@ -102,6 +103,7 @@ impl Gen {
             to_generate,
             raw,
             min_kiln: "",
+            keep_duplicates: false,
             sent: OnceCell::new(),
             context: OnceCell::new(),
             ir: OnceCell::new(),
@@ -172,11 +174,12 @@ impl Gen {
 
     /// Adds a file to the response. name is relative to the output directory
     /// and uses forward slashes. Writing one name twice is an error, which the
-    /// response reports.
+    /// response reports, unless [`Options::keep_duplicates`] says to leave it
+    /// to the host.
     pub fn write(&self, name: impl Into<String>, content: impl Into<String>) {
         let name = name.into();
         let mut out = self.out.borrow_mut();
-        if !out.written.insert(name.clone()) && out.err.is_none() {
+        if !out.written.insert(name.clone()) && out.err.is_none() && !self.keep_duplicates {
             out.err = Some(Error::msg(format!("the plugin wrote {name} twice")));
         }
         out.files.push(code_generator_response::File {

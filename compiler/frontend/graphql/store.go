@@ -50,7 +50,7 @@ func (l *layout) decl(d *decl, parent ir.Ref) {
 	}
 	msg.Fields = ir.Range{Start: uint32(len(l.m.Fields)), Len: uint32(len(d.fields))}
 	for _, name := range d.oneofs {
-		msg.Oneofs = append(msg.Oneofs, ir.Oneof{Name: name})
+		msg.Oneofs = append(msg.Oneofs, ir.Oneof{Node: ir.Node{Name: name}})
 	}
 	for _, f := range d.fields {
 		l.m.Fields = append(l.m.Fields, l.field(d, d.full, f))

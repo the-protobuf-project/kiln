@@ -41,6 +41,12 @@ pub struct Options {
     /// passes, and so does one from a kiln built from a checkout. "" checks
     /// nothing. See [`check_kiln`](super::check_kiln).
     pub minimum_kiln: &'static str,
+    /// Hands back every file that the plugin writes under a name it wrote
+    /// before, and leaves the name to the host, as a plugin made with protogen
+    /// does: protoc fails the run, buf warns and keeps the first. Without it,
+    /// a name written twice fails the run in the plugin's words.
+    /// `KeepDuplicates` in Go.
+    pub keep_duplicates: bool,
 }
 
 /// Reads the request from stdin, calls f, and writes the response to stdout,
@@ -72,6 +78,7 @@ impl Options {
         input.read_to_end(&mut data).map_err(|e| Error::msg(e.to_string()))?;
         let mut g = Gen::new(data)?;
         g.min_kiln = self.minimum_kiln;
+        g.keep_duplicates = self.keep_duplicates;
         let mut resp =
             CodeGeneratorResponse { supported_features: Some(Feature::Proto3Optional as u64), ..Default::default() };
         if !self.no_editions {

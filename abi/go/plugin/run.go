@@ -69,6 +69,11 @@ type Options struct {
 	// passes, and so does one from a kiln built from a checkout, whose
 	// version is no version. "" checks nothing.
 	MinimumKiln string
+	// KeepDuplicates hands back every file that the plugin writes under a
+	// name it wrote before, and leaves the name to the host, as a plugin made
+	// with protogen does: protoc fails the run, buf warns and keeps the first.
+	// Without it, a name written twice fails the run in the plugin's words.
+	KeepDuplicates bool
 }
 
 // Run reads the request from stdin, calls f, and writes the response to
@@ -102,7 +107,7 @@ func (o Options) Serve(in io.Reader, out io.Writer, f func(*Gen) error) error {
 	if err != nil {
 		return err
 	}
-	g.minKiln = o.MinimumKiln
+	g.minKiln, g.keepDups = o.MinimumKiln, o.KeepDuplicates
 	resp := &pluginpb.CodeGeneratorResponse{
 		SupportedFeatures: proto.Uint64(uint64(pluginpb.CodeGeneratorResponse_FEATURE_PROTO3_OPTIONAL)),
 	}

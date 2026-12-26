@@ -75,7 +75,8 @@ func (b *builder) message(file ir.FileID, md protoreflect.MessageDescriptor, par
 		msg.Oneofs = b.takeOneofs(oneofs.Len())
 		for i := range msg.Oneofs {
 			od := oneofs.Get(i)
-			msg.Oneofs[i] = ir.Oneof{Name: string(od.Name()), Synthetic: od.IsSynthetic()}
+			msg.Oneofs[i] = ir.Oneof{Node: ir.Node{Name: string(od.Name())}, Synthetic: od.IsSynthetic()}
+			b.options(&msg.Oneofs[i].Node, od.Options(), ownOneof, uint32(i))
 		}
 	}
 	fields := md.Fields()
