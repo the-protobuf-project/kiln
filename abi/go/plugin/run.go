@@ -59,7 +59,7 @@ type Options struct {
 	// refuse to run it on a file of any edition, in their words for that.
 	// proto2 and proto3 files are not affected.
 	NoEditions bool
-	// MinimumKiln is the oldest kiln the plugin works with, such as "0.5.0":
+	// MinimumKiln is the oldest kiln the plugin works with, such as "0.4.5":
 	// the first kiln that sends every member of the graph and facts it reads.
 	// Members added to kiln.ir.v1 and kiln.facts.v1 keep the format, so an
 	// older kiln sends the format the plugin reads without them. When it is
