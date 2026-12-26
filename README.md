@@ -37,19 +37,18 @@ binary, so remove the other cask first.
 
 Or take a binary for your platform from the
 [releases](https://github.com/the-protobuf-project/kiln/releases): Linux,
-macOS and Windows, each for amd64 and arm64 (Windows on arm64 from the next
-release on; before it, the amd64 build runs there under the emulation of
-Windows 11). Or build
-from a checkout with `go build ./cmd/kiln` or `bazel build //cmd/kiln`.
+macOS and Windows, each for amd64 and arm64 (Windows on arm64 from 0.4.5 on;
+before it, the amd64 build runs there under the emulation of Windows 11). Or
+build from a checkout with `go build ./cmd/kiln` or `bazel build //cmd/kiln`.
 
 Plugins depend on the contract, which is Apache-2.0:
 
 ```starlark
-bazel_dep(name = "tpp_kiln.abi", version = "0.4.4")
+bazel_dep(name = "tpp_kiln.abi", version = "0.4.5")
 ```
 
 ```console
-$ go get github.com/the-protobuf-project/kiln/abi/go@v0.4.4
+$ go get github.com/the-protobuf-project/kiln/abi/go@v0.4.5
 $ cargo add kiln-abi
 ```
 

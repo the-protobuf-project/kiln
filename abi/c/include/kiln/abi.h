@@ -332,7 +332,7 @@ KILN_API kiln_status kiln_set_editions(kiln_plugin *plugin, kiln_edition minimum
 KILN_API kiln_status kiln_set_no_editions(kiln_plugin *plugin);
 
 /* kiln_set_minimum_kiln sets the oldest kiln the plugin works with, such as
- * "0.5.0": the first kiln that sends every member of the graph and facts it
+ * "0.4.5": the first kiln that sends every member of the graph and facts it
  * reads. Members added to kiln.ir.v1 and kiln.facts.v1 keep the format, so
  * an older kiln sends the format the plugin reads without them. Call it
  * before the Context is loaded. The Context of an older kiln then fails to

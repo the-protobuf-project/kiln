@@ -344,7 +344,7 @@ response then has neither `FEATURE_SUPPORTS_EDITIONS` nor a range, as that
 of a plugin written before editions, and `protoc` and kiln refuse a file of
 an edition in their words for such a plugin.
 
-`plugin.Options{MinimumKiln: "0.5.0"}` says which kiln the plugin needs: the
+`plugin.Options{MinimumKiln: "0.4.5"}` says which kiln the plugin needs: the
 first one that sends every member of the graph and facts it reads. kiln adds
 members to `kiln.ir.v1` and `kiln.facts.v1` without changing the format, so
 an older kiln sends the format the plugin reads, without them, and the
@@ -404,7 +404,7 @@ A `File` of `pluginv1` built in Rust code needs `..Default::default()`, as
 the message grows fields within v1;
 `plugin::Options { maximum_edition: ..., ..Default::default() }.run` narrows
 the editions, and `no_editions: true` says the plugin supports none, as
-`NoEditions` does in Go, `minimum_kiln: "0.5.0"` is `MinimumKiln` and
+`NoEditions` does in Go, `minimum_kiln: "0.4.5"` is `MinimumKiln` and
 `keep_duplicates: true` is `KeepDuplicates`.
 `plugin::new_gen(req)`, `Options::new_gen`, `plugin::strip_context(req)` and
 `plugin::check_kiln` are `NewGen`, `Options.NewGen`, `StripContext` and
