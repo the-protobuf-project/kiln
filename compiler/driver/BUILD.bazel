@@ -49,6 +49,7 @@ go_test(
     srcs = [
         "accept_fix_test.go",
         "accept_test.go",
+        "against_lro_test.go",
         "against_syntax_test.go",
         "against_test.go",
         "against_versions_test.go",
