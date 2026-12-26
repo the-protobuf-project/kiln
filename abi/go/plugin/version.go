@@ -11,8 +11,9 @@ import (
 // CheckKiln returns an error when kiln, the version that kiln sent in its
 // Context, is older than minimum, or when minimum is no version. It is the
 // check of Options.MinimumKiln, for a plugin that reads a Context itself. An empty
-// minimum, and a kiln version that is empty, as kiln plugin test sends, or
-// that is no version, as a build from a checkout may send, pass.
+// minimum, and a kiln version that is empty, as kiln plugin test sends, that
+// is no version, or that is 0.0.0 with a pre-release, as a build from a
+// checkout sends ("0.0.0-dev"), pass.
 func CheckKiln(kiln, minimum string) error {
 	if minimum == "" {
 		return nil
@@ -22,11 +23,17 @@ func CheckKiln(kiln, minimum string) error {
 		return fmt.Errorf("the plugin's minimum kiln is %q, which is no version such as 0.5.0", minimum)
 	}
 	have, ok := parseVersion(kiln)
-	if !ok || compareVersions(have, want) >= 0 {
+	if !ok || checkout(have) || compareVersions(have, want) >= 0 {
 		return nil
 	}
 	return fmt.Errorf(`this plugin needs kiln %s or newer, and kiln %s made the graph: install a newer kiln ("brew upgrade --cask the-protobuf-project/tap/kiln", or see https://github.com/the-protobuf-project/kiln/releases), or set %s to its path`,
 		strings.TrimPrefix(minimum, "v"), strings.TrimPrefix(kiln, "v"), KilnEnv)
+}
+
+// checkout reports whether v is the version of a build from a checkout,
+// 0.0.0 with a pre-release such as "dev", which passes every minimum.
+func checkout(v version) bool {
+	return v.core == [3]string{"0", "0", "0"} && len(v.pre) > 0
 }
 
 // version is a version split into its numbers and its pre-release

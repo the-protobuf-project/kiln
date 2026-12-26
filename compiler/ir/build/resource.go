@@ -79,7 +79,7 @@ func enumName(names []string, v uint64) string {
 	if v < uint64(len(names)) {
 		return names[v]
 	}
-	return strconv.FormatUint(v, 10)
+	return strconv.FormatInt(int64(v), 10) // a negative int32 is sign-extended
 }
 
 // appendStyles adds the styles w is at, one varint or a packed list, to out.

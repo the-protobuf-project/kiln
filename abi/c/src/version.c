@@ -110,11 +110,19 @@ static int compare(const version *a, const version *b) {
   }
 }
 
+/* checkout reports whether v is the version of a build from a checkout,
+ * 0.0.0 with a pre-release such as "dev", which passes every minimum. */
+static bool checkout(const version *v) {
+  for (int i = 0; i < 3; i++)
+    if (v->core[i].n != 1 || v->core[i].p[0] != '0') return false;
+  return v->has_pre;
+}
+
 kiln_status kiln_check_kiln(const char *kiln, const char *minimum) {
   version have, want;
   if (!minimum || !*minimum) return KILN_OK;
   if (!parse(minimum, &want)) return KILN_ERR_INVALID_ARGUMENT;
-  if (!kiln || !parse(kiln, &have)) return KILN_OK;
+  if (!kiln || !parse(kiln, &have) || checkout(&have)) return KILN_OK;
   return compare(&have, &want) < 0 ? KILN_ERR_OLD_KILN : KILN_OK;
 }
 

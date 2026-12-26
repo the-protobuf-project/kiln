@@ -352,7 +352,7 @@ plugin would read them as empty. With `MinimumKiln` set, the Context of an
 older kiln is an error that names both versions and how to install a newer
 kiln, from `Context`, `IR`, `Facts` and the others. A Context with no
 version, as `kiln plugin test` makes, passes, and so does one from a kiln
-built from a checkout. `Options.NewGen` checks it too, and
+built from a checkout, whose version is `0.0.0-dev`. `Options.NewGen` checks it too, and
 `plugin.CheckKiln(version, minimum)` is the check alone. The version that
 added each member is in the release notes.
 

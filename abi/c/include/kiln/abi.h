@@ -339,7 +339,7 @@ KILN_API kiln_status kiln_set_no_editions(kiln_plugin *plugin);
  * load, and kiln_ir, kiln_facts and the others return KILN_ERR_OLD_KILN,
  * with both versions in kiln_last_error. A Context with no version, as
  * kiln plugin test makes, passes, and so does one from a kiln built from a
- * checkout, whose version is no version. NULL or "" checks nothing; a
+ * checkout, whose version is 0.0.0 with a pre-release ("0.0.0-dev"). NULL or "" checks nothing; a
  * minimum that is no version is KILN_ERR_INVALID_ARGUMENT. The string is
  * copied. Options.MinimumKiln in abi/go. Added in 1.3. */
 KILN_API kiln_status kiln_set_minimum_kiln(kiln_plugin *plugin, const char *minimum);
