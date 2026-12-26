@@ -29,7 +29,7 @@ interface Document {
 interface Node {
   name: string; // the full name, the type of a resource, or the path of a file
   file?: string; // the file it is written in, when that is not the one it is listed under
-  comment?: string; // the comment before it, without its markers
+  comment?: string; // the comment before it, without its markers; for a file, the one before its syntax or edition statement
   options?: Option[]; // the options that have no member of their own
   span?: Span; // the whole declaration
   name_span?: Span; // only its name
@@ -169,9 +169,13 @@ interface Message extends Node {
 }
 
 interface Oneof {
-  name: string;
+  name: string; // the short name, such as "shape"
   synthetic?: boolean; // made by the compiler for an optional field of proto3
   discriminator?: Discriminator; // OpenAPI
+  comment?: string; // as for a Node
+  options?: Option[]; // as for a Node: the options of the oneof, such as a custom one
+  span?: Span;
+  name_span?: Span;
 }
 
 /** Tells which member of a oneof a value is. */
@@ -387,7 +391,9 @@ text form of `--emit=ir`.
 
 ## Options
 
-kiln does not know the options of others, so it hands them over as they are. The
+Every node has its options: a file, message, field, oneof, enum, enum value,
+service, method and extension. kiln does not know the options of others, so it
+hands them over as they are. The
 bytes of `value` depend on the type of the option:
 
 | Type | Bytes |

@@ -64,6 +64,13 @@ fn options_and_errors() {
         Ok(())
     });
     assert!(resp.error().contains("wrote a twice") && resp.file.is_empty(), "{:?}", resp.error());
+    let keep = Options { keep_duplicates: true, ..Default::default() };
+    let resp = serve(&keep, &request(None), |g| {
+        g.write("a", "");
+        g.write("a", "");
+        Ok(())
+    });
+    assert!(resp.error.is_none() && resp.file.len() == 2, "{:?}", resp.error());
     let err = Options::default().serve(&b"garbage"[..], &mut Vec::new(), summary).unwrap_err();
     assert!(err.to_string().starts_with("stdin holds no CodeGeneratorRequest"), "{err}");
     let mut bad = canned("9");

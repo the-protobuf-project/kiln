@@ -125,7 +125,10 @@ These protos are built in, so they need no `-I` and no copy on disk:
 `google/api`, `google/type`, `google/rpc`, `google/longrunning`, and
 `buf/validate/validate.proto` from protovalidate
 (`v1.36.12-20260709200747-435963d16310.1` of the Go module, Apache-2.0). A
-file with the same path on an `-I` path wins over the built-in one.
+file with the same path on an `-I` path wins over the built-in one. A built-in
+file can be an input too, by its path, such as
+`kiln --emit=plugin-request=req.bin google/protobuf/timestamp.proto`, as
+protoc takes one from its include directory; lint skips it.
 
 The built-in files come without their comments, as they are linked in as
 descriptors. To have them, add `--builtin-comments`, or put this in

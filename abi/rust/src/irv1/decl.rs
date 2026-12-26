@@ -3,7 +3,7 @@
 
 //! The declarations of `kiln.ir.v1` inside a file.
 
-use super::{Discriminator, Node, Resource, is_false};
+use super::{Node, Oneof, Resource, is_false};
 use serde::{Deserialize, Serialize};
 
 /// A message and what is declared in it.
@@ -54,19 +54,6 @@ pub struct Message {
     /// The full names of the interfaces a GraphQL type implements.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub implements: Vec<String>,
-}
-
-/// A oneof of a message.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Oneof {
-    /// Its name.
-    pub name: String,
-    /// Set for the oneof that a proto3 optional field makes.
-    #[serde(default, skip_serializing_if = "is_false")]
-    pub synthetic: bool,
-    /// Set for a oneof of OpenAPI that has one.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub discriminator: Option<Discriminator>,
 }
 
 /// A range of field or value numbers, both ends included.

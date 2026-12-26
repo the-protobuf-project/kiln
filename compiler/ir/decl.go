@@ -80,9 +80,11 @@ type Message struct {
 	Implements []string
 }
 
-// Oneof is one oneof of a message.
+// Oneof is one oneof of a message. Its Node.Name is its short name, such as
+// "shape", and its Node.File is not set; its span, comment and options are
+// those of the oneof as written.
 type Oneof struct {
-	Name string
+	Node
 	// Synthetic is true for the oneof the compiler makes for a proto3
 	// optional field. Nobody wrote it.
 	Synthetic bool

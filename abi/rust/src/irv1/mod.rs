@@ -18,6 +18,7 @@
 //! written in the declaration's own JSON object.
 
 mod decl;
+mod oneof;
 mod raw;
 mod security;
 mod service;
@@ -25,6 +26,7 @@ mod source;
 mod upgrade;
 
 pub use decl::*;
+pub use oneof::Oneof;
 pub use security::*;
 use serde::{Deserialize, Serialize};
 pub use service::*;

@@ -3,6 +3,7 @@
   "files": [
     {
       "name": "author.proto",
+      "comment": "The authors of books, in proto2.",
       "span": {
         "start": {
           "line": 2,
@@ -119,6 +120,7 @@
     },
     {
       "name": "shelf.proto",
+      "comment": "Shelves, in edition 2024.",
       "span": {
         "start": {
           "line": 2,
@@ -240,6 +242,7 @@
     },
     {
       "name": "book.proto",
+      "comment": "Books, in proto3.",
       "span": {
         "start": {
           "line": 2,
@@ -420,6 +423,7 @@
     },
     {
       "name": "library.proto",
+      "comment": "The service, in edition 2023.",
       "span": {
         "start": {
           "line": 2,

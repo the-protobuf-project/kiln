@@ -4,6 +4,7 @@ import (
 	"sync"
 
 	"github.com/the-protobuf-project/kiln/compiler/diag"
+	"github.com/the-protobuf-project/kiln/compiler/ir"
 	"github.com/the-protobuf-project/kiln/compiler/lint"
 	"github.com/the-protobuf-project/kiln/compiler/lint/apilinter"
 	lintstore "github.com/the-protobuf-project/kiln/compiler/lint/store"
@@ -49,7 +50,7 @@ func lintStored(rules []lint.Rule, res *Result, opts Options, deny []string, out
 		out = rec
 	}
 	lint.Run(rules, levels, lint.Pass{
-		Files: res.Descriptors, Module: res.Module, Facts: res.Facts, Roots: res.Roots, Memo: res.cache.memo(),
+		Files: res.Descriptors, Module: res.Module, Facts: res.Facts, Roots: lintedRoots(res), Memo: res.cache.memo(),
 	}, out)
 	// Only a run that returned is whole: a panic in a rule or in the sink leaves
 	// a partial list, which is never kept.
@@ -57,6 +58,19 @@ func lintStored(rules []lint.Rule, res *Result, opts Options, deny []string, out
 		st.Put(key, rec.list)
 	}
 	return nil
+}
+
+// lintedRoots returns the roots that lint looks at: those with text, read
+// from disk or given. A built-in file asked for by its import path, such as
+// google/protobuf/timestamp.proto, has none, and is not the user's to lint.
+func lintedRoots(res *Result) []ir.FileID {
+	out := make([]ir.FileID, 0, len(res.Roots))
+	for _, r := range res.Roots {
+		if res.Sources == nil || res.Sources.Get(res.Module.Files[r].Name) != nil {
+			out = append(out, r)
+		}
+	}
+	return out
 }
 
 // recorder passes diagnostics on and keeps them, in the order they came.

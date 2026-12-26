@@ -14,7 +14,7 @@ func (b *builder) message(ln *line, file int, parent ir.Ref) uint32 {
 	msg.Local, msg.JSONFormat = ln.has("local"), ln.value("json")
 	for _, k := range ln.kids {
 		if k.key == "oneof" {
-			o := ir.Oneof{Name: b.arg(k, 0), Synthetic: len(k.args) == 2 && k.args[1] == "synthetic"}
+			o := ir.Oneof{Node: ir.Node{Name: b.arg(k, 0)}, Synthetic: len(k.args) == 2 && k.args[1] == "synthetic"}
 			msg.Oneofs = append(msg.Oneofs, o)
 		}
 	}

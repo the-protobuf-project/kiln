@@ -38,6 +38,11 @@ type Oneof struct {
 	Synthetic bool   `json:"synthetic,omitempty"`
 	// Discriminator is set for a oneof of OpenAPI that has one.
 	Discriminator *Discriminator `json:"discriminator,omitempty"`
+	// Comment, Options, Span and NameSpan are those of a Node.
+	Comment  string   `json:"comment,omitempty"`
+	Options  []Option `json:"options,omitempty"`
+	Span     *Span    `json:"span,omitempty"`
+	NameSpan *Span    `json:"name_span,omitempty"`
 }
 
 // Numbers is a range of field or value numbers, both ends included.

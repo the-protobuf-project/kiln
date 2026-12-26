@@ -7,12 +7,14 @@
       "file": "author.proto",
       "facts": {
         "aip.description": {
-          "value": "",
-          "source": "default"
+          "value": "The authors of books, in proto2.",
+          "source": "derived",
+          "rule": "aip/description-from-comment"
         },
         "aip.summary": {
-          "value": "",
-          "source": "default"
+          "value": "The authors of books, in proto2.",
+          "source": "derived",
+          "rule": "aip/summary-from-description"
         }
       }
     },
@@ -22,12 +24,14 @@
       "file": "shelf.proto",
       "facts": {
         "aip.description": {
-          "value": "",
-          "source": "default"
+          "value": "Shelves, in edition 2024.",
+          "source": "derived",
+          "rule": "aip/description-from-comment"
         },
         "aip.summary": {
-          "value": "",
-          "source": "default"
+          "value": "Shelves, in edition 2024.",
+          "source": "derived",
+          "rule": "aip/summary-from-description"
         }
       }
     },
@@ -37,12 +41,14 @@
       "file": "book.proto",
       "facts": {
         "aip.description": {
-          "value": "",
-          "source": "default"
+          "value": "Books, in proto3.",
+          "source": "derived",
+          "rule": "aip/description-from-comment"
         },
         "aip.summary": {
-          "value": "",
-          "source": "default"
+          "value": "Books, in proto3.",
+          "source": "derived",
+          "rule": "aip/summary-from-description"
         }
       }
     },
@@ -52,12 +58,14 @@
       "file": "library.proto",
       "facts": {
         "aip.description": {
-          "value": "",
-          "source": "default"
+          "value": "The service, in edition 2023.",
+          "source": "derived",
+          "rule": "aip/description-from-comment"
         },
         "aip.summary": {
-          "value": "",
-          "source": "default"
+          "value": "The service, in edition 2023.",
+          "source": "derived",
+          "rule": "aip/summary-from-description"
         }
       }
     },

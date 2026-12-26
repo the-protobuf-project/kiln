@@ -33,6 +33,12 @@ kiln_status kiln_set_no_editions(kiln_plugin *p) {
   return kiln_ok(p);
 }
 
+kiln_status kiln_set_keep_duplicates(kiln_plugin *p) {
+  if (!p) return KILN_ERR_INVALID_ARGUMENT;
+  p->keep_duplicates = true;
+  return kiln_ok(p);
+}
+
 kiln_status kiln_fail(kiln_plugin *p, const char *message) {
   if (!p || !message) return kiln_set_error(p, KILN_ERR_INVALID_ARGUMENT, "kiln_fail: no plugin or no message");
   if (!p->failure && !(p->failure = kiln_dup(message))) return kiln_set_error(p, KILN_ERR_NO_MEMORY, "out of memory");
@@ -44,7 +50,7 @@ kiln_status kiln_write(kiln_plugin *p, const char *name, const uint8_t *content,
     return kiln_set_error(p, KILN_ERR_INVALID_ARGUMENT, "kiln_write: no plugin, name or content");
   }
   for (size_t i = 0; i < p->out_count; i++) {
-    if (strcmp(p->out[i].name, name) == 0 && !p->write_error) {
+    if (!p->keep_duplicates && strcmp(p->out[i].name, name) == 0 && !p->write_error) {
       kiln_buf b = {0};
       kiln_buf_adds(&b, "the plugin wrote ");
       kiln_buf_adds(&b, name);

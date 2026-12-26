@@ -50,7 +50,11 @@ func (w writer) message(i uint32) irv1.Message {
 		out.Resource = w.resource(m.Resource.Index)
 	}
 	for _, o := range m.Oneofs {
-		out.Oneofs = append(out.Oneofs, irv1.Oneof{Name: o.Name, Synthetic: o.Synthetic, Discriminator: discriminator(o.Discriminator)})
+		n := w.node(&o.Node)
+		out.Oneofs = append(out.Oneofs, irv1.Oneof{
+			Name: o.Name, Synthetic: o.Synthetic, Discriminator: discriminator(o.Discriminator),
+			Comment: n.Comment, Options: n.Options, Span: n.Span, NameSpan: n.NameSpan,
+		})
 	}
 	return out
 }

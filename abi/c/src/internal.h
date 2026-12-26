@@ -82,6 +82,7 @@ struct kiln_plugin {
   bool no_editions;
   /* min_kiln is the oldest kiln the plugin works with, or NULL. */
   const char *min_kiln;
+  bool keep_duplicates;
   kiln_out_file *out;
   size_t out_count, out_cap;
   char *failure, *write_error;

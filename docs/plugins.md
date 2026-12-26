@@ -356,6 +356,11 @@ built from a checkout, whose version is `0.0.0-dev`. `Options.NewGen` checks it 
 `plugin.CheckKiln(version, minimum)` is the check alone. The version that
 added each member is in the release notes.
 
+A plugin that writes one name twice fails the run in its own words. A plugin
+ported from protogen, which hands both files back and leaves the name to the
+host (`protoc` fails the run, buf warns and keeps the first), sets
+`plugin.Options{KeepDuplicates: true}` to keep that behaviour.
+
 `Options.Serve` is `Run` on other streams. An error of the generator goes
 into the response's `error` and `Serve` returns nil, so a test that calls it
 decodes the response to see a failure; `plugintest` does that for you.
@@ -399,7 +404,8 @@ A `File` of `pluginv1` built in Rust code needs `..Default::default()`, as
 the message grows fields within v1;
 `plugin::Options { maximum_edition: ..., ..Default::default() }.run` narrows
 the editions, and `no_editions: true` says the plugin supports none, as
-`NoEditions` does in Go, and `minimum_kiln: "0.5.0"` is `MinimumKiln`.
+`NoEditions` does in Go, `minimum_kiln: "0.5.0"` is `MinimumKiln` and
+`keep_duplicates: true` is `KeepDuplicates`.
 `plugin::new_gen(req)`, `Options::new_gen`, `plugin::strip_context(req)` and
 `plugin::check_kiln` are `NewGen`, `Options.NewGen`, `StripContext` and
 `CheckKiln`.
@@ -470,7 +476,8 @@ its golden files.
 
 Since 1.3, `kiln_set_minimum_kiln` is `MinimumKiln`: the Context of an
 older kiln fails to load with `KILN_ERR_OLD_KILN` and the words of Go in
-`kiln_last_error`. `kiln_check_kiln` is `CheckKiln`.
+`kiln_last_error`. `kiln_check_kiln` is `CheckKiln`, and
+`kiln_set_keep_duplicates` is `KeepDuplicates`.
 
 The promise of the ABI, in the header: within major version 1, functions and
 enum values are only added, never removed or changed, so a plugin built

@@ -65,6 +65,17 @@ void test_response(void) {
   CHECK(r && is(google_protobuf_compiler_CodeGeneratorResponse_error(r), "no good"));
   kiln_plugin_free(p);
 
+  /* With kiln_set_keep_duplicates, both files go to the host. */
+  CHECK(kiln_plugin_new(&p) == KILN_OK);
+  CHECK(kiln_plugin_read(p, NULL, 0) == KILN_OK);
+  CHECK(kiln_set_keep_duplicates(p) == KILN_OK && kiln_set_keep_duplicates(NULL) == KILN_ERR_INVALID_ARGUMENT);
+  CHECK(kiln_write(p, "a", (const uint8_t *)"x", 1) == KILN_OK && kiln_write(p, "a", (const uint8_t *)"y", 1) == KILN_OK);
+  r = respond(p, a);
+  size_t kept = 0;
+  CHECK(r && !google_protobuf_compiler_CodeGeneratorResponse_has_error(r));
+  CHECK(r && google_protobuf_compiler_CodeGeneratorResponse_file(r, &kept) && kept == 2);
+  kiln_plugin_free(p);
+
   /* No editions: the response of a plugin written before them. */
   CHECK(kiln_plugin_new(&p) == KILN_OK);
   CHECK(kiln_plugin_read(p, NULL, 0) == KILN_OK);

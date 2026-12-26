@@ -20,6 +20,8 @@ const (
 	tagValueOptions                                                      = 3
 	tagServiceMethod, tagServiceOptions                                  = 2, 3
 	tagMethodOptions                                                     = 4
+	tagMessageOneof, tagOneofOptions                                     = 8, 2
+	tagFileSyntax, tagFileEdition                                        = 12, 14
 )
 
 // spanner sets the spans and comments of one file from its source code
@@ -80,6 +82,11 @@ func (s *spanner) file(p protoreflect.SourcePath, loc *protoreflect.SourceLocati
 		s.extension(f.Extensions, p, loc)
 	case tagFileOptions:
 		s.option(&f.Node, ownFile, uint32(s.id), p[1:], loc)
+	case tagFileSyntax, tagFileEdition:
+		// The comment above the syntax or edition statement is the file's.
+		if len(p) == 1 && f.Comment == "" {
+			f.Comment = comment(loc.LeadingComments)
+		}
 	}
 }
 
@@ -137,6 +144,9 @@ func (s *spanner) message(idx uint32, p protoreflect.SourcePath, loc *protorefle
 		case tagMessageOptions:
 			s.option(&msg.Node, ownMessage, idx, p[1:], loc)
 			return
+		case tagMessageOneof:
+			s.oneof(idx, p, loc)
+			return
 		default:
 			return
 		}
@@ -151,45 +161,5 @@ func (s *spanner) extension(list []uint32, p protoreflect.SourcePath, loc *proto
 		if !s.decl(&x.Node, rest, loc) && rest[0] == tagFieldOptions {
 			s.option(&x.Node, ownExtension, list[i], rest[1:], loc)
 		}
-	}
-}
-
-// enum handles a location below enum idx.
-func (s *spanner) enum(idx uint32, p protoreflect.SourcePath, loc *protoreflect.SourceLocation) {
-	e := &s.b.m.Enums[idx]
-	if s.decl(&e.Node, p, loc) || len(p) < 2 {
-		return
-	}
-	switch p[0] {
-	case tagEnumValue:
-		if i, rest, ok := at(p, int(e.Values.Len)); ok {
-			vi := e.Values.Start + i
-			v := &s.b.m.EnumValues[vi]
-			if !s.decl(&v.Node, rest, loc) && rest[0] == tagValueOptions {
-				s.option(&v.Node, ownValue, vi, rest[1:], loc)
-			}
-		}
-	case tagEnumOptions:
-		s.option(&e.Node, ownEnum, idx, p[1:], loc)
-	}
-}
-
-// service handles a location below service idx.
-func (s *spanner) service(idx uint32, p protoreflect.SourcePath, loc *protoreflect.SourceLocation) {
-	sv := &s.b.m.Services[idx]
-	if s.decl(&sv.Node, p, loc) || len(p) < 2 {
-		return
-	}
-	switch p[0] {
-	case tagServiceMethod:
-		if i, rest, ok := at(p, int(sv.Methods.Len)); ok {
-			mi := sv.Methods.Start + i
-			x := &s.b.m.Methods[mi]
-			if !s.decl(&x.Node, rest, loc) && rest[0] == tagMethodOptions {
-				s.option(&x.Node, ownMethod, mi, rest[1:], loc)
-			}
-		}
-	case tagServiceOptions:
-		s.option(&sv.Node, ownService, idx, p[1:], loc)
 	}
 }
