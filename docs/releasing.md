@@ -24,7 +24,7 @@ The workflow `.github/workflows/release.yaml` then:
    of the Bazel module `tpp_kiln.abi`, `kiln-abi-X.Y.Z.tar.gz`, with
    `.github/workflows/release_prep.sh`, attests it (SLSA provenance), and
    creates the GitHub release as a draft with the archive and the notes;
-4. builds kiln for Linux and macOS (amd64 and arm64) and Windows (amd64) with
+4. builds kiln for Linux, macOS and Windows, each for amd64 and arm64, with
    GoReleaser (`.goreleaser.yaml`), adds the binaries and `SHA256SUMS` to the
    draft, and writes the cask `Casks/kiln.rb`;
 5. opens a pull request that adds `tpp_kiln.abi` at this version to the Bazel

@@ -46,6 +46,7 @@ impl Gen {
                 factsv1::VERSION
             )));
         }
+        super::check_kiln(&c.kiln_version, self.min_kiln)?;
         Ok(c)
     }
 }

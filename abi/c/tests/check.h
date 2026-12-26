@@ -35,5 +35,6 @@ void test_parts(void);
 void test_route(void);
 void test_route_order(void);
 void test_gonames(void);
+void test_kiln_version(void);
 
 #endif

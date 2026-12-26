@@ -29,6 +29,7 @@ type Gen struct {
 	Generate []protoreflect.FileDescriptor
 
 	raw     []byte
+	minKiln string
 	kiln    *pluginv1.Context
 	loaded  bool
 	loadErr error

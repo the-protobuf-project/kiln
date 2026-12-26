@@ -14,6 +14,7 @@ go_library(
         "request.go",
         "run.go",
         "spawn.go",
+        "version.go",
     ],
     importpath = "github.com/the-protobuf-project/kiln/abi/go/plugin",
     visibility = ["//visibility:public"],
@@ -41,6 +42,7 @@ go_test(
         "plugin_test.go",
         "request_test.go",
         "shared_test.go",
+        "version_test.go",
     ],
     data = ["//testdata"],  # keep: the cases it shares with abi/rust
     embed = [":plugin"],

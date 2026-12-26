@@ -130,7 +130,14 @@ func (w writer) method(i uint32) irv1.Method {
 		out.HTTP = append(out.HTTP, httpRule(h))
 	}
 	if m.LongRunning != nil {
-		out.LongRunning = &irv1.LongRunning{ResponseType: m.LongRunning.ResponseType, MetadataType: m.LongRunning.MetadataType}
+		lr := m.LongRunning
+		out.LongRunning = &irv1.LongRunning{ResponseType: lr.ResponseType, MetadataType: lr.MetadataType}
+		if !lr.Response.IsZero() {
+			out.LongRunning.ResponseTypeName = w.name(lr.Response)
+		}
+		if !lr.Metadata.IsZero() {
+			out.LongRunning.MetadataTypeName = w.name(lr.Metadata)
+		}
 	}
 	return out
 }
@@ -154,5 +161,8 @@ func signatures(in [][]string) [][]string {
 
 func (w writer) resource(i uint32) *irv1.Resource {
 	r := &w.m.Resources[i]
-	return &irv1.Resource{Node: w.node(&r.Node), Patterns: r.Patterns, Singular: r.Singular, Plural: r.Plural}
+	return &irv1.Resource{
+		Node: w.node(&r.Node), Patterns: r.Patterns, Singular: r.Singular, Plural: r.Plural,
+		NameField: r.NameField, History: r.History, Style: r.Style,
+	}
 }

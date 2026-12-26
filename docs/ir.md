@@ -245,7 +245,7 @@ interface Method extends Node {
   output: string;
   client_streaming?: boolean;
   server_streaming?: boolean;
-  http?: HttpRule[]; // google.api.http, then its additional bindings; a binding inside a binding is an error (kiln::ir-build::bad-option)
+  http?: HttpRule[]; // google.api.http, then its additional bindings; see below for what is an error
   signatures?: string[][]; // google.api.method_signature, as lists of fields
   long_running?: LongRunning; // google.longrunning.operation_info
   source_path?: string; // OpenAPI: the path as written under "paths"
@@ -298,9 +298,12 @@ interface PathVariable {
   template: string; // as written after "=", and "*" when there is none
 }
 
+/** google.longrunning.operation_info. The types are as written: relative to the package of the method unless fully qualified. */
 interface LongRunning {
   response_type?: string;
   metadata_type?: string;
+  response_type_name?: string; // the full name of the message response_type resolves to; left out when none does
+  metadata_type_name?: string; // the same for metadata_type
 }
 
 /** A resource. Its name is its type, such as "library.acme.com/Book". */
@@ -308,8 +311,23 @@ interface Resource extends Node {
   patterns?: string[];
   singular?: string;
   plural?: string;
+  name_field?: string; // as written; left out when not set, and then the name field is "name"
+  history?: string; // the enum name as written, such as "ORIGINALLY_SINGLE_PATTERN"
+  style?: string[]; // the enum names as written, such as "DECLARATIVE_FRIENDLY"
 }
 ```
+
+kiln refuses a `google.api.http` binding that no server can serve as written,
+with `kiln::ir-build::bad-option`, and writes no graph: a rule with no pattern
+or an empty path, a path that does not parse, a path variable that names no
+field of the request, passes through a field that is not a message or is
+repeated, or binds a map, repeated or message field (a well-known type of
+`google.protobuf` is allowed), a `body` or `response_body` that names no
+field or a nested path, an `additional_bindings` inside an
+`additional_bindings`, and two bindings of one service that match the same
+requests with neither more specific. A `body` or `response_body` of any type
+at the top level is allowed, as `google/api/http.proto` allows it, and so is
+a streaming method; a plugin that cannot serve those refuses them itself.
 
 The graph of an OpenAPI document or a GraphQL schema has the same shape.
 [openapi.md](openapi.md) and [graphql.md](graphql.md) say what becomes what,

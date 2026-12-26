@@ -105,6 +105,13 @@ pub struct LongRunning {
     /// The type of the metadata.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub metadata_type: String,
+    /// The full name of the message `response_type` resolves to, or empty
+    /// when none does.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub response_type_name: String,
+    /// The full name of the message `metadata_type` resolves to, or empty.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub metadata_type_name: String,
 }
 
 /// A `google.api.resource`, declared on a message or in a file.
@@ -122,4 +129,13 @@ pub struct Resource {
     /// Its plural name.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub plural: String,
+    /// The field that holds the name, as written, or empty: then `name`.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub name_field: String,
+    /// The history, as the enum name written.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub history: String,
+    /// The styles, as the enum names written.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub style: Vec<String>,
 }

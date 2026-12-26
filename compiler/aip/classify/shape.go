@@ -106,9 +106,11 @@ type reply struct {
 }
 
 // reply returns what the method returns. For a google.longrunning.Operation
-// it is the response_type of operation_info, looked up in the method's own
-// package first and then as a full name. It returns false when that type is
-// missing or is not a message of the module.
+// it is the message that the response_type of operation_info resolves to
+// (ir.LongRunning.Response), or for a module built without it, the name
+// looked up in the method's own package and then as a full name.
+// google.protobuf.Empty counts even when no file imports it. It returns
+// false when that type is missing or is not a message of the module.
 func (s *shape) reply() (reply, bool) {
 	out := s.m.Messages[s.out.Index].Name
 	if out != operationName {
@@ -117,7 +119,11 @@ func (s *shape) reply() (reply, bool) {
 	if s.method.LongRunning == nil {
 		return reply{}, false
 	}
-	name := strings.TrimPrefix(s.method.LongRunning.ResponseType, ".")
+	lr := s.method.LongRunning
+	if r := lr.Response; !r.IsZero() && s.isMessage(r) {
+		return reply{ref: r, empty: s.m.Messages[r.Index].Name == emptyName, lro: true}, true
+	}
+	name := strings.TrimPrefix(lr.ResponseType, ".")
 	if name == emptyName {
 		return reply{empty: true, lro: true}, true
 	}

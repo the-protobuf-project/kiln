@@ -344,6 +344,18 @@ response then has neither `FEATURE_SUPPORTS_EDITIONS` nor a range, as that
 of a plugin written before editions, and `protoc` and kiln refuse a file of
 an edition in their words for such a plugin.
 
+`plugin.Options{MinimumKiln: "0.5.0"}` says which kiln the plugin needs: the
+first one that sends every member of the graph and facts it reads. kiln adds
+members to `kiln.ir.v1` and `kiln.facts.v1` without changing the format, so
+an older kiln sends the format the plugin reads, without them, and the
+plugin would read them as empty. With `MinimumKiln` set, the Context of an
+older kiln is an error that names both versions and how to install a newer
+kiln, from `Context`, `IR`, `Facts` and the others. A Context with no
+version, as `kiln plugin test` makes, passes, and so does one from a kiln
+built from a checkout. `Options.NewGen` checks it too, and
+`plugin.CheckKiln(version, minimum)` is the check alone. The version that
+added each member is in the release notes.
+
 `Options.Serve` is `Run` on other streams. An error of the generator goes
 into the response's `error` and `Serve` returns nil, so a test that calls it
 decodes the response to see a failure; `plugintest` does that for you.
@@ -387,8 +399,10 @@ A `File` of `pluginv1` built in Rust code needs `..Default::default()`, as
 the message grows fields within v1;
 `plugin::Options { maximum_edition: ..., ..Default::default() }.run` narrows
 the editions, and `no_editions: true` says the plugin supports none, as
-`NoEditions` does in Go. `plugin::new_gen(req)` and
-`plugin::strip_context(req)` are `NewGen` and `StripContext`.
+`NoEditions` does in Go, and `minimum_kiln: "0.5.0"` is `MinimumKiln`.
+`plugin::new_gen(req)`, `Options::new_gen`, `plugin::strip_context(req)` and
+`plugin::check_kiln` are `NewGen`, `Options.NewGen`, `StripContext` and
+`CheckKiln`.
 
 The messages are prost types. The crate depends on `prost`, `serde` and
 `serde_json` only, and re-exports `prost`. It has no template engine: Rust's
@@ -453,6 +467,10 @@ does), `kiln_naming_go_pb_name` is the case of protoc-gen-go, and
 below). Only the Go and Rust test helpers, `plugintest` and `golden`, have
 no C form: a C plugin is tested as a program, with `kiln plugin test` and
 its golden files.
+
+Since 1.3, `kiln_set_minimum_kiln` is `MinimumKiln`: the Context of an
+older kiln fails to load with `KILN_ERR_OLD_KILN` and the words of Go in
+`kiln_last_error`. `kiln_check_kiln` is `CheckKiln`.
 
 The promise of the ABI, in the header: within major version 1, functions and
 enum values are only added, never removed or changed, so a plugin built

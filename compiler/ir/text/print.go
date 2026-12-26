@@ -143,6 +143,15 @@ func (p *printer) resource(depth int, r *ir.Resource) {
 	if r.Plural != "" {
 		p.line(depth+1, "plural", atom(r.Plural))
 	}
+	if r.NameField != "" {
+		p.line(depth+1, "name_field", atom(r.NameField))
+	}
+	if r.History != "" {
+		p.line(depth+1, "history", atom(r.History))
+	}
+	for _, s := range r.Style {
+		p.line(depth+1, "style", atom(s))
+	}
 }
 
 // service writes one service and its methods.

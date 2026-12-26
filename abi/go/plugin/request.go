@@ -50,9 +50,20 @@ func StripContext(req *pluginpb.CodeGeneratorRequest) ([]byte, error) {
 // Use it to read. What is written to it is not part of the plugin's
 // response.
 func NewGen(req *pluginpb.CodeGeneratorRequest) (*Gen, error) {
+	return Options{}.NewGen(req)
+}
+
+// NewGen is the package's NewGen with the plugin's Options: its Context is
+// checked against MinimumKiln, as that of Serve is.
+func (o Options) NewGen(req *pluginpb.CodeGeneratorRequest) (*Gen, error) {
 	data, err := StripContext(req)
 	if err != nil {
 		return nil, err
 	}
-	return newGen(data)
+	g, err := newGen(data)
+	if err != nil {
+		return nil, err
+	}
+	g.minKiln = o.MinimumKiln
+	return g, nil
 }

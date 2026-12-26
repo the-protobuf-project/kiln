@@ -58,6 +58,7 @@ rust_doc_test(
     "golden",
     "gonames",
     "header",
+    "kilnversion",
     "naming",
     "plugin",
     "shared",

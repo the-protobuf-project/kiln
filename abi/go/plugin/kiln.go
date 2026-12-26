@@ -79,6 +79,9 @@ func (g *Gen) load() (*pluginv1.Context, error) {
 		return nil, fmt.Errorf("kiln %s sent %s and %s, and this plugin reads %s and %s: use a plugin made for that kiln",
 			c.GetKilnVersion(), c.GetIrFormat(), c.GetFactsFormat(), irv1.Version, factsv1.Version)
 	}
+	if err := CheckKiln(c.GetKilnVersion(), g.minKiln); err != nil {
+		return nil, err
+	}
 	return c, nil
 }
 
