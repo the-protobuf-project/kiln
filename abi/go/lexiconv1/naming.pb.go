@@ -4,7 +4,7 @@
 // How API names are formed, as data. A rule set lists rules in the order
 // they apply; each rule says which names it applies to, the AIP it comes
 // from, and one action, evaluated against the lexicon of the same language.
-// kiln lint, kiln's naming helpers and onramp apply the same rules, and the
+// kiln lint, kiln's naming helpers and adopt apply the same rules, and the
 // language-neutral cases in abi/testdata/lexicon.json say what every
 // evaluator must produce. abi/go/lexicon has the reference evaluator.
 
