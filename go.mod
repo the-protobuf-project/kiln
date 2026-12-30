@@ -3,8 +3,8 @@ module github.com/the-protobuf-project/kiln
 go 1.27.0
 
 require (
-	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20260709200747-435963d16310.1
-	cloud.google.com/go/longrunning v1.5.0
+	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20261204210525-474a40234d2e.2
+	cloud.google.com/go/longrunning v1.6.0
 	github.com/bufbuild/protocompile v0.14.2-0.20261126171244-e0dc630fbef2
 	github.com/googleapis/api-linter/v2 v2.4.1
 	github.com/jhump/protoreflect/v2 v2.0.1
@@ -30,12 +30,13 @@ require (
 	github.com/stoewer/go-strcase v1.3.1 // indirect
 	github.com/stretchr/testify v1.12.1 // indirect
 	github.com/tidwall/btree v1.8.1 // indirect
+	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/exp v0.0.0-20260709172345-9ea1abe57597 // indirect
-	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
-	golang.org/x/sys v0.50.0 // indirect
-	golang.org/x/text v0.44.0 // indirect
-	google.golang.org/grpc v1.85.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
+	google.golang.org/grpc v1.86.0 // indirect
 )
 
 // abi/go is in this repository. kiln is built with the copy here, so the two
